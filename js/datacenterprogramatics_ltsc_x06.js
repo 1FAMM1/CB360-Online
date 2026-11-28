@@ -65,7 +65,7 @@
           #page-data .dc-acc .dc-r {align-items: flex-start;}
           #page-data .dc-acc .dc-r > label {margin-right: 20px; font-size: 14px; white-space: nowrap;}
           #page-data .dc-acc .dc-r.ml50 {margin-left: 50px;}
-          #page-data .dc-save {text-align: right;}
+          #page-data .dc-save {display: flex; justify-content: flex-end; align-items: center; gap: 10px;}
           /* veículos */
           #page-data #panel-veícs .major-card-body {padding: 10px;}
           #page-data .dc-veic {display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 3px; gap: 5px;}
@@ -143,6 +143,12 @@
           #page-data #elements-tabs .tab-btn {flex: none; height: 28px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: #2c3e50; font-size: 11px; font-weight: 800; letter-spacing: .3px;}
           #page-data #elements-tabs .tab-btn:hover {background: #e4e7ea;}
           #page-data #elements-tabs .tab-btn.active {background: #2c3e50; color: #fff; border: 0;}
+          #page-data #veics-list, #page-data #veics-edit {padding: 0; margin-top: 0;}
+          #page-data #veics-edit {overflow: hidden;}
+          #page-data #veics-tabs {display: inline-flex; align-self: flex-start; gap: 2px; margin: 12px 16px 0; padding: 3px; background: #f1f3f5; border: 0; border-radius: 999px;}
+          #page-data #veics-tabs .tab-btn {flex: none; height: 28px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: #2c3e50; font-size: 11px; font-weight: 800; letter-spacing: .3px;}
+          #page-data #veics-tabs .tab-btn:hover {background: #e4e7ea;}
+          #page-data #veics-tabs .tab-btn.active {background: #2c3e50; color: #fff; border: 0;}
           #page-data .dc-tabs-body {padding: 14px 16px;}
           #page-data #win_photo_preview {border: 2px dashed #d3d8dd; border-radius: 12px; background: #f8f9fa;}
           #page-data .dc-photo .btn {height: 30px; font-size: 11px;}
@@ -336,31 +342,47 @@
                         </div>
                       </div>
                     </div>
-                    <div class="options-main-footer"><div class="dc-save"><button class="btn btn-success" id="elems-saveBtn"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div></div>
+                    <div class="options-main-footer"><div class="dc-save"><button class="btn btn-danger" data-act="elem-back">Voltar</button><button class="btn btn-success" id="elems-saveBtn"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div></div>
                   </div>
                 </div>
                 <div id="panel-veícs" class="panel-card">
                   <h3>LISTAGEM DE VEÍCULOS</h3>
                   <p>Adição, Remoção e Edição de Veículos.</p>
-                  <div class="major-card">
-                    <div class="major-card-header header-black">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path>
-                        <circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg>
-                      <span>NOVO VEÍCULO</span>
+                  <div id="veics-toolbar">
+                  ${R(`<label for="veic_search">Procurar</label>
+                       <div class="dc-search"><input type="text" id="veic_search" placeholder="Procurar Veículo">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+                       <div style="flex:1"></div><button class="btn btn-add" data-act="veic-add">ADICIONAR</button>`)}
+                  </div>
+                  <div class="options-main-card" id="veics-list">
+                    <div class="table-container"><table id="veícs-container"><thead><tr><th>Veículo</th><th>Matrícula</th><th>Estado Operacional</th><th>Ações</th></tr></thead><tbody></tbody></table></div>
+                  </div>
+                  <div class="options-main-card" id="veics-edit" style="display:none;">
+                    <div class="dc-edit-title"><h3>Adicionar veículo</h3></div>
+                    <div id="veics-tabs">
+                      <button class="tab-btn active" data-tab="veicGeral">Geral</button><button class="tab-btn" data-tab="veicTecnico">Dados Técnicos</button>
+                      <button class="tab-btn" data-tab="veicPrazos">Prazos e Manutenção</button>
                     </div>
-                    <div class="major-card-body">
-                      <div class="major-field">
-                        <div class="dc-veic"><label>NOMENCLATURA:</label><input type="text" id="new-veíc-name" style="width:150px">
-                          <label>MATRÍCULA:</label><input type="text" id="new-veíc-registration" class="c" style="width:110px" placeholder="00-AA-00">
-                        <label>MARCA:</label><input type="text" id="new-veíc-brand" style="width:230px"><label>MODELO:</label><input type="text" id="new-veíc-model" style="width:230px"></div>
-                        <div class="dc-veic"><label>DATA COMPRA:</label><input type="date" id="new-veíc-buy-date" style="width:150px">
-                          <label>DATA MATRÍCULA:</label><input type="date" id="new-veíc-registration-date" style="width:150px">
-                          <label>ESTADO OPERACIONAL:</label><select id="new-veíc-state" style="width:250px">${opts(['&nbsp;', 'Disponível no Quartel', 'Em Serviço', 'Inoperacional'])}</select></div>
+                    <div class="dc-tabs-body">
+                      <div class="tab-content" id="veicGeral" style="height:440px;">
+                        ${R(L('Nomenclatura:', 110) + I('veic_name', 'width:150px') + L('Matrícula:', 80) + I('veic_registration', 'width:110px', ' class="c" placeholder="00-AA-00"'))}
+                        ${R(L('Marca:', 110) + I('veic_brand') + L('Modelo:', 80) + I('veic_model'))}
+                        ${R(L('Combustível:', 110) + `<input type="text" id="veic_fuel" list="veic_fuel_list" style="width:150px"><datalist id="veic_fuel_list"><option>Gasóleo</option><option>Gasolina</option><option>Elétrico</option><option>Híbrido</option><option>GPL</option></datalist>`
+                            + L('AdBlue:', 80) + S('veic_adblue', 'width:100px', '<option value=""></option>' + yesNo))}
+                        ${R(L('Estado Operacional:', 110) + S('veic_state', 'width:250px', opts(['&nbsp;', 'Disponível no Quartel', 'Em Serviço', 'Inoperacional'])))}
+                      </div>
+                      <div class="tab-content" id="veicTecnico" style="display:none; height:440px;">
+                        ${R(L('Nº Motor:', 110) + I('veic_motor') + L('Nº Chassis:', 90) + I('veic_chassis'))}
+                        ${R(L('Data Compra:', 110) + D('veic_buy_date') + L('Data Matrícula:', 90) + D('veic_reg_date'))}
+                        ${R(L('Km Atuais:', 110) + I('veic_km', 'width:120px', ' class="c" inputmode="numeric" data-num'))}
+                      </div>
+                      <div class="tab-content" id="veicPrazos" style="display:none; height:440px;">
+                        ${R(L('Seguro (validade):', 130) + D('veic_insurance') + L('Próxima IPO:', 100) + D('veic_ipo') + L('IUC (mês):', 80) + `<input type="text" id="veic_iuc" list="veic_iuc_list" style="width:130px"><datalist id="veic_iuc_list">${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'].map(m => `<option>${m}</option>`).join('')}</datalist>`)}
+                        ${R(L('Última manutenção:', 130) + D('veic_last_maint') + L('Próxima manutenção:', 100) + D('veic_next_maint'))}
                       </div>
                     </div>
-                    <div class="major-card-footer"><div class="action-buttons" id="new-veíc-save"><button class="btn btn-add" id="new-veíc-save-update">ADICIONAR</button></div></div>
+                    <div class="options-main-footer"><div class="dc-save"><button class="btn btn-danger" id="veics-backBtn">Voltar</button> <button class="btn btn-success" id="veics-saveBtn"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div></div>
                   </div>
-                  <div class="table-container"><table id="veícs-container"><thead><tr><th>Veículo</th><th>Matrícula</th><th>Estado Operacional</th><th>Ações</th></tr></thead><tbody></tbody></table></div>
                 </div>
                 <div id="panel-mails" class="panel-card">
                   <h3>CONFIGURAÇÃO DE EMAILS</h3>
@@ -375,7 +397,7 @@
         `;
         /* ----------------------------- botões (ex-onclick) e filtros ----------------------------- */
         const ACTS = {'logo-pick': () => document.getElementById('corp-logo-input').click(), 'logo-reset': () => resetCorpLogo(), 'logo-remove': () => removeCorpLogo(), 'logo-save': () => saveCorpLogo(),
-                      'corp-save': () => saveCorporationData(), 'elem-add': () => toggleElementsView(),'photo-pick': () => document.getElementById('win_photo_input').click(), 'photo-remove': () => removePhoto()
+                      'corp-save': () => saveCorporationData(), 'elem-add': () => toggleElementsView(), 'elem-back': () => toggleElementsView(), 'veic-add': () => openVeicEdit(null),'photo-pick': () => document.getElementById('win_photo_input').click(), 'photo-remove': () => removePhoto()
                      };
         PAGE.addEventListener('click', e => {
           const menu = e.target.closest('.panel-sidebar-menu-button[data-panel]');
@@ -419,6 +441,7 @@
           if (list) list.style.display = "block";
           if (edit) edit.style.display = "none";
           setElementsToolbar(true);
+          setVeicsView(false);
         }
         /* =======================================
         CORPORATION DATA
@@ -1701,26 +1724,16 @@
           try {
             const corpOperNr = sessionStorage.getItem("currentCorpOperNr");
             if (!corpOperNr) throw new Error("Corporação não definida");
-            const response = await fetch(
-              `${SUPABASE_URL}/rest/v1/vehicle_status?select=*&corp_oper_nr=eq.${encodeURIComponent(corpOperNr)}`, {
-                headers: getSupabaseHeaders()
-              }
-            );
+            const response = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_status?select=*&corp_oper_nr=eq.${encodeURIComponent(corpOperNr)}`, {headers: getSupabaseHeaders()});
             if (!response.ok) throw new Error(`Erro Supabase: ${response.status}`);
             const data = await response.json();
             const tbody = document.querySelector("#veícs-container tbody");
             tbody.innerHTML = "";
             if (!data.length) {
-              const tr = document.createElement("tr");
-              tr.innerHTML = 
-                `<td colspan="5" style="text-align:center; padding:20px; color:#666;">
-                    Nenhum veículo encontrado.
-                 </td>            
-                `;
-              tbody.appendChild(tr);
+              tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px; color:#666;">Nenhum veículo encontrado.</td></tr>`;
               return;
             }
-            data.sort((a, b) => (a.vehicle ?? "").localeCompare(b.vehicle ?? "", "pt", { numeric: true }));
+            data.sort((a, b) => (a.vehicle ?? "").localeCompare(b.vehicle ?? "", "pt", {numeric: true}));
             data.forEach(row => {
               const tr = document.createElement("tr");
               ["vehicle", "vehicle_registration", "current_status"].forEach(field => {
@@ -1740,7 +1753,7 @@
               editBtn.innerHTML = "<i class='fa-solid fa-pen'></i>";
               editBtn.classList.add("btn-action");
               editBtn.style.marginRight = "5px";
-              editBtn.addEventListener("click", () => fillVehicleForm(row));
+              editBtn.addEventListener("click", () => openVeicEdit(row));
               tdAction.appendChild(editBtn);
               const deleteBtn = document.createElement("button");
               deleteBtn.innerHTML = "<i class='fa-solid fa-trash-can'></i>";
@@ -1754,58 +1767,81 @@
             console.error("❌ Erro ao carregar veículos:", err);
           }
         }
-        /* ================= FILL FORM FOR EDIT ================= */
+        /* ================= PESQUISA ================= */
+        document.getElementById("veic_search").addEventListener("input", e => {
+          const q = e.target.value.trim().toLowerCase();
+          document.querySelectorAll("#veícs-container tbody tr").forEach(tr => {
+            tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
+          });
+        });
+        /* ================= VISTA LISTA / EDIÇÃO ================= */
         let editVehicleId = null;
-        function fillVehicleForm(vehicle) {
-          editVehicleId = vehicle.id;
-          document.getElementById("new-veíc-name").value = vehicle.vehicle ?? "";
-          document.getElementById("new-veíc-registration").value = vehicle.vehicle_registration ?? "";
-          document.getElementById("new-veíc-brand").value = vehicle.vehicle_brand ?? "";
-          document.getElementById("new-veíc-model").value = vehicle.vehicle_model ?? "";
-          document.getElementById("new-veíc-buy-date").value = vehicle.buy_date ?? "";
-          document.getElementById("new-veíc-registration-date").value = vehicle.registration_date ?? "";
-          document.getElementById("new-veíc-state").value = vehicle.current_status ?? "";
+        function setVeicsView(editing) {
+          const list = document.getElementById("veics-list");
+          const edit = document.getElementById("veics-edit");
+          const bar = document.getElementById("veics-toolbar");
+          if (!list || !edit || !bar) return;
+          list.style.display = editing ? "none" : "block";
+          edit.style.display = editing ? "block" : "none";
+          bar.style.display = editing ? "none" : "";
+          if (!editing) {
+            const s = document.getElementById("veic_search");
+            s.value = "";
+            s.dispatchEvent(new Event("input"));
+            if (s.offsetParent !== null) s.focus();
+          }
         }
-        /* ================= ADD / UPDATE VEHICLE ================= */
-        document.querySelector("#new-veíc-save-update").addEventListener("click", async () => {
-          const vehicleName = document.getElementById("new-veíc-name").value.trim();
-          const vehicleRegistration = document.getElementById("new-veíc-registration").value.trim();
+        document.querySelectorAll("#veics-tabs .tab-btn").forEach(btn => btn.addEventListener("click", () => {
+          document.querySelectorAll("#veics-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll("#veics-edit .tab-content").forEach(c => c.style.display = "none");
+          document.getElementById(btn.dataset.tab).style.display = "block";
+        }));
+        /* id do campo → coluna da tabela vehicle_status */
+        const VEIC_FIELDS = [
+          ["veic_name", "vehicle"], ["veic_registration", "vehicle_registration"], ["veic_brand", "vehicle_brand"], ["veic_model", "vehicle_model"],
+          ["veic_fuel", "fuel_type"], ["veic_adblue", "has_adblue", "bool"], ["veic_state", "current_status"],
+          ["veic_motor", "nr_motor"], ["veic_chassis", "nr_chassis"], ["veic_buy_date", "buy_date", "date"], ["veic_reg_date", "registration_date", "date"],
+          ["veic_km", "current_km", "int"], ["veic_insurance", "insurance_date", "date"], ["veic_ipo", "ipo_date", "date"], ["veic_iuc", "iuc_month"],
+          ["veic_last_maint", "last_maintenance", "date"], ["veic_next_maint", "next_maintenance", "date"]
+        ];
+        function openVeicEdit(row) {
+          editVehicleId = row ? row.id : null;
+          document.querySelector("#veics-edit h3").textContent = row ? "Editar: " + (row.vehicle || "") : "Adicionar veículo";
+          VEIC_FIELDS.forEach(([id, col]) => {
+            const v = row ? row[col] : null;
+            document.getElementById(id).value = v === null || v === undefined ? "" : String(v);
+          });
+          document.querySelector("#veics-tabs .tab-btn[data-tab='veicGeral']").click();
+          setVeicsView(true);
+        }
+        document.getElementById("veics-backBtn").addEventListener("click", () => setVeicsView(false));
+        /* ================= GUARDAR ================= */
+        document.getElementById("veics-saveBtn").addEventListener("click", async () => {
           const currentCorpOperNr = sessionStorage.getItem("currentCorpOperNr");
-          if (!vehicleName || !vehicleRegistration) {
-            showPopup('popup-danger', "Nome e matrícula são obrigatórios!");
-            return;
-          }
-          if (!currentCorpOperNr) {
-            showPopup('popup-danger', "Corporação não definida!");
-            return;
-          }
-          const payload = {vehicle: vehicleName, vehicle_registration: vehicleRegistration, vehicle_brand: document.getElementById("new-veíc-brand").value,
-                           vehicle_model: document.getElementById("new-veíc-model").value, buy_date: document.getElementById("new-veíc-buy-date").value,
-                           registration_date: document.getElementById("new-veíc-registration-date").value, current_status: document.getElementById("new-veíc-state").value,
-                           is_inop: document.getElementById("new-veíc-state").value === "Inoperacional", corp_oper_nr: currentCorpOperNr};
+          const name = document.getElementById("veic_name").value.trim();
+          const reg = document.getElementById("veic_registration").value.trim();
+          if (!name || !reg) return showPopup('popup-danger', "Nome e matrícula são obrigatórios!");
+          if (!currentCorpOperNr) return showPopup('popup-danger', "Corporação não definida!");
+          const payload = {corp_oper_nr: currentCorpOperNr};
+          VEIC_FIELDS.forEach(([id, col, type]) => {
+            const v = document.getElementById(id).value.trim();
+            if (type === "bool") payload[col] = v === "" ? null : v === "true";
+            else if (type === "int") payload[col] = v === "" ? null : parseInt(v, 10);
+            else payload[col] = v === "" ? null : v;
+          });
+          payload.is_inop = payload.current_status === "Inoperacional";
           try {
-            let method, url;
-            if (editVehicleId) {
-              method = "PATCH";
-              url = `${SUPABASE_URL}/rest/v1/vehicle_status?id=eq.${editVehicleId}`;
-            } else {
-              method = "POST";
-              url = `${SUPABASE_URL}/rest/v1/vehicle_status`;
-            }
-            const response = await fetch(url, {
-              method,
-              headers: getSupabaseHeaders({ Prefer: "return=representation" }),
-              body: JSON.stringify(payload)
-            });
+            const url = editVehicleId ? `${SUPABASE_URL}/rest/v1/vehicle_status?id=eq.${editVehicleId}` : `${SUPABASE_URL}/rest/v1/vehicle_status`;
+            const response = await fetch(url, {method: editVehicleId ? "PATCH" : "POST", headers: getSupabaseHeaders({Prefer: "return=representation"}), body: JSON.stringify(payload)});
             if (!response.ok) {
               const errorData = await response.json();
               throw new Error(`${response.status} - ${errorData.message || ''}`);
             }
             showPopup('popup-success', editVehicleId ? "Veículo atualizado com sucesso!" : "Veículo adicionado com sucesso!");
             editVehicleId = null;
-            ["new-veíc-name","new-veíc-registration","new-veíc-brand","new-veíc-model","new-veíc-buy-date","new-veíc-registration-date","new-veíc-state"]
-              .forEach(id => document.getElementById(id).value = "");
-            loadVehiclesTable();
+            await loadVehiclesTable();
+            setVeicsView(false);
           } catch (err) {
             console.error("Erro:", err);
             showPopup('popup-danger', `Erro: ${err.message}`);
@@ -1813,15 +1849,9 @@
         });
         /* ================= DELETE VEHICLE ================= */
         async function deleteVehicle(id, vehicleName) {
-          const confirmDelete = confirm(`Tem certeza que deseja remover o veículo "${vehicleName}"?`);
-          if (!confirmDelete) return;
+          if (!confirm(`Tem certeza que deseja remover o veículo "${vehicleName}"?`)) return;
           try {
-            const response = await fetch(
-              `${SUPABASE_URL}/rest/v1/vehicle_status?id=eq.${id}`, {
-                method: "DELETE",
-                headers: getSupabaseHeaders()
-              }
-            );
+            const response = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_status?id=eq.${id}`, {method: "DELETE", headers: getSupabaseHeaders()});
             if (!response.ok) throw new Error("Erro ao remover veículo");
             showPopup('popup-success', "Veículo removido com sucesso!");
             loadVehiclesTable();

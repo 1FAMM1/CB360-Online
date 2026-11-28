@@ -255,122 +255,124 @@
               <div id="panel-elems" class="panel-card">
                 <h3>LISTAGEM DE ELEMENTOS</h3>
                 <p>Adição, Remoção e Edição de elementos.</p>
+                <div id="elements-toolbar">
                 ${R(`<label for="win_search_element">Procurar</label>
-                     <div class="dc-search"><input type="text" id="win_search_element" placeholder="Procurar Elemento">
-                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-                     <div style="flex:1"></div><button class="btn btn-add" data-act="elem-add">ADICIONAR</button>`)}
-                <div class="options-main-card" id="elements-list">
-                  <div class="table-container"><table id="elements-container"><thead><tr>
-                    <th>Nº Interno</th><th>Nº Mecanográfico</th><th>Patente/Função</th><th>Nome Completo</th><th>Estado</th><th>Ações</th>
-                  </tr></thead><tbody></tbody></table></div>
+                  <div class="dc-search"><input type="text" id="win_search_element" placeholder="Procurar Elemento">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+                    <div style="flex:1"></div><button class="btn btn-add" data-act="elem-add">ADICIONAR</button>`)}
+                  </div>
+                  <div class="options-main-card" id="elements-list">
+                    <div class="table-container"><table id="elements-container"><thead><tr>
+                      <th>Nº Interno</th><th>Nº Mecanográfico</th><th>Patente/Função</th><th>Nome Completo</th><th>Estado</th><th>Ações</th>
+                    </tr></thead><tbody></tbody></table></div></div>
+                  <div class="options-main-card" id="elements-edit" style="display:none;">
+                    <div class="dc-edit-title"><h3>Adicionar elemento</h3></div>
+                    <div id="elements-tabs">
+                      <button class="tab-btn active" data-tab="mainData">Dados Pessoais</button><button class="tab-btn" data-tab="otherData">Outros Dados</button>
+                      <button class="tab-btn" data-tab="appCredencials">Credenciais APP's</button><button class="tab-btn" data-tab="mainAccess">Acessos APP's</button>
+                    </div>
+                    <div class="dc-tabs-body">
+                      <div class="tab-content" id="mainData" style="height:440px;">
+                        <div class="dc-main">
+                          <div class="dc-photo">
+                            <div id="win_photo_preview">${ICON_USER}</div>
+                            <input type="file" id="win_photo_input" accept="image/*">
+                            <button type="button" class="btn btn-add" data-act="photo-pick"><i class="fa-solid fa-camera"></i> Escolher</button>
+                            <button type="button" class="btn rm" data-act="photo-remove"><i class="fa-solid fa-trash-can"></i> Remover</button>
+                          </div>
+                          <div class="dc-col">
+                            ${R(L('Estado:', 75) + S('win_state', 'width:100px', opts(['&nbsp;', 'Ativo', 'Inativo'])) + '<label style="display:none">Desde:</label>' + D('win_state_from', 'width:150px; display:none')
+                                + L('Tipo:', 30) + S('win_type', 'width:150px', opts(['&nbsp;', 'Administrador', 'Sub-Administrador', 'Utilizador']))
+                                + L('OFOPE:', 40) + S('win_ofope', 'width:75px', opts(['&nbsp;', 'Sim', 'Não'])) + '<label>Chefe de Secção:</label>' + S('win_section_chief', 'width:75px', opts(['&nbsp;', 'Sim', 'Não'])) + L('Vínculo:', 55) + S('link_type', 'width:150px', opts(['&nbsp;', 'Voluntário', 'Profissional'])))}
+                            ${R(L('Nº Interno:', 75) + I('win_n_int', 'width:60px', ' class="c"') + L('Nº Mecanográfico:', 125) + I('win_n_file', 'width:120px', ' class="c"'))}
+                            ${R(L('Patente:', 75) + S('win_patent', 'width:150px', '') + I('win_patent_abv', 'width:75px', ' class="c" readonly tabindex="-1"')
+                                + L('Secção:', 50) + S('win_section', 'width:110px', opts(['&nbsp;', '1ª Secção', '2ª Secção', '3ª Secção', '4ª Secção']))
+                                + L('Quadro:', 60) + S('win_quad', 'width:110px', opts(['&nbsp;', 'QCOM', 'QATIV', 'QEST', 'QEA', 'QHR', 'QRES'])))}
+                            <div class="major-field"><div class="dc-r" style="display:none">${L('Nome Abreviado:', 100)}${I('win_abv_name')}</div></div>
+                            ${R(L('Nome:', 75) + I('win_full_name'))}
+                            ${R(L('M. Ligeiros:', 75) + S('win_ML', 'width:75px', yesNo) + '<label>M. Pesados:</label>' + S('win_MP', 'width:75px', yesNo) + '<label>TAS:</label>' + S('win_TAS', 'width:75px', yesNo))}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="tab-content" id="otherData" style="display:none; height: 440px;">
+                        <div class="dc-cols">
+                          <div class="dc-col">
+                            ${line(100, 'Morada:', 'win_adress')}${line(100, 'Localidade:', 'win_localitie')}
+                            ${R(L('Código Postal:', 100) + I('win_cpcode01', 'width:70px', ' class="c"') + '<label>-</label>' + I('win_cpcode02', 'width:50px', ' class="c"'))}
+                            ${R(L('D. Nascimento:', 100) + D('win_birth_date') + I('win_age', 'width:100px', ' disabled'))}
+                            ${line(100, 'Naturalidade:', 'win_birthplace')}${line(100, 'NIF:', 'win_nif')}${line(100, 'NIB:', 'win_nib')}
+                          </div>
+                          <div class="dc-col">
+                            ${line(100, 'Nome Pai:', 'win_father_name')}${line(100, 'Nome Mãe:', 'win_mother_name')}${line(100, 'Profissão:', 'win_profession')}${line(100, 'Habilitações:', 'win_education')}
+                            ${R(L('Estado Cívil:', 100) + S('win_civil_state', 'flex:1', opts(['&nbsp;', 'Solteiro', 'Casado', 'União de Facto', 'Divorciado', 'Viúvo'])))}
+                            ${R(L('Grupo Sang.:', 100) + S('win_blood_type', 'width:80px', opts(['&nbsp;', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])) + '<label>Nº Utente:</label>' + I('win_health_nr'))}
+                            ${R(L('Nº TAT:', 100, false) + I('win_tat_nr', 'flex:1; width:110px') + L('Nº TAS:', 50, false) + I('win_tas_nr', 'flex:1; width:110px'))}
+                          </div>
+                          <div class="dc-col">
+                            ${[['NISS:', 'win_niss'], ['Telefone:', 'win_phone'], ['Telemóvel 1:', 'win_mobile'], ['Telemóvel 2:', 'win_mobile2'], ['T. Emprego:', 'win_work_phone'], ['Email:', 'win_mail'],
+                               ['C. Emerg.:', 'win_emergency_contact']].map(([l, id]) => line(90, l, id)).join('')}
+                          </div>
+                        </div>
+                        <div class="dc-boxes">
+                          ${box('BI / CC', [['Número:', 'win_bicc_number'], ['Arquivo:', 'win_bicc_archive'], ['D. Emissão:', 'win_bicc_issue', 'date'], ['Validade:', 'win_bicc_validate', 'date']])}
+                          ${box('Carta Condução', [['Tipo:', 'win_license_type'], ['Número:', 'win_license_number'], ['Entidade:', 'win_license_entity'], ['D. Emissão:', 'win_license_issue', 'date'],
+                                                   ['Validade:', 'win_license_validate', 'date']])}
+                          ${box('Serviço Militar', [['Número:', 'win_military_number'], ['Unidade:', 'win_military_unit'], ['Ano Entrada:', 'win_military_year'], ['Graduação:', 'win_military_rank']])}
+                          ${box('Aeroporto', [['Nº Cartão:', 'win_airport_card'], ['Validade:', 'win_airport_card_validate', 'date'], ['Nº C.C.:', 'win_airport_cc'], ['C.C. Validade:', 'win_airport_cc_validate', 'date']])}
+                        </div>
+                      </div>
+                      <div class="tab-content" id="appCredencials" style="display:none; height: 440px;">
+                        <div class="dc-cred-title">Acessos CB360 Online</div>
+                        ${R('<label>Username:</label>' + I('win_user_name_main') + '<label>Password:</label><input type="password" id="win_password_main" style="flex:1">')}
+                        ${R('<label>Válido até:</label>' + D('win_validate_main', 'width:175px'))}
+                        <div class="dc-cred-title mob">Acessos CB360 Mobile</div>
+                        ${R('<label>Username:</label>' + I('win_user_name_mobile') + '<label>Password:</label><input type="password" id="win_password_mobile" style="flex:1">')}
+                        ${R('<label>Válido até:</label>' + D('win_validate_mobile', 'width:175px'))}
+                      </div>
+                      <div class="tab-content" id="mainAccess" style="display:none; height: 440px;">
+                        <div class="dc-acc">
+                          ${R('<label><i class="fa-solid fa-laptop"></i> Online:</label><div class="checkbox-group" id="access-container"></div>')}
+                          ${R('<label><i class="fa-solid fa-mobile-screen"></i> Mobile:</label><div class="checkbox-group" id="mobile-access-container"></div>', 'ml50')}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="options-main-footer"><div class="dc-save"><button class="btn btn-success" id="elems-saveBtn"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div></div>
+                  </div>
                 </div>
-                <div class="options-main-card" id="elements-edit" style="display:none;">
-                  <div class="dc-edit-title"><h3>Adicionar elemento</h3></div>
-                  <div id="elements-tabs">
-                    <button class="tab-btn active" data-tab="mainData">Dados Pessoais</button><button class="tab-btn" data-tab="otherData">Outros Dados</button>
-                    <button class="tab-btn" data-tab="appCredencials">Credenciais APP's</button><button class="tab-btn" data-tab="mainAccess">Acessos APP's</button>
-                  </div>
-                  <div class="dc-tabs-body">
-                    <div class="tab-content" id="mainData" style="height:440px;">
-                      <div class="dc-main">
-                        <div class="dc-photo">
-                          <div id="win_photo_preview">${ICON_USER}</div>
-                          <input type="file" id="win_photo_input" accept="image/*">
-                          <button type="button" class="btn btn-add" data-act="photo-pick"><i class="fa-solid fa-camera"></i> Escolher</button>
-                          <button type="button" class="btn rm" data-act="photo-remove"><i class="fa-solid fa-trash-can"></i> Remover</button>
-                        </div>
-                        <div class="dc-col">
-                          ${R(L('Estado:', 75) + S('win_state', 'width:100px', opts(['&nbsp;', 'Ativo', 'Inativo'])) + '<label style="display:none">Desde:</label>' + D('win_state_from', 'width:150px; display:none')
-                              + L('Tipo:', 30) + S('win_type', 'width:150px', opts(['&nbsp;', 'Administrador', 'Sub-Administrador', 'Utilizador']))
-                              + L('OFOPE:', 40) + S('win_ofope', 'width:75px', opts(['&nbsp;', 'Sim', 'Não'])) + '<label>Chefe de Secção:</label>' + S('win_section_chief', 'width:75px', opts(['&nbsp;', 'Sim', 'Não'])) + L('Vínculo:', 55) + S('link_type', 'width:150px', opts(['&nbsp;', 'Voluntário', 'Profissional'])))}
-                          ${R(L('Nº Interno:', 75) + I('win_n_int', 'width:60px', ' class="c"') + L('Nº Mecanográfico:', 125) + I('win_n_file', 'width:120px', ' class="c"'))}
-                          ${R(L('Patente:', 75) + S('win_patent', 'width:150px', '') + I('win_patent_abv', 'width:75px', ' class="c" readonly tabindex="-1"')
-                              + L('Secção:', 50) + S('win_section', 'width:110px', opts(['&nbsp;', '1ª Secção', '2ª Secção', '3ª Secção', '4ª Secção']))
-                              + L('Quadro:', 60) + S('win_quad', 'width:110px', opts(['&nbsp;', 'QCOM', 'QATIV', 'QEST', 'QEA', 'QHR', 'QRES'])))}
-                          <div class="major-field"><div class="dc-r" style="display:none">${L('Nome Abreviado:', 100)}${I('win_abv_name')}</div></div>
-                          ${R(L('Nome:', 75) + I('win_full_name'))}
-                          ${R(L('M. Ligeiros:', 75) + S('win_ML', 'width:75px', yesNo) + '<label>M. Pesados:</label>' + S('win_MP', 'width:75px', yesNo) + '<label>TAS:</label>' + S('win_TAS', 'width:75px', yesNo))}
-                        </div>
-                      </div>
+                <div id="panel-veícs" class="panel-card">
+                  <h3>LISTAGEM DE VEÍCULOS</h3>
+                  <p>Adição, Remoção e Edição de Veículos.</p>
+                  <div class="major-card">
+                    <div class="major-card-header header-black">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path>
+                        <circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg>
+                      <span>NOVO VEÍCULO</span>
                     </div>
-                    <div class="tab-content" id="otherData" style="display:none; height: 440px;">
-                      <div class="dc-cols">
-                        <div class="dc-col">
-                          ${line(100, 'Morada:', 'win_adress')}${line(100, 'Localidade:', 'win_localitie')}
-                          ${R(L('Código Postal:', 100) + I('win_cpcode01', 'width:70px', ' class="c"') + '<label>-</label>' + I('win_cpcode02', 'width:50px', ' class="c"'))}
-                          ${R(L('D. Nascimento:', 100) + D('win_birth_date') + I('win_age', 'width:100px', ' disabled'))}
-                          ${line(100, 'Naturalidade:', 'win_birthplace')}${line(100, 'NIF:', 'win_nif')}${line(100, 'NIB:', 'win_nib')}
-                        </div>
-                        <div class="dc-col">
-                          ${line(100, 'Nome Pai:', 'win_father_name')}${line(100, 'Nome Mãe:', 'win_mother_name')}${line(100, 'Profissão:', 'win_profession')}${line(100, 'Habilitações:', 'win_education')}
-                          ${R(L('Estado Cívil:', 100) + S('win_civil_state', 'flex:1', opts(['&nbsp;', 'Solteiro', 'Casado', 'União de Facto', 'Divorciado', 'Viúvo'])))}
-                          ${R(L('Grupo Sang.:', 100) + S('win_blood_type', 'width:80px', opts(['&nbsp;', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])) + '<label>Nº Utente:</label>' + I('win_health_nr'))}
-                          ${R(L('Nº TAT:', 100, false) + I('win_tat_nr', 'flex:1; width:110px') + L('Nº TAS:', 50, false) + I('win_tas_nr', 'flex:1; width:110px'))}
-                        </div>
-                        <div class="dc-col">
-                          ${[['NISS:', 'win_niss'], ['Telefone:', 'win_phone'], ['Telemóvel 1:', 'win_mobile'], ['Telemóvel 2:', 'win_mobile2'], ['T. Emprego:', 'win_work_phone'], ['Email:', 'win_mail'],
-                             ['C. Emerg.:', 'win_emergency_contact']].map(([l, id]) => line(90, l, id)).join('')}
-                        </div>
-                      </div>
-                      <div class="dc-boxes">
-                        ${box('BI / CC', [['Número:', 'win_bicc_number'], ['Arquivo:', 'win_bicc_archive'], ['D. Emissão:', 'win_bicc_issue', 'date'], ['Validade:', 'win_bicc_validate', 'date']])}
-                        ${box('Carta Condução', [['Tipo:', 'win_license_type'], ['Número:', 'win_license_number'], ['Entidade:', 'win_license_entity'], ['D. Emissão:', 'win_license_issue', 'date'],
-                                                 ['Validade:', 'win_license_validate', 'date']])}
-                        ${box('Serviço Militar', [['Número:', 'win_military_number'], ['Unidade:', 'win_military_unit'], ['Ano Entrada:', 'win_military_year'], ['Graduação:', 'win_military_rank']])}
-                        ${box('Aeroporto', [['Nº Cartão:', 'win_airport_card'], ['Validade:', 'win_airport_card_validate', 'date'], ['Nº C.C.:', 'win_airport_cc'], ['C.C. Validade:', 'win_airport_cc_validate', 'date']])}
-                      </div>
-                    </div>
-                    <div class="tab-content" id="appCredencials" style="display:none; height: 440px;">
-                      <div class="dc-cred-title">Acessos CB360 Online</div>
-                      ${R('<label>Username:</label>' + I('win_user_name_main') + '<label>Password:</label><input type="password" id="win_password_main" style="flex:1">')}
-                      ${R('<label>Válido até:</label>' + D('win_validate_main', 'width:175px'))}
-                      <div class="dc-cred-title mob">Acessos CB360 Mobile</div>
-                      ${R('<label>Username:</label>' + I('win_user_name_mobile') + '<label>Password:</label><input type="password" id="win_password_mobile" style="flex:1">')}
-                      ${R('<label>Válido até:</label>' + D('win_validate_mobile', 'width:175px'))}
-                    </div>
-                    <div class="tab-content" id="mainAccess" style="display:none; height: 440px;">
-                      <div class="dc-acc">
-                        ${R('<label><i class="fa-solid fa-laptop"></i> Online:</label><div class="checkbox-group" id="access-container"></div>')}
-                        ${R('<label><i class="fa-solid fa-mobile-screen"></i> Mobile:</label><div class="checkbox-group" id="mobile-access-container"></div>', 'ml50')}
-                      </div>
-                    </div>
-                  </div>
-                  <div class="options-main-footer"><div class="dc-save"><button class="btn btn-success" id="elems-saveBtn"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div></div>
-                </div>
-              </div>
-              <div id="panel-veícs" class="panel-card">
-                <h3>LISTAGEM DE VEÍCULOS</h3>
-                <p>Adição, Remoção e Edição de Veículos.</p>
-                <div class="major-card">
-                  <div class="major-card-header header-black">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path>
-                      <circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg>
-                    <span>NOVO VEÍCULO</span>
-                  </div>
-                  <div class="major-card-body">
-                    <div class="major-field">
-                      <div class="dc-veic"><label>NOMENCLATURA:</label><input type="text" id="new-veíc-name" style="width:150px">
-                        <label>MATRÍCULA:</label><input type="text" id="new-veíc-registration" class="c" style="width:110px" placeholder="00-AA-00">
+                    <div class="major-card-body">
+                      <div class="major-field">
+                        <div class="dc-veic"><label>NOMENCLATURA:</label><input type="text" id="new-veíc-name" style="width:150px">
+                          <label>MATRÍCULA:</label><input type="text" id="new-veíc-registration" class="c" style="width:110px" placeholder="00-AA-00">
                         <label>MARCA:</label><input type="text" id="new-veíc-brand" style="width:230px"><label>MODELO:</label><input type="text" id="new-veíc-model" style="width:230px"></div>
-                      <div class="dc-veic"><label>DATA COMPRA:</label><input type="date" id="new-veíc-buy-date" style="width:150px">
-                        <label>DATA MATRÍCULA:</label><input type="date" id="new-veíc-registration-date" style="width:150px">
-                        <label>ESTADO OPERACIONAL:</label><select id="new-veíc-state" style="width:250px">${opts(['&nbsp;', 'Disponível no Quartel', 'Em Serviço', 'Inoperacional'])}</select></div>
+                        <div class="dc-veic"><label>DATA COMPRA:</label><input type="date" id="new-veíc-buy-date" style="width:150px">
+                          <label>DATA MATRÍCULA:</label><input type="date" id="new-veíc-registration-date" style="width:150px">
+                          <label>ESTADO OPERACIONAL:</label><select id="new-veíc-state" style="width:250px">${opts(['&nbsp;', 'Disponível no Quartel', 'Em Serviço', 'Inoperacional'])}</select></div>
+                      </div>
                     </div>
+                    <div class="major-card-footer"><div class="action-buttons" id="new-veíc-save"><button class="btn btn-add" id="new-veíc-save-update">ADICIONAR</button></div></div>
                   </div>
-                  <div class="major-card-footer"><div class="action-buttons" id="new-veíc-save"><button class="btn btn-add" id="new-veíc-save-update">ADICIONAR</button></div></div>
+                  <div class="table-container"><table id="veícs-container"><thead><tr><th>Veículo</th><th>Matrícula</th><th>Estado Operacional</th><th>Ações</th></tr></thead><tbody></tbody></table></div>
                 </div>
-                <div class="table-container"><table id="veícs-container"><thead><tr><th>Veículo</th><th>Matrícula</th><th>Estado Operacional</th><th>Ações</th></tr></thead><tbody></tbody></table></div>
-              </div>
-              <div id="panel-mails" class="panel-card">
-                <h3>CONFIGURAÇÃO DE EMAILS</h3>
-                <p>Configuração de emails para envio das Situações Operacionais de Veículos e Medidas Operacionais de Antecipação.</p>
-                <p class="dc-mail-note">Os emails inseridsos, deverão ser separados apenas por uma virgula como indicado em exemplo na textbox.</p>
-                <div class="emails-config-container">${MAIL_CARDS.map(mailCard).join('')}</div>
+                <div id="panel-mails" class="panel-card">
+                  <h3>CONFIGURAÇÃO DE EMAILS</h3>
+                  <p>Configuração de emails para envio das Situações Operacionais de Veículos e Medidas Operacionais de Antecipação.</p>
+                  <p class="dc-mail-note">Os emails inseridsos, deverão ser separados apenas por uma virgula como indicado em exemplo na textbox.</p>
+                  <div class="emails-config-container">${MAIL_CARDS.map(mailCard).join('')}</div>
+                </div>
               </div>
             </div>
+            <div class="major-card-footer"></div>
           </div>
-          <div class="major-card-footer"></div>
-        </div>`;
+        `;
         /* ----------------------------- botões (ex-onclick) e filtros ----------------------------- */
         const ACTS = {'logo-pick': () => document.getElementById('corp-logo-input').click(), 'logo-reset': () => resetCorpLogo(), 'logo-remove': () => removeCorpLogo(), 'logo-save': () => saveCorpLogo(),
                       'corp-save': () => saveCorporationData(), 'elem-add': () => toggleElementsView(),'photo-pick': () => document.getElementById('win_photo_input').click(), 'photo-remove': () => removePhoto()
@@ -416,6 +418,7 @@
           const edit = document.getElementById("elements-edit");
           if (list) list.style.display = "block";
           if (edit) edit.style.display = "none";
+          setElementsToolbar(true);
         }
         /* =======================================
         CORPORATION DATA
@@ -903,18 +906,32 @@
           const firstTab = document.querySelector("#elements-tabs .tab-btn[data-tab='mainData']");
           if (firstTab) firstTab.click();
         }
+        function setElementsToolbar(visible) {
+          const bar = document.getElementById("elements-toolbar");
+          if (bar) bar.style.display = visible ? "" : "none";
+          if (visible) {
+            const search = document.getElementById("win_search_element");
+            if (search) {
+              search.value = "";
+              search.dispatchEvent(new Event("input"));
+              search.focus();
+            }
+          }
+        }   
         function toggleElementsView() {
           const list = document.getElementById("elements-list");
           const edit = document.getElementById("elements-edit");
           if (list.style.display !== "none") {
             list.style.display = "none";
             edit.style.display = "block";
+            setElementsToolbar(false);
             resetToFirstTab();
             openNewCard();
             clearEditForm();
           } else {
             list.style.display = "block";
             edit.style.display = "none";
+            setElementsToolbar(true);
           }
         }
         function toggleStateDateVisibility() {
@@ -1052,6 +1069,7 @@
           currentEditId = row.id;
           document.getElementById("elements-list").style.display = "none";
           document.getElementById("elements-edit").style.display = "block";
+          setElementsToolbar(false);
           document.querySelector("#elements-edit h3").textContent = "Editar: " + (row.abv_name || "");
           const publicFields = ["n_int", "n_file", "patent", "patent_abv", "abv_name", "full_name", "section", "tat_nr", "tas_nr", "phone", "work_phone", "emergency_contact", "airport_card", 
                                 "airport_card_validate", "airport_cc", "airport_cc_validate"
@@ -1562,8 +1580,7 @@
         }
         async function loadUserLogin(nInt, corp) {
           const list = nintVariants(nInt).map(v => `"${v}"`).join(",");
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/users?n_int=in.(${list})&corp_oper_nr=eq.${corp}
-          select=id,username,validate`, {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/users?n_int=in.(${list})&corp_oper_nr=eq.${corp}&select=id,username,validate`, {
             headers: getSupabaseHeaders()
           });
           if (!res.ok) return null;

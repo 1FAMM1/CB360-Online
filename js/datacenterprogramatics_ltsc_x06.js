@@ -53,7 +53,7 @@
           #page-data .dc-photo {display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;}
           #page-data #win_photo_preview {width: 130px; height: 130px; display: flex; align-items: center; justify-content: center; overflow: hidden;}
           #page-data .dc-photo .btn {width: 130px; padding: 6px 0;}
-          #page-data .dc-col {flex: 1; display: flex; flex-direction: column; gap: 0;}
+          #page-data .dc-col {flex: 1; display: flex; flex-direction: column; gap: 0;}          
           #page-data .dc-cols {display: flex; gap: 25px; align-items: flex-start; margin-bottom: 25px;}
           #page-data .dc-boxes {display: flex; gap: 15px; flex-wrap: wrap;}
           #page-data .dc-box {flex: 1; min-width: 240px;}
@@ -67,6 +67,8 @@
           #page-data .dc-acc .dc-r.ml50 {margin-left: 50px;}
           #page-data .dc-save {display: flex; justify-content: flex-end; align-items: center; gap: 10px;}
           /* veículos */
+          #page-data #veic_photo_preview {width: 130px; height: 130px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 2px dashed #d3d8dd; border-radius: 12px; background: #f8f9fa;}
+          #page-data #veic_photo_input {display: none;}
           #page-data #panel-veícs .major-card-body {padding: 10px;}
           #page-data .dc-veic {display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 3px; gap: 5px;}
           #page-data .dc-veic label {font-size: 12px; color: #555;}
@@ -179,6 +181,7 @@
       })();
       /* ----------------------------- peças ----------------------------- */
       const ICON_USER = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>';
+      const ICON_VEIC = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="1.5"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>';
       const ICON_MAIL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>';
       const opts = list => list.map(o => `<option>${o}</option>`).join('');
       const yesNo = '<option value="true">Sim</option><option value="false">Não</option>';
@@ -365,20 +368,30 @@
                     </div>
                     <div class="dc-tabs-body">
                       <div class="tab-content" id="veicGeral" style="height:440px;">
-                        ${R(L('Nomenclatura:', 110) + I('veic_name', 'width:150px') + L('Matrícula:', 80) + I('veic_registration', 'width:110px', ' class="c" placeholder="00-AA-00"'))}
-                        ${R(L('Marca:', 110) + I('veic_brand') + L('Modelo:', 80) + I('veic_model'))}
-                        ${R(L('Combustível:', 110) + `<input type="text" id="veic_fuel" list="veic_fuel_list" style="width:150px"><datalist id="veic_fuel_list"><option>Gasóleo</option><option>Gasolina</option><option>Elétrico</option><option>Híbrido</option><option>GPL</option></datalist>`
-                            + L('AdBlue:', 80) + S('veic_adblue', 'width:100px', '<option value=""></option>' + yesNo))}
-                        ${R(L('Estado Operacional:', 110) + S('veic_state', 'width:250px', opts(['&nbsp;', 'Disponível no Quartel', 'Em Serviço', 'Inoperacional'])))}
+                        <div class="dc-main">
+                          <div class="dc-photo">
+                            <div id="veic_photo_preview">${ICON_VEIC}</div>
+                            <input type="file" id="veic_photo_input" accept="image/*">
+                            <button type="button" class="btn btn-add" data-act="veic-photo-pick"><i class="fa-solid fa-camera"></i> Escolher</button>
+                            <button type="button" class="btn rm" data-act="veic-photo-remove"><i class="fa-solid fa-trash-can"></i> Remover</button>
+                          </div>
+                          <div class="dc-col">
+                            ${R(L('Nomenclatura:', 110) + I('veic_name', 'width:150px') + L('Matrícula:', 80) + I('veic_registration', 'width:110px', ' class="c" placeholder="00-AA-00"'))}
+                            ${R(L('Marca:', 110) + I('veic_brand') + L('Modelo:', 80) + I('veic_model'))}
+                            ${R(L('Combustível:', 110) + `<input type="text" id="veic_fuel" list="veic_fuel_list" style="width:150px"><datalist id="veic_fuel_list"><option>Gasóleo</option><option>Gasolina</option><option>Elétrico</option><option>Híbrido</option><option>GPL</option></datalist>`
+                                + L('AdBlue:', 80) + S('veic_adblue', 'width:100px', '<option value=""></option>' + yesNo))}
+                            ${R(L('Estado Operacional:', 110) + S('veic_state', 'width:250px', opts(['&nbsp;', 'Disponível no Quartel', 'Em Serviço', 'Inoperacional'])))}
+                          </div>
+                        </div>
                       </div>
                       <div class="tab-content" id="veicTecnico" style="display:none; height:440px;">
-                        ${R(L('Nº Motor:', 110) + I('veic_motor') + L('Nº Chassis:', 90) + I('veic_chassis'))}
-                        ${R(L('Data Compra:', 110) + D('veic_buy_date') + L('Data Matrícula:', 90) + D('veic_reg_date'))}
+                        ${R(L('Nº Motor:', 110) + I('veic_motor') + L('Nº Chassis:', 70) + I('veic_chassis'))}
+                        ${R(L('Data Compra:', 110) + D('veic_buy_date') + L('Data Matrícula:', 105) + D('veic_reg_date'))}
                         ${R(L('Km Atuais:', 110) + I('veic_km', 'width:120px', ' class="c" inputmode="numeric" data-num'))}
                       </div>
                       <div class="tab-content" id="veicPrazos" style="display:none; height:440px;">
-                        ${R(L('Seguro (validade):', 130) + D('veic_insurance') + L('Próxima IPO:', 100) + D('veic_ipo') + L('IUC (mês):', 80) + `<input type="text" id="veic_iuc" list="veic_iuc_list" style="width:130px"><datalist id="veic_iuc_list">${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'].map(m => `<option>${m}</option>`).join('')}</datalist>`)}
-                        ${R(L('Última manutenção:', 130) + D('veic_last_maint') + L('Próxima manutenção:', 100) + D('veic_next_maint'))}
+                        ${R(L('Seguro (validade):', 140) + D('veic_insurance') + L('Próxima IPO:', 85) + D('veic_ipo') + L('IUC (mês):', 60) + `<input type="text" id="veic_iuc" list="veic_iuc_list" style="width:130px"><datalist id="veic_iuc_list">${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'].map(m => `<option>${m}</option>`).join('')}</datalist>`)}
+                        ${R(L('Última manutenção:', 140) + D('veic_last_maint') + L('Próxima manutenção:', 145) + D('veic_next_maint'))}
                       </div>
                     </div>
                     <div class="options-main-footer"><div class="dc-save"><button class="btn btn-danger" id="veics-backBtn">Voltar</button> <button class="btn btn-success" id="veics-saveBtn"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div></div>
@@ -397,7 +410,7 @@
         `;
         /* ----------------------------- botões (ex-onclick) e filtros ----------------------------- */
         const ACTS = {'logo-pick': () => document.getElementById('corp-logo-input').click(), 'logo-reset': () => resetCorpLogo(), 'logo-remove': () => removeCorpLogo(), 'logo-save': () => saveCorpLogo(),
-                      'corp-save': () => saveCorporationData(), 'elem-add': () => toggleElementsView(), 'elem-back': () => toggleElementsView(), 'veic-add': () => openVeicEdit(null),'photo-pick': () => document.getElementById('win_photo_input').click(), 'photo-remove': () => removePhoto()
+                      'corp-save': () => saveCorporationData(), 'elem-add': () => toggleElementsView(), 'elem-back': () => toggleElementsView(), 'veic-add': () => openVeicEdit(null), 'veic-photo-pick': () => document.getElementById('veic_photo_input').click(), 'veic-photo-remove': () => removeVeicPhoto(),'photo-pick': () => document.getElementById('win_photo_input').click(), 'photo-remove': () => removePhoto()
                      };
         PAGE.addEventListener('click', e => {
           const menu = e.target.closest('.panel-sidebar-menu-button[data-panel]');
@@ -1741,7 +1754,7 @@
                 td.textContent = row[field] ?? "";
                 td.style.textAlign = "center";
                 if (field === "current_status") {
-                  if (row.current_status === "Disponível no Quartel") td.style.color = "green";
+                  if (row.current_status === "Em Parque") td.style.color = "green";
                   else if (row.current_status === "Em Serviço") td.style.color = "orange";
                   else if (row.current_status === "Inoperacional") td.style.color = "red";
                 }
@@ -1812,10 +1825,46 @@
             const v = row ? row[col] : null;
             document.getElementById(id).value = v === null || v === undefined ? "" : String(v);
           });
+          setVeicPhoto(row ? row.photo_url : "");
           document.querySelector("#veics-tabs .tab-btn[data-tab='veicGeral']").click();
           setVeicsView(true);
         }
         document.getElementById("veics-backBtn").addEventListener("click", () => setVeicsView(false));
+        /* ================= FOTO ================= */
+        function setVeicPhoto(url) {
+          const prev = document.getElementById("veic_photo_preview");
+          document.getElementById("veic_photo_input").value = "";
+          if (url) {
+            prev.innerHTML = `<img style="width: 100%; height: 100%; object-fit: cover; display: block;">`;
+            dcLoadPhoto(prev.querySelector("img"), url);
+            prev.dataset.photoUrl = url;
+          } else {
+            prev.innerHTML = ICON_VEIC;
+            prev.dataset.photoUrl = "";
+          }
+        }
+        document.getElementById("veic_photo_input").addEventListener("change", e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            document.getElementById("veic_photo_preview").innerHTML = `<img src="${ev.target.result}" style="width: 100%; height: 100%; object-fit: cover; display: block;">`;
+          };
+          reader.readAsDataURL(file);
+        });
+        function removeVeicPhoto() {
+          setVeicPhoto("");
+        }
+        /* a foto fica no bucket público cb_logos e guarda-se o URL completo (o Mobile usa-o diretamente como src) */
+        async function uploadVeicPhoto(file, corpOperNr) {
+          const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+          const fileName = `veic_${corpOperNr}_${Date.now()}.${ext}`;
+          const formData = new FormData();
+          formData.append("file", file);
+          const res = await fetch(`${SUPABASE_URL}/storage/v1/object/cb_logos/${fileName}`, {method: "POST", headers: storageHeaders(), body: formData});
+          if (!res.ok) throw new Error("Erro ao fazer upload da foto: " + await res.text());
+          return `${SUPABASE_URL}/storage/v1/object/public/cb_logos/${fileName}`;
+        }
         /* ================= GUARDAR ================= */
         document.getElementById("veics-saveBtn").addEventListener("click", async () => {
           const currentCorpOperNr = sessionStorage.getItem("currentCorpOperNr");
@@ -1832,6 +1881,10 @@
           });
           payload.is_inop = payload.current_status === "Inoperacional";
           try {
+            let photoUrl = document.getElementById("veic_photo_preview").dataset.photoUrl || "";
+            const photoFile = document.getElementById("veic_photo_input").files[0];
+            if (photoFile) photoUrl = await uploadVeicPhoto(photoFile, currentCorpOperNr);
+            payload.photo_url = photoUrl || null;
             const url = editVehicleId ? `${SUPABASE_URL}/rest/v1/vehicle_status?id=eq.${editVehicleId}` : `${SUPABASE_URL}/rest/v1/vehicle_status`;
             const response = await fetch(url, {method: editVehicleId ? "PATCH" : "POST", headers: getSupabaseHeaders({Prefer: "return=representation"}), body: JSON.stringify(payload)});
             if (!response.ok) {

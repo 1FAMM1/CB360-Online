@@ -120,7 +120,7 @@
           #page-data .dc-logo {width: 230px; padding: 12px 14px;}
           #page-data .dc-logo .card-header {font-size: 12px; font-weight: 800; color: #2c3e50; letter-spacing: .4px; text-align: left; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #eef0f2; padding-bottom: 8px; margin-bottom: 10px;}
           #page-data .dc-logo .card-header::before {content: ''; width: 4px; height: 14px; border-radius: 3px; background: #c62828;}
-          #page-data .data-logo {border-radius: 12px; border: 1px solid #e3e7eb; background: #b4b4b4;}
+          #page-data .data-logo {border-radius: 12px; border: 1px solid #e3e7eb; background: #919191;}
           #page-data .dc-logo .btns .btn {height: 30px; font-size: 10.5px; padding: 0;}
           #page-data .dc-corp-form {padding: 14px 16px;}
           #page-data .dc-corp-form label {font-size: 10.5px;}
@@ -376,11 +376,11 @@
                             <button type="button" class="btn rm" data-act="veic-photo-remove"><i class="fa-solid fa-trash-can"></i> Remover</button>
                           </div>
                           <div class="dc-col">
-                            ${R(L('Nomenclatura:', 110) + I('veic_name', 'width:150px') + L('Matrícula:', 80) + I('veic_registration', 'width:110px', ' class="c" placeholder="00-AA-00"'))}
-                            ${R(L('Marca:', 110) + I('veic_brand') + L('Modelo:', 80) + I('veic_model'))}
-                            ${R(L('Combustível:', 110) + `<input type="text" id="veic_fuel" list="veic_fuel_list" style="width:150px"><datalist id="veic_fuel_list"><option>Gasóleo</option><option>Gasolina</option><option>Elétrico</option><option>Híbrido</option><option>GPL</option></datalist>`
-                                + L('AdBlue:', 80) + S('veic_adblue', 'width:100px', '<option value=""></option>' + yesNo))}
-                            ${R(L('Estado Operacional:', 110) + S('veic_state', 'width:250px', opts(['&nbsp;', 'Disponível no Quartel', 'Em Serviço', 'Inoperacional'])))}
+                            ${R(L('Nomenclatura:', 140) + I('veic_name', 'width:150px') + L('Matrícula:', 75) + I('veic_registration', 'width:100px', ' class="c" placeholder="00-AA-00"'))}
+                            ${R(L('Marca:', 140) + I('veic_brand') + L('Modelo:', 55) + I('veic_model'))}
+                            ${R(L('Combustível:', 140) + S('veic_fuel', 'width:150px', opts(['&nbsp;', 'Gasóleo', 'Gasolina', 'Gasolina + GPL', 'Elétrico', 'Híbrido', 'GPL']))
+                                + L('AdBlue:', 50) + S('veic_adblue', 'width:100px', '<option value=""></option>' + yesNo))}
+                            ${R(L('Estado Operacional:', 140) + S('veic_state', 'width:175px', opts(['&nbsp;', 'Disponível no Quartel', 'Em Serviço', 'Inoperacional'])))}
                           </div>
                         </div>
                       </div>
@@ -390,8 +390,9 @@
                         ${R(L('Km Atuais:', 110) + I('veic_km', 'width:120px', ' class="c" inputmode="numeric" data-num'))}
                       </div>
                       <div class="tab-content" id="veicPrazos" style="display:none; height:440px;">
-                        ${R(L('Seguro (validade):', 140) + D('veic_insurance') + L('Próxima IPO:', 85) + D('veic_ipo') + L('IUC (mês):', 60) + `<input type="text" id="veic_iuc" list="veic_iuc_list" style="width:130px"><datalist id="veic_iuc_list">${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'].map(m => `<option>${m}</option>`).join('')}</datalist>`)}
-                        ${R(L('Última manutenção:', 140) + D('veic_last_maint') + L('Próxima manutenção:', 145) + D('veic_next_maint'))}
+                      ${R(L('Seguro (validade):', 140) + D('veic_insurance') + L('Próxima IPO:', 85) + D('veic_ipo') + L('IUC (mês):', 60)
+                          + S('veic_iuc', 'width:130px', opts(['&nbsp;', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'])))}
+                        ${R(L('Última manutenção:', 140) + D('veic_last_maint') + L('Próxima manutenção:', 145) + D('veic_next_maint'))}                        
                       </div>
                     </div>
                     <div class="options-main-footer"><div class="dc-save"><button class="btn btn-danger" id="veics-backBtn">Voltar</button> <button class="btn btn-success" id="veics-saveBtn"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div></div>
@@ -950,10 +951,11 @@
             if (search) {
               search.value = "";
               search.dispatchEvent(new Event("input"));
-              search.focus();
+              if (search.offsetParent !== null) search.focus();
             }
+            resetElementsTable();
           }
-        }   
+        }
         function toggleElementsView() {
           const list = document.getElementById("elements-list");
           const edit = document.getElementById("elements-edit");
@@ -1106,6 +1108,7 @@
           document.getElementById("elements-list").style.display = "none";
           document.getElementById("elements-edit").style.display = "block";
           setElementsToolbar(false);
+          resetToFirstTab();
           document.querySelector("#elements-edit h3").textContent = "Editar: " + (row.abv_name || "");
           const publicFields = ["n_int", "n_file", "patent", "patent_abv", "abv_name", "full_name", "section", "tat_nr", "tas_nr", "phone", "work_phone", "emergency_contact", "airport_card", 
                                 "airport_card_validate", "airport_cc", "airport_cc_validate"
@@ -1193,8 +1196,7 @@
           document.getElementById("win_user_name_mobile").value = mobileLogin?.username || "";
           document.getElementById("win_password_mobile").value = "";
           const validMob = document.getElementById("win_validate_mobile");
-          if (validMob) validMob.value = mobileLogin?.validate ? String(mobileLogin.validate).slice(0, 10) : "";
-          resetToFirstTab();
+          if (validMob) validMob.value = mobileLogin?.validate ? String(mobileLogin.validate).slice(0, 10) : "";          
           window.scrollTo({top: 0, behavior: 'smooth'});
         }
         /* mensagem simples quando a base de dados recusa mexer em acessos (não é admin) */
@@ -1821,9 +1823,20 @@
         function openVeicEdit(row) {
           editVehicleId = row ? row.id : null;
           document.querySelector("#veics-edit h3").textContent = row ? "Editar: " + (row.vehicle || "") : "Adicionar veículo";
+          const extras = [["veic_fuel", "fuel_type"], ["veic_iuc", "iuc_month"]];
+          extras.forEach(([id]) => document.querySelectorAll(`#${id} option[data-extra]`).forEach(o => o.remove()));
           VEIC_FIELDS.forEach(([id, col]) => {
             const v = row ? row[col] : null;
             document.getElementById(id).value = v === null || v === undefined ? "" : String(v);
+          });
+          extras.forEach(([id, col]) => {
+            const sel = document.getElementById(id);
+            if (row && row[col] && sel.value !== row[col]) {
+              const o = new Option(row[col], row[col]);
+              o.dataset.extra = "1";
+              sel.add(o);
+              sel.value = row[col];
+            }
           });
           setVeicPhoto(row ? row.photo_url : "");
           document.querySelector("#veics-tabs .tab-btn[data-tab='veicGeral']").click();

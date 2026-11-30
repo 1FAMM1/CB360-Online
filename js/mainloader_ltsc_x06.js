@@ -823,27 +823,35 @@
         const hasPage = button.getAttribute("data-page")?.trim() !== "";
         const pageId = button.getAttribute("data-page");
         // =====================================================
-  // ABRIR PAINEL DIGITAL EM NOVO SEPARADOR
-  // =====================================================
-  if (
-    button.classList.contains("sidebar-menu-button") &&
-    pageId === "page-panel"
-  ) {
-    const corp = (
-      sessionStorage.getItem("currentCorpOperNr") || ""
-    ).trim();
+        // ABRIR PAINEL DIGITAL EM NOVO SEPARADOR
+        // =====================================================
+        if (
+          button.classList.contains("sidebar-menu-button") &&
+  pageId === "page-panel"
+) {
+  const corp = (
+    sessionStorage.getItem("currentCorpOperNr") || ""
+  ).trim();
 
-    if (!corp) {
-      alert("Não foi possível identificar a corporação do utilizador.");
-      return;
-    }
-
-    const painelUrl =
-      "/painel?corp=" + encodeURIComponent(corp);
-
-    window.open(painelUrl, "_blank");
+  if (!corp) {
+    alert("Não foi possível identificar a corporação do utilizador.");
     return;
   }
+
+  // Detetar ambiente
+  const isProduction =
+    window.location.hostname === "cb360-online.vercel.app";
+
+  const painelPath = isProduction
+    ? "/painel.html"
+    : "/painel";
+
+  const painelUrl =
+    painelPath + "?corp=" + encodeURIComponent(corp);
+
+  window.open(painelUrl, "_blank");
+  return;
+}
 
         if (isToggle) {
           deactivateSiblings(button);

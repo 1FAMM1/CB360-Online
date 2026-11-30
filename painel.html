@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CB360 - Painel Digital</title>
+  <style>
+    /* ===================== GENÉRICO ===================== */
+    :root {--bg: #0a1222; --panel: #0f1a31; --card: #16264a; --card2: #1b2f58; --line: rgba(255,255,255,.12); --txt: #eaf0ff; --mut: #93a6c9; --red: #d0262f; --green: #12a150; --amber: #f5b800; --blue: #2a5bd7;}
+    * {box-sizing: border-box; margin: 0; padding: 0;}
+    html, body {width: 100%; height: 100%; background: #000; overflow: hidden; font-family: "Segoe UI", Inter, Roboto, Arial, Helvetica, sans-serif; color: var(--txt);}
+    body.idle {cursor: none;}
+    #stage {position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; background: var(--bg); overflow: hidden;}
+    /* ---------- barra lateral ---------- */
+    #side {position: absolute; left: 0; top: 0; width: 386px; height: 1080px; background: linear-gradient(180deg, #123566 0, #0d2447 185px, #0a1830 520px, #07111f 100%); border-right: 1px solid var(--line); z-index: 3;}
+    #logo {position: absolute; left: 118px; top: 22px; width: 150px; height: 150px; border-radius: 50%; background: transparent; border: 5px solid rgba(255,255,255,.28); box-shadow: 0 10px 30px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #fff; text-align: center; overflow: hidden;}
+    #clock {position: absolute; left: 0; width: 386px; top: 184px; height: 50px; line-height: 50px; text-align: center; font-size: 46px; font-weight: 600; letter-spacing: 2px; font-variant-numeric: tabular-nums;}
+    #date {position: absolute; left: 0; width: 386px; top: 236px; height: 26px; line-height: 26px; text-align: center; font-size: 21px; color: var(--mut);}
+    #alerts-title {position: absolute; left: 20px; top: 280px; width: 346px; height: 30px; line-height: 30px; font-size: 16px; font-weight: 600; letter-spacing: 3px; text-align: center; text-transform: uppercase; color: var(--mut); border-bottom: 1px solid var(--line);}
+    #alerts {position: absolute; left: 20px; top: 322px; width: 346px; height: 690px;}
+    .al {margin-bottom: 9px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid var(--line); padding: 0 8px 8px; overflow: hidden;}
+    .al .h {height: 34px; display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 600; color: #fff; white-space: nowrap; margin: 0 -8px 8px; padding: 0 14px; background: linear-gradient(90deg, #22498c, #17356a); border-bottom: 1px solid var(--line);}
+    .al .h::before {content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); flex: none;}
+    .al .s {height: 50px; border-radius: 10px; background: linear-gradient(#19ad5d, #0f8a46); font-size: 21px; font-weight: 700; letter-spacing: 1.5px; display: flex; align-items: center; justify-content: center; text-transform: uppercase; box-shadow: inset 0 1px 0 rgba(255,255,255,.25);}
+    #foot {position: absolute; left: 20px; top: 1026px; font-size: 11px; line-height: 14px; color: var(--mut);}
+    /* ---------- cabeçalho ---------- */
+    #head {position: absolute; left: 386px; top: 0; width: 1534px; height: 185px; background: linear-gradient(90deg, #123566, #0d2447 60%, #0b1d3a); border-bottom: 4px solid var(--red); text-align: center; z-index: 2;}
+    #head h1 {font-weight: 600; font-size: 52px; margin-top: 40px; line-height: 62px; letter-spacing: .5px; text-shadow: 0 2px 10px rgba(0,0,0,.35);}
+    #head h2 {font-weight: 300; font-size: 32px; margin-top: 6px; line-height: 40px; letter-spacing: 6px; text-transform: uppercase; color: #b9c9e8;}    
+    /* ---------- zona dos painéis: faixa de navegação e moldura ---------- */
+    #main {position: absolute; left: 386px; top: 185px; width: 1534px; height: 895px; background: radial-gradient(1100px 650px at 30% 18%, #14233f, var(--bg) 70%);}
+    #ribbon {position: absolute; left: 74px; top: 22px; width: 1385px; height: 40px; display: flex; align-items: center; justify-content: space-between;}
+    #rb-name {font-size: 19px; letter-spacing: 3px; text-transform: uppercase; color: var(--mut);}
+    #rb-name b {color: #fff; font-weight: 600; margin-left: 14px; letter-spacing: 2px;}
+    #rb-status {font-size: 14px; color: var(--amber); letter-spacing: 2px;}
+    #dots {display: flex; align-items: center;}
+    .dot {width: 10px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.2); margin-left: 8px; transition: all .35s;}
+    .dot.on {width: 36px; background: var(--red); box-shadow: 0 0 10px rgba(208,38,47,.7);}
+    #prog {position: absolute; left: 74px; top: 66px; width: 1385px; height: 4px; background: rgba(255,255,255,.08); border-radius: 2px; overflow: hidden;}
+    #prog i {display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #d0262f, #ff7a7a); transform-origin: left; transform: scaleX(0);}
+    @keyframes prog {from {transform: scaleX(0);} to {transform: scaleX(1);}}
+    .panel {position: absolute; left: 74px; top: 80px; width: 1385px; height: 787px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 24px 60px rgba(0,0,0,.55); overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s;}
+    .panel.wide {left: 41px; width: 1455px;}
+    .panel.active {opacity: 1; visibility: visible; transition: opacity .5s ease;}
+    .ph {height: 46px; background: linear-gradient(90deg, #1a3b70, #12305c 60%, #0f2750); border-bottom: 1px solid var(--line); text-align: center; font-size: 32px; font-weight: 600; letter-spacing: .5px; line-height: 46px; white-space: nowrap; position: relative;}
+    .ph::before {content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--red);}
+    .panel.caps .ph {text-transform: uppercase; letter-spacing: 2px;}
+    .pb {position: absolute; left: 0; right: 0; top: 46px; bottom: 0; padding: 3px; overflow: hidden;}
+    .ph-box {background: rgba(255,255,255,.04); color: #cfdcf7; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 24px; line-height: 1.5; border: 1px dashed rgba(255,255,255,.28); border-radius: 12px; padding: 20px;}
+    .ph-box small {display: block; font-size: 16px; color: var(--mut); margin-top: 8px; letter-spacing: 1px;}
+    /* ===================== 1 - FORÇA MÍNIMA DE INTERVENÇÃO ===================== */
+    #fmi {display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 125px 285px 154px 125px; gap: 6px; padding: 0; margin: 3px 0 0 3px; width: 1377px;}
+    .cell {border: 1px solid var(--line); border-radius: 12px; background: #0b1630; overflow: hidden;}
+    .cell .ch {height: 38px; line-height: 38px; text-align: center; font-size: 26px; font-weight: 600; white-space: nowrap; background: linear-gradient(#9a2030, #7a1626); letter-spacing: .5px;}
+    .cell.lt .ch {background: linear-gradient(#e6ecf7, #cdd8ec); color: #0d1b36;}
+    .cell.navy .ch {background: linear-gradient(#2a4cb0, #1d3a8a);}
+    .cell.yel .ch {background: linear-gradient(#ffd21f, #f0b800); color: #151000;}
+    .cell.red .ch {background: linear-gradient(#e5303a, #c01a24); font-size: 24px;}
+    .a-ofope {grid-area: 1 / 1;} .a-chefe {grid-area: 1 / 2;} .a-optel {grid-area: 1 / 3;} .a-geral {grid-area: 1 / 4 / 5 / 5;}
+    .a-eq1 {grid-area: 2 / 1 / 4 / 2;} .a-eq2 {grid-area: 2 / 2 / 4 / 3;} .a-ph {grid-area: 2 / 3;} .a-phr {grid-area: 3 / 3 / 5 / 4;} .a-log {grid-area: 4 / 1 / 5 / 3;}
+    .a-ofope, .a-chefe, .a-optel, .a-log {display: grid; grid-template-rows: 38px minmax(0, 1fr);}
+    .a-log {grid-template-columns: 1fr 1fr;} .a-log .ch {grid-column: 1 / -1;} .a-log .pp {border-top-color: transparent;}
+    .pp {display: flex; align-items: center; gap: 10px; padding: 3px 10px 3px 3px; border-top: 1px solid rgba(255,255,255,.07);}
+    .pp .dv {position: relative; width: 105px; height: 75px; flex: none; overflow: hidden; background: #0d2a6b; border: 1px solid rgba(255,255,255,.25); border-radius: 8px;}
+    .pp .dv.y {background: #e5d30a;} .pp .dv.w {background: #fdfdfd;} .pp .dv.g {background: #0b621d;} .pp .dv.o {background: #e17218;} .pp .dv.r {background: #e31718;} .pp .dv.p {background: #6a2c91;}
+    .pp .dv img {position: absolute; left: 6px; top: 6px; width: 20px; height: 30px; object-fit: contain;}
+    .pp .dv b {position: absolute; right: 4px; top: 4px; min-width: 48px; padding: 0 6px; text-align: center; font-size: 19px; line-height: 24px; font-weight: 700; color: #fff; background: #000; border: 1px solid rgba(255,255,255,.7); border-radius: 4px; font-variant-numeric: tabular-nums;}
+    .pp .tx {flex: 1; min-width: 0; text-align: center;}
+    .pp .nm {font-size: 21px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+    .pp .pt {font-size: 15px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+    .pp .hr {font-size: 15px; color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap;}
+    /* ===================== 2 - DISPONIBILIDADE DE ELEMENTOS ===================== */
+    #disp {display: grid; grid-template-columns: repeat(17, 1fr); grid-auto-rows: 79px; padding: 14px 12px;}
+    .dc {margin: 3px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden;}
+    .dc .n {flex: 1; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #cfdcf7; font-variant-numeric: tabular-nums;}
+    .dc.on {background: rgba(18,161,80,.30); border-color: rgba(52,211,120,.55);}
+    .dc.on .n {color: #eafff2;} .dc.on .l {color: #a9f0c6;}
+    .dc.off {background: rgba(208,38,47,.30); border-color: rgba(255,90,98,.55);}
+    .dc.off .n {color: #fff0f1;} .dc.off .l {color: #ffb3b8;}
+    .dc .l {height: 22px; line-height: 22px; text-align: center; font-size: 13px; font-weight: 600; letter-spacing: 1.5px; color: var(--mut); background: rgba(0,0,0,.22);}
+    /* ===================== 3 - GRUPOS DE REFORÇO ===================== */
+    .sub {height: 30px; line-height: 30px; text-align: center; background: linear-gradient(90deg, #7a1626, #9a2030, #7a1626); font-weight: 700; font-size: 20px; letter-spacing: 1px; margin: 2px 0 4px; border-radius: 8px;}
+    #gr {display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; height: 696px;}
+    .gg {display: flex; flex-direction: column; min-height: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--line);}
+    .gg .gh {height: 30px; line-height: 30px; text-align: center; font-weight: 700; font-size: 20px; white-space: nowrap; overflow: hidden;}
+    .gg .gc {flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; background: #0b1630; min-height: 0;}
+    .gcell {display: flex; flex-direction: column; background: var(--card); min-height: 0;}
+    .gcell .gt {height: 28px; line-height: 28px; background: linear-gradient(#244aa8, #17306e); text-align: center; font-weight: 700; font-size: 22px;}
+    .gcell .gv {flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-weight: 700; font-size: 15px; color: #8fa3c7; text-align: center;}
+    .gcell.on .gv {background: linear-gradient(#19ad5d, #0f8a46); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.25);}
+    /* ===================== 4 - SITUAÇÃO OPERACIONAL DE VEÍCULOS ===================== */
+    #veic {padding: 5px 3px 3px;}
+    .vrow {display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; height: 141px;}   /* 9 colunas a encher a largura; 5 linhas cabem no card */
+    .vt {height: 141px; min-width: 0; position: relative; background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 16px rgba(0,0,0,.45);}
+    .vt .vh {height: 28px; line-height: 28px; text-align: center; font-weight: 700; font-size: 20px; letter-spacing: .5px; background: linear-gradient(#e5303a, #c01a24); color: #fff;}
+    .vt.yellow .vh {background: linear-gradient(#ffd21f, #f0b800); color: #151000;}
+    .vt.blue .vh {background: linear-gradient(#2e55d6, #1d3a9a);}
+    .vt .vp {position: absolute; left: 0; right: 0; top: 28px; bottom: 0; background: linear-gradient(#5d6f8c, #2e3b52); display: flex; align-items: center; justify-content: center; font-size: 54px;}
+    .vt .vp span {opacity: .6;}
+    .vt.nophoto .vp {background: #1e2a42;}
+    .vt.nophoto .vp span {display: none;}
+    .vt .inop {position: absolute; left: 0; right: 0; top: 28px; bottom: 0; background: repeating-linear-gradient(45deg, rgba(208,38,47,.62) 0 12px, rgba(40,0,0,.66) 12px 24px); display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 2px 8px #000;}
+    .vt .serv {position: absolute; left: 0; right: 0; bottom: 0; height: 32px; line-height: 32px; text-align: center; font-weight: 900; font-size: 17px; letter-spacing: 1.5px; color: #fff; text-shadow: 0 2px 6px #000; background: repeating-linear-gradient(45deg, #f0b800 0 12px, #2a2200 12px 24px); background-size: 33.94px 100%; animation: servSlide 1.2s linear infinite;}   /* EM SERVIÇO: faixa em movimento */
+    @keyframes servSlide {to {background-position: 33.94px 0;}}
+    .vt.serving .vp {opacity: .45;}   /* EM SERVIÇO: foto esbatida */
+    .vt.gap {background: transparent; box-shadow: none;}
+    /* ===================== 5 - INFORMAÇÕES RELEVANTES ===================== */
+    #infos {display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; height: 100%; padding: 11px;}
+    .ic {display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0b1630;}
+    .ic .it {height: 46px; line-height: 46px; flex: none; text-align: center; font-weight: 700; font-size: 24px; letter-spacing: 2px; text-transform: uppercase; background: linear-gradient(90deg, #7a1626, #5a0e1b);}
+    .ic .ir {flex: none; height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 16px;}
+    .ic .ir:first-of-type {margin-top: 10px;}
+    .ic .ir label {width: 120px; flex: none; text-align: left; color: var(--mut); font-size: 19px; letter-spacing: 1px;}
+    .ic .ir i {font-style: normal; flex: 1; min-width: 0; height: 44px; line-height: 42px; border: 1px solid var(--line); border-radius: 8px; background: #091226; text-align: left; padding: 0 14px; font-size: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+    .ic .ix {flex: 1; min-height: 0; margin: 6px 16px 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: #091226; font-size: 26px; line-height: 1.35; white-space: pre-wrap; overflow: hidden;}
+    /* ===================== 6 - INTERROMPIMENTO DE ARRUAMENTOS/VIAS ===================== */
+    .th3 {display: grid; grid-template-columns: 580px 220px 1fr; gap: 3px; margin: 0;}
+    .th3 div {height: 40px; line-height: 40px; background: linear-gradient(#d4500f, #b03a08); text-align: center; font-weight: 700; font-size: 24px; border-radius: 8px;}
+    #cuts {margin-top: 4px;}
+    #cuts .tr {display: grid; grid-template-columns: 580px 220px 1fr; gap: 3px; margin-bottom: 3px;}
+    #cuts .tr div {height: 43px; line-height: 41px; padding: 0 14px; background: #0c1730; border: 1px solid var(--line); border-radius: 8px; font-size: 25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+    #cuts .tr div:nth-child(2) {text-align: center; font-variant-numeric: tabular-nums;}
+    /* ===================== 7 - CENTROS DE MEIOS AÉREOS ===================== */
+    #cma {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; padding: 10px; grid-auto-rows: 231px; row-gap: 10px;}
+    .cm {display: flex; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0b1630;}
+    .cm .im {width: 250px; flex: none; background: linear-gradient(#8fb4e6, #4f7fc4); display: flex; align-items: center; justify-content: center; font-size: 96px;}
+    .cm .im.none {background: #0e1a36;}
+    .cm .im span {opacity: .75;}
+    .cm .in {flex: 1; min-width: 0; display: flex; flex-direction: column;}
+    .cm .tt {height: 52px; line-height: 52px; flex: none; background: linear-gradient(90deg, #7a1626, #5a0e1b); text-align: center; font-weight: 700; font-size: 25px; text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; overflow: hidden;}
+    .cm .ln {flex: none; height: 50px; display: flex; align-items: center; gap: 12px; padding: 0 18px 0 12px; font-size: 22px; color: #cfdcf7;}
+    .cm .tt + .ln {margin-top: auto;} .cm .ln:last-child {margin-bottom: auto;}   /* campos centrados na vertical */
+    .cm .ln label {width: 150px; flex: none; text-align: left; color: var(--mut); font-size: 19px; letter-spacing: 1px;}
+    .cm .ln i {font-style: normal; flex: 1; min-width: 0; height: 46px; line-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: #091226; text-align: center; font-size: 26px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+    /* ===================== 8 - ANÁLISE DE RISCO NACIONAL ===================== */
+    #risk {display: flex; gap: 14px; height: 100%; padding: 6px;}
+    /* ===================== ANÁLISE DE RISCO CONCELHO ===================== */
+    #faro {position: relative; width: 100%; height: 100%; background: linear-gradient(#0a3f85 0%, #1559ad 40%, #2a78c8 75%, #4a93d6 100%); overflow: hidden; color: #fff;}
+    #faro .cloud {position: absolute; border-radius: 50%; background: rgba(255,255,255,.5); filter: blur(22px);}
+    #faro .abs {position: absolute;}
+    /* ===================== CABEÇALHOS ===================== */
+    .fh {position: absolute; height: 37px; line-height: 37px; background: linear-gradient(#e5303a, #c01a24); border-radius: 8px; text-align: center; font-weight: 700; font-size: 21px; box-shadow: 0 4px 10px rgba(0,0,0,.3);}
+    /* ===================== CARTÕES IPMA ===================== */
+    .gcard {position: absolute; background: #f4f6fa; color: #3b4454; border: 1px solid #8a94a6; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,.35);}
+    .gcard .gn {background: linear-gradient(#4a5568, #343d4c); color: #fff; font-weight: 700; text-align: center;}
+    .gcard .gtab {position: absolute; left: 0; right: 0; bottom: 0; background: #dfe4ee;}
+    .gcard .gtab div {display: flex; align-items: stretch; border-top: 1px solid #fff;}
+    .gcard .gtab span {flex: 1; display: flex; align-items: center; padding-left: 6px; white-space: nowrap; overflow: hidden; line-height: 1; color: #3b4454;}
+    .gcard .gtab b {width: 25%; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 400; line-height: 1; color: #5f6b7d;}
+    .gcard .gtab b.mn {background: #0a7ac0; color: #fff; font-weight: 700;}
+    .gcard .gtab b.mx {background: #f0a000; color: #fff; font-weight: 700;}
+    .gcard:not(.sm) .gtab b {width: 22%;}
+    .gcard:not(.sm) .gtab b.full {width: 44% !important;}
+    .gcard.sm .gtab b {width: 20%;}
+    .gcard.sm .gtab b.full {width: 40% !important;}
+    .gcard .gtab .hd {background: #e4e8ee; font-weight: 700; font-size: 0.8em; color: #3b4454;}
+    .gcard .gtab .hd b {color: #3b4454;}
+    /* ===================== ÁREA METEOROLÓGICA ===================== */
+    #faro .meteo-main {position: absolute; left: 8px; top: 8px; width: 1368px; height: 208px; display: grid; grid-template-columns: 0.9fr 1.6fr; gap: 10px;}
+    /* ===================== CARTÃO PRINCIPAL TEMPERATURA ===================== */
+    #faro .meteo-hero {position: relative; min-width: 0; height: 208px; box-sizing: border-box; padding: 12px 18px; background: rgba(7,35,75,.48); border: 1px solid rgba(255,255,255,.25); border-radius: 12px; overflow: hidden;}
+    #faro .meteo-hero-title {font-size: 20px; color: #cfe3ff; font-weight: 700;}
+    #faro .meteo-hero-value {font-size: 62px; font-weight: 800; line-height: 1.1; margin-top: 6px;}
+    #faro .meteo-hero-sub {font-size: 17px; color: #e2edff; margin-top: 3px;}
+    #faro .meteo-hero-icon {position: absolute; right: 14px; top: 30px; width: 120px; height: 120px;}
+    /* ===================== GRELHA DOS OITO MICROCARDS ===================== */
+    #faro .meteo-grid {min-width: 0; height: 208px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px;}
+    #faro .mt {position: relative; top: auto; left: auto !important; min-width: 0; height: auto; box-sizing: border-box; padding: 8px 12px; background: rgba(7,35,75,.48); border: 1px solid rgba(255,255,255,.22); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: center;}
+    #faro .mt .k {font-size: 16px; color: #cfe3ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+    #faro .mt .v {font-size: 30px; font-weight: 800; margin-top: 3px; line-height: 34px; white-space: nowrap;}
+    #faro .mt .s {font-size: 14px; margin-top: 2px; color: #e2edff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+    /* ===================== SOL E LUA ===================== */
+    #faro .astro-grid {position: absolute; left: 8px; top: 226px; width: 1368px; height: 94px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;}
+    #faro .astro-card {position: relative; min-width: 0; height: 94px; box-sizing: border-box; padding: 6px 14px; background: rgba(7,35,75,.48); border: 1px solid rgba(255,255,255,.22); border-radius: 9px; overflow: hidden;}
+    #faro .astro-title {font-size: 17px; font-weight: 800; margin-bottom: 1px; line-height: 20px;}
+    #faro .astro-info {position: relative; z-index: 2; font-size: 14px; color: #e2edff; line-height: 18px; white-space: nowrap;}
+    #faro .astro-arc {position: absolute; right: 14px; top: 4px; width: 170px; height: 86px; z-index: 1; pointer-events: none;}
+    /* ===================== 10 - OCORRÊNCIAS ATIVAS (sem estilos próprios) ===================== */
+    /* ===================== 11 - UTILIDADE PÚBLICA ===================== */
+    .u-l {position: absolute; left: 6px; top: 6px; width: 620px;}
+    .u-r {position: absolute; left: 634px; top: 6px; width: 745px;}
+    .uh {height: 44px; line-height: 44px; background: linear-gradient(#2f9aa4, #1f6e78); color: #fff; text-align: center; font-size: 30px; font-weight: 600; border-radius: 10px 10px 0 0;}
+    .utab {width: 100%; border-collapse: collapse; table-layout: fixed;}
+    .utab td {border-bottom: 1px solid var(--line); background: #0c1730; font-size: 23px; padding: 0 12px; height: 36px; white-space: nowrap; overflow: hidden;}
+    .utab td:last-child {text-align: center; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; border-left: 1px solid var(--line);}
+    .utab tr.sec td {font-weight: 700; font-size: 20px; text-align: center; height: 34px; letter-spacing: 1px; border-left: 0;}
+    .utab tr.sec.r td {background: linear-gradient(90deg, #8f1018, #b5141c, #8f1018);}
+    .utab tr.sec.b td {background: linear-gradient(90deg, #14307c, #1d3a9a, #14307c);}
+    .utab tr.sec.g td {background: linear-gradient(90deg, #0b7a3a, #12a150, #0b7a3a);}
+    .uwarn {position: absolute; left: 0; right: 0; top: 592px; text-align: center; color: #ff6b6b; font-size: 20px; line-height: 40px; font-weight: 600; letter-spacing: 1px;}
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <!-- barra lateral -->
+    <div id="side">
+      <div id="logo">LOGO</div>
+      <div id="clock">--:--:--</div>
+      <div id="date">&nbsp;</div>
+      <div id="alerts-title">Estados de Alerta Especial</div>
+      <div id="alerts"></div>
+      <div id="foot">CB360 Online | Painel Digital<br>Powered by: CB360 | Produced by: Fábio Martins | Sistemas de Informação</div>
+    </div>
+    <!-- cabeçalho -->
+    <div id="head"><h1 id="t1"></h1><h2 id="t2"></h2></div>
+    <!-- painéis -->
+    <div id="main">
+      <div id="ribbon"><div id="rb-name"></div><div id="rb-status"></div><div id="dots"></div></div><div id="prog"><i></i></div>
+      <!-- 1 -->
+      <section class="panel" data-name="Força Mínima de Intervenção">
+        <div class="ph">Força Mínima de Intervenção</div>
+        <div class="pb" style="padding:0">
+          <div id="fmi">
+            <div class="cell lt a-ofope" data-team="ofope"><div class="ch">OFOPE</div></div>
+            <div class="cell lt a-chefe" data-team="chefe_servico"><div class="ch">CHEFE DE SERVIÇO</div></div>
+            <div class="cell lt a-optel" data-team="optel"><div class="ch">OPTEL</div></div>
+            <div class="cell navy a-geral" data-team="servico_geral"><div class="ch">SERVIÇO GERAL</div></div>
+            <div class="cell a-eq1" data-team="equipa_01"><div class="ch">EQUIPA 01</div></div>
+            <div class="cell a-eq2" data-team="equipa_02"><div class="ch">EQUIPA 02</div></div>
+            <div class="cell yel a-ph" data-team="inem"><div class="ch">PRÉ-HOSPITALAR</div></div>
+            <div class="cell red a-phr" data-team="inem_reserva"><div class="ch">PRÉ-HOSPITALAR RESERVA</div></div>
+            <div class="cell a-log" data-team="logistica"><div class="ch">LOGÍSTICA</div></div>
+          </div>
+        </div>
+      </section>
+      <!-- 2 -->
+      <section class="panel" data-name="Disponibilidade de Elementos">
+        <div class="ph">Disponibilidade de Elementos</div>
+        <div class="pb"><div id="disp"></div></div>
+      </section>
+      <!-- 3 -->
+      <section class="panel" data-name="Grupos de Reforço Especializado">
+        <div class="ph" id="gr-title">Grupos de Reforço Especializado</div>
+        <div class="pb">
+          <div class="sub" id="gr-period">Período de 16 de Novembro a 30 de Novembro</div>
+          <div id="gr"></div>
+        </div>
+      </section>
+      <!-- 4 -->
+      <section class="panel" data-name="Situação Operacional de Veículos">
+        <div class="ph">Situação Operacional de Veículos</div>
+        <div class="pb"><div id="veic"></div></div>
+      </section>
+      <!-- 5 -->
+      <section class="panel" data-name="Informações Relevantes">
+        <div class="ph">Informações Relevantes</div>
+        <div class="pb" style="padding:0"><div id="infos"></div></div>
+      </section>
+      <!-- 6 -->
+      <section class="panel" data-name="Interrompimento de Arruamentos/Vias">
+        <div class="ph">Interrompimento de Arruamentos/Vias</div>
+        <div class="pb">
+          <div class="th3"><div>Arruamento/Via</div><div>Previsão Términus</div><div>Motivo</div></div>
+          <div id="cuts"></div>
+        </div>
+      </section>
+      <!-- 7 -->
+      <section class="panel caps" data-name="Centros de Meios Aéreos">
+        <div class="ph">Centros de Meios Aéreos</div>
+        <div class="pb"><div id="cma"></div></div>
+      </section>
+      <!-- 8 -->
+      <section class="panel wide" data-name="Análise de Risco Nacional">
+        <div class="ph">Análise de Risco Nacional</div>
+        <div class="pb" style="padding:0">
+          <div id="risk">
+            <div style="width:564px; height:100%; overflow:hidden; position:relative; background:#fff;">
+              <iframe src="https://www.ipma.pt/pt/riscoincendio/" 
+                      title="Mapa de Perigo de Incêndio Rural - IPMA" 
+                      scrolling="no"
+                      style="position:absolute; top:-190px; left:-5px; width:100%; height:calc((100% + 250px) / 0.945); border:0; transform:scaleY(0.945); transform-origin:top;"
+                      loading="eager"
+                      referrerpolicy="strict-origin-when-cross-origin">
+              </iframe>
+            </div>
+            <div style="flex:1; height:100%; overflow:hidden; position:relative; background:#fff;">
+              <iframe src="https://www.ipma.pt/pt/index.html"
+                      title="Previsão Diária - IPMA"
+                      scrolling="no"
+                      style="position:absolute; top:-152px; left:-262px; width:100%; height:100%; border:0; transform:scale(1.42); transform-origin:top left;"
+                      loading="eager"
+                      referrerpolicy="strict-origin-when-cross-origin">
+              </iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- 9 -->
+      <section class="panel" data-name="Análise de Risco Concelho de Faro">
+        <div class="ph">Análise de Risco Concelho de Faro</div>
+        <div class="pb" style="padding:0"><div id="faro"></div></div>
+      </section>
+      <!-- 10 -->
+      <section class="panel" data-name="Ocorrências Ativas">
+        <div class="ph">Ocorrências Ativas</div>
+        <div class="pb" style="padding:0; overflow:hidden;">
+          <iframe id="iframe-ocorrencias"
+                  src="https://prociv-portal.geomai.mai.gov.pt/arcgis/apps/experiencebuilder/experience/?id=29e83f11f7a34339b35364e483e3846f"
+                  title="Ocorrências ANEPC"
+                  style="width:100%; height:100%; min-height:750px; border:0; display:block; background:#fff;"
+                  loading="lazy"
+                  allowfullscreen>
+          </iframe>
+        </div>
+      </section>
+      <!-- 11 -->
+      <section class="panel" data-name="Informações de Utilidade Pública">
+        <div class="ph">Informações de Utilidade Pública</div>
+        <div class="pb" style="padding:0">
+          <div class="u-l">
+            <div class="uh">Farmácias de Serviço · Faro</div>
+            <div id="farmacias-container" style="height:700px; min-height:700px; border-radius:0; overflow:hidden;">
+              <div id="farmacias-mapa" style="width:100%; height:100%; min-height:700px;"></div>
+            </div>
+          </div>
+          <div class="u-r">
+            <div class="uh">Telefones Úteis</div>
+            <table class="utab" id="tel"></table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    /* #####################################################################
+    A. GENÉRICO
+    ##################################################################### */
+    const CONFIG = {
+      intervalMs: 10000,
+      panelSeconds: [20, 15, 20, 20, 25, 25, 15, 15, 25, 20, 20],
+      city: 'Faro',
+      corp: new URLSearchParams(window.location.search).get('corp') || '0805',
+      title: '',
+      subtitle: 'Informação Operacional',
+      supabaseUrl: 'https://rjkbodfqsvckvnhjwmhg.supabase.co',
+      supabaseKey: 
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJqa2JvZGZxc3Zja3ZuaGp3bWhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDgxNjM3NjQsImV4cCI6MjA2MzczOTc2NH0.jX5OPZkz1JSSwrahCoFzqGYw8tYkgE8isbn12uP43-0',
+      painelKey: '45281db06c59d2faab368dce3e7a3e537574cdc84dc4521e',
+      refreshMs: 30000,
+      logoUrl: ''
+    };
+    const Q = new URLSearchParams(location.search);
+    CONFIG.corp = Q.get('corp') || CONFIG.corp;
+    if (Q.get('interval')) {CONFIG.intervalMs = Math.max(1, +Q.get('interval')) * 1000; CONFIG.panelSeconds = null;}
+    /* ---------- utilitários ---------- */
+    const p2 = n => String(n).padStart(2, '0');
+    const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+    const norm = t => String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    function poll(fn) {fn(); setInterval(fn, CONFIG.refreshMs);}
+    /* ---------- leitura Supabase (REST) ---------- */
+    async function sb(table, query) {
+      if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) throw new Error('Configuração do Supabase incompleta.');
+      if (!CONFIG.corp) throw new Error('Número operacional da corporação não definido.');
+      const url = CONFIG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + encodeURIComponent(table) + '?' + query;
+      const r = await fetch(url, {
+        method: 'GET',
+        headers: {'apikey': CONFIG.supabaseKey, 'Authorization': 'Bearer ' + CONFIG.supabaseKey, 'Content-Type': 'application/json', 'Accept': 'application/json',
+                  'x-my-corpo': String(CONFIG.corp), 'x-painel-key': CONFIG.painelKey}
+      });
+      if (!r.ok) {
+        const response = await r.text();
+        let detail = response;
+        try {const err = JSON.parse(response); detail = err.message || err.details || err.hint || response;} catch (e) {}
+        throw new Error('Supabase [' + table + '] - HTTP ' + r.status + (detail ? ': ' + detail : ''));
+      }
+      return await r.json();
+    }
+    /* ---------- escala do ecrã 1920x1080 ---------- */
+    const stage = document.getElementById('stage');
+    function fit() {
+      const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+      stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+    }
+    addEventListener('resize', fit); fit();
+    /* ---------- cabeçalho, logo e relógio ---------- */
+    document.getElementById('t1').textContent = CONFIG.title;
+    document.getElementById('t2').textContent = CONFIG.subtitle;
+    if (CONFIG.logoUrl) {const l = document.getElementById('logo'); l.style.backgroundImage = 'url("' + CONFIG.logoUrl + '")'; l.textContent = '';}
+    function tick() {
+      const d = new Date();
+      document.getElementById('clock').textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+      document.getElementById('date').textContent = CONFIG.city + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear();
+    }
+    tick(); setInterval(tick, 1000);
+    /* ---------- corporação (nome e logo) ---------- */
+    async function loadCorporation() {
+      try {
+        const rows = await sb('corporation_data', 'select=cb_name,logo_url&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&limit=1');
+        if (!Array.isArray(rows) || rows.length === 0) {console.warn('[CORPORAÇÃO] Não foram encontrados registos.'); return;}
+        const corp = rows[0];
+        if (corp.cb_name) document.getElementById('t1').textContent = corp.cb_name;
+        const logo = document.getElementById('logo');
+        if (logo && corp.logo_url) {
+          logo.innerHTML = '';
+          const img = document.createElement('img');
+          img.src = corp.logo_url; img.alt = 'Logótipo da corporação';
+          img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'contain';
+          logo.appendChild(img);
+        }
+      } catch (error) {console.error('[CORPORAÇÃO] Erro na leitura:', error);}
+    }
+    poll(loadCorporation);
+    /* ---------- estados de alerta especial (barra lateral) - tabela epe_status ---------- */
+    const EPE_TYPES = [{type: 'epe-decir', name: 'DECIR'}, {type: 'epe-diops', name: 'DIOPS'}, {type: 'epe-nrbq', name: 'NRBQ'}, {type: 'ppi-a22', name: 'A22'},
+                       {type: 'ppi-aero', name: 'Aeroporto Gago Coutinho'}, {type: 'ppi-linfer', name: 'Linha Férrea do Algarve'}];
+    function renderAlerts(rows = []) {
+      const byType = {};
+      rows.forEach(r => {byType[r.epe_type] = r;});
+      document.getElementById('alerts').innerHTML = EPE_TYPES.map(type => {
+        const reg = byType[type.type];
+        const state = reg ? String(reg.epe || '').trim() : 'SEM REGISTO';
+        const n = norm(state);
+        let bgColor = '', textColor = '#fff';
+        if (n.includes('monitorizacao')) bgColor = '#2e7d32';
+        else if (n.includes('nivel iv')) bgColor = '#c62828';
+        else if (n.includes('nivel iii')) bgColor = '#ef6c00';
+        else if (n.includes('nivel ii')) {bgColor = '#fdd835'; textColor = '#000';}
+        else if (n.includes('nivel i')) bgColor = '#1976d2';
+        else if (n.includes('1º alarme')) {bgColor = '#fdd835'; textColor = '#000';}
+        else if (n.includes('2º alarme')) bgColor = '#ef6c00';
+        else if (n.includes('amarelo')) {bgColor = '#fdd835'; textColor = '#000';}
+        else if (n.includes('vermelho')) bgColor = '#c62828';
+        else if (n.includes('ativo')) bgColor = '#2e7d32';
+        else if (n.includes('alerta')) bgColor = '#c62828';
+        return '<div class="al"><div class="h">' + esc(type.name) + '</div>' +
+               '<div class="s" style="background:' + bgColor + ' !important; color:' + textColor + ' !important;">' + esc(state) + '</div></div>';
+      }).join('');
+    }
+    async function loadEPE() {
+      try {renderAlerts(await sb('epe_status', 'select=*&order=id.asc'));}
+      catch (e) {console.error('[EPE] ERRO:', e);}
+    }
+    let epeRealtimeClient = null;
+    let epeRealtimeChannel = null;
+    let epeRealtimeToken = null;
+    let epeRealtimeTokenExpiry = 0;
+    let epeRealtimeRefreshTimer = null;
+    async function obterTokenRealtime() {
+      const resposta = await fetch(CONFIG.supabaseUrl.replace(/\/$/, '') + '/functions/v1/epe-realtime-token', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'apikey': CONFIG.supabaseKey, 'Authorization': 'Bearer ' + CONFIG.supabaseKey},
+        body: JSON.stringify({corp: String(CONFIG.corp), panelKey: CONFIG.painelKey})
+      });
+      if (!resposta.ok) {
+        const erro = await resposta.text();
+        throw new Error('Token Realtime: HTTP ' + resposta.status + ' - ' + erro);
+      }
+      const dados = await resposta.json();
+      if (!dados.token) {
+        throw new Error('A Edge Function não devolveu um token.');
+      }
+      epeRealtimeToken = dados.token;
+      epeRealtimeTokenExpiry = Date.now() + (dados.expires_in * 1000);
+      return epeRealtimeToken;
+    }
+    async function iniciarEPERealtime() {
+      try {
+        if (!window.supabase || !window.supabase.createClient) {
+          throw new Error('Biblioteca Supabase não carregada.');
+        }
+        await obterTokenRealtime();
+        if (!epeRealtimeClient) {
+          epeRealtimeClient = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
+            auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false},
+            accessToken: async () => {if (!epeRealtimeToken || Date.now() >= epeRealtimeTokenExpiry - 60000) {await obterTokenRealtime();} return epeRealtimeToken;}
+          });
+        }
+        await epeRealtimeClient.realtime.setAuth(epeRealtimeToken);
+        if (epeRealtimeChannel) {
+          await epeRealtimeClient.removeChannel(epeRealtimeChannel);
+        }
+        epeRealtimeChannel = epeRealtimeClient
+          .channel('epe-status-' + CONFIG.corp)
+          .on('postgres_changes', {
+          event: '*',
+          schema: 'public',
+          table: 'epe_status',
+          filter: 'corp_oper_nr=eq.' + CONFIG.corp
+        },
+        (payload) => {loadEPE();})
+          .subscribe((status, err) => {
+          if (err) {
+            console.error('[EPE REALTIME] Erro:', err);
+          }
+          if (status === 'SUBSCRIBED') {
+            loadEPE();
+          }
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            console.warn('[EPE REALTIME] A ligação será restabelecida.');
+          }
+        });
+        clearInterval(epeRealtimeRefreshTimer);
+        epeRealtimeRefreshTimer = setInterval(async () => {
+          try {
+            await obterTokenRealtime();
+            await epeRealtimeClient.realtime.setAuth(epeRealtimeToken);
+          } catch (erro) {
+            console.error('[EPE REALTIME] Erro ao renovar token:', erro);
+          }
+        }, 10 * 60 * 1000);
+      } catch (erro) {
+        console.error('[EPE REALTIME] Não foi possível iniciar:', erro);
+      }
+    }
+    iniciarEPERealtime();
+    poll(loadEPE);
+    /* ---------- rotação dos painéis + faixa de navegação + teclado ---------- */
+    const panels = [...document.querySelectorAll('.panel')];
+    let idx = 0, timer = null, paused = false;
+    const panelMs = i => ((CONFIG.panelSeconds && CONFIG.panelSeconds[i]) || CONFIG.intervalMs / 1000) * 1000;   // tempo de cada painel
+    const dotsEl = document.getElementById('dots'), rbName = document.getElementById('rb-name'), progI = document.querySelector('#prog i');
+    panels.forEach(() => {const d = document.createElement('span'); d.className = 'dot'; dotsEl.appendChild(d);});
+    function progress() {
+      progI.style.animation = 'none'; void progI.offsetWidth;
+      progI.style.animation = 'prog ' + panelMs(idx) + 'ms linear forwards';
+      progI.style.animationPlayState = paused ? 'paused' : 'running';
+    }
+    function show(i) {
+      idx = (i + panels.length) % panels.length;
+      panels.forEach((p, k) => p.classList.toggle('active', k === idx));
+      [...dotsEl.children].forEach((d, k) => d.classList.toggle('on', k === idx));
+      rbName.innerHTML = 'Painel <b>' + p2(idx + 1) + ' / ' + panels.length + '</b>';
+    }
+    function start() {clearTimeout(timer); progress(); if (!paused) timer = setTimeout(() => {show(idx + 1); start();}, panelMs(idx));}
+    const toggleFullscreen = () => {document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();};
+    addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') {show(idx + 1); start();}
+      else if (e.key === 'ArrowLeft') {show(idx - 1); start();}
+      else if (e.key === ' ') {paused = !paused; progI.style.animationPlayState = paused ? 'paused' : 'running'; paused ? clearTimeout(timer) : start(); e.preventDefault();}
+      else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+    });
+    document.addEventListener('dblclick', toggleFullscreen);
+    /* rato escondido ao fim de 3 s sem mexer (ecrã de parede) */
+    let idleT; function wake() {document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000);}
+    addEventListener('mousemove', wake); wake();
+    /* #####################################################################
+    B. PAINÉIS
+    ##################################################################### */
+    /* =====================================================================
+    1 - FORÇA MÍNIMA DE INTERVENÇÃO  (tabela fomio_teams + divisas do bucket cb_logos)
+    ===================================================================== */
+    const RANK_BADGES = [[/2.{0,3}comandante/, '2 Comandante.png'], [/adj.*comando/, 'Adj. Comando.png'], [/^comandante/, 'Comandante.png'], [/^chefe/, 'Chefe.png'], [/especialista/, 'Esp.png'],
+                     [/estagiari/, 'Est..png'], [/bombeir[oa].*3/, 'B3C.png'], [/bombeir[oa].*2/, 'B2C.png'], [/bombeir[oa].*1/, 'B1C.png']];
+    function rankBadgeUrl(rank) {
+      const m = RANK_BADGES.find(d => d[0].test(norm(rank)));
+      return m ? CONFIG.supabaseUrl + '/storage/v1/object/public/cb_logos/' + encodeURIComponent(m[1]) : '';
+    }
+    function rankColor(rank) {
+      const k = norm(rank);
+      if (/oficial|chefe|subchefe/.test(k)) return 'y';
+      if (/comandante|adj/.test(k)) return 'w';
+      if (/especialista/.test(k)) return 'p';
+      if (/estagiari/.test(k)) return 'r';
+      if (/bombeir[oa].*1/.test(k)) return 'g';
+      if (/bombeir[oa].*3/.test(k)) return 'o';
+      return '';
+    }
+    function rankBadgeHtml(r) {
+      const c = rankColor(r.patente), u = rankBadgeUrl(r.patente);
+      return '<div class="dv' + (c ? ' ' + c : '') + '">' + (u ? '<img src="' + u + '" alt="" onerror="this.remove()">' : '') + '<b>' + esc(r.n_int) + '</b></div>';
+    }
+    function renderTeams(rows) {
+      const by = {};
+      rows.forEach(r => (by[r.team_name] = by[r.team_name] || []).push(r));
+      document.querySelectorAll('#fmi .cell').forEach(c => {
+        c.querySelectorAll('.pp').forEach(n => n.remove());
+        (by[c.dataset.team] || []).forEach(r => {
+          const d = document.createElement('div'); d.className = 'pp';
+          d.innerHTML = rankBadgeHtml(r) + '<div class="tx"><div class="nm">' + esc(r.nome) + '</div><div class="pt">' + esc(r.patente) + '</div><div class="hr">' + esc(r.h_entrance) + ' – ' + esc(r.h_exit) + '</div></div>';
+          c.appendChild(d);
+        });
+      });
+      const known = new Set([...document.querySelectorAll('#fmi .cell')].map(c => c.dataset.team));
+      rows.forEach(r => {if (!known.has(r.team_name)) console.warn('team_name sem caixa no painel:', r.team_name);});
+    }
+    async function loadTeams() {
+      const st = document.getElementById('rb-status');
+      try {renderTeams(await sb('fomio_teams', 'select=team_name,patente,nome,n_int,h_entrance,h_exit&order=id.asc')); st.textContent = '';}
+      catch (e) {console.error('[FOMIO]', e); st.textContent = 'SEM LIGAÇÃO – dados podem estar desatualizados';}
+    }
+    poll(loadTeams);
+    /* =====================================================================
+    2 - DISPONIBILIDADE DE ELEMENTOS  (vista painel_elems_disp, grelha 17 x 8)
+    ===================================================================== */
+    function renderDisp(rows) {
+      const list = rows.map(r => ({n: String(r.n_int == null ? '' : r.n_int).trim(), sit: String(r.situation || '').toLowerCase().trim()}))
+      .filter(r => r.n).sort((a, b) => a.n.localeCompare(b.n, 'pt', {numeric: true}));
+      if (list.length > 136) console.warn('Mais elementos ativos (' + list.length + ') do que cabem no painel (136)');
+      document.getElementById('disp').innerHTML = list.slice(0, 136).map(r => {
+        const off = /^un/.test(r.sit), on = !off && /^av/.test(r.sit);
+        return '<div class="dc' + (off ? ' off' : on ? ' on' : '') + '"><div class="n">' + esc(r.n) + '</div><div class="l">' + (off ? 'INDISP.' : on ? 'DISP.' : '') + '</div></div>';
+      }).join('');
+    }
+    async function loadDisp() {
+      try {renderDisp(await sb('painel_elems_disp', 'select=n_int,situation'));}
+      catch (e) {console.error('[DISPONIBILIDADE]', e);}
+    }
+    poll(loadDisp);
+    /* =====================================================================
+    3 - GRUPOS DE REFORÇO ESPECIALIZADO
+    ===================================================================== */
+    const GR_META = [{code: 'GRIR', t: 'Grupo de Reforço para Incêndios Rurais (GCIN /GRIR)', c: '#6b8e23', f: '#fff'},
+                     {code: 'GRPI', t: 'Grupo de Reforço para Proteção de Interface Urbano Rural (GRPI)', c: '#ffd700', f: '#000'},
+                     {code: 'GRRA', t: 'Grupo de Reforço para Reabastecimento de Água (GRRA)', c: '#4682b4', f: '#fff'},
+                     {code: 'GREPH', t: 'Grupo de Reforço para Emergência Pré-Hospitalar (GREPH)', c: '#ffff00', f: '#000'},
+                     {code: 'GRES', t: 'Grupo de Reforço para Evacuação Sanitário (GRES)', c: '#cd853f', f: '#fff'},
+                     {code: 'GRIU', t: 'Grupo de Reforço para Incêndios Urbanos (GRIU)', c: '#808080', f: '#fff'},
+                     {code: 'GRIND', t: 'Grupo de Reforço para Incêndios Industriais (GRIND)', c: '#4b0050', f: '#fff'},
+                     {code: 'GRUCI', t: 'Grupo de Reforço para Cheias e Intempéries (GRUCI)', c: '#8b4513', f: '#fff'},
+                     {code: 'GRSD', t: 'Grupo de Reforço para Salvamento e Desencarceramento (GRSD)', c: '#708090', f: '#fff'},
+                     {code: 'GRMAQ', t: 'Grupo de Reforço de Maquinaria (GRMAQ)', c: '#ffdead', f: '#000'}];
+    const LAST_DAY = [31, '28/29', 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const periodNr = d => d.getMonth() * 2 + (d.getDate() > 15 ? 2 : 1);
+    function periodText(d) {
+      const m = d.getMonth(), secondHalf = d.getDate() > 15;
+      return 'Período de ' + (secondHalf ? '16' : '01') + ' de ' + MONTHS[m] + ' a ' + (secondHalf ? LAST_DAY[m] : '15') + ' de ' + MONTHS[m];
+    }
+    document.getElementById('gr-title').textContent = 'Grupos de Reforço Especializado';
+    function renderGroups(groups = [], sched = []) {
+      const today = new Date(), per = periodNr(today);
+      const vehicles = {}, active = {};
+      groups.forEach(r => {(vehicles[r.group_code] = vehicles[r.group_code] || {})[Number(r.group_nr)] = String(r.vehicles || '').split(',').map(v => v.trim()).filter(Boolean);});
+      sched.forEach(r => {if (Number(r.period_nr) === per) active[r.group_code] = Number(r.group_nr);});
+      document.getElementById('gr-period').textContent = periodText(today);
+      document.getElementById('gr').innerHTML = GR_META.map(x => '<div class="gg"><div class="gh" style="background:' + x.c + ';color:' + x.f + '">' + x.t + '</div><div class="gc">' +
+                                                            [1, 2, 3, 4, 5].map(n => {
+        const v = (vehicles[x.code] || {})[n] || [];
+        return '<div class="gcell' + (active[x.code] === n && v.length ? ' on' : '') + '"><div class="gt">Grupo ' + p2(n) + '</div><div class="gv">' +
+          v.map(t => '<div>' + esc(t) + ' - ' + esc(CONFIG.corp) + '</div>').join('') + '</div></div>';
+      }).join('') + '</div></div>').join('');
+    }
+    async function loadGroups() {
+      const q = '&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp);
+      try {
+        const [groups, sched] = await Promise.all([sb('reinforcement_groups', 'select=group_code,group_nr,vehicles' + q), sb('reinforcement_schedule', 'select=group_code,period_nr,group_nr' + q)]);
+        renderGroups(groups, sched);
+      } catch (error) {console.error('[GRUPOS DE REFORÇO] Erro na leitura:', error);}
+    }
+    renderGroups();
+    poll(loadGroups);
+    /* =====================================================================
+    4 - SITUAÇÃO OPERACIONAL DE VEÍCULOS  (tabela vehicle_status)
+    ===================================================================== */
+    const VEHICLE_BLUE_PREFIXES = /^(ABTM|ABTD|VDTD)/;
+    const vehicleIcon = n => /^(AB|VD)/.test(n) ? '🚑' : /^VOPE/.test(n) ? '🏍️' : /^ATRL/.test(n) ? '🚛' : '🚒';
+    const VEHICLE_PHOTO_CACHE = Date.now();
+    function renderVehicles(rows) {
+      const content = document.getElementById('veic');
+      if (!content) return;
+      const byPosition = new Map();
+      rows.forEach(v => {const id = Number(v.vehic_id); if (Number.isInteger(id) && id > 0) byPosition.set(id, v);});
+      const totalRows = Math.ceil(Math.max(36, ...byPosition.keys()) / 9);
+      let html = '';
+      for (let row = 0; row < totalRows; row++) {
+        html += '<div class="vrow">';
+        for (let column = 1; column <= 9; column++) {
+          const v = byPosition.get(row * 9 + column);
+          if (!v) {html += '<div class="vt gap"></div>'; continue;}
+          const name = String(v.vehicle || '').trim();
+          const color = VEHICLE_BLUE_PREFIXES.test(name) ? 'blue' : 'red';
+          const state = norm(v.current_status);
+          const inop = state.includes('inoperacional') || state === 'inop';
+          const inService = !inop && /em[ _-]?servico/.test(state);
+          const photoUrl = String(v.photo_url || '').trim();
+          const image = photoUrl
+            ? '<img src="' + esc(photoUrl + (photoUrl.includes('?') ? '&' : '?') + 'v=' + VEHICLE_PHOTO_CACHE) + '" alt="' + esc(name) + '" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;display:block;">'
+            : '<span>' + vehicleIcon(name) + '</span>';
+          html += '<div class="vt ' + color + (inService ? ' serving' : '') + '"><div class="vh">' + esc(name) + '</div><div class="vp">' + image + '</div>' + (inop ? '<div class="inop">INOP</div>' : '') + (inService ? '<div class="serv">EM SERVIÇO</div>' : '') + '</div>';
+        }
+        html += '</div>';
+      }
+      content.innerHTML = html;
+    }
+    async function loadVehicles() {
+      try {
+        const rows = await sb('vehicle_status', 'select=vehic_id,vehicle,current_status,photo_url&order=vehic_id.asc');
+        if (!Array.isArray(rows)) throw new Error('Resposta inválida da tabela vehicle_status.');
+        renderVehicles(rows);
+      } catch (error) {console.error('[VEÍCULOS] Erro na leitura:', error);}
+    }
+    poll(loadVehicles);
+    /* =====================================================================
+    5 - INFORMAÇÕES RELEVANTES
+    ===================================================================== */
+    function renderInfos(rows) {
+      const box = document.getElementById('infos');
+      const list = rows.map(r => ({n: Number(r.group_nr), from: String(r.from || '').trim(), to: String(r.destination || '').trim(), info: String(r.info || '').trim()}))
+        .filter(r => r.from || r.to || r.info).sort((x, y) => x.n - y.n).slice(0, 4);
+      box.innerHTML = list.length ? list.map(r =>
+        '<div class="ic"><div class="it">Informação ' + p2(r.n) + '</div>' +
+        '<div class="ir"><label>DE:</label><i>' + esc(r.from) + '</i></div>' +
+        '<div class="ir"><label>PARA:</label><i>' + esc(r.to) + '</i></div>' +
+        '<div class="ix">' + esc(r.info) + '</div></div>').join('')
+        : '<div class="ph-box" style="grid-column:1/-1;grid-row:1/-1">Sem informações relevantes</div>';
+    }
+    async function loadInfos() {
+      try {
+        const rows = await sb('infos_select', 'select=group_nr,from,destination,info&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&order=group_nr.asc');
+        if (!Array.isArray(rows)) throw new Error('Resposta inválida da tabela infos_select.');
+        renderInfos(rows);
+      } catch (error) {console.error('[INFOS] Erro na leitura:', error); renderInfos([]);}
+    }
+    poll(loadInfos);
+    /* =====================================================================
+    6 - INTERROMPIMENTO DE ARRUAMENTOS/VIAS
+    ===================================================================== */
+    function renderCuts(rows) {
+      const list = rows.map(r => ({n: Number(r.group_nr), street: String(r.street_name || '').trim(), until: String(r.cut_until || '').trim(), reason: String(r.cut_motive || '').trim()}))
+        .filter(r => r.street || r.until || r.reason).sort((a, b) => a.n - b.n).slice(0, 15);      // linhas limpas não aparecem
+      document.getElementById('cuts').innerHTML = list.map(r =>
+        '<div class="tr"><div>' + esc(r.street) + '</div><div>' + esc(r.until) + '</div><div>' + esc(r.reason) + '</div></div>').join('');
+    }
+    async function loadCuts() {
+      try {
+        const rows = await sb('street_cut', 'select=group_nr,street_name,cut_until,cut_motive&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&order=group_nr.asc');
+        if (!Array.isArray(rows)) throw new Error('Resposta inválida da tabela street_cut.');
+        renderCuts(rows);
+      } catch (error) {console.error('[ARRUAMENTOS] Erro na leitura:', error);}
+    }
+    poll(loadCuts);
+    /* =====================================================================
+    7 - CENTROS DE MEIOS AÉREOS
+    ===================================================================== */
+    const AIR_CENTER_TITLES = ['BHSP Loulé', 'CMA S. B. Alportel', 'CMA Cachopo', 'CMA Monchique', 'Aeródromo de Portimão', 'CMA Ourique'];
+    function renderAirCenters(rows) {
+      const content = document.getElementById('cma');
+      if (!content) return;
+      content.innerHTML = rows.sort((a, b) => Number(a.id) - Number(b.id)).slice(0, 6).map((c, index) => {
+        if (c.is_active !== true) return '';
+        const aircraft = String(c.aero_name || ''), type = String(c.aero_type || ''), autonomy = String(c.aero_autonomy || '');
+        const text = (aircraft + ' ' + type).toLowerCase();
+        const imageType = text.includes('avião') || text.includes('aviao') || text.includes('asa fixa') ? 'a' : text.includes('heli') ? 'h' : '';
+        return '<div class="cm"><div class="im' + (imageType ? '' : ' none') + '"><span>' + (imageType === 'a' ? '✈️' : imageType === 'h' ? '🚁' : '') + '</span></div>' +
+               '<div class="in"><div class="tt">' + esc(AIR_CENTER_TITLES[index]) + '</div>' +
+               '<div class="ln"><label>AERONAVE:</label><i>' + esc(aircraft) + '</i></div>' +
+               '<div class="ln"><label>TIPOLOGIA:</label><i>' + esc(type) + '</i></div>' +
+               '<div class="ln"><label>AUTONOMIA:</label><i>' + esc(autonomy) + '</i></div></div></div>';
+      }).join('');
+    }
+    async function loadAirCenters() {
+      try {
+        const rows = await sb('air_centers', 'select=id,aero_name,aero_type,aero_autonomy,is_active&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&is_active=eq.true&order=id.asc');
+        if (!Array.isArray(rows)) throw new Error('Resposta inválida da tabela air_centers.');
+        renderAirCenters(rows);
+      } catch (error) {console.error('[CMA] Erro na leitura:', error);}
+    }
+    poll(loadAirCenters);
+    /* =====================================================================
+    8 - ANÁLISE DE RISCO NACIONAL
+    ===================================================================== */
+    /* =====================================================================
+    9 - ANÁLISE DE RISCO CONCELHO
+    ===================================================================== */
+    const IPMA_URL = '/api/ipma';
+    const IPMA_REFRESH_MS = 15 * 60 * 1000;
+    const IPMA_MUNICIPALITIES = [{code: '0805', name: 'FARO', x: 8, y: 375, w: 362, h: 350, big: true}, {code: '0810', name: 'OLHÃO', x: 381, y: 375, w: 245, h: 350},
+                            {code: '0812', name: 'SÃO BRÁS DE ALPORTEL', x: 631, y: 375, w: 245, h: 350}, {code: '0808', name: 'LOULÉ', x: 881, y: 375, w: 245, h: 350},
+                            {code: '0814', name: 'TAVIRA', x: 1131, y: 375, w: 245, h: 350}
+                           ];
+    const IPMA_WIND = ['Variável', 'Fraco', 'Moderado', 'Forte', 'Muito Forte'];
+    const IPMA_PRECIPITATION = ['S/Precip.', 'Fraca', 'Moderada', 'Forte'];
+    const METEO_URL = 'https://api.open-meteo.com/v1/forecast' + '?latitude=37.0194' + '&longitude=-7.9304' + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m' + '&hourly=dew_point_2m,visibility,uv_index' + '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum' + '&timezone=Europe%2FLisbon' + '&forecast_days=1';
+    const METEO_AR_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality' + '?latitude=37.0194' + '&longitude=-7.9304' + '&current=european_aqi,pm2_5,pm10' + '&timezone=Europe%2FLisbon';
+    const METEO_REFRESH_MS = 15 * 60 * 1000;
+    const LUA_URL = '/api/lua';
+    const LUA_REFRESH_MS = 6 * 60 * 60 * 1000;
+    const ASTRO_POSITION_MS = 60 * 1000;
+    let moonData = null;
+    let weatherData = null;
+    let airQualityData = null;
+    function gauge(level, w) {
+      const cx = 100;
+      const cy = 100;
+      const r1 = 48;
+      const r2 = 92;
+      const cols = ['#4a9a2f', '#f2e600', '#f08a1c', '#d4262c', '#7a1f3a'];
+      const pt = (r, deg) => [
+        cx + r * Math.cos(deg * Math.PI / 180),
+        cy - r * Math.sin(deg * Math.PI / 180)
+      ];
+      let s = '';
+      cols.forEach((c, i) => {
+        const a0 = 180 - i * 36;
+        const a1 = 180 - (i + 1) * 36;
+        const o0 = pt(r2, a0);
+        const o1 = pt(r2, a1);
+        const i1 = pt(r1, a1);
+        const i0 = pt(r1, a0);
+        s += '<path d="M' + o0 + ' A' + r2 + ' ' + r2 + ' 0 0 1 ' + o1 + ' L' + i1 + ' A' + r1 + ' ' + r1 + ' 0 0 0 ' + i0 + ' Z" fill="' + c + '"/>';
+      });
+      if (level !== null && level !== undefined && level !== '' && Number.isFinite(Number(level))) {
+        const needleAngle = 180 - (Number(level) + 0.5) * 36;
+        const n = pt(86, needleAngle);
+        s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + n[0] + '" y2="' + n[1] + '" stroke="#111" stroke-width="5" stroke-linecap="round"/>' + '<circle cx="' + cx + '" cy="' + cy + '" r="14" fill="#fff"/>';
+      }
+      return '<svg viewBox="0 0 200 108" width="' + w + '" height="' + (w * 0.54) + '">' + s + '</svg>';
+    }
+    function ipmaValue(v, suffix = '') {
+      if (
+        v === null ||
+        v === undefined ||
+        Number(v) === -99 ||
+        v === ''
+      ) {
+        return '--';
+      }
+      return esc(v) + suffix;
+    }
+    function cardData(d) {
+      return {tMin: d.tMin ?? null, tMax: d.tMax ?? null, hrMin: d.hrMin ?? null, hrMax: d.hrMax ?? null, rcm: d.rcm ?? null,
+              wind: d.ff_int_id !== null && d.ff_int_id !== undefined ?
+              (IPMA_WIND[d.ff_int_id] || '--') + (d.ff_dir_id ? ' - ' + d.ff_dir_id : '') : '--', precipitation: d.rr_id !== null && d.rr_id !== undefined ? (IPMA_PRECIPITATION[d.rr_id] || '--') : '--'};
+    }
+    function gcard(x, y, w, h, name, data, big) {
+      const rh = big ? 30 : 32;
+      const fs = big ? 19 : 15;
+      const risk = data.rcm === null || data.rcm === undefined || data.rcm === '' || !Number.isFinite(Number(data.rcm)) ? null : Math.max(0, Math.min(4, Number(data.rcm) - 1));
+      const tempMin = ipmaValue(data.tMin, '°');
+      const tempMax = ipmaValue(data.tMax, '°');
+      const humMin = ipmaValue(data.hrMin, '%');
+      const humMax = ipmaValue(data.hrMax, '%');
+      const wind = data.wind || '--';
+      const precip = data.precipitation || '--';
+      return '<div class="gcard' + (big ? '' : ' sm') + '" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;font-size:' + fs + 'px">' + '<div class="gn" style="padding:' + (big ? 8 : 6) +
+             'px 0;line-height:' + (big ? 26 : 18) + 'px;font-size:' + (big ? 22 : 15) + 'px">' + name + '<br>( FARO )</div>' + '<div style="text-align:center;margin-top:' + (big ? 12 : 20) + 'px">' +
+             gauge(risk, big ? 200 : 210) + '</div>' + '<div class="gtab">' + '<div class="hd" style="height:' + rh + 'px"><span></span><b>Min</b><b>Máx</b></div>' + '<div style="height:' + rh + 'px">' +
+             '<span>Temperatura (°C)</span>' + '<b class="mn">' + tempMin + '</b>' + '<b class="mx">' + tempMax + '</b></div>' + '<div style="height:' + rh + 'px">' + '<span>Humidade Rel. (%)</span>' +
+             '<b>' + humMin + '</b>' + '<b>' + humMax + '</b></div>' + '<div style="height:' + rh + 'px">' + '<span>Vento</span>' + '<b class="full" style="width:50%;font-weight:700">' + esc(wind) + '</b></div>' +
+             '<div style="height:' + rh + 'px">' + '<span>Precipitação</span>' + '<b class="full" style="width:50%;font-weight:700">' + esc(precip) + '</b></div>' + '</div></div>';
+    }
+    const weatherCards = [['Qualidade do ar', '--', 'A aguardar dados'], ['Vento', '--', ''], ['Humidade', '--', ''], ['Visibilidade', '--', ''], ['Pressão', '--', ''], ['Ponto de orvalho', '--', ''],
+                  ['Precipitação', '--', ''], ['Índice UV', '--', '']
+                 ];
+    const sunArc = '<svg class="astro-arc" viewBox="0 0 150 74" fill="none">' + '<defs>' + '<clipPath id="astro-sol-clip">' + '<rect id="astro-sol-clip-rect" x="18" y="0" width="0" height="74"/>' +
+                   '</clipPath>' + '</defs>' + '<path id="astro-sol-path" d="M18 62 A57 57 0 0 1 132 62" ' + 'stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"/>' + '<path d="M18 62 A57 57 0 0 1 132 62" ' +
+                   'stroke="#FFD54F" stroke-width="3" ' + 'stroke-linecap="round" stroke-dasharray="4 4" ' + 'clip-path="url(#astro-sol-clip)" fill="none"/>' + '<g id="astro-sol-pos" transform="translate(18 62)">' +
+                   '<circle cx="0" cy="0" r="7" fill="#FFD54F" stroke="#FFF2B0" stroke-width="2"/>' + '<g stroke="#FFD54F" stroke-width="1.5" stroke-linecap="round">' +
+                   '<path d="M0 -11V-15 M0 11V15 M-11 0H-15 M11 0H15 M-8 -8L-11 -11 M8 8L11 11 M8 -8L11 -11 M-8 8L-11 11"/>' + '</g>' + '</g>' + '<path d="M8 62 H142" stroke="rgba(255,255,255,.3)" stroke-width="1"/>' +
+                   '<text x="18" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Nascer</text>' + '<text x="132" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Pôr</text>' + '</svg>';
+    const faroBaseHtml = '<div class="cloud" style="left:40px;top:520px;width:420px;height:160px"></div>' + '<div class="cloud" style="left:700px;top:600px;width:560px;height:150px"></div>' +
+                         '<div class="cloud" style="left:1010px;top:300px;width:300px;height:110px;opacity:.6"></div>' + '<div class="meteo-main">' + '<div class="meteo-hero">' + '<div class="meteo-hero-title">' +
+                         CONFIG.city + ', Portugal' + '</div>' + '<div id="meteo-icon" class="meteo-hero-icon"></div>' + '<div id="meteo-temp" class="meteo-hero-value">--</div>' +
+                         '<div id="meteo-resumo" class="meteo-hero-sub">' + 'A consultar condições meteorológicas...' + '</div>' + '<div id="meteo-minmax" class="meteo-hero-sub">' + 'Mín. --°  |  Máx. --°' +
+                         '</div>' + '<div id="meteo-sensacao" class="meteo-hero-sub">' + 'Sensação térmica: --' + '</div>' + '</div>' + '<div class="meteo-grid">' + weatherCards.map((m, i) =>
+                         '<div class="mt" data-meteo-index="' + i + '">' + '<div class="k">' + m[0] + '</div>' + '<div class="v">' + m[1] + '</div>' + '<div class="s">' + m[2] + '</div>' + '</div>'
+                         ).join('') + '</div>' + '</div>' + '<div class="astro-grid">' + '<div class="astro-card">' + '<div class="astro-title">SOL</div>' + '<div class="astro-info">' +
+                         'Nascer: <span id="meteo-nascer-sol">--</span>' + ' &nbsp; Pôr: <span id="meteo-por-sol">--</span>' + '<br>Duração do dia: <span id="meteo-dia">--</span>' +
+                         ' &nbsp; Horas de sol: <span id="meteo-sol">--</span>' + '</div>' + sunArc + '</div>' + '<div class="astro-card">' + '<div class="astro-title">LUA</div>' + '<div class="astro-info">' +
+                         'Data: <span id="meteo-lua-data">--</span>' + '<br>Saída: <span id="meteo-lua-saida">--</span>' + ' &nbsp; Pôr: <span id="meteo-lua-por">--</span>' +
+                         '<br>Fase: <span id="meteo-lua-fase">--</span>' + '</div>' + '<svg class="astro-arc" viewBox="0 0 150 74" fill="none">' + '<path id="astro-lua-path" d="M18 64 A57 50 0 0 1 132 64" ' +
+                         'stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>' + '<defs>' + '<clipPath id="astro-lua-clip">' + '<rect id="astro-lua-clip-rect" x="18" y="0" width="0" height="74"/>' +
+                         '</clipPath>' + '</defs>' + '<path d="M18 64 A57 50 0 0 1 132 64" ' + 'stroke="#FFF0B5" stroke-width="2.5" ' + 'stroke-dasharray="4 4" fill="none" ' + 'clip-path="url(#astro-lua-clip)"/>' +    
+                         '<g id="astro-lua-pos" transform="translate(18 64)">' + '<circle cx="0" cy="0" r="7" ' + 'fill="#FFF0B5" stroke="#FFFFFF" stroke-width="1"/>' + '<circle cx="4" cy="-4" r="6" fill="#174477"/>' +
+                         '</g>' + '<path d="M8 64 H142" ' + 'stroke="rgba(255,255,255,.45)" stroke-width="1"/>' + '<text x="18" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Saída</text>' +
+                         '<text x="132" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Pôr</text>' + '</svg>' + '</div>' + '</div>' + '<div class="fh" style="left:3px;top:330px;width:370px">' +
+                         'Perigo Incêndio Rural (' + CONFIG.city + ')' + '</div>' + '<div class="fh" style="left:381px;top:330px;width:995px">' + 'Concelhos Susceptiveis de Triangulação para Incêndios Rurais' +                                  '</div>';
+    const faroPanel = document.getElementById('faro');
+    function formatNumber(value, decimals = 0) {
+      if (
+        value === null ||
+        value === undefined ||
+        value === '' ||
+        !Number.isFinite(Number(value))
+      ) {
+        return '--';
+      }
+      return Number(value).toFixed(decimals);
+    }
+    function formatHour(value) {
+      if (!value) return '--';
+      const parts = String(value).split('T');
+      return parts.length > 1 ?
+        parts[1].substring(0, 5) :
+      '--';
+    }
+    function formatDuration(seconds) {
+      if (
+        seconds === null ||
+        seconds === undefined ||
+        !Number.isFinite(Number(seconds))
+      ) {
+        return '--';
+      }
+      const minutes = Math.round(Number(seconds) / 60);
+      const hours = Math.floor(minutes / 60);
+      const remainder = minutes % 60;
+      return hours + ' h ' + remainder + ' min';
+    }
+    function windDirection(degrees) {
+      if (
+        degrees === null ||
+        degrees === undefined ||
+        !Number.isFinite(Number(degrees))
+      ) {
+        return '';
+      }
+      const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+      return directions[
+        Math.round(Number(degrees) / 45) % 8
+      ];
+    }
+    function weatherDescription(code) {
+      const states = {0: 'Céu limpo', 1: 'Maioritariamente limpo', 2: 'Parcialmente nublado', 3: 'Céu encoberto', 45: 'Nevoeiro', 48: 'Nevoeiro com geada', 51: 'Chuvisco fraco', 53: 'Chuvisco moderado',
+                       55: 'Chuvisco intenso', 56: 'Chuvisco gelado fraco', 57: 'Chuvisco gelado intenso', 61: 'Chuva fraca', 63: 'Chuva moderada', 65: 'Chuva forte', 66: 'Chuva gelada fraca', 67: 'Chuva gelada forte',
+                       71: 'Queda de neve fraca', 73: 'Queda de neve moderada', 75: 'Queda de neve forte', 77: 'Grãos de neve', 80: 'Aguaceiros fracos', 81: 'Aguaceiros moderados', 82: 'Aguaceiros fortes',
+                       85: 'Aguaceiros de neve fracos', 86: 'Aguaceiros de neve fortes', 95: 'Trovoada',  96: 'Trovoada com granizo', 99: 'Trovoada forte com granizo'};
+      return states[Number(code)] || 'Condições variáveis';
+    }
+    function airQualityLabel(value) {
+      if (
+        value === null ||
+        value === undefined ||
+        value === '' ||
+        !Number.isFinite(Number(value))
+      ) {
+        return '--';
+      }
+      const n = Number(value);
+      if (n <= 20) return 'Boa';
+      if (n <= 40) return 'Razoável';
+      if (n <= 60) return 'Moderada';
+      if (n <= 80) return 'Fraca';
+      if (n <= 100) return 'Muito fraca';
+      return 'Extremamente fraca';
+    }
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.textContent = value;
+      }
+    }
+    function weatherField(index, value, description = '') {
+      if (!faroPanel) return;
+      const element = faroPanel.querySelector(
+        '.mt[data-meteo-index="' + index + '"]'
+      );
+      if (!element) return;
+      const valueEl = element.querySelector('.v');
+      const descriptionEl = element.querySelector('.s');
+      if (valueEl) valueEl.textContent = value;
+      if (descriptionEl) descriptionEl.textContent = description;
+    }
+    function hourlyIndex(data) {
+      const times = data?.hourly?.time || [];
+      const current = data?.current?.time;
+      if (!times.length || !current) return -1;
+      const instant = new Date(current).getTime();
+      let best = -1;
+      let difference = Infinity;
+      times.forEach((time, i) => {
+        const delta = Math.abs(
+          new Date(time).getTime() - instant
+        );
+        if (delta < difference) {
+          difference = delta;
+          best = i;
+        }
+      });
+      return best;
+    }
+    function weatherIcon(code, isDay = 1) {
+      code = Number(code);
+      const sun = `
+        <circle cx="50" cy="50" r="17" fill="#FFD54F"/>
+        <g stroke="#FFD54F" stroke-width="4" stroke-linecap="round">
+          <path d="M50 8V19 M50 81V92 M8 50H19 M81 50H92
+          M20 20L28 28 M72 72L80 80 M80 20L72 28 M28 72L20 80"/>
+        </g>`;
+      const moon = `
+        <path d="M65 15 A35 35 0 1 0 85 70 A29 29 0 0 1 65 15Z"
+        fill="#DCE6F1"/>`;
+      const cloud = `
+        <path d="M24 69 C9 69 7 49 23 43 C25 25 48 20 59 35 C75 25 94 37 91 55 C108 59 105 78 89 78 H25Z"
+        fill="#DCE6F1" stroke="#FFFFFF" stroke-width="2"/>`;
+      const rain = `
+        <g stroke="#58B8FF" stroke-width="5" stroke-linecap="round">
+          <path d="M35 83L29 96 M57 83L51 96 M79 83L73 96"/>
+        </g>`;
+      const snow = `
+        <g stroke="#DCEEFF" stroke-width="3" stroke-linecap="round">
+          <path d="M35 84V99 M28 91H42 M30 86L40 96 M40 86L30 96
+          M70 84V99 M63 91H77 M65 86L75 96 M75 86L65 96"/>
+        </g>`;
+      const thunder = `
+        <path d="M55 77L42 99H55L49 116L72 89H59L67 77Z"
+          fill="#FFD54F"/>`;
+      const fog = `
+        <g stroke="#DCE6F1" stroke-width="5" stroke-linecap="round">
+          <path d="M17 81H85 M25 92H77 M32 103H70"/>
+        </g>`;
+      let body = '';
+      if (code === 0) {
+        body = isDay ? sun : moon;
+      } else if (code === 1 || code === 2) {
+        body = (isDay ? sun : moon) + cloud;
+      } else if (code === 3) {
+        body = cloud;
+      } else if ([45, 48].includes(code)) {
+        body = cloud + fog;
+      } else if (
+        [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82]
+        .includes(code)
+      ) {
+        body = cloud + rain;
+      } else if (
+        [71, 73, 75, 77, 85, 86].includes(code)
+      ) {
+        body = cloud + snow;
+      } else if (
+        [95, 96, 99].includes(code)
+      ) {
+        body = cloud + rain + thunder;
+      } else {
+        body = cloud;
+      }
+      return `
+        <svg viewBox="0 0 120 120"
+          width="100%" height="100%"
+          xmlns="http://www.w3.org/2000/svg">
+          ${body}
+        </svg>`;
+    }
+    function astroTimeToMinutes(value) {
+      if (!value) return null;
+      const parts = String(value).split('T');
+      const timeText = parts.length > 1 ? parts[1] : parts[0];
+      const hm = timeText.substring(0, 5).split(':');
+      if (hm.length !== 2) return null;
+      const h = Number(hm[0]);
+      const m = Number(hm[1]);
+      if (!Number.isFinite(h) || !Number.isFinite(m)) {
+        return null;
+      }
+      return h * 60 + m;
+    }
+    function astroNowMinutes() {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Lisbon',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(new Date());
+      const hour = Number(
+        parts.find(p => p.type === 'hour')?.value
+      );
+      const minute = Number(
+        parts.find(p => p.type === 'minute')?.value
+      );
+      return hour * 60 + minute;
+    }
+    function astroPosition(sunrise, sunset, now) {
+      const begin = astroTimeToMinutes(sunrise);
+      const end = astroTimeToMinutes(sunset);
+      if (begin === null || end === null || end <= begin) {
+        return null;
+      }
+      const fraction = Math.max(0,  Math.min(1, (now - begin) / (end - begin)));
+      const angle = Math.PI * fraction;
+      const x = 18 + 114 * fraction;
+      const y = 62 - 57 * Math.sin(angle);
+      return {x, y, fraction};
+    }
+    function applySunPosition() {
+      if (!weatherData || !faroPanel) return;
+      const daily = weatherData.daily || {};
+      const sunrise = daily.sunrise?.[0];
+      const sunset = daily.sunset?.[0];
+      const begin = astroTimeToMinutes(sunrise);
+      const end = astroTimeToMinutes(sunset);
+      const now = astroNowMinutes();
+      if (begin === null || end === null || end <= begin) return;
+      const fraction = Math.max(0, Math.min(1, (now - begin) / (end - begin)));
+      const path = document.getElementById('astro-sol-path');
+      const el = document.getElementById('astro-sol-pos');
+      const clip = document.getElementById('astro-sol-clip-rect');
+      if (!path || !el || !clip) return;
+      const pathLength = path.getTotalLength();
+      const point = path.getPointAtLength(pathLength * fraction);
+      el.setAttribute(
+        'transform',
+        'translate(' + point.x + ' ' + point.y + ')'
+      );
+      clip.setAttribute(
+        'width',
+        String(114 * fraction)
+      );
+    }
+    function lisbonDate(data = new Date()) {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Lisbon',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(data);
+      const year = parts.find(p => p.type === 'year')?.value;
+      const month = parts.find(p => p.type === 'month')?.value;
+      const day = parts.find(p => p.type === 'day')?.value;
+      return year + '-' + month + '-' + day;
+    }
+    function formatMoonDate(data) {
+      if (!data) return '--';
+      const parts = data.split('-');
+      if (parts.length !== 3) return data;
+      return parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+    function formatMoonTime(data) {
+      return new Intl.DateTimeFormat('pt-PT', {
+        timeZone: 'Europe/Lisbon',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      }).format(data);
+    }
+    function getMoonPeriod() {
+      if (typeof SunCalc === 'undefined') {
+        console.error('[LUA] SunCalc não está carregado.');
+        return null;
+      }
+      const now = new Date();
+      const latitude = 37.0194;
+      const longitude = -7.9304;
+      const moonrises = [];
+      const moonsets = [];
+      for (let i = -3; i <= 8; i++) {
+        const data = new Date(now);
+        data.setHours(12, 0, 0, 0);
+        data.setDate(data.getDate() + i);
+        const events = SunCalc.getMoonTimes(data, latitude, longitude);
+        if (events.rise instanceof Date) {
+          moonrises.push(events.rise);
+        }
+        if (events.set instanceof Date) {
+          moonsets.push(events.set);
+        }
+      }
+      moonrises.sort((a, b) => a.getTime() - b.getTime());
+      moonsets.sort((a, b) => a.getTime() - b.getTime());
+      const periods = [];
+      moonrises.forEach(moonrise => {
+        const moonset = moonsets.find(
+          event => event.getTime() > moonrise.getTime()
+        );
+        if (!moonset) return;
+        periods.push({moonrise: moonrise, moonset: moonset});
+      });
+      const uniquePeriods = [];
+      periods.forEach(period => {
+        const duplicate = uniquePeriods.some(
+          p => p.moonrise.getTime() === period.moonrise.getTime() && p.moonset.getTime() === period.moonset.getTime()
+        );
+        if (!duplicate) {
+          uniquePeriods.push(period);
+        }
+      });
+      uniquePeriods.sort(
+        (a, b) => a.moonrise.getTime() - b.moonrise.getTime()
+      );
+      const active = uniquePeriods.find(
+        period =>  now.getTime() >= period.moonrise.getTime() &&  now.getTime() <= period.moonset.getTime()
+      );
+      if (active) {
+        return active;
+      }
+      const next = uniquePeriods.find(
+        period => period.moonrise.getTime() > now.getTime()
+      );
+      return next || null;
+    }
+    function applyMoon() {
+      if (!faroPanel) return;
+      const period = getMoonPeriod();
+      if (!period) {
+        console.warn('[LUA] Sem período lunar disponível.');
+        return;
+      }
+      const moonrise = period.moonrise;
+      const moonset = period.moonset;
+      const moonDate = lisbonDate(moonrise);
+      const moonsetDate = lisbonDate(moonset);
+      const todayDate = lisbonDate();
+      const riseTime = formatMoonTime(moonrise);
+      const setTime = formatMoonTime(moonset);
+      let phase = '--';
+      let record = null;
+      if (moonData && Array.isArray(moonData.dias)) {
+        record = moonData.dias.find(
+          d => d.data === moonDate
+        );
+        if (!record) {
+          record = moonData.dias.find(
+            d => d.data === todayDate
+          );
+        }
+        if (!record) {
+          record = moonData.dias.find(
+            d => d.data === moonsetDate
+          );
+        }
+        if (record) {
+          phase = record.fase || '--';
+        }
+      }
+      setText('meteo-lua-data', formatMoonDate(moonDate));
+      setText('meteo-lua-saida', riseTime);
+      setText('meteo-lua-por', setTime);
+      setText('meteo-lua-fase', phase);
+      applyMoonPosition();
+    }
+    function applyMoonPosition() {
+      const period = getMoonPeriod();
+      if (!period) return;
+      const path = document.getElementById('astro-lua-path');
+      const moon = document.getElementById('astro-lua-pos');
+      const clip = document.getElementById('astro-lua-clip-rect');
+      if (!path || !moon || !clip) return;
+      const now = Date.now();
+      const begin = period.moonrise.getTime();
+      const end = period.moonset.getTime();
+      if (end <= begin) return;
+      const fraction = Math.max(0, Math.min(1, (now - begin) / (end - begin)));
+      const pathLength = path.getTotalLength();
+      const point = path.getPointAtLength(pathLength * fraction);
+      moon.setAttribute(
+        'transform',
+        'translate(' + point.x + ' ' + point.y + ')'
+      );
+      clip.setAttribute(
+        'width',
+        String(114 * fraction)
+      );
+    }
+    async function loadLua() {
+      try {
+        const response = await fetch(LUA_URL, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        const data = await response.json();
+        if (!data.dias || !data.dias.length) {
+          throw new Error('Não foram encontrados dados lunares.');
+        }
+        moonData = data;
+        applyMoon();
+      } catch (err) {
+        console.error('[LUA] Erro na consulta:', err);
+      }
+    }
+    function applyWeather() {
+      if (!weatherData || !faroPanel) return;
+      const data = weatherData;
+      const current = data.current || {};
+      const daily = data.daily || {};
+      const hourly = data.hourly || {};
+      const i = hourlyIndex(data);
+      const min = daily.temperature_2m_min?.[0];
+      const max = daily.temperature_2m_max?.[0];
+      setText('meteo-temp', formatNumber(current.temperature_2m, 1) + '°');
+      setText('meteo-minmax', 'Mín. ' + formatNumber(min, 0) + '° |  Máx. ' + formatNumber(max, 0) + '°');
+      setText('meteo-sensacao', 'Sensação térmica: ' + formatNumber(current.apparent_temperature, 1) + '°');
+      setText('meteo-resumo',  weatherDescription(current.weather_code));
+      const iconEl = document.getElementById('meteo-icon');
+      if (iconEl) {
+        iconEl.innerHTML = weatherIcon(current.weather_code, current.is_day);
+      }
+      weatherField(1, formatNumber(current.wind_speed_10m, 0) + ' km/h', windDirection(current.wind_direction_10m) + ' · Rajadas ' + formatNumber(current.wind_gusts_10m, 0) + ' km/h');
+      weatherField(2, formatNumber(current.relative_humidity_2m, 0) + '%', 'Humidade relativa');
+      const visibility = i >= 0 ? hourly.visibility?.[i] : null;
+      weatherField(3, visibility !== null && visibility !== undefined ? formatNumber(Number(visibility) / 1000, 1) + ' km' : '--', 'Visibilidade');
+      weatherField(4, formatNumber(current.pressure_msl, 0) + ' hPa', 'Pressão atmosférica');
+      const dewPoint = i >= 0 ? hourly.dew_point_2m?.[i] : null;
+      weatherField(5, formatNumber(dewPoint, 1) + '°', 'Ponto de orvalho');
+      weatherField(6, formatNumber(current.precipitation, 1) + ' mm', 'Precipitação atual');
+      const uv = i >= 0 ? hourly.uv_index?.[i] : null;
+      let uvLabel = '--';
+      if (
+        uv !== null &&
+        uv !== undefined &&
+        Number.isFinite(Number(uv))
+      ) {
+        const uvValue = Number(uv);
+        if (uvValue < 3) uvLabel = 'Baixo';
+        else if (uvValue < 6) uvLabel = 'Moderado';
+        else if (uvValue < 8) uvLabel = 'Alto';
+        else if (uvValue < 11) uvLabel = 'Muito alto';
+        else uvLabel = 'Extremo';
+      }
+      weatherField(7, formatNumber(uv, 1), uvLabel);
+      if (airQualityData) {
+        const quality = airQualityData.current?.european_aqi;
+        weatherField(0, formatNumber(quality, 0), airQualityLabel(quality));
+      }
+      setText('meteo-nascer-sol', formatHour(daily.sunrise?.[0]));
+      setText('meteo-por-sol', formatHour(daily.sunset?.[0]));
+      setText('meteo-sol', formatDuration(daily.sunshine_duration?.[0]));
+      setText('meteo-dia', formatDuration(daily.daylight_duration?.[0]));
+      applySunPosition();
+    }
+    async function loadOpenMeteo() {
+      try {
+        const response = await fetch(METEO_URL, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        const data = await response.json();
+        if (!data.current || !data.daily) {
+          throw new Error('Resposta meteorológica incompleta.');
+        }
+        weatherData = data;
+        applyWeather();
+      } catch (error) {
+        console.error('[METEO] Erro na consulta meteorológica:', error);
+      }
+      try {
+        const airResponse = await fetch(METEO_AR_URL, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (!airResponse.ok) {
+          throw new Error('HTTP ' + airResponse.status);
+        }
+        const airData = await airResponse.json();
+        airQualityData = airData;
+        const quality = airData.current?.european_aqi;
+        weatherField(0, formatNumber(quality, 0), airQualityLabel(quality));
+      } catch (error) {
+        console.error('[METEO] Erro na qualidade do ar:', error);
+      }
+    }
+    function renderEmptyCards() {
+      let html = faroBaseHtml;
+      IPMA_MUNICIPALITIES.forEach(c => {html += gcard(c.x, c.y, c.w, c.h, c.name, cardData({}), c.big);});
+      faroPanel.innerHTML = html;
+      applyWeather();
+      applyMoon();
+    }
+    function parseIpmaDays(html) {
+      const days = [];
+      const regex = /rcmF\[(\d+)\]\s*=/g;
+      let match;
+      while ((match = regex.exec(html)) !== null) {
+        const index = Number(match[1]);
+        const begin = regex.lastIndex;
+        let pos = begin;
+        let depth = 0;
+        let string = false;
+        let escape = false;
+        for (; pos < html.length; pos++) {
+          const c = html[pos];
+          if (string) {
+            if (escape) {
+              escape = false;
+            } else if (c === '\\') {
+              escape = true;
+            } else if (c === '"') {
+              string = false;
+            }
+            continue;
+          }
+          if (c === '"') {
+            string = true;
+          } else if (c === '{') {
+            depth++;
+          } else if (c === '}') {
+            depth--;
+            if (depth === 0) {
+              pos++;
+              break;
+            }
+          }
+        }
+        if (depth !== 0) {
+          throw new Error('Dados IPMA incompletos no dia ' + index);
+        }
+        days[index] = JSON.parse(
+          html.substring(begin, pos)
+        );
+        regex.lastIndex = pos;
+      }
+      return days.filter(Boolean);
+    }
+    function renderIPMA(day) {
+      const records = day?.local || {};
+      let html = faroBaseHtml;
+      let total = 0;
+      IPMA_MUNICIPALITIES.forEach(c => {
+        const local = records[String(c.code)];
+        if (!local || !local.data) {
+          html += gcard(c.x, c.y, c.w, c.h, c.name, cardData({}), c.big);
+          return;
+        }
+        const data = cardData(local.data);
+        html += gcard(c.x, c.y, c.w, c.h, c.name, data, c.big);
+        total++;
+      });
+      faroPanel.innerHTML = html;
+      applyWeather();
+      applyMoon();
+      if (total !== IPMA_MUNICIPALITIES.length) {
+        console.warn('[IPMA] Nem todos os concelhos devolveram dados.');
+      }
+    }
+    async function loadIPMARisk() {
+      try {
+        const response = await fetch(IPMA_URL, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        const html = await response.text();
+        const days = parseIpmaDays(html);
+        if (!days.length) {
+          throw new Error('Não foram encontrados dados de previsão.');
+        }
+        const day = days[0];
+        if (!day || !day.local) {
+          throw new Error('Dados do primeiro dia inválidos.');
+        }
+        renderIPMA(day);
+      } catch (error) {
+        console.error('[IPMA] Erro na atualização:', error);
+      }
+    }
+    renderEmptyCards();
+    loadIPMARisk();
+    setInterval(
+      loadIPMARisk,
+      IPMA_REFRESH_MS
+    );
+    loadOpenMeteo();
+    setInterval(
+      loadOpenMeteo,
+      METEO_REFRESH_MS
+    );
+    loadLua();
+    setInterval(
+      loadLua,
+      LUA_REFRESH_MS
+    );
+    applySunPosition();
+    applyMoonPosition();
+    setInterval(() => {
+      applySunPosition();
+      applyMoonPosition();
+    }, ASTRO_POSITION_MS);
+    /* =====================================================================
+    10 - OCORRÊNCIAS ATIVAS  (a ligar)
+    ===================================================================== */
+    /* =====================================================================
+    11 - INFORMAÇÕES DE UTILIDADE PÚBLICA
+    ===================================================================== */
+    const PHONES = [['r', 'Nºs de EMERGÊNCIA'], ['Número Nacional de Emergência', '112'], ['Centro de Informação Antivenenos', '800 250 250'], ['Associação Portuguesa de Apoio à Vítima', '289 820 788'],
+                 ['b', 'Corpos de Bombeiros e Forças de Segurança'], ['Centro Monucipal de Operações de Socorro - Faro', '289 888 000'], ['Bombeiros de Faro - Cruz Lusa', '289 803 066'], ['Cruz Vermelha Portuguesa de Faro', '289 899 903'],
+                 ['Polícia de Segurança Pública de Faro', '289 078 100'], ['Guarda Nacional Republicana de Faro', '289 887 600'], ['g', 'Unidades de Saúde'], ['Centro de Saúde de Faro', '289 830 300'],
+                 ['Hospital de Faro', '289 891 100']
+                ];
+    document.getElementById('tel').innerHTML = '<colgroup><col><col style="width:220px"></colgroup>' + PHONES.map(r => r.length === 2 && ['r', 'b', 'g'].includes(r[0]) ? '<tr class="sec ' + r[0] + '"><td colspan="2">' + r[1] + '</td></tr>' : '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
+    const FARO_PHARMACIES = [{id: 'penha', name: 'Farmácia da Penha', address: 'Estrada da Penha, 52 · Sé, Faro', phone: '289 822 342', hours: '00:00 às 24:00', status: 'Permanente · 24 horas', lat: 37.025655, lng: -7.925516},
+                            {id: 'almeida', name: 'Farmácia Almeida', address: 'Estrada Senhora da Saúde, 39-41 · Faro', phone: '289 822 437', hours: '00:00 às 24:00', status: 'Permanente · 24 horas', lat: 37.025763, lng: -7.940087},
+                            {id: 'baptista', name: 'Farmácia Baptista', address: 'EN 125, KM 103 · Fórum Algarve', phone: '289 822 649', hours: '09:00 às 23:00', status: 'Horário alargado', lat: 37.028169, lng: -7.945047}
+                           ];
+    function loadLeaflet() {
+      return new Promise((resolve, reject) => {
+        if (window.L) {
+          resolve();
+          return;
+        }
+        if (!document.getElementById('leaflet-css-farmacias')) {
+          const css = document.createElement('link');
+          css.id = 'leaflet-css-farmacias';
+          css.rel = 'stylesheet';
+          css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+          document.head.appendChild(css);
+        }
+        const existing = document.getElementById('leaflet-js-farmacias');
+        if (existing) {
+          if (existing.dataset.loaded === 'true' && window.L) {
+            resolve();
+            return;
+          }
+          existing.addEventListener('load', resolve, {once: true});
+          existing.addEventListener('error', reject, {once: true});
+          return;
+        }
+        const script = document.createElement('script');
+        script.id = 'leaflet-js-farmacias';
+        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        script.onload = () => {
+          script.dataset.loaded = 'true';
+          resolve();
+        };
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+    function injectPharmacyStyles() {
+      if (document.getElementById('farmacias-estilos')) return;
+      const style = document.createElement('style');
+      style.id = 'farmacias-estilos';
+      style.textContent = `
+        #farmacias-mapa {display: flex; flex-direction: column; height: 100%; min-height: 700px; background: var(--panel-bg, #fff); color: var(--text-color, #222); font-family: inherit;}
+        #farmacias-leaflet {width: 100%; height: 390px; min-height: 300px; z-index: 1; background: #e8edf0;}
+        .farmacias-lista {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px; overflow-y: auto; flex: 1;}
+        .farmacia-card {background: var(--card-bg, #fff); border: 1px solid var(--border-color, #ddd); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 7px; min-width: 0; transition: border-color .2s, box-shadow .2s;}
+        .farmacia-card-titulo {font-size: 13px; font-weight: 700; line-height: 1.3;}
+        .farmacia-card-morada {font-size: 11px; line-height: 1.4; opacity: .8;}
+        .farmacia-card-horario {font-size: 11px; font-weight: 600; color: #26834a;}
+        .farmacia-card-telefone {font-size: 12px;font-weight: 700;}
+        .farmacia-marcador {background: #c62828; color: white; width: 30px; height: 30px; border: 3px solid white; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;}
+        .farmacia-marcador span {transform: rotate(45deg);} .farmacias-cabecalho {padding: 10px 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 700;}
+        .farmacias-contador {color: #26834a; font-size: 11px; white-space: nowrap;} 
+        @media(max-width:650px) {
+        #farmacias-leaflet {height: 340px;}
+        .farmacias-lista {grid-template-columns: 1fr; max-height: 310px;}
+        .farmacia-card {padding: 11px;}
+        }                      
+      `;      
+      document.head.appendChild(style);
+    }
+    function renderPharmacyList() {
+      const list = document.getElementById('farmacias-lista');
+      if (!list) return;
+      list.innerHTML = FARO_PHARMACIES.map((f, i) => `
+        <article class="farmacia-card" id="farmacia-card-${f.id}">
+          <div class="farmacia-card-titulo">
+            <span style="color:#c62828;margin-right:5px">
+              ${i + 1}.
+            </span>
+            ${f.name}
+          </div>
+          <div class="farmacia-card-morada">
+            <i class="fa-solid fa-location-dot"></i>
+            ${f.address}
+          </div>
+          <div class="farmacia-card-horario">
+            <i class="fa-regular fa-clock"></i>
+            ${f.status}
+          </div>
+          <div class="farmacia-card-telefone">
+            <i class="fa-solid fa-phone"></i>
+            ${f.phone}
+          </div>
+          <div style="font-size:11px;opacity:.75">
+            Horário: ${f.hours}
+          </div>
+        </article>
+      `).join('');
+    }
+    let pharmacyMap = null;
+    function initPharmacyMap() {
+      const container = document.getElementById('farmacias-mapa');
+      if (!container) {
+        console.warn('[FARMÁCIAS] Não foi encontrado #farmacias-mapa');
+        return;
+      }
+      injectPharmacyStyles();
+      container.innerHTML = `
+        <div class="farmacias-cabecalho">
+          <span>Farmácias de serviço · Faro</span>
+          <span class="farmacias-contador">
+            ${FARO_PHARMACIES.length} abertas agora
+          </span>
+        </div>
+        <div id="farmacias-leaflet"></div>
+        <div class="farmacias-cabecalho">
+          <span>Farmácias disponíveis</span>
+        </div>
+        <div class="farmacias-lista" id="farmacias-lista"></div>
+      `;
+      renderPharmacyList();
+      if (pharmacyMap) {
+        pharmacyMap.remove();
+        pharmacyMap = null;
+      }
+      loadLeaflet()
+        .then(() => {
+        pharmacyMap = L.map('farmacias-leaflet', {
+          scrollWheelZoom: false
+        });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(pharmacyMap);
+        const bounds = [];
+        FARO_PHARMACIES.forEach((f, i) => {
+          const position = [f.lat, f.lng];
+          bounds.push(position);
+          const icon = L.divIcon({
+            className: '',
+            html: `
+              <div class="farmacia-marcador">
+                <span>${i + 1}</span>
+              </div>
+            `,
+            iconSize: [30, 30],
+            iconAnchor: [15, 30]
+          });
+          L.marker(position, {
+            icon: icon
+          }).addTo(pharmacyMap);
+        });
+        pharmacyMap.fitBounds(bounds, {
+          padding: [35, 35]
+        });
+        setTimeout(() => {
+          if (pharmacyMap) {
+            pharmacyMap.invalidateSize();
+          }
+        }, 400);
+      })
+        .catch(err => {
+        console.error('[FARMÁCIAS] Erro ao carregar mapa:', err);
+        container.innerHTML += `
+          <div style="padding:15px;color:#c62828">
+            Não foi possível carregar o mapa.
+          </div>
+        `;
+      });
+    }
+    initPharmacyMap();
+    /* #####################################################################
+    C. ARRANQUE
+    ##################################################################### */
+    const fixed = parseInt(Q.get('panel'), 10);
+    if (fixed >= 1 && fixed <= panels.length) {show(fixed - 1); document.getElementById('prog').style.display = 'none';}
+    else {show(0); start();}
+  </script>
+</body>
+</html>

@@ -1533,7 +1533,7 @@ async function loadLua() {
     const FARO_PHARMACIES = [{id: 'penha', name: 'Farmácia da Penha', address: 'Estrada da Penha, 52 · Sé, Faro', phone: '289 822 342', hours: '00:00 às 24:00', status: 'Permanente · 24 horas', lat: 37.025655, lng: -7.925516},
                             {id: 'almeida', name: 'Farmácia Almeida', address: 'Estrada Senhora da Saúde, 39-41 · Faro', phone: '289 822 437', hours: '00:00 às 24:00', status: 'Permanente · 24 horas', lat: 37.025763, lng: -7.940087},
                             {id: 'baptista', name: 'Farmácia Baptista', address: 'EN 125, KM 103 · Fórum Algarve', phone: '289 822 649', hours: '09:00 às 23:00', status: 'Horário alargado', lat: 37.028169, lng: -7.945047}
-                           ];
+                            ];
     function loadLeaflet() {
       return new Promise((resolve, reject) => {
         if (window.L) {
@@ -1549,12 +1549,25 @@ async function loadLua() {
         }
         const existing = document.getElementById('leaflet-js-farmacias');
         if (existing) {
-          if (existing.dataset.loaded === 'true' && window.L) {
+          if (window.L) {
             resolve();
             return;
           }
-          existing.addEventListener('load', resolve, {once: true});
-          existing.addEventListener('error', reject, {once: true});
+          if (existing.dataset.loaded === 'true') {
+            reject(new Error('Leaflet terminou de carregar, mas window.L não está disponível.'));
+            return;
+          }
+          existing.addEventListener('load', () => {
+            if (window.L) {
+              existing.dataset.loaded = 'true';
+              resolve();
+            } else {
+              reject(new Error('Leaflet carregado sem disponibilizar window.L.'));
+            }
+          }, { once: true });
+          existing.addEventListener('error', () => {
+            reject(new Error('Não foi possível carregar o Leaflet.'));
+          }, { once: true });
           return;
         }
         const script = document.createElement('script');
@@ -1562,9 +1575,15 @@ async function loadLua() {
         script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
         script.onload = () => {
           script.dataset.loaded = 'true';
-          resolve();
+          if (window.L) {
+            resolve();
+          } else {
+            reject(new Error('Leaflet carregado sem disponibilizar window.L.'));
+          }
         };
-        script.onerror = reject;
+        script.onerror = () => {
+          reject(new Error('Erro ao descarregar o Leaflet.'));
+        };
         document.head.appendChild(script);
       });
     }

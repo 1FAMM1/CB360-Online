@@ -1525,11 +1525,11 @@ async function loadLua() {
     11 - INFORMAÇÕES DE UTILIDADE PÚBLICA
     ===================================================================== */
     const PHONES = [['r', 'Nºs de EMERGÊNCIA'], ['Número Nacional de Emergência', '112'], ['Centro de Informação Antivenenos', '800 250 250'], ['Associação Portuguesa de Apoio à Vítima', '289 820 788'],
-                 ['b', 'Corpos de Bombeiros e Forças de Segurança'], ['Centro Monucipal de Operações de Socorro - Faro', '289 888 000'], ['Bombeiros de Faro - Cruz Lusa', '289 803 066'], ['Cruz Vermelha Portuguesa de Faro', '289 899 903'],
+                 ['b', 'Corpos de Bombeiros e Forças de Segurança'], ['Centro Monicipal de Operações de Socorro - Faro', '289 888 000'], ['Bombeiros de Faro - Cruz Lusa', '289 803 066'], ['Cruz Vermelha Portuguesa de Faro', '289 899 903'],
                  ['Polícia de Segurança Pública de Faro', '289 078 100'], ['Guarda Nacional Republicana de Faro', '289 887 600'], ['g', 'Unidades de Saúde'], ['Centro de Saúde de Faro', '289 830 300'],
                  ['Hospital de Faro', '289 891 100']
                 ];
-    document.getElementById('tel').innerHTML = '<colgroup><col><col style="width:220px"></colgroup>' + PHONES.map(r => r.length === 2 && ['r', 'b', 'g'].includes(r[0]) ? '<tr class="sec ' + r[0] + '"><td colspan="2">' + r[1] + '</td></tr>' : '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
+    document.getElementById('tel').innerHTML = '<colgroup><col><col style="width:200px"></colgroup>' + PHONES.map(r => r.length === 2 && ['r', 'b', 'g'].includes(r[0]) ? '<tr class="sec ' + r[0] + '"><td colspan="2">' + r[1] + '</td></tr>' : '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
     const FARO_PHARMACIES = [{id: 'penha', name: 'Farmácia da Penha', address: 'Estrada da Penha, 52 · Sé, Faro', phone: '289 822 342', hours: '00:00 às 24:00', status: 'Permanente · 24 horas', lat: 37.025655, lng: -7.925516},
                             {id: 'almeida', name: 'Farmácia Almeida', address: 'Estrada Senhora da Saúde, 39-41 · Faro', phone: '289 822 437', hours: '00:00 às 24:00', status: 'Permanente · 24 horas', lat: 37.025763, lng: -7.940087},
                             {id: 'baptista', name: 'Farmácia Baptista', address: 'EN 125, KM 103 · Fórum Algarve', phone: '289 822 649', hours: '09:00 às 23:00', status: 'Horário alargado', lat: 37.028169, lng: -7.945047}

@@ -1115,142 +1115,207 @@
       }).format(data);
     }
     function getMoonPeriod() {
-      if (typeof SunCalc === 'undefined') {
-        console.error('[LUA] SunCalc não está carregado.');
-        return null;
-      }
-      const now = new Date();
-      const latitude = 37.0194;
-      const longitude = -7.9304;
-      const moonrises = [];
-      const moonsets = [];
-      for (let i = -3; i <= 8; i++) {
-        const data = new Date(now);
-        data.setHours(12, 0, 0, 0);
-        data.setDate(data.getDate() + i);
-        const events = SunCalc.getMoonTimes(data, latitude, longitude);
-        if (events.rise instanceof Date) {
-          moonrises.push(events.rise);
-        }
-        if (events.set instanceof Date) {
-          moonsets.push(events.set);
-        }
-      }
-      moonrises.sort((a, b) => a.getTime() - b.getTime());
-      moonsets.sort((a, b) => a.getTime() - b.getTime());
-      const periods = [];
-      moonrises.forEach(moonrise => {
-        const moonset = moonsets.find(
-          event => event.getTime() > moonrise.getTime()
-        );
-        if (!moonset) return;
-        periods.push({moonrise: moonrise, moonset: moonset});
-      });
-      const uniquePeriods = [];
-      periods.forEach(period => {
-        const duplicate = uniquePeriods.some(
-          p => p.moonrise.getTime() === period.moonrise.getTime() && p.moonset.getTime() === period.moonset.getTime()
-        );
-        if (!duplicate) {
-          uniquePeriods.push(period);
-        }
-      });
-      uniquePeriods.sort(
-        (a, b) => a.moonrise.getTime() - b.moonrise.getTime()
-      );
-      const active = uniquePeriods.find(
-        period =>  now.getTime() >= period.moonrise.getTime() &&  now.getTime() <= period.moonset.getTime()
-      );
-      if (active) {
-        return active;
-      }
-      const next = uniquePeriods.find(
-        period => period.moonrise.getTime() > now.getTime()
-      );
-      return next || null;
+  if (typeof SunCalc === 'undefined') {
+    console.error('[LUA] SunCalc não está carregado.');
+    return null;
+  }
+
+  const now = new Date();
+  const latitude = 37.0194;
+  const longitude = -7.9304;
+
+  const moonrises = [];
+  const moonsets = [];
+
+  for (let i = -3; i <= 8; i++) {
+    const data = new Date(now);
+    data.setHours(12, 0, 0, 0);
+    data.setDate(data.getDate() + i);
+
+    const events = SunCalc.getMoonTimes(
+      data,
+      latitude,
+      longitude
+    );
+
+    if (events.rise instanceof Date) {
+      moonrises.push(events.rise);
     }
-    function applyMoon() {
-      if (!faroPanel) return;
-      const period = getMoonPeriod();
-      if (!period) {
-        console.warn('[LUA] Sem período lunar disponível.');
-        return;
-      }
-      const moonrise = period.moonrise;
-      const moonset = period.moonset;
-      const moonDate = lisbonDate(moonrise);
-      const moonsetDate = lisbonDate(moonset);
-      const todayDate = lisbonDate();
-      const riseTime = formatMoonTime(moonrise);
-      const setTime = formatMoonTime(moonset);
-      let phase = '--';
-      let record = null;
-      if (moonData && Array.isArray(moonData.dias)) {
-        record = moonData.dias.find(
-          d => d.data === moonDate
-        );
-        if (!record) {
-          record = moonData.dias.find(
-            d => d.data === todayDate
-          );
-        }
-        if (!record) {
-          record = moonData.dias.find(
-            d => d.data === moonsetDate
-          );
-        }
-        if (record) {
-          phase = record.fase || '--';
-        }
-      }
-      setText('meteo-lua-data', formatMoonDate(moonDate));
-      setText('meteo-lua-saida', riseTime);
-      setText('meteo-lua-por', setTime);
-      setText('meteo-lua-fase', phase);
-      applyMoonPosition();
+
+    if (events.set instanceof Date) {
+      moonsets.push(events.set);
     }
-    function applyMoonPosition() {
-      const period = getMoonPeriod();
-      if (!period) return;
-      const path = document.getElementById('astro-lua-path');
-      const moon = document.getElementById('astro-lua-pos');
-      const clip = document.getElementById('astro-lua-clip-rect');
-      if (!path || !moon || !clip) return;
-      const now = Date.now();
-      const begin = period.moonrise.getTime();
-      const end = period.moonset.getTime();
-      if (end <= begin) return;
-      const fraction = Math.max(0, Math.min(1, (now - begin) / (end - begin)));
-      const pathLength = path.getTotalLength();
-      const point = path.getPointAtLength(pathLength * fraction);
-      moon.setAttribute(
-        'transform',
-        'translate(' + point.x + ' ' + point.y + ')'
-      );
-      clip.setAttribute(
-        'width',
-        String(114 * fraction)
-      );
+  }
+
+  moonrises.sort((a, b) => a.getTime() - b.getTime());
+  moonsets.sort((a, b) => a.getTime() - b.getTime());
+
+  const periods = [];
+
+  moonrises.forEach(moonrise => {
+    const moonset = moonsets.find(
+      event => event.getTime() > moonrise.getTime()
+    );
+
+    if (!moonset) return;
+
+    periods.push({
+      moonrise: moonrise,
+      moonset: moonset
+    });
+  });
+
+  const uniquePeriods = [];
+
+  periods.forEach(period => {
+    const duplicate = uniquePeriods.some(
+      p =>
+        p.moonrise.getTime() === period.moonrise.getTime() &&
+        p.moonset.getTime() === period.moonset.getTime()
+    );
+
+    if (!duplicate) {
+      uniquePeriods.push(period);
     }
-    async function loadLua() {
-      try {
-        const response = await fetch(LUA_URL, {
-          method: 'GET',
-          cache: 'no-store'
-        });
-        if (!response.ok) {
-          throw new Error('HTTP ' + response.status);
-        }
-        const data = await response.json();
-        if (!data.dias || !data.dias.length) {
-          throw new Error('Não foram encontrados dados lunares.');
-        }
-        moonData = data;
-        applyMoon();
-      } catch (err) {
-        console.error('[LUA] Erro na consulta:', err);
-      }
+  });
+
+  uniquePeriods.sort(
+    (a, b) => a.moonrise.getTime() - b.moonrise.getTime()
+  );
+
+  const active = uniquePeriods.find(
+    period =>
+      now.getTime() >= period.moonrise.getTime() &&
+      now.getTime() <= period.moonset.getTime()
+  );
+
+  if (active) {
+    return active;
+  }
+
+  const next = uniquePeriods.find(
+    period => period.moonrise.getTime() > now.getTime()
+  );
+
+  return next || null;
+}
+function getMoonPhaseName(date) {
+  if (typeof SunCalc === 'undefined') return '--';
+
+  const illumination = SunCalc.getMoonIllumination(date);
+  const phase = illumination.phase;
+
+  if (phase < 0.03 || phase >= 0.97) {
+    return 'Lua Nova';
+  }
+
+  if (phase < 0.22) {
+    return 'Lua Crescente';
+  }
+
+  if (phase < 0.28) {
+    return 'Quarto Crescente';
+  }
+
+  if (phase < 0.47) {
+    return 'Lua Gibosa Crescente';
+  }
+
+  if (phase < 0.53) {
+    return 'Lua Cheia';
+  }
+
+  if (phase < 0.72) {
+    return 'Lua Gibosa Minguante';
+  }
+
+  if (phase < 0.78) {
+    return 'Quarto Minguante';
+  }
+
+  return 'Lua Minguante';
+}
+function applyMoon() {
+  if (!faroPanel) return;
+
+  const period = getMoonPeriod();
+
+  if (!period) {
+    console.warn('[LUA] Sem período lunar disponível.');
+    return;
+  }
+
+  const moonrise = period.moonrise;
+  const moonset = period.moonset;
+
+  const moonDate = lisbonDate(moonrise);
+
+  const riseTime = formatMoonTime(moonrise);
+  const setTime = formatMoonTime(moonset);
+
+  const phase = getMoonPhaseName(moonrise);
+
+  setText('meteo-lua-data', formatMoonDate(moonDate));
+  setText('meteo-lua-saida', riseTime);
+  setText('meteo-lua-por', setTime);
+  setText('meteo-lua-fase', phase);
+
+  applyMoonPosition();
+}
+function applyMoonPosition() {
+  const period = getMoonPeriod();
+
+  if (!period) return;
+
+  const path = document.getElementById('astro-lua-path');
+  const moon = document.getElementById('astro-lua-pos');
+  const clip = document.getElementById('astro-lua-clip-rect');
+
+  if (!path || !moon || !clip) return;
+
+  const now = Date.now();
+
+  const begin = period.moonrise.getTime();
+  const end = period.moonset.getTime();
+
+  if (end <= begin) return;
+
+  const fraction = Math.max(
+    0,
+    Math.min(1, (now - begin) / (end - begin))
+  );
+
+  const pathLength = path.getTotalLength();
+
+  const point = path.getPointAtLength(
+    pathLength * fraction
+  );
+
+  moon.setAttribute(
+    'transform',
+    'translate(' + point.x + ' ' + point.y + ')'
+  );
+
+  clip.setAttribute(
+    'width',
+    String(114 * fraction)
+  );
+}
+
+async function loadLua() {
+  try {
+    if (typeof SunCalc === 'undefined') {
+      throw new Error('Biblioteca SunCalc não carregada.');
     }
+
+    applyMoon();
+
+    console.log('[LUA] Dados lunares calculados localmente pelo SunCalc.');
+
+  } catch (err) {
+    console.error('[LUA] Erro no cálculo lunar:', err);
+  }
+}
     function applyWeather() {
       if (!weatherData || !faroPanel) return;
       const data = weatherData;

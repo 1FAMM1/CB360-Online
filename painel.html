@@ -48,40 +48,6 @@
     .pb {position: absolute; left: 0; right: 0; top: 46px; bottom: 0; padding: 3px; overflow: hidden;}
     .ph-box {background: rgba(255,255,255,.04); color: #cfdcf7; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 24px; line-height: 1.5; border: 1px dashed rgba(255,255,255,.28); border-radius: 12px; padding: 20px;}
     .ph-box small {display: block; font-size: 16px; color: var(--mut); margin-top: 8px; letter-spacing: 1px;}
-    /* ===================== 12 - TAREFAS DO DIA ===================== */
-    #tk {position: absolute; inset: 0; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 14px;}
-    #tk-kpi {display: grid; grid-template-columns: repeat(4, 1fr) 1.25fr; gap: 12px; height: 112px; flex: none;}
-    .kp {position: relative; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 18px; border-radius: 14px; background: linear-gradient(160deg, var(--card2), var(--card)); border: 1px solid var(--line); overflow: hidden;}
-    .kp::before {content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--kc);}
-    .kp-i {flex: none; width: 54px; height: 54px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--kc) 22%, transparent); color: var(--kc);}
-    .kp-i svg {width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;}
-    .kp-t {white-space: nowrap; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); line-height: 1.2;}
-    .kp-n {font-size: 52px; font-weight: 700; line-height: 1; margin-top: 4px; color: #fff; font-variant-numeric: tabular-nums;}
-    .kp.pg {flex-direction: column; align-items: stretch; justify-content: center; gap: 8px;}
-    .kp.pg .kp-row {display: flex; align-items: baseline; justify-content: space-between;}
-    .kp.pg .kp-n {margin: 0; color: var(--kc); font-size: 40px;}
-    .kp-bar {height: 12px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden;}
-    .kp-bar i {display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #0e8a43, #3ddc84); transition: width .8s;}
-    #tk-cols {flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;}
-    .tc {min-height: 0; display: flex; flex-direction: column; gap: 10px;}
-    .tc-h {flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; font-size: 24px; font-weight: 600; letter-spacing: .5px;}
-    .tc-h span {display: inline-flex; align-items: center; gap: 12px;}
-    .tc-h b {min-width: 38px; height: 34px; padding: 0 10px; border-radius: 17px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; padding-bottom: 3px; font-variant-numeric: tabular-nums; background: var(--red); color: #fff;}
-    .tc.done .tc-h b {background: var(--green);}
-    .tc-l {flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; position: relative;}
-    .tk-c {flex: none; position: relative; padding: 12px 18px 12px 22px; border-radius: 12px; background: linear-gradient(160deg, var(--card2), var(--card)); border: 1px solid var(--line); overflow: hidden;}
-    .tk-c::before {content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--pc, var(--blue));}
-    .tk-c h4 {font-size: 23px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
-    .tk-c p {margin-top: 4px; font-size: 17px; line-height: 1.3; color: var(--mut); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
-    .tk-f {margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase;}
-    .tk-tag {padding: 2px 10px; border-radius: 6px; background: rgba(255,255,255,.1); color: #cfdcf7;}
-    .tk-pr {font-weight: 700; color: var(--pc, var(--mut));}
-    .tk-by {color: #7fe3a8; text-transform: none; letter-spacing: .3px; font-size: 15px;}
-    .tc.done .tk-c {opacity: .82;}
-    .tc.done .tk-c h4 {color: #b9c9e8; text-decoration: line-through; text-decoration-color: rgba(255,255,255,.4);}
-    .tk-c.p-alta {--pc: #e5484d;} .tk-c.p-media {--pc: #f5b800;} .tk-c.p-baixa {--pc: #3ddc84;}
-    .tc-more {flex: none; text-align: center; font-size: 16px; letter-spacing: 2px; color: var(--mut); text-transform: uppercase;}
-    .tc-empty {flex: 1; display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,.18); border-radius: 12px; color: var(--mut); font-size: 22px;}
     /* ===================== 0 - ALARME PPI ===================== */
     body.alarm-on .panel.active {opacity: 0; visibility: hidden;}
     #alarm {position: absolute; left: 74px; top: 80px; width: 1385px; height: 787px; border: 2px solid var(--red); border-radius: 18px; background: #2a0a12; box-shadow: 0 24px 60px rgba(0,0,0,.55); overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; z-index: 5; display: flex; flex-direction: column;}
@@ -241,6 +207,45 @@
     .utab tr.sec.b td {background: linear-gradient(90deg, #14307c, #1d3a9a, #14307c);}
     .utab tr.sec.g td {background: linear-gradient(90deg, #0b7a3a, #12a150, #0b7a3a);}
     .uwarn {position: absolute; left: 0; right: 0; top: 592px; text-align: center; color: #ff6b6b; font-size: 20px; line-height: 40px; font-weight: 600; letter-spacing: 1px;}
+    /* ===================== 12 - TAREFAS DO DIA ===================== */
+    #tk {position: absolute; inset: 0; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 14px;}
+    #tk-kpi {display: grid; grid-template-columns: repeat(4, 1fr) 1.25fr; gap: 12px; height: 112px; flex: none;}
+    .tk-pb {padding: 0;}
+    .kp.k-todo {--kc: #f5b800;} .kp.k-done {--kc: #3ddc84;} .kp.k-tick {--kc: #ff7a59;} .kp.k-fix {--kc: #4aa3ff;}
+    #tk-bar {width: 0;}
+    .tc-l .ph-box {flex: 1;}
+    #cuts .ph-box {height: 100%;}
+    .kp {position: relative; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 18px; border-radius: 14px; background: linear-gradient(160deg, var(--card2), var(--card)); border: 1px solid var(--line); overflow: hidden;}
+    .kp::before {content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--kc);}
+    .kp-i {flex: none; width: 54px; height: 54px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--kc) 22%, transparent); color: var(--kc);}
+    .kp-i svg {width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;}
+    .kp-t {white-space: nowrap; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); line-height: 1.2;}
+    .kp-n {font-size: 52px; font-weight: 700; line-height: 1; margin-top: 4px; color: #fff; font-variant-numeric: tabular-nums;}
+    .kp.pg {flex-direction: column; align-items: stretch; justify-content: center; gap: 8px;}
+    .kp.pg .kp-row {display: flex; align-items: baseline; justify-content: space-between;}
+    .kp.pg .kp-n {margin: 0; color: var(--kc); font-size: 40px;}
+    .kp-bar {height: 12px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden;}
+    .kp-bar i {display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #0e8a43, #3ddc84); transition: width .8s;}
+    #tk-cols {flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;}
+    .tc {min-height: 0; display: flex; flex-direction: column; gap: 10px;}
+    .tc-h {flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; font-size: 24px; font-weight: 600; letter-spacing: .5px;}
+    .tc-h span {display: inline-flex; align-items: center; gap: 12px;}
+    .tc-h b {min-width: 38px; height: 34px; padding: 0 10px; border-radius: 17px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; padding-bottom: 3px; font-variant-numeric: tabular-nums; background: var(--red); color: #fff;}
+    .tc.done .tc-h b {background: var(--green);}
+    .tc-l {flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; position: relative;}
+    .tk-c {flex: none; position: relative; padding: 12px 18px 12px 22px; border-radius: 12px; background: linear-gradient(160deg, var(--card2), var(--card)); border: 1px solid var(--line); overflow: hidden;}
+    .tk-c::before {content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--pc, var(--blue));}
+    .tk-c h4 {font-size: 23px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+    .tk-c p {margin-top: 4px; font-size: 17px; line-height: 1.3; color: var(--mut); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
+    .tk-f {margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase;}
+    .tk-tag {padding: 2px 10px; border-radius: 6px; background: rgba(255,255,255,.1); color: #cfdcf7;}
+    .tk-pr {font-weight: 700; color: var(--pc, var(--mut));}
+    .tk-by {color: #7fe3a8; text-transform: none; letter-spacing: .3px; font-size: 15px;}
+    .tc.done .tk-c {opacity: .82;}
+    .tc.done .tk-c h4 {color: #b9c9e8; text-decoration: line-through; text-decoration-color: rgba(255,255,255,.4);}
+    .tk-c.p-alta {--pc: #e5484d;} .tk-c.p-media {--pc: #f5b800;} .tk-c.p-baixa {--pc: #3ddc84;}
+    .tc-more {flex: none; text-align: center; font-size: 16px; letter-spacing: 2px; color: var(--mut); text-transform: uppercase;}
+    .tc-empty {flex: 1; display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,.18); border-radius: 12px; color: var(--mut); font-size: 22px;}
     
     
     
@@ -406,14 +411,14 @@
       <!-- 12 -->
       <section class="panel" data-name="Tarefas do Dia" data-off>
         <div class="ph">Tarefas do Dia</div>
-        <div class="pb" style="padding:0">
+        <div class="pb tk-pb">
           <div id="tk">
             <div id="tk-kpi">
-            <div class="kp" style="--kc:#f5b800"><div class="kp-i"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></div><div><div class="kp-t">A Realizar</div><div class="kp-n" id="tk-n-todo">0</div></div></div>
-            <div class="kp" style="--kc:#3ddc84"><div class="kp-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></div><div><div class="kp-t">Concluídas</div><div class="kp-n" id="tk-n-done">0</div></div></div>
-            <div class="kp" style="--kc:#ff7a59"><div class="kp-i"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M14 6v12" stroke-dasharray="2 3"/></svg></div><div><div class="kp-t">Tickets Abertos</div><div class="kp-n" id="tk-n-tick">0</div></div></div>
-            <div class="kp" style="--kc:#4aa3ff"><div class="kp-i"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div><div><div class="kp-t">Em Resolução</div><div class="kp-n" id="tk-n-fix">0</div></div></div>
-              <div class="kp pg" style="--kc:#3ddc84"><div class="kp-row"><div class="kp-t">Progresso do dia</div><div class="kp-n" id="tk-pct">0%</div></div><div class="kp-bar"><i id="tk-bar" style="width:0"></i></div></div>
+            <div class="kp k-todo"><div class="kp-i"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></div><div><div class="kp-t">A Realizar</div><div class="kp-n" id="tk-n-todo">0</div></div></div>
+            <div class="kp k-done"><div class="kp-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></div><div><div class="kp-t">Concluídas</div><div class="kp-n" id="tk-n-done">0</div></div></div>
+            <div class="kp k-tick"><div class="kp-i"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M14 6v12" stroke-dasharray="2 3"/></svg></div><div><div class="kp-t">Tickets Abertos</div><div class="kp-n" id="tk-n-tick">0</div></div></div>
+            <div class="kp k-fix"><div class="kp-i"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div><div><div class="kp-t">Em Resolução</div><div class="kp-n" id="tk-n-fix">0</div></div></div>
+              <div class="kp pg k-done"><div class="kp-row"><div class="kp-t">Progresso do dia</div><div class="kp-n" id="tk-pct">0%</div></div><div class="kp-bar"><i id="tk-bar"></i></div></div>
             </div>
             <div id="tk-cols">
               <div class="tc"><div class="tc-h"><span>Tarefas por Realizar</span><b id="tk-c-todo">0</b></div><div class="tc-l" id="tk-l-todo"></div></div>
@@ -431,8 +436,8 @@
     A. GENÉRICO
     ##################################################################### */
     const CONFIG = {
-      intervalMs: 10000,      
-      panelSeconds: [20, 15, 20, 20, 25, 25, 15, 15, 25, 20, 20, 30],
+      intervalMs: 10000,
+      panelSeconds: [20, 15, 20, 20, 25, 25, 15, 15, 25, 20, 20, 25],
       city: 'Faro',
       corp: new URLSearchParams(window.location.search).get('corp') || '0805',
       title: '',
@@ -911,7 +916,7 @@
         .filter(r => r.street || r.until || r.reason).sort((a, b) => a.n - b.n).slice(0, 15);      // linhas limpas não aparecem
       document.getElementById('cuts').innerHTML = list.length ? list.map(r =>
         '<div class="tr"><div>' + esc(r.street) + '</div><div>' + esc(r.until) + '</div><div>' + esc(r.reason) + '</div></div>').join('')
-        : '<div class="ph-box" style="height:100%">Sem interrupção de arruamentos/vias</div>';
+        : '<div class="ph-box">Sem interrupção de arruamentos/vias</div>';
     }
     async function loadCuts() {
       try {
@@ -1626,7 +1631,7 @@
     11 - INFORMAÇÕES DE UTILIDADE PÚBLICA
     ===================================================================== */
     const PHONES = [['r', 'Nºs de EMERGÊNCIA'], ['Número Nacional de Emergência', '112'], ['Centro de Informação Antivenenos', '800 250 250'], ['Associação Portuguesa de Apoio à Vítima', '289 820 788'],
-                 ['b', 'Corpos de Bombeiros e Forças de Segurança'], ['Centro Municipal de Operações de Socorro - Faro', '289 888 000'], ['Bombeiros de Faro - Cruz Lusa', '289 803 066'], ['Cruz Vermelha Portuguesa de Faro', '289 899 903'],
+                 ['b', 'Corpos de Bombeiros e Forças de Segurança'], ['Centro Monicipal de Operações de Socorro - Faro', '289 888 000'], ['Bombeiros de Faro - Cruz Lusa', '289 803 066'], ['Cruz Vermelha Portuguesa de Faro', '289 899 903'],
                  ['Polícia de Segurança Pública de Faro', '289 078 100'], ['Guarda Nacional Republicana de Faro', '289 887 600'], ['g', 'Unidades de Saúde'], ['Centro de Saúde de Faro', '289 830 300'],
                  ['Hospital de Faro', '289 891 100']
                 ];
@@ -1838,7 +1843,7 @@
     }
     function renderTaskList(elId, list, done) {
       const el = document.getElementById(elId), n = list.length, shown = list.slice(0, TASKS.maxCards);
-      if (!n) {el.innerHTML = '<div class="ph-box" style="flex:1">' + (done ? 'Sem tarefas concluídas' : 'Sem tarefas por realizar') + '</div>'; return;}
+      if (!n) {el.innerHTML = '<div class="ph-box">' + (done ? 'Sem tarefas concluídas' : 'Sem tarefas por realizar') + '</div>'; return;}
       el.innerHTML = shown.map(x => {
         const hh = x.at ? new Date(x.at).toLocaleTimeString('pt-PT', {hour: '2-digit', minute: '2-digit'}) : '';
         return '<div class="tk-c ' + x.prc + '"><h4>' + esc(x.title) + '</h4>' + (x.desc ? '<p>' + esc(x.desc) + '</p>' : '') +

@@ -48,7 +48,7 @@
     .pb {position: absolute; left: 0; right: 0; top: 46px; bottom: 0; padding: 3px; overflow: hidden;}
     .ph-box {background: rgba(255,255,255,.04); color: #cfdcf7; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 24px; line-height: 1.5; border: 1px dashed rgba(255,255,255,.28); border-radius: 12px; padding: 20px;}
     .ph-box small {display: block; font-size: 16px; color: var(--mut); margin-top: 8px; letter-spacing: 1px;}
-    /* ===================== 0 - ALARME PPI ===================== */
+    /* ===================== 0 - ALARME PPI ============================= */
     body.alarm-on .panel.active {opacity: 0; visibility: hidden;}
     #alarm {position: absolute; left: 74px; top: 80px; width: 1385px; height: 787px; border: 2px solid var(--red); border-radius: 18px; background: #2a0a12; box-shadow: 0 24px 60px rgba(0,0,0,.55); overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; z-index: 5; display: flex; flex-direction: column;}
     body.alarm-on #alarm {opacity: 1; visibility: visible; transition: opacity .5s ease; animation: alarmBg 1.6s ease-in-out infinite, alarmGlow 2s ease-in-out infinite;}
@@ -74,7 +74,7 @@
     #alarm .am-l span {flex: 0 1 calc(25% - 12px); font-size: 32px; font-weight: 700; padding: 20px 10px; border-radius: 14px; background: #839ec9; color: #fff; text-align: center; white-space: nowrap; letter-spacing: .5px; overflow: hidden; text-overflow: ellipsis;}
     #alarm .abar {height: 10px; flex: none; background: rgba(255,255,255,.08); position: relative; z-index: 2;}
     #alarm .abar i {display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #d0262f, #ff6b6b); transition: width 1s linear;}
-    /* ===================== 1 - FORÇA MÍNIMA DE INTERVENÇÃO ===================== */
+    /* ===================== 1 - FORÇA MÍNIMA DE INTERVENÇÃO ============ */
     #fmi {display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 125px 285px 154px 125px; gap: 6px; padding: 0; margin: 3px 0 0 3px; width: 1377px;}
     .cell {border: 1px solid var(--line); border-radius: 12px; background: #0b1630; overflow: hidden;}
     .cell .ch {height: 38px; line-height: 38px; text-align: center; font-size: 26px; font-weight: 600; white-space: nowrap; background: linear-gradient(#9a2030, #7a1626); letter-spacing: .5px;}
@@ -95,7 +95,7 @@
     .pp .nm {font-size: 21px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
     .pp .pt {font-size: 15px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
     .pp .hr {font-size: 15px; color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap;}
-    /* ===================== 2 - DISPONIBILIDADE DE ELEMENTOS ===================== */
+    /* ===================== 2 - DISPONIBILIDADE DE ELEMENTOS =========== */
     #disp {display: grid; grid-template-columns: repeat(17, 1fr); grid-auto-rows: 79px; padding: 14px 12px;}
     .dc {margin: 3px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden;}
     .dc .n {flex: 1; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #cfdcf7; font-variant-numeric: tabular-nums;}
@@ -104,7 +104,7 @@
     .dc.off {background: rgba(208,38,47,.30); border-color: rgba(255,90,98,.55);}
     .dc.off .n {color: #fff0f1;} .dc.off .l {color: #ffb3b8;}
     .dc .l {height: 22px; line-height: 22px; text-align: center; font-size: 13px; font-weight: 600; letter-spacing: 1.5px; color: var(--mut); background: rgba(0,0,0,.22);}
-    /* ===================== 3 - GRUPOS DE REFORÇO ===================== */
+    /* ===================== 3 - GRUPOS DE REFORÇO ====================== */
     .sub {height: 30px; line-height: 30px; text-align: center; background: linear-gradient(90deg, #7a1626, #9a2030, #7a1626); font-weight: 700; font-size: 20px; letter-spacing: 1px; margin: 2px 0 4px; border-radius: 8px;}
     #gr {display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; height: 696px;}
     .gg {display: flex; flex-direction: column; min-height: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--line);}
@@ -114,7 +114,7 @@
     .gcell .gt {height: 28px; line-height: 28px; background: linear-gradient(#244aa8, #17306e); text-align: center; font-weight: 700; font-size: 22px;}
     .gcell .gv {flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-weight: 700; font-size: 15px; color: #8fa3c7; text-align: center;}
     .gcell.on .gv {background: linear-gradient(#19ad5d, #0f8a46); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.25);}
-    /* ===================== 4 - SITUAÇÃO OPERACIONAL DE VEÍCULOS ===================== */
+    /* ===================== 4 - SITUAÇÃO OPERACIONAL DE VEÍCULOS ======= */
     #veic {padding: 5px 3px 3px;}
     .vrow {display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; height: 141px;}   /* 9 colunas a encher a largura; 5 linhas cabem no card */
     .vt {height: 141px; min-width: 0; position: relative; background: #000; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 16px rgba(0,0,0,.45);}
@@ -128,9 +128,9 @@
     .vt .inop {position: absolute; left: 0; right: 0; top: 28px; bottom: 0; background: repeating-linear-gradient(45deg, rgba(208,38,47,.62) 0 12px, rgba(40,0,0,.66) 12px 24px); display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 2px 8px #000;}
     .vt .serv {position: absolute; left: 0; right: 0; bottom: 0; height: 32px; line-height: 32px; text-align: center; font-weight: 900; font-size: 17px; letter-spacing: 1.5px; color: #fff; text-shadow: 0 2px 6px #000; background: repeating-linear-gradient(45deg, #f0b800 0 12px, #2a2200 12px 24px); background-size: 33.94px 100%; animation: servSlide 1.2s linear infinite;}   /* EM SERVIÇO: faixa em movimento */
     @keyframes servSlide {to {background-position: 33.94px 0;}}
-    .vt.serving .vp {opacity: .45;}   /* EM SERVIÇO: foto esbatida */
+    .vt.serving .vp {opacity: .45;}
     .vt.gap {background: transparent; box-shadow: none;}
-    /* ===================== 5 - INFORMAÇÕES RELEVANTES ===================== */
+    /* ===================== 5 - INFORMAÇÕES RELEVANTES ================= */
     #infos {display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; height: 100%; padding: 11px;}
     .ic {display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0b1630;}
     .ic .it {height: 46px; line-height: 46px; flex: none; text-align: center; font-weight: 700; font-size: 24px; letter-spacing: 2px; text-transform: uppercase; background: linear-gradient(90deg, #7a1626, #5a0e1b);}
@@ -139,14 +139,14 @@
     .ic .ir label {width: 120px; flex: none; text-align: left; color: var(--mut); font-size: 19px; letter-spacing: 1px;}
     .ic .ir i {font-style: normal; flex: 1; min-width: 0; height: 44px; line-height: 42px; border: 1px solid var(--line); border-radius: 8px; background: #091226; text-align: left; padding: 0 14px; font-size: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
     .ic .ix {flex: 1; min-height: 0; margin: 6px 16px 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: #091226; font-size: 26px; line-height: 1.35; white-space: pre-wrap; overflow: hidden;}
-    /* ===================== 6 - INTERROMPIMENTO DE ARRUAMENTOS/VIAS ===================== */
+    /* ===================== 6 - INTERROMPIMENTO DE ARRUAMENTOS/VIAS ==== */
     .th3 {display: grid; grid-template-columns: 580px 220px 1fr; gap: 3px; margin: 0;}
     .th3 div {height: 40px; line-height: 40px; background: linear-gradient(#d4500f, #b03a08); text-align: center; font-weight: 700; font-size: 24px; border-radius: 8px;}
     #cuts {margin-top: 4px; height: calc(100% - 52px);}
     #cuts .tr {display: grid; grid-template-columns: 580px 220px 1fr; gap: 3px; margin-bottom: 3px;}
     #cuts .tr div {height: 43px; line-height: 41px; padding: 0 14px; background: #0c1730; border: 1px solid var(--line); border-radius: 8px; font-size: 25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
     #cuts .tr div:nth-child(2) {text-align: center; font-variant-numeric: tabular-nums;}
-    /* ===================== 7 - CENTROS DE MEIOS AÉREOS ===================== */
+    /* ===================== 7 - CENTROS DE MEIOS AÉREOS ================ */
     #cma {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; padding: 10px; grid-auto-rows: 231px; row-gap: 10px;}
     .cm {display: flex; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0b1630;}
     .cm .im {width: 250px; flex: none; background: linear-gradient(#8fb4e6, #4f7fc4); display: flex; align-items: center; justify-content: center; font-size: 96px;}
@@ -158,7 +158,7 @@
     .cm .tt + .ln {margin-top: auto;} .cm .ln:last-child {margin-bottom: auto;}
     .cm .ln label {width: 150px; flex: none; text-align: left; color: var(--mut); font-size: 19px; letter-spacing: 1px;}
     .cm .ln i {font-style: normal; flex: 1; min-width: 0; height: 46px; line-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: #091226; text-align: center; font-size: 26px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
-    /* ===================== 8 - ANÁLISE DE RISCO NACIONAL ===================== */
+    /* ===================== 8 - ANÁLISE DE RISCO NACIONAL ============== */
     #risk {display: flex; gap: 14px; height: 100%; padding: 6px;}
     #faro {position: relative; width: 100%; height: 100%; background: linear-gradient(#0a3f85 0%, #1559ad 40%, #2a78c8 75%, #4a93d6 100%); overflow: hidden; color: #fff;}
     #faro .cloud {position: absolute; border-radius: 50%; background: rgba(255,255,255,.5); filter: blur(22px);}
@@ -194,8 +194,8 @@
     #faro .astro-title {font-size: 17px; font-weight: 800; margin-bottom: 1px; line-height: 20px;}
     #faro .astro-info {position: relative; z-index: 2; font-size: 14px; color: #e2edff; line-height: 18px; white-space: nowrap;}
     #faro .astro-arc {position: absolute; right: 14px; top: 4px; width: 170px; height: 86px; z-index: 1; pointer-events: none;}
-    /* ===================== 10 - OCORRÊNCIAS ATIVAS (sem estilos próprios) ===================== */
-    /* ===================== 11 - UTILIDADE PÚBLICA ===================== */
+    /* ===================== 10 - OCORRÊNCIAS ATIVAS ==================== */
+    /* ===================== 11 - UTILIDADE PÚBLICA ===================== */    
     .u-l {position: absolute; left: 6px; top: 6px; width: 620px;}
     .u-r {position: absolute; left: 634px; top: 6px; width: 745px;}
     .uh {height: 44px; line-height: 44px; background: linear-gradient(#2f9aa4, #1f6e78); color: #fff; text-align: center; font-size: 30px; font-weight: 600; border-radius: 10px 10px 0 0;}
@@ -207,7 +207,7 @@
     .utab tr.sec.b td {background: linear-gradient(90deg, #14307c, #1d3a9a, #14307c);}
     .utab tr.sec.g td {background: linear-gradient(90deg, #0b7a3a, #12a150, #0b7a3a);}
     .uwarn {position: absolute; left: 0; right: 0; top: 592px; text-align: center; color: #ff6b6b; font-size: 20px; line-height: 40px; font-weight: 600; letter-spacing: 1px;}
-    /* ===================== 12 - TAREFAS DO DIA ===================== */
+    /* ===================== 12 - TAREFAS DO DIA ======================== */
     #tk {position: absolute; inset: 0; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 14px;}
     #tk-kpi {display: grid; grid-template-columns: repeat(4, 1fr) 1.25fr; gap: 12px; height: 112px; flex: none;}
     .tk-pb {padding: 0;}
@@ -246,37 +246,32 @@
     .tk-c.p-alta {--pc: #e5484d;} .tk-c.p-media {--pc: #f5b800;} .tk-c.p-baixa {--pc: #3ddc84;}
     .tc-more {flex: none; text-align: center; font-size: 16px; letter-spacing: 2px; color: var(--mut); text-transform: uppercase;}
     .tc-empty {flex: 1; display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,.18); border-radius: 12px; color: var(--mut); font-size: 22px;}
-    
-    
-    
-    
-    
     /* ###########################################
-    CB360 — DECORAÇÃO NATALÍCIA DO CABEÇALHO
-    luzes em festão, bolas a baloiçar, neve a cair, azevinho e neve acumulada
+    CB360 — DECORAÇÃO SAZONAL
     ########################################### */
     #head .festive-decor {position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden;}
+    #side .festive-decor {position: absolute; left: 0; top: 0; width: 386px; height: 1080px; z-index: 0; pointer-events: none; overflow: hidden;}
+    #side > *:not(.festive-decor) {z-index: 1;}
+    #side .festive-snow {z-index: 4;}
+    #head h1, #head h2 {position: relative; z-index: 2;}
+    #head .festive-decor .swing {transform-box: view-box; animation: xmasSwing 4.2s ease-in-out infinite;}
+    @keyframes xmasSwing {0%, 100% {transform: rotate(-4deg);} 50% {transform: rotate(4deg);}}
+    #head .festive-decor .flake, #side .festive-decor .flake {fill: #fff; opacity: 0; animation: xmasFall linear infinite;}
+    @keyframes xmasFall {0% {transform: translate(0, -10px); opacity: 0;} 12% {opacity: .85;} 85% {opacity: .7;} 100% {transform: translate(var(--sway), var(--fall, 190px)); opacity: 0;}}
+    /* ============================ CARNAVAL ============================ */
+    #head .festive-decor .float {transform-box: view-box; animation: festFloat 5s ease-in-out infinite;}
+    @keyframes festFloat {0%, 100% {transform: translateY(0) rotate(-2deg);} 50% {transform: translateY(-7px) rotate(2deg);}}
+    /* ============================= PÁSCOA ============================= */
+    /* ===================== 12 - TAREFAS DO DIA ======================== */    
+    @media (prefers-reduced-motion: reduce) {#head .festive-decor .bulb, #head .festive-decor .bulb-glow, #head .festive-decor .swing, #head .festive-decor .float, #head .festive-decor .flake, #head .festive-decor .spark, #side .festive-decor * {animation: none;} #head .festive-decor .flake, #side .festive-decor .flake {display: none;} #head .festive-decor .bulb {opacity: 1;}}
+    /* ============================== NATAL ============================= */    
     #head .festive-decor .wire {fill: none; stroke: #0a1a33; stroke-width: 2.2; stroke-linecap: round;}
     #head .festive-decor .bulb-glow {opacity: 0; animation: xmasBulb 2.4s ease-in-out infinite;}
     #head .festive-decor .bulb {animation: xmasBulbCore 2.4s ease-in-out infinite;}
     @keyframes xmasBulb {0%, 100% {opacity: .0;} 50% {opacity: .55;}}
     @keyframes xmasBulbCore {0%, 100% {opacity: .55;} 50% {opacity: 1;}}
-    #head .festive-decor .swing {transform-box: view-box; animation: xmasSwing 4.2s ease-in-out infinite;}
-    @keyframes xmasSwing {0%, 100% {transform: rotate(-4deg);} 50% {transform: rotate(4deg);}}
-    #head .festive-decor .flake, #side .festive-decor .flake {fill: #fff; opacity: 0; animation: xmasFall linear infinite;}
-    @keyframes xmasFall {0% {transform: translate(0, -10px); opacity: 0;} 12% {opacity: .85;} 85% {opacity: .7;} 100% {transform: translate(var(--sway), var(--fall, 190px)); opacity: 0;}}
     #head .festive-decor .spark {transform-box: fill-box; transform-origin: center; animation: xmasSpark 3s ease-in-out infinite;}
-    @keyframes xmasSpark {0%, 100% {opacity: .25; transform: scale(.6) rotate(0deg);} 50% {opacity: 1; transform: scale(1.15) rotate(45deg);}}
-    #side .festive-decor {position: absolute; left: 0; top: 0; width: 386px; height: 1080px; z-index: 0; pointer-events: none; overflow: hidden;}
-    #side > *:not(.festive-decor) {z-index: 1;}
-    #side .festive-snow {z-index: 4;}
-    #head h1, #head h2 {position: relative; z-index: 2;}
-    @media (prefers-reduced-motion: reduce) {#head .festive-decor .bulb, #head .festive-decor .bulb-glow, #head .festive-decor .swing, #head .festive-decor .flake, #head .festive-decor .spark, #side .festive-decor * {animation: none;} #head .festive-decor .flake, #side .festive-decor .flake {display: none;} #head .festive-decor .bulb {opacity: 1;}}
-    
-
-
-    
-    
+    @keyframes xmasSpark {0%, 100% {opacity: .25; transform: scale(.6) rotate(0deg);} 50% {opacity: 1; transform: scale(1.15) rotate(45deg);}}   
   </style>
 </head>
 <body>
@@ -1631,7 +1626,7 @@
     11 - INFORMAÇÕES DE UTILIDADE PÚBLICA
     ===================================================================== */
     const PHONES = [['r', 'Nºs de EMERGÊNCIA'], ['Número Nacional de Emergência', '112'], ['Centro de Informação Antivenenos', '800 250 250'], ['Associação Portuguesa de Apoio à Vítima', '289 820 788'],
-                 ['b', 'Corpos de Bombeiros e Forças de Segurança'], ['Centro Municipal de Operações de Socorro - Faro', '289 888 000'], ['Bombeiros de Faro - Cruz Lusa', '289 803 066'], ['Cruz Vermelha Portuguesa de Faro', '289 899 903'],
+                 ['b', 'Corpos de Bombeiros e Forças de Segurança'], ['Centro Monicipal de Operações de Socorro - Faro', '289 888 000'], ['Bombeiros de Faro - Cruz Lusa', '289 803 066'], ['Cruz Vermelha Portuguesa de Faro', '289 899 903'],
                  ['Polícia de Segurança Pública de Faro', '289 078 100'], ['Guarda Nacional Republicana de Faro', '289 887 600'], ['g', 'Unidades de Saúde'], ['Centro de Saúde de Faro', '289 830 300'],
                  ['Hospital de Faro', '289 891 100']
                 ];
@@ -1883,23 +1878,33 @@
     const fixed = parseInt(Q.get('panel'), 10);
     if (fixed >= 1 && fixed <= panels.length) {show(fixed - 1); document.getElementById('prog').style.display = 'none';}
     else {show(0); start();}
-
-
-    
-
-
     /* =====================================================
-    CB360 — TEMA NATALÍCIO AUTOMÁTICO
-    01 dezembro 00:00 até 09 janeiro 00:00
-    Fuso horário: Europe/Lisbon
+    CB360 — TEMAS FESTIVOS AUTOMÁTICOS (Natal, Carnaval, Páscoa)
+    Fuso horário: Europe/Lisbon · ?theme=natal|carnaval|pascoa força um tema (testes)
     ===================================================== */
     (function initChristmasHeader() {
       const header = document.getElementById('head');
       if (!header) return;
-      /* ----- gerador do SVG (viewBox 1534 x 185 = tamanho do cabeçalho) ----- */
+      /* ##########################################################################
+      COMUM — medidas e ferramentas usadas por mais do que um tema
+      ########################################################################## */
       const W = 1534, H = 181, f1 = n => Math.round(n * 10) / 10;
+      const swingG = (x, y, delay, inner) => '<g class="swing" style="transform-origin:' + x + 'px ' + y + 'px;animation-delay:' + delay + 's">' + inner + '</g>';
+      /* partículas coloridas a cair (confetis ou pétalas) */
+      function confetti(W, n, fall, base, pal, petal) {
+        let s = '';
+        for (let i = 0; i < n; i++) {
+          const x = (i * 211 + (i % 7) * 53) % W, dur = base + (i * 1.3) % 5, del = -((i * 2.9) % dur), c = pal[i % pal.length];
+          const st = 'fill:' + c + ';--fall:' + fall + 'px;--sway:' + ((i % 2 ? 1 : -1) * (16 + (i % 4) * 8)) + 'px;animation-duration:' + dur.toFixed(1) + 's;animation-delay:' + del.toFixed(1) + 's';
+          s += petal ? '<ellipse class="flake" cx="' + x + '" cy="0" rx="5" ry="2.8" style="' + st + '" transform="rotate(' + (i * 37 % 180) + ' ' + x + ' 0)"/>'
+            : (i % 3 ? '<rect class="flake" x="' + x + '" y="0" width="7" height="11" rx="1.5" style="' + st + '"/>' : '<circle class="flake" cx="' + x + '" cy="0" r="3.6" style="' + st + '"/>');
+        }
+        return s;
+      }
+      /* ##########################################################################
+      NATAL — 1 dez a 8 jan
+      ########################################################################## */
       const COLORS = ['#ff4b4b', '#ffd24a', '#3ddc84', '#4aa3ff'];
-      /* festões de luzes no topo */
       function garland(W, seg) {
         const sag = 20, y0 = 5, w = W / seg;
         let wire = '', bulbs = '', k = 0;
@@ -1919,7 +1924,6 @@
         }
         return wire + bulbs;
       }
-      /* bola de natal pendurada */
       function ball(x, len, c1, c2, delay) {
         const cy = len + 17;
         return '<g class="swing" style="transform-origin:' + x + 'px 0;animation-delay:' + delay + 's">' +
@@ -1929,13 +1933,11 @@
           '<path d="M' + (x - 14) + ' ' + (cy - 2) + 'Q' + x + ' ' + (cy + 9) + ' ' + (x + 14) + ' ' + (cy - 2) + '" fill="none" stroke="' + c2 + '" stroke-width="2.2" opacity=".75"/>' +
           '<ellipse cx="' + (x - 6) + '" cy="' + (cy - 7) + '" rx="4" ry="6" fill="#fff" opacity=".4" transform="rotate(-25 ' + (x - 6) + ' ' + (cy - 7) + ')"/></g>';
       }
-      /* ramo de azevinho (canto esquerdo; o direito é espelhado) */
       const HOLLY = '<path d="M0 0Q40 -30 86 -22" fill="none" stroke="#1d6b3f" stroke-width="3" stroke-linecap="round"/>' +
         [['M14 -12C8 -30 20 -46 36 -44C38 -26 30 -16 14 -12Z'], ['M34 -22C36 -42 54 -52 68 -44C64 -28 50 -20 34 -22Z'], ['M52 -20C66 -34 86 -34 94 -22C84 -8 64 -8 52 -20Z'], ['M22 -8C14 4 22 18 38 16C42 4 36 -4 22 -8Z'], ['M44 -16C48 -2 62 6 76 0C74 -12 60 -18 44 -16Z']]
           .map(p => '<path d="' + p[0] + '" fill="url(#xgLeaf)" stroke="#145232" stroke-width="1.4" stroke-linejoin="round"/>').join('') +
         '<g fill="url(#xgBerry)" stroke="#8a1018" stroke-width=".8"><circle cx="32" cy="-12" r="6.5"/><circle cx="44" cy="-17" r="6.5"/><circle cx="46" cy="-5" r="6.5"/></g>' +
         '<g fill="#fff" opacity=".7"><circle cx="30" cy="-14.5" r="1.8"/><circle cx="42" cy="-19.5" r="1.8"/><circle cx="44" cy="-7.5" r="1.8"/></g>';
-      /* neve a cair */
       function flakes(W, n, fall, base) {
         let s = '';
         for (let i = 0; i < n; i++) {
@@ -1944,7 +1946,6 @@
         }
         return s;
       }
-      /* neve acumulada na base do cabeçalho */
       function drift() {
         let d = 'M0 ' + H;
         for (let x = 0; x <= W; x += 10) d += ' L' + x + ' ' + f1(163 + 5 * Math.sin(x / 63) + 3 * Math.sin(x / 21 + 1) + 0);
@@ -1966,8 +1967,6 @@
         '<g transform="translate(0 174)">' + HOLLY + '</g>' +
         '<g transform="translate(1534 174) scale(-1 1)">' + HOLLY + '</g>' +
         drift() + '</svg>';
-
-      /* ----- barra lateral: neve, luzes, grinalda no logótipo e neve acumulada ----- */
       function wreath() {
         const cx = 193, cy = 97, R = 82;
         let s = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="#145232" stroke-width="9"/>';
@@ -1998,6 +1997,115 @@
         '</defs>' +
         wreath() + sideDrift() + '</svg>';
       const sideSnow = '<svg class="festive-decor festive-snow" viewBox="0 0 386 1080" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' + flakes(386, 36, 1085, 14) + '</svg>';
+      /* ##########################################################################
+      CARNAVAL — sexta antes até terça de Carnaval (data móvel)
+      ########################################################################## */
+      const PAL_CARNAVAL = ['#ff3d71', '#ffd24a', '#3ddc84', '#4aa3ff', '#b36bff', '#ff8a3d'];
+      function bunting(W, seg) {
+        const sag = 9, y0 = 4, w = W / seg;
+        let wire = '', flags = '', k = 0;
+        for (let s = 0; s < seg; s++) {
+          const x0 = s * w, x1 = x0 + w, xm = x0 + w / 2;
+          wire += '<path d="M' + f1(x0) + ' ' + y0 + ' Q' + f1(xm) + ' ' + (y0 + 2 * sag) + ' ' + f1(x1) + ' ' + y0 + '" fill="none" stroke="#0a1a33" stroke-width="2"/>';
+          for (let i = 1; i <= 8; i++) {
+            const tt = i / 9, x = (1 - tt) * (1 - tt) * x0 + 2 * (1 - tt) * tt * xm + tt * tt * x1;
+            const y = (1 - tt) * (1 - tt) * y0 + 2 * (1 - tt) * tt * (y0 + 2 * sag) + tt * tt * y0;
+            flags += swingG(f1(x), f1(y), (k * 0.23).toFixed(2), '<path d="M' + f1(x - 12) + ' ' + f1(y) + 'L' + f1(x + 12) + ' ' + f1(y) + 'L' + f1(x) + ' ' + f1(y + 24) + 'Z" fill="' + PAL_CARNAVAL[k % 6] + '" stroke="rgba(0,0,0,.25)" stroke-width="1"/>');
+            k++;
+          }
+        }
+        return wire + flags;
+      }
+      function streamer(x, len, color, delay) {
+        let d = 'M' + x + ' 0';
+        for (let y = 0; y <= len; y += 6) d += ' L' + f1(x + 9 * Math.sin(y / 7)) + ' ' + y;
+        return swingG(x, 0, delay, '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="5" stroke-linecap="round"/>');
+      }
+      function balloon(x, y, color, delay) {
+        return '<g class="float" style="animation-delay:' + delay + 's;transform-origin:' + x + 'px ' + (y + 60) + 'px">' +
+          '<path d="M' + x + ' ' + (y + 36) + 'Q' + (x - 8) + ' ' + (y + 80) + ' ' + x + ' ' + (y + 118) + '" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4"/>' +
+          '<ellipse cx="' + x + '" cy="' + y + '" rx="22" ry="28" fill="' + color + '"/>' +
+          '<path d="M' + x + ' ' + (y + 28) + 'l-5 7h10z" fill="' + color + '"/>' +
+          '<ellipse cx="' + (x - 8) + '" cy="' + (y - 10) + '" rx="5" ry="9" fill="#fff" opacity=".4" transform="rotate(20 ' + (x - 8) + ' ' + (y - 10) + ')"/></g>';
+      }
+      const carnavalHead = '<svg class="festive-decor" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' +
+        confetti(W, 55, 185, 6, PAL_CARNAVAL, false) + bunting(W, 6) +
+        streamer(22, 130, '#ff3d71', 0) + streamer(46, 100, '#ffd24a', .6) + streamer(70, 120, '#4aa3ff', 1.2) +
+        streamer(W - 22, 130, '#b36bff', .3) + streamer(W - 46, 100, '#3ddc84', .9) + streamer(W - 70, 120, '#ff8a3d', 1.5) +
+        balloon(120, 125, '#ff3d71', 0) + balloon(160, 138, '#ffd24a', .8) + balloon(W - 120, 125, '#4aa3ff', .4) + balloon(W - 160, 138, '#3ddc84', 1.2) + '</svg>';
+      function maskRing() {
+        const cx = 193, cy = 97, R = 82;
+        let s = '';
+        for (let i = 0; i < 36; i++) {
+          const a = i * 10 * Math.PI / 180, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a), c = PAL_CARNAVAL[i % 6];
+          s += i % 2 ? '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="5.5" fill="' + c + '"/>' : '<rect x="' + f1(x - 4) + '" y="' + f1(y - 7) + '" width="8" height="14" rx="2" fill="' + c + '" transform="rotate(' + (i * 10 + 90) + ' ' + f1(x) + ' ' + f1(y) + ')"/>';
+        }
+        return s;
+      }
+      const carnavalSide = '<svg class="festive-decor" viewBox="0 0 386 1080" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' + maskRing() +
+        streamer(16, 170, '#ff3d71', 0) + streamer(38, 130, '#ffd24a', .7) + streamer(370, 170, '#4aa3ff', .3) + streamer(348, 130, '#3ddc84', 1) + '</svg>';
+      const carnavalSnow = '<svg class="festive-decor festive-snow" viewBox="0 0 386 1080" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' + confetti(386, 34, 1085, 14, PAL_CARNAVAL, false) + '</svg>';
+      /* ##########################################################################
+      PÁSCOA — quarta antes até domingo de Páscoa (data móvel)
+      ########################################################################## */
+      const PAL_PASCOA = ['#ffb3d1', '#ffe08a', '#b8e8c0', '#b7d4ff', '#d9c2ff', '#ffc8a6'];
+      function daisy(x, y, r, c) {
+        let s = '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + r * 3) + '" stroke="#2e8b3e" stroke-width="2.5"/>';
+        for (let i = 0; i < 8; i++) s += '<ellipse cx="' + x + '" cy="' + f1(y - r * 0.62) + '" rx="' + f1(r * 0.34) + '" ry="' + f1(r * 0.62) + '" fill="' + c + '" transform="rotate(' + (i * 45) + ' ' + x + ' ' + y + ')"/>';
+        return s + '<circle cx="' + x + '" cy="' + y + '" r="' + f1(r * 0.38) + '" fill="#ffc933"/>';
+      }
+      function egg(x, y, c1, c2, rot) {
+        const zz = 'M' + (x - 11) + ' ' + (y + 2) + ' l5 -5 l5 5 l5 -5 l5 5 l2 -2';
+        return '<g transform="rotate(' + (rot || 0) + ' ' + x + ' ' + y + ')"><path d="M' + x + ' ' + (y - 22) + 'C' + (x + 17) + ' ' + (y - 22) + ' ' + (x + 19) + ' ' + (y + 17) + ' ' + x + ' ' + (y + 19) + 'C' + (x - 19) + ' ' + (y + 17) + ' ' + (x - 17) + ' ' + (y - 22) + ' ' + x + ' ' + (y - 22) + 'Z" fill="' + c1 + '" stroke="rgba(0,0,0,.18)" stroke-width="1"/>' +
+          '<path d="' + zz + '" fill="none" stroke="' + c2 + '" stroke-width="3.2" stroke-linejoin="round"/><circle cx="' + (x - 8) + '" cy="' + (y + 11) + '" r="2.2" fill="' + c2 + '"/><circle cx="' + (x + 8) + '" cy="' + (y + 11) + '" r="2.2" fill="' + c2 + '"/><circle cx="' + x + '" cy="' + (y - 11) + '" r="2.2" fill="' + c2 + '"/>' +
+          '<ellipse cx="' + (x - 7) + '" cy="' + (y - 8) + '" rx="3" ry="6" fill="#fff" opacity=".5" transform="rotate(18 ' + (x - 7) + ' ' + (y - 8) + ')"/></g>';
+      }
+      const hangEgg = (x, len, c1, c2, delay) => swingG(x, 0, delay, '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + len + '" stroke="#c9a24a" stroke-width="1.6"/>' + egg(x, len + 22, c1, c2, 0));
+      function grass(W, yb, amp) {
+        let d = 'M0 ' + (yb + 30);
+        for (let x = 0; x <= W; x += 9) d += ' L' + x + ' ' + f1(yb - amp * (((x / 9) | 0) % 2 ? 1 : 0.35) - 2 * Math.sin(x / 31));
+        return '<path d="' + d + ' L' + W + ' ' + (yb + 30) + 'Z" fill="url(#xgGrass)"/>';
+      }
+      const GRASS_DEFS = '<defs><linearGradient id="xgGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd067"/><stop offset="1" stop-color="#2a8a3a"/></linearGradient></defs>';
+      const FLW = ['#ffffff', '#ff9ec4', '#ffe08a', '#c9a8ff', '#ff9ec4'];
+      function flowersAt(xs, yb, r) {return xs.map((x, i) => daisy(x, yb - 18 - (i * 7) % 14, r + (i % 3), FLW[i % 5])).join('');}
+      const pascoaHead = '<svg class="festive-decor" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' + GRASS_DEFS +
+        confetti(W, 36, 185, 7, ['#ffd1e3', '#ffffff', '#ffe9a8', '#e3d4ff'], true) +
+        hangEgg(150, 38, '#ffb3d1', '#ffffff', 0) + hangEgg(255, 62, '#b7d4ff', '#ffe08a', 1.1) + hangEgg(1279, 62, '#d9c2ff', '#ffffff', .5) + hangEgg(1384, 38, '#b8e8c0', '#ff9ec4', 1.6) +
+        grass(W, 166, 14) + flowersAt([30, 62, 96, 130, 168, 205, 1329, 1366, 1400, 1436, 1472, 1506, 420, 760, 1090], 170, 11) +
+        egg(236, 168, '#ffb3d1', '#ffffff', -12) + egg(1298, 168, '#b7d4ff', '#ffe08a', 10) + '</svg>';
+      function flowerRing() {
+        const cx = 193, cy = 97, R = 82;
+        let s = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="#2e8b3e" stroke-width="6"/>';
+        for (let i = 0; i < 12; i++) {
+          const a = (i * 30 + 15) * Math.PI / 180, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a), c = FLW[i % 5];
+          for (let j = 0; j < 6; j++) s += '<ellipse cx="' + f1(x) + '" cy="' + f1(y - 6) + '" rx="4.4" ry="7" fill="' + c + '" transform="rotate(' + (j * 60) + ' ' + f1(x) + ' ' + f1(y) + ')"/>';
+          s += '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="4.4" fill="#ffc933"/>';
+        }
+        return s;
+      }
+      const pascoaSide = '<svg class="festive-decor" viewBox="0 0 386 1080" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' + GRASS_DEFS + flowerRing() +
+        grass(386, 1070, 8) + flowersAt([30, 80, 300, 352], 1074, 9) + '</svg>';
+      const pascoaSnow = '<svg class="festive-decor festive-snow" viewBox="0 0 386 1080" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' + confetti(386, 26, 1085, 15, ['#ffd1e3', '#ffffff', '#ffe9a8', '#e3d4ff'], true) + '</svg>';
+      /* ##########################################################################
+      ESCOLHA DO TEMA — datas, registo dos temas e ativação automática
+      ########################################################################## */
+      function easterUTC(y) {
+        const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, g = Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3);
+        const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+        const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+        return Date.UTC(y, mo - 1, da);
+      }
+      const DAY = 86400000;
+      function themeFor(date) {
+        const forced = Q.get('theme');
+        if (forced) return THEMES[forced] ? forced : null;
+        const today = Date.UTC(date.year, date.month - 1, date.day), E = easterUTC(date.year);
+        if (date.month === 12 || (date.month === 1 && date.day <= 8)) return 'natal';
+        if (today >= E - 51 * DAY && today <= E - 47 * DAY) return 'carnaval';   // sexta antes até terça de Carnaval (acaba às 00h de quarta)
+        if (today >= E - 4 * DAY && today <= E) return 'pascoa';                  // quarta antes até domingo de Páscoa (acaba às 00h de segunda)
+        return null;
+      }
       function getLisbonDate() {
         const parts = new Intl.DateTimeFormat('en-GB', {
           timeZone: 'Europe/Lisbon',
@@ -2013,18 +2121,23 @@
         });
         return result;
       }
+      const THEMES = {
+        natal: {head: svgHTML, side: sideSVG, snow: sideSnow},
+        carnaval: {head: carnavalHead, side: carnavalSide, snow: carnavalSnow},
+        pascoa: {head: pascoaHead, side: pascoaSide, snow: pascoaSnow}
+      };
+      let currentTheme = null;
       function updateChristmasTheme() {
-        const date = getLisbonDate();
-        const active = date.month === 12 || (date.month === 1 && date.day <= 8);
-        const decor = header.querySelector('.festive-decor');
+        const name = themeFor(getLisbonDate());
+        if (name === currentTheme) return;
+        currentTheme = name;
         const sideEl = document.getElementById('side');
-        if (active && !decor) {
-          header.insertAdjacentHTML('afterbegin', svgHTML);
-          sideEl.insertAdjacentHTML('afterbegin', sideSVG);
-          sideEl.insertAdjacentHTML('beforeend', sideSnow);
-        } else if (!active && decor) {
-          decor.remove();
-          sideEl.querySelectorAll('.festive-decor').forEach(e => e.remove());
+        header.querySelectorAll('.festive-decor').forEach(e => e.remove());
+        sideEl.querySelectorAll('.festive-decor').forEach(e => e.remove());
+        if (name) {
+          header.insertAdjacentHTML('afterbegin', THEMES[name].head);
+          sideEl.insertAdjacentHTML('afterbegin', THEMES[name].side);
+          sideEl.insertAdjacentHTML('beforeend', THEMES[name].snow);
         }
       }
       updateChristmasTheme();
@@ -2035,9 +2148,6 @@
         }
       });
     })();
-
-
-
   </script>
 </body>
 </html>

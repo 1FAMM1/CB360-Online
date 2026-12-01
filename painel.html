@@ -146,7 +146,15 @@
     #cuts .tr {display: grid; grid-template-columns: 580px 220px 1fr; gap: 3px; margin-bottom: 3px;}
     #cuts .tr div {height: 43px; line-height: 41px; padding: 0 14px; background: #0c1730; border: 1px solid var(--line); border-radius: 8px; font-size: 25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
     #cuts .tr div:nth-child(2) {text-align: center; font-variant-numeric: tabular-nums;}
-    /* ===================== 7 - CENTROS DE MEIOS AÉREOS ================ */
+    /* ===================== 7 - CONSTRANGIMENTOS HOSPITALARES ==== */
+    .th4 {display: grid; grid-template-columns: 300px 250px 250px 250px 1fr; gap: 3px; margin: 0;}
+    .th4 div {min-height: 40px; line-height: 40px; background: linear-gradient(#d4500f, #b03a08); text-align: center; font-weight: 700; font-size: 24px; border-radius: 8px;}
+    #hospital {margin-top: 4px; height: calc(100% - 52px); overflow-y: auto;}
+    #hospital .tr {display: grid; grid-template-columns: 300px 250px 250px 250px 1fr; gap: 3px; margin-bottom: 3px; align-items: stretch;}
+    #hospital .tr div {min-height: 43px; line-height: 41px; padding: 0 10px; background: #0c1730; border: 1px solid var(--line); border-radius: 8px; font-size: 23px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+    #hospital .tr div:nth-child(2) {white-space: normal; line-height: 25px; overflow-wrap: break-word; display: flex; align-items: center;}
+    #hospital .tr div:nth-child(3), #hospital .tr div:nth-child(4) {text-align: center; font-variant-numeric: tabular-nums;}
+    /* ===================== 8 - CENTROS DE MEIOS AÉREOS ================ */
     #cma {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; padding: 10px; grid-auto-rows: 231px; row-gap: 10px;}
     .cm {display: flex; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0b1630;}
     .cm .im {width: 250px; flex: none; background: linear-gradient(#8fb4e6, #4f7fc4); display: flex; align-items: center; justify-content: center; font-size: 96px;}
@@ -158,7 +166,8 @@
     .cm .tt + .ln {margin-top: auto;} .cm .ln:last-child {margin-bottom: auto;}
     .cm .ln label {width: 150px; flex: none; text-align: left; color: var(--mut); font-size: 19px; letter-spacing: 1px;}
     .cm .ln i {font-style: normal; flex: 1; min-width: 0; height: 46px; line-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: #091226; text-align: center; font-size: 26px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
-    /* ===================== 8 - ANÁLISE DE RISCO NACIONAL ============== */
+    /* ===================== 9 - ANÁLISE DE RISCO NACIONAL ============== */
+    /* ===================== 10 - ANÁLISE DE RISCO CONCELHO ============== */
     #risk {display: flex; gap: 14px; height: 100%; padding: 6px;}
     #faro {position: relative; width: 100%; height: 100%; background: linear-gradient(#0a3f85 0%, #1559ad 40%, #2a78c8 75%, #4a93d6 100%); overflow: hidden; color: #fff;}
     #faro .cloud {position: absolute; border-radius: 50%; background: rgba(255,255,255,.5); filter: blur(22px);}
@@ -183,7 +192,31 @@
     #faro .meteo-hero-title {font-size: 20px; color: #cfe3ff; font-weight: 700;}
     #faro .meteo-hero-value {font-size: 62px; font-weight: 800; line-height: 1.1; margin-top: 6px;}
     #faro .meteo-hero-sub {font-size: 17px; color: #e2edff; margin-top: 3px;}
-    #faro .meteo-hero-icon {position: absolute; right: 14px; top: 30px; width: 120px; height: 120px;}
+    #faro .meteo-hero-icon {position: absolute; right: 54px; top: 50%; transform: translateY(-50%); width: 150px; height: 150px;}
+    #faro .meteo-hero-icon svg {display: block; overflow: visible;}
+    #faro .wi-rays {transform-box: fill-box; transform-origin: center; animation: wiSpin 28s linear infinite;}
+    #faro .wi-core {transform-box: fill-box; transform-origin: center; animation: wiPulse 3.2s ease-in-out infinite;}
+    @keyframes wiSpin {to {transform: rotate(360deg);}}
+    @keyframes wiPulse {0%, 100% {transform: scale(1);} 50% {transform: scale(1.07);}}
+    #faro .wi-moon {transform-box: fill-box; transform-origin: center; animation: wiMoon 6s ease-in-out infinite;}
+    @keyframes wiMoon {0%, 100% {transform: rotate(-3deg);} 50% {transform: rotate(3deg);}}
+    #faro .wi-star {animation: wiTwinkle 2.6s ease-in-out infinite;}
+    #faro .wi-star.s2 {animation-delay: .9s;} #faro .wi-star.s3 {animation-delay: 1.7s;}
+    @keyframes wiTwinkle {0%, 100% {opacity: .2;} 50% {opacity: 1;}}
+    #faro .wi-cloud {animation: wiDrift 7s ease-in-out infinite alternate;}
+    @keyframes wiDrift {from {transform: translateX(-4px);} to {transform: translateX(4px);}}
+    #faro .wi-drop {animation: wiRain 1s linear infinite;}
+    #faro .wi-drop.d2 {animation-delay: .33s;} #faro .wi-drop.d3 {animation-delay: .66s;}
+    @keyframes wiRain {0% {transform: translateY(-6px); opacity: 0;} 25% {opacity: 1;} 100% {transform: translateY(10px); opacity: 0;}}
+    #faro .wi-flake {animation: wiSnow 2.4s linear infinite;}
+    #faro .wi-flake.d2 {animation-delay: 1.2s;}
+    @keyframes wiSnow {0% {transform: translate(-2px, -6px); opacity: 0;} 25% {opacity: 1;} 100% {transform: translate(3px, 10px); opacity: 0;}}
+    #faro .wi-bolt {animation: wiBolt 3s steps(1) infinite;}
+    @keyframes wiBolt {0%, 100% {opacity: 1;} 8% {opacity: .15;} 14% {opacity: 1;} 22% {opacity: .2;} 28% {opacity: 1;}}
+    #faro .wi-fog {animation: wiFog 5s ease-in-out infinite alternate;}
+    #faro .wi-fog.d2 {animation-delay: -2.5s;}
+    @keyframes wiFog {from {transform: translateX(-6px);} to {transform: translateX(6px);}}
+    @media (prefers-reduced-motion: reduce) {#faro .meteo-hero-icon * {animation: none !important;}}
     #faro .meteo-grid {min-width: 0; height: 208px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px;}
     #faro .mt {position: relative; top: auto; left: auto !important; min-width: 0; height: auto; box-sizing: border-box; padding: 8px 12px; background: rgba(7,35,75,.48); border: 1px solid rgba(255,255,255,.22); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: center;}
     #faro .mt .k {font-size: 16px; color: #cfe3ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
@@ -194,8 +227,8 @@
     #faro .astro-title {font-size: 17px; font-weight: 800; margin-bottom: 1px; line-height: 20px;}
     #faro .astro-info {position: relative; z-index: 2; font-size: 14px; color: #e2edff; line-height: 18px; white-space: nowrap;}
     #faro .astro-arc {position: absolute; right: 14px; top: 4px; width: 170px; height: 86px; z-index: 1; pointer-events: none;}
-    /* ===================== 10 - OCORRÊNCIAS ATIVAS ==================== */
-    /* ===================== 11 - UTILIDADE PÚBLICA ===================== */    
+    /* ===================== 11 - OCORRÊNCIAS ATIVAS ==================== */
+    /* ===================== 12 - UTILIDADE PÚBLICA ===================== */    
     .u-l {position: absolute; left: 6px; top: 6px; width: 620px;}
     .u-r {position: absolute; left: 634px; top: 6px; width: 745px;}
     .uh {height: 44px; line-height: 44px; background: linear-gradient(#2f9aa4, #1f6e78); color: #fff; text-align: center; font-size: 30px; font-weight: 600; border-radius: 10px 10px 0 0;}
@@ -207,7 +240,7 @@
     .utab tr.sec.b td {background: linear-gradient(90deg, #14307c, #1d3a9a, #14307c);}
     .utab tr.sec.g td {background: linear-gradient(90deg, #0b7a3a, #12a150, #0b7a3a);}
     .uwarn {position: absolute; left: 0; right: 0; top: 592px; text-align: center; color: #ff6b6b; font-size: 20px; line-height: 40px; font-weight: 600; letter-spacing: 1px;}
-    /* ===================== 12 - TAREFAS DO DIA ======================== */
+    /* ===================== 13 - TAREFAS DO DIA ======================== */
     #tk {position: absolute; inset: 0; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 14px;}
     #tk-kpi {display: grid; grid-template-columns: repeat(4, 1fr) 1.25fr; gap: 12px; height: 112px; flex: none;}
     .tk-pb {padding: 0;}
@@ -339,11 +372,25 @@
         </div>
       </section>
       <!-- 7 -->
+      <section class="panel" data-name="Constrangimentos Hospitalares">
+        <div class="ph">Constrangimentos Hospitalares</div>
+        <div class="pb">
+          <div class="th4">
+            <div>Hospital</div>
+            <div>Serviço</div>
+            <div>De</div>
+            <div>Até</div>
+            <div>Referência</div>
+          </div>
+          <div id="hospital"></div>
+        </div>
+     </section>
+      <!-- 8 -->
       <section class="panel caps" data-name="Centros de Meios Aéreos">
         <div class="ph">Centros de Meios Aéreos</div>
         <div class="pb"><div id="cma"></div></div>
       </section>
-      <!-- 8 -->
+      <!-- 9 -->
       <section class="panel wide" data-name="Análise de Risco Nacional">
         <div class="ph">Análise de Risco Nacional</div>
         <div class="pb" style="padding:0">
@@ -369,12 +416,12 @@
           </div>
         </div>
       </section>
-      <!-- 9 -->
+      <!-- 10 -->
       <section class="panel" data-name="Análise de Risco Concelho de Faro">
         <div class="ph">Análise de Risco Concelho de Faro</div>
         <div class="pb" style="padding:0"><div id="faro"></div></div>
       </section>
-      <!-- 10 -->
+      <!-- 11 -->
       <section class="panel" data-name="Ocorrências Ativas">
         <div class="ph">Ocorrências Ativas</div>
         <div class="pb" style="padding:0; overflow:hidden;">
@@ -387,7 +434,7 @@
           </iframe>
         </div>
       </section>
-      <!-- 11 -->
+      <!-- 12 -->
       <section class="panel" data-name="Informações de Utilidade Pública">
         <div class="ph">Informações de Utilidade Pública</div>
         <div class="pb" style="padding:0">
@@ -403,7 +450,7 @@
           </div>
         </div>
       </section>
-      <!-- 12 -->
+      <!-- 13 -->
       <section class="panel" data-name="Tarefas do Dia" data-off>
         <div class="ph">Tarefas do Dia</div>
         <div class="pb tk-pb">
@@ -432,7 +479,7 @@
     ##################################################################### */
     const CONFIG = {
       intervalMs: 10000,
-      panelSeconds: [20, 15, 20, 20, 25, 25, 15, 15, 25, 20, 20, 25],
+      panelSeconds: [25, 20, 25, 25, 25, 25, 25, 20, 30, 25, 25, 30, 60],
       city: 'Faro',
       corp: new URLSearchParams(window.location.search).get('corp') || '0805',
       title: '',
@@ -495,7 +542,9 @@
         const corp = rows[0];
         if (corp.cb_name) document.getElementById('t1').textContent = corp.cb_name;
         const logo = document.getElementById('logo');
-        if (logo && corp.logo_url) {
+        const current = logo ? logo.querySelector('img') : null;
+        /* só mexe no logótipo se mudou: recriar a <img> a cada leitura fazia-o piscar */
+        if (logo && corp.logo_url && !(current && current.getAttribute('src') === corp.logo_url)) {
           logo.innerHTML = '';
           const img = document.createElement('img');
           img.src = corp.logo_url; img.alt = 'Logótipo da corporação';
@@ -920,9 +969,58 @@
         renderCuts(rows);
       } catch (error) {console.error('[ARRUAMENTOS] Erro na leitura:', error);}
     }
-    poll(loadCuts);
+    poll(loadCuts);    
     /* =====================================================================
-    7 - CENTROS DE MEIOS AÉREOS
+    7 - CONSTRANGIMENTOS HOSPITALARES
+    ===================================================================== */
+    function renderHospital(rows) {
+      function formatDateTime(date, time) {
+        date = String(date || '').trim();
+        time = String(time || '').trim();
+        if (date && date.includes('-')) {
+          const p = date.split('-');
+          date = p[2] + '/' + p[1] + '/' + p[0];
+        }
+        if (time) {
+          time = time.slice(0, 5);
+        }
+        return [date, time].filter(Boolean).join(' ');
+      }
+      const list = rows.map(r => ({n: Number(r.group_nr), hospital: String(r.hospital || '').trim(), service: String(r.service || '').trim(), start: formatDateTime(r.start_date, r.start_time), end: formatDateTime(r.end_date, r.end_time), reference: String(r.next_hospital || '').trim()}))
+      .filter(r => r.hospital || r.service || r.start || r.end || r.reference)
+      .sort((a, b) => a.n - b.n)
+      .slice(0, 15);
+      document.getElementById('hospital').innerHTML = list.length
+      ? list.map(r =>
+          '<div class="tr">' +
+            '<div>' + esc(r.hospital) + '</div>' +
+            '<div>' + esc(r.service) + '</div>' +
+            '<div>' + esc(r.start) + '</div>' +
+            '<div>' + esc(r.end) + '</div>' +
+            '<div>' + esc(r.reference) + '</div>' +
+          '</div>'
+        ).join('')
+      : '<div class="ph-box">Sem constrangimentos hospitalares</div>';
+    }
+    async function loadHospital() {
+      try {
+        const rows = await sb(
+        'hospital_restrictions',
+        'select=group_nr,hospital,service,start_date,start_time,end_date,end_time,next_hospital' +
+        '&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) +
+        '&order=group_nr.asc'
+      );
+        if (!Array.isArray(rows)) {
+          throw new Error('Resposta inválida da tabela hospital_restrictions.');
+        }
+        renderHospital(rows);
+      } catch (error) {
+        console.error('[HOSPITAIS] Erro na leitura:', error);
+      }
+    }
+    poll(loadHospital);
+    /* =====================================================================
+    8 - CENTROS DE MEIOS AÉREOS
     ===================================================================== */
     const AIR_CENTER_TITLES = ['BHSP Loulé', 'CMA S. B. Alportel', 'CMA Cachopo', 'CMA Monchique', 'Aeródromo de Portimão', 'CMA Ourique'];
     function renderAirCenters(rows) {
@@ -949,10 +1047,10 @@
     }
     poll(loadAirCenters);
     /* =====================================================================
-    8 - ANÁLISE DE RISCO NACIONAL
+    9 - ANÁLISE DE RISCO NACIONAL
     ===================================================================== */
     /* =====================================================================
-    9 - ANÁLISE DE RISCO CONCELHO
+    10 - ANÁLISE DE RISCO CONCELHO
     ===================================================================== */
     const IPMA_URL = '/api/ipma';
     const IPMA_REFRESH_MS = 15 * 60 * 1000;
@@ -1034,10 +1132,10 @@
                   ['Precipitação', '--', ''], ['Índice UV', '--', '']
                  ];
     const sunArc = '<svg class="astro-arc" viewBox="0 0 150 74" fill="none">' + '<defs>' + '<clipPath id="astro-sol-clip">' + '<rect id="astro-sol-clip-rect" x="18" y="0" width="0" height="74"/>' +
-                   '</clipPath>' + '</defs>' + '<path id="astro-sol-path" d="M18 62 A57 57 0 0 1 132 62" ' + 'stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"/>' + '<path d="M18 62 A57 57 0 0 1 132 62" ' +
-                   'stroke="#FFD54F" stroke-width="3" ' + 'stroke-linecap="round" stroke-dasharray="4 4" ' + 'clip-path="url(#astro-sol-clip)" fill="none"/>' + '<g id="astro-sol-pos" transform="translate(18 62)">' +
-                   '<circle cx="0" cy="0" r="7" fill="#FFD54F" stroke="#FFF2B0" stroke-width="2"/>' + '<g stroke="#FFD54F" stroke-width="1.5" stroke-linecap="round">' +
-                   '<path d="M0 -11V-15 M0 11V15 M-11 0H-15 M11 0H15 M-8 -8L-11 -11 M8 8L11 11 M8 -8L11 -11 M-8 8L-11 11"/>' + '</g>' + '</g>' + '<path d="M8 62 H142" stroke="rgba(255,255,255,.3)" stroke-width="1"/>' +
+                   '</clipPath>' + '<clipPath id="astro-sol-horizon"><rect x="0" y="-20" width="150" height="84"/></clipPath>' + '</defs>' + '<path id="astro-sol-path" d="M18 64 A57 50 0 0 1 132 64" ' + 'stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"/>' + '<path d="M18 64 A57 50 0 0 1 132 64" ' +
+                   'stroke="#FFD54F" stroke-width="3" ' + 'stroke-linecap="round" stroke-dasharray="4 4" ' + 'clip-path="url(#astro-sol-clip)" fill="none"/>' + '<g clip-path="url(#astro-sol-horizon)"><g id="astro-sol-pos" transform="translate(18 64)">' +
+                   '<circle cx="0" cy="0" r="12" fill="#FFD54F" opacity=".28"/><circle cx="0" cy="0" r="8" fill="#FFD54F" stroke="#FFF2B0" stroke-width="2"/>' +
+                   '</g></g>' + '<path d="M8 64 H142" stroke="rgba(255,255,255,.3)" stroke-width="1"/>' +
                    '<text x="18" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Nascer</text>' + '<text x="132" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Pôr</text>' + '</svg>';
     const faroBaseHtml = '<div class="cloud" style="left:40px;top:520px;width:420px;height:160px"></div>' + '<div class="cloud" style="left:700px;top:600px;width:560px;height:150px"></div>' +
                          '<div class="cloud" style="left:1010px;top:300px;width:300px;height:110px;opacity:.6"></div>' + '<div class="meteo-main">' + '<div class="meteo-hero">' + '<div class="meteo-hero-title">' +
@@ -1050,10 +1148,10 @@
                          ' &nbsp; Horas de sol: <span id="meteo-sol">--</span>' + '</div>' + sunArc + '</div>' + '<div class="astro-card">' + '<div class="astro-title">LUA</div>' + '<div class="astro-info">' +
                          'Data: <span id="meteo-lua-data">--</span>' + '<br>Saída: <span id="meteo-lua-saida">--</span>' + ' &nbsp; Pôr: <span id="meteo-lua-por">--</span>' +
                          '<br>Fase: <span id="meteo-lua-fase">--</span>' + '</div>' + '<svg class="astro-arc" viewBox="0 0 150 74" fill="none">' + '<path id="astro-lua-path" d="M18 64 A57 50 0 0 1 132 64" ' +
-                         'stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>' + '<defs>' + '<clipPath id="astro-lua-clip">' + '<rect id="astro-lua-clip-rect" x="18" y="0" width="0" height="74"/>' +
+                         'stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>' + '<defs>' + '<clipPath id="astro-lua-horizon"><rect x="0" y="-20" width="150" height="84"/></clipPath>' + '<clipPath id="astro-lua-clip">' + '<rect id="astro-lua-clip-rect" x="18" y="0" width="0" height="74"/>' +
                          '</clipPath>' + '</defs>' + '<path d="M18 64 A57 50 0 0 1 132 64" ' + 'stroke="#FFF0B5" stroke-width="2.5" ' + 'stroke-dasharray="4 4" fill="none" ' + 'clip-path="url(#astro-lua-clip)"/>' +    
-                         '<g id="astro-lua-pos" transform="translate(18 64)">' + '<circle cx="0" cy="0" r="7" ' + 'fill="#FFF0B5" stroke="#FFFFFF" stroke-width="1"/>' + '<circle cx="4" cy="-4" r="6" fill="#174477"/>' +
-                         '</g>' + '<path d="M8 64 H142" ' + 'stroke="rgba(255,255,255,.45)" stroke-width="1"/>' + '<text x="18" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Saída</text>' +
+                         '<g clip-path="url(#astro-lua-horizon)"><g id="astro-lua-pos" transform="translate(18 64)">' + '<circle cx="0" cy="0" r="7" ' + 'fill="#FFF0B5" stroke="#FFFFFF" stroke-width="1"/>' + '<circle cx="-2.5" cy="-2" r="1.8" fill="#E3D49A" opacity=".7"/><circle cx="2.5" cy="2.5" r="1.4" fill="#E3D49A" opacity=".7"/><circle cx="2.8" cy="-3" r="1" fill="#E3D49A" opacity=".7"/>' +
+                         '</g></g>' + '<path d="M8 64 H142" ' + 'stroke="rgba(255,255,255,.45)" stroke-width="1"/>' + '<text x="18" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Saída</text>' +
                          '<text x="132" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Pôr</text>' + '</svg>' + '</div>' + '</div>' + '<div class="fh" style="left:3px;top:330px;width:370px">' +
                          'Perigo Incêndio Rural (' + CONFIG.city + ')' + '</div>' + '<div class="fh" style="left:381px;top:330px;width:995px">' + 'Concelhos Susceptiveis de Triangulação para Incêndios Rurais' +                                  '</div>';
     const faroPanel = document.getElementById('faro');
@@ -1162,61 +1260,57 @@
     }
     function weatherIcon(code, isDay = 1) {
       code = Number(code);
+      /* ícones animados (as animações estão no CSS: .wi-*) */
       const sun = `
-        <circle cx="50" cy="50" r="17" fill="#FFD54F"/>
-        <g stroke="#FFD54F" stroke-width="4" stroke-linecap="round">
-          <path d="M50 8V19 M50 81V92 M8 50H19 M81 50H92
-          M20 20L28 28 M72 72L80 80 M80 20L72 28 M28 72L20 80"/>
-        </g>`;
+        <g class="wi-rays" stroke="#FFD54F" stroke-width="4" stroke-linecap="round">
+          <path d="M50 8V19 M50 81V92 M8 50H19 M81 50H92 M20 20L28 28 M72 72L80 80 M80 20L72 28 M28 72L20 80"/>
+        </g>
+        <circle class="wi-core" cx="50" cy="50" r="17" fill="#FFD54F"/>`;
       const moon = `
-        <path d="M65 15 A35 35 0 1 0 85 70 A29 29 0 0 1 65 15Z"
-        fill="#DCE6F1"/>`;
+        <g class="wi-moon">
+          <path d="M65 15 A35 35 0 1 0 85 70 A29 29 0 0 1 65 15Z" fill="#DCE6F1"/>
+        </g>
+        <circle class="wi-star" cx="78" cy="26" r="2.6" fill="#FFFFFF"/>
+        <circle class="wi-star s2" cx="90" cy="44" r="2" fill="#FFFFFF"/>
+        <circle class="wi-star s3" cx="70" cy="8" r="1.8" fill="#FFFFFF"/>`;
       const cloud = `
-        <path d="M24 69 C9 69 7 49 23 43 C25 25 48 20 59 35 C75 25 94 37 91 55 C108 59 105 78 89 78 H25Z"
-        fill="#DCE6F1" stroke="#FFFFFF" stroke-width="2"/>`;
+        <g class="wi-cloud">
+          <path d="M24 69 C9 69 7 49 23 43 C25 25 48 20 59 35 C75 25 94 37 91 55 C108 59 105 78 89 78 H25Z"
+          fill="#DCE6F1" stroke="#FFFFFF" stroke-width="2"/>
+        </g>`;
       const rain = `
         <g stroke="#58B8FF" stroke-width="5" stroke-linecap="round">
-          <path d="M35 83L29 96 M57 83L51 96 M79 83L73 96"/>
+          <path class="wi-drop" d="M35 83L29 96"/><path class="wi-drop d2" d="M57 83L51 96"/><path class="wi-drop d3" d="M79 83L73 96"/>
         </g>`;
-      const snow = `
-        <g stroke="#DCEEFF" stroke-width="3" stroke-linecap="round">
-          <path d="M35 84V99 M28 91H42 M30 86L40 96 M40 86L30 96
-          M70 84V99 M63 91H77 M65 86L75 96 M75 86L65 96"/>
-        </g>`;
+      const flake = (x, cls) => `<g class="wi-flake ${cls}" stroke="#DCEEFF" stroke-width="3" stroke-linecap="round"><path d="M${x} 84V99 M${x - 7} 91.5H${x + 7} M${x - 5} 86.5L${x + 5} 96.5 M${x + 5} 86.5L${x - 5} 96.5"/></g>`;
+      const snow = flake(35, '') + flake(70, 'd2');
       const thunder = `
-        <path d="M55 77L42 99H55L49 116L72 89H59L67 77Z"
-          fill="#FFD54F"/>`;
+        <path class="wi-bolt" d="M55 77L42 99H55L49 116L72 89H59L67 77Z" fill="#FFD54F"/>`;
       const fog = `
         <g stroke="#DCE6F1" stroke-width="5" stroke-linecap="round">
-          <path d="M17 81H85 M25 92H77 M32 103H70"/>
+          <path class="wi-fog" d="M17 81H85"/><path class="wi-fog d2" d="M25 92H77"/><path class="wi-fog" d="M32 103H70"/>
         </g>`;
-      let body = '';
+      /* viewBox ajustado a cada ícone, para ficar sempre centrado no cartão */
+      let body = '', box = '0 12 115 92';
       if (code === 0) {
-        body = isDay ? sun : moon;
+        body = isDay ? sun : moon; box = '0 0 100 100';
       } else if (code === 1 || code === 2) {
-        body = (isDay ? sun : moon) + cloud;
+        body = (isDay ? sun : moon) + cloud; box = '0 4 115 78';
       } else if (code === 3) {
-        body = cloud;
+        body = cloud; box = '0 12 115 72';
       } else if ([45, 48].includes(code)) {
-        body = cloud + fog;
-      } else if (
-        [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82]
-        .includes(code)
-      ) {
-        body = cloud + rain;
-      } else if (
-        [71, 73, 75, 77, 85, 86].includes(code)
-      ) {
-        body = cloud + snow;
-      } else if (
-        [95, 96, 99].includes(code)
-      ) {
-        body = cloud + rain + thunder;
+        body = cloud + fog; box = '0 12 115 96';
+      } else if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
+        body = cloud + rain; box = '0 12 115 92';
+      } else if ([71, 73, 75, 77, 85, 86].includes(code)) {
+        body = cloud + snow; box = '0 12 115 92';
+      } else if ([95, 96, 99].includes(code)) {
+        body = cloud + rain + thunder; box = '0 12 115 108';
       } else {
-        body = cloud;
+        body = cloud; box = '0 12 115 72';
       }
       return `
-        <svg viewBox="0 0 120 120"
+        <svg viewBox="${box}"
           width="100%" height="100%"
           xmlns="http://www.w3.org/2000/svg">
           ${body}
@@ -1286,6 +1380,8 @@
         'width',
         String(114 * fraction)
       );
+      /* sol posto (antes do nascer ou depois do pôr): ícone a 50% */
+      el.style.opacity = (now < begin || now > end) ? '.5' : '1';
     }
     function lisbonDate(data = new Date()) {
       const parts = new Intl.DateTimeFormat('en-GB', {
@@ -1406,6 +1502,8 @@
       const point = path.getPointAtLength(pathLength * fraction);
       moon.setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ')');
       clip.setAttribute('width', String(114 * fraction));
+      /* lua posta (antes do nascer ou depois do pôr): ícone a 50% */
+      moon.style.opacity = (now < begin || now > end) ? '.5' : '1';
     }
     async function loadLua() {
       try {
@@ -1620,13 +1718,13 @@
       applyMoonPosition();
     }, ASTRO_POSITION_MS);
     /* =====================================================================
-    10 - OCORRÊNCIAS ATIVAS  (a ligar)
+    11 - OCORRÊNCIAS ATIVAS
     ===================================================================== */
     /* =====================================================================
-    11 - INFORMAÇÕES DE UTILIDADE PÚBLICA
+    12 - INFORMAÇÕES DE UTILIDADE PÚBLICA
     ===================================================================== */
-    const PHONES = [['r', 'Nºs de EMERGÊNCIA'], ['Número Nacional de Emergência', '112'], ['Centro de Informação Antivenenos', '800 250 250'], ['Associação Portuguesa de Apoio à Vítima', '289 820 788'],
-                 ['b', 'Corpos de Bombeiros e Forças de Segurança'], ['Centro Monicipal de Operações de Socorro - Faro', '289 888 000'], ['Bombeiros de Faro - Cruz Lusa', '289 803 066'], ['Cruz Vermelha Portuguesa de Faro', '289 899 903'],
+    const PHONES = [['r', 'Nºs de EMERGÊNCIA'], ['Número Nacional de Emergência', '112'], ['Centro de Informação Antivenenos (CIAV)', '800 250 250'], ['Associação Portuguesa de Apoio à Vítima', '289 820 788'],
+                 ['b', 'Corpos de Bombeiros e Forças de Segurança'], ['Centro Municipal de Operações de Socorro - Faro', '289 888 000'], ['Bombeiros de Faro - Cruz Lusa', '289 803 066'], ['Cruz Vermelha Portuguesa de Faro', '289 899 903'],
                  ['Polícia de Segurança Pública de Faro', '289 078 100'], ['Guarda Nacional Republicana de Faro', '289 887 600'], ['g', 'Unidades de Saúde'], ['Centro de Saúde de Faro', '289 830 300'],
                  ['Hospital de Faro', '289 891 100']
                 ];
@@ -1814,8 +1912,7 @@
     }
     initPharmacyMap();   
     /* =====================================================================
-    12 - TAREFAS DO DIA
-    Tabelas/colunas assumidas (ajustar em TASKS): daily_tasks e tickets.  ?demo=1 usa dados de exemplo.
+    13 - TAREFAS DO DIA
     ===================================================================== */
     const TASKS = {table: 'daily_tasks', ticketsTable: 'tickets', maxCards: 4};
     const TASK_DEMO = {

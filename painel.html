@@ -155,18 +155,15 @@
     .cm .in {flex: 1; min-width: 0; display: flex; flex-direction: column;}
     .cm .tt {height: 52px; line-height: 52px; flex: none; background: linear-gradient(90deg, #7a1626, #5a0e1b); text-align: center; font-weight: 700; font-size: 25px; text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; overflow: hidden;}
     .cm .ln {flex: none; height: 50px; display: flex; align-items: center; gap: 12px; padding: 0 18px 0 12px; font-size: 22px; color: #cfdcf7;}
-    .cm .tt + .ln {margin-top: auto;} .cm .ln:last-child {margin-bottom: auto;}   /* campos centrados na vertical */
+    .cm .tt + .ln {margin-top: auto;} .cm .ln:last-child {margin-bottom: auto;}
     .cm .ln label {width: 150px; flex: none; text-align: left; color: var(--mut); font-size: 19px; letter-spacing: 1px;}
     .cm .ln i {font-style: normal; flex: 1; min-width: 0; height: 46px; line-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: #091226; text-align: center; font-size: 26px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
     /* ===================== 8 - ANÁLISE DE RISCO NACIONAL ===================== */
     #risk {display: flex; gap: 14px; height: 100%; padding: 6px;}
-    /* ===================== ANÁLISE DE RISCO CONCELHO ===================== */
     #faro {position: relative; width: 100%; height: 100%; background: linear-gradient(#0a3f85 0%, #1559ad 40%, #2a78c8 75%, #4a93d6 100%); overflow: hidden; color: #fff;}
     #faro .cloud {position: absolute; border-radius: 50%; background: rgba(255,255,255,.5); filter: blur(22px);}
     #faro .abs {position: absolute;}
-    /* ===================== CABEÇALHOS ===================== */
     .fh {position: absolute; height: 37px; line-height: 37px; background: linear-gradient(#e5303a, #c01a24); border-radius: 8px; text-align: center; font-weight: 700; font-size: 21px; box-shadow: 0 4px 10px rgba(0,0,0,.3);}
-    /* ===================== CARTÕES IPMA ===================== */
     .gcard {position: absolute; background: #f4f6fa; color: #3b4454; border: 1px solid #8a94a6; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,.35);}
     .gcard .gn {background: linear-gradient(#4a5568, #343d4c); color: #fff; font-weight: 700; text-align: center;}
     .gcard .gtab {position: absolute; left: 0; right: 0; bottom: 0; background: #dfe4ee;}
@@ -181,21 +178,17 @@
     .gcard.sm .gtab b.full {width: 40% !important;}
     .gcard .gtab .hd {background: #e4e8ee; font-weight: 700; font-size: 0.8em; color: #3b4454;}
     .gcard .gtab .hd b {color: #3b4454;}
-    /* ===================== ÁREA METEOROLÓGICA ===================== */
     #faro .meteo-main {position: absolute; left: 8px; top: 8px; width: 1368px; height: 208px; display: grid; grid-template-columns: 0.9fr 1.6fr; gap: 10px;}
-    /* ===================== CARTÃO PRINCIPAL TEMPERATURA ===================== */
     #faro .meteo-hero {position: relative; min-width: 0; height: 208px; box-sizing: border-box; padding: 12px 18px; background: rgba(7,35,75,.48); border: 1px solid rgba(255,255,255,.25); border-radius: 12px; overflow: hidden;}
     #faro .meteo-hero-title {font-size: 20px; color: #cfe3ff; font-weight: 700;}
     #faro .meteo-hero-value {font-size: 62px; font-weight: 800; line-height: 1.1; margin-top: 6px;}
     #faro .meteo-hero-sub {font-size: 17px; color: #e2edff; margin-top: 3px;}
     #faro .meteo-hero-icon {position: absolute; right: 14px; top: 30px; width: 120px; height: 120px;}
-    /* ===================== GRELHA DOS OITO MICROCARDS ===================== */
     #faro .meteo-grid {min-width: 0; height: 208px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px;}
     #faro .mt {position: relative; top: auto; left: auto !important; min-width: 0; height: auto; box-sizing: border-box; padding: 8px 12px; background: rgba(7,35,75,.48); border: 1px solid rgba(255,255,255,.22); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: center;}
     #faro .mt .k {font-size: 16px; color: #cfe3ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
     #faro .mt .v {font-size: 30px; font-weight: 800; margin-top: 3px; line-height: 34px; white-space: nowrap;}
     #faro .mt .s {font-size: 14px; margin-top: 2px; color: #e2edff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
-    /* ===================== SOL E LUA ===================== */
     #faro .astro-grid {position: absolute; left: 8px; top: 226px; width: 1368px; height: 94px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;}
     #faro .astro-card {position: relative; min-width: 0; height: 94px; box-sizing: border-box; padding: 6px 14px; background: rgba(7,35,75,.48); border: 1px solid rgba(255,255,255,.22); border-radius: 9px; overflow: hidden;}
     #faro .astro-title {font-size: 17px; font-weight: 800; margin-bottom: 1px; line-height: 20px;}
@@ -214,6 +207,36 @@
     .utab tr.sec.b td {background: linear-gradient(90deg, #14307c, #1d3a9a, #14307c);}
     .utab tr.sec.g td {background: linear-gradient(90deg, #0b7a3a, #12a150, #0b7a3a);}
     .uwarn {position: absolute; left: 0; right: 0; top: 592px; text-align: center; color: #ff6b6b; font-size: 20px; line-height: 40px; font-weight: 600; letter-spacing: 1px;}
+    
+    
+    
+    
+    
+    /* ###########################################
+    CB360 — DECORAÇÃO NATALÍCIA DO CABEÇALHO
+    luzes em festão, bolas a baloiçar, neve a cair, azevinho e neve acumulada
+    ########################################### */
+    #head .festive-decor {position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: hidden;}
+    #head .festive-decor .wire {fill: none; stroke: #0a1a33; stroke-width: 2.2; stroke-linecap: round;}
+    #head .festive-decor .bulb-glow {opacity: 0; animation: xmasBulb 2.4s ease-in-out infinite;}
+    #head .festive-decor .bulb {animation: xmasBulbCore 2.4s ease-in-out infinite;}
+    @keyframes xmasBulb {0%, 100% {opacity: .0;} 50% {opacity: .55;}}
+    @keyframes xmasBulbCore {0%, 100% {opacity: .55;} 50% {opacity: 1;}}
+    #head .festive-decor .swing {transform-box: view-box; animation: xmasSwing 4.2s ease-in-out infinite;}
+    @keyframes xmasSwing {0%, 100% {transform: rotate(-4deg);} 50% {transform: rotate(4deg);}}
+    #head .festive-decor .flake, #side .festive-decor .flake {fill: #fff; opacity: 0; animation: xmasFall linear infinite;}
+    @keyframes xmasFall {0% {transform: translate(0, -10px); opacity: 0;} 12% {opacity: .85;} 85% {opacity: .7;} 100% {transform: translate(var(--sway), var(--fall, 190px)); opacity: 0;}}
+    #head .festive-decor .spark {transform-box: fill-box; transform-origin: center; animation: xmasSpark 3s ease-in-out infinite;}
+    @keyframes xmasSpark {0%, 100% {opacity: .25; transform: scale(.6) rotate(0deg);} 50% {opacity: 1; transform: scale(1.15) rotate(45deg);}}
+    #side .festive-decor {position: absolute; left: 0; top: 0; width: 386px; height: 1080px; z-index: 0; pointer-events: none; overflow: hidden;}
+    #side > *:not(.festive-decor) {z-index: 1;}
+    #side .festive-snow {z-index: 4;}
+    #head h1, #head h2 {position: relative; z-index: 2;}
+    @media (prefers-reduced-motion: reduce) {#head .festive-decor .bulb, #head .festive-decor .bulb-glow, #head .festive-decor .swing, #head .festive-decor .flake, #head .festive-decor .spark, #side .festive-decor * {animation: none;} #head .festive-decor .flake, #side .festive-decor .flake {display: none;} #head .festive-decor .bulb {opacity: 1;}}
+    
+
+
+    
     
   </style>
 </head>
@@ -1738,6 +1761,161 @@
     const fixed = parseInt(Q.get('panel'), 10);
     if (fixed >= 1 && fixed <= panels.length) {show(fixed - 1); document.getElementById('prog').style.display = 'none';}
     else {show(0); start();}
+
+
+    
+
+
+    /* =====================================================
+    CB360 — TEMA NATALÍCIO AUTOMÁTICO
+    01 dezembro 00:00 até 09 janeiro 00:00
+    Fuso horário: Europe/Lisbon
+    ===================================================== */
+    (function initChristmasHeader() {
+      const header = document.getElementById('head');
+      if (!header) return;
+      /* ----- gerador do SVG (viewBox 1534 x 185 = tamanho do cabeçalho) ----- */
+      const W = 1534, H = 181, f1 = n => Math.round(n * 10) / 10;
+      const COLORS = ['#ff4b4b', '#ffd24a', '#3ddc84', '#4aa3ff'];
+      /* festões de luzes no topo */
+      function garland(W, seg) {
+        const sag = 20, y0 = 5, w = W / seg;
+        let wire = '', bulbs = '', k = 0;
+        for (let s = 0; s < seg; s++) {
+          const x0 = s * w, x1 = x0 + w, xm = x0 + w / 2;
+          wire += '<path class="wire" d="M' + f1(x0) + ' ' + y0 + ' Q' + f1(xm) + ' ' + (y0 + 2 * sag) + ' ' + f1(x1) + ' ' + y0 + '"/>';
+          for (let i = 1; i <= 5; i++) {
+            const tt = i / 6, x = (1 - tt) * (1 - tt) * x0 + 2 * (1 - tt) * tt * xm + tt * tt * x1;
+            const y = (1 - tt) * (1 - tt) * y0 + 2 * (1 - tt) * tt * (y0 + 2 * sag) + tt * tt * y0;
+            const c = COLORS[k % COLORS.length], d = (k * 0.37).toFixed(2) + 's';
+            bulbs += '<rect x="' + f1(x - 2.5) + '" y="' + f1(y - 1) + '" width="5" height="5" rx="1" fill="#0a1a33"/>' +
+              '<circle class="bulb-glow" cx="' + f1(x) + '" cy="' + f1(y + 11) + '" r="13" fill="' + c + '" style="animation-delay:' + d + '"/>' +
+              '<ellipse class="bulb" cx="' + f1(x) + '" cy="' + f1(y + 10) + '" rx="4.6" ry="6.6" fill="' + c + '" style="animation-delay:' + d + '"/>' +
+              '<ellipse cx="' + f1(x - 1.4) + '" cy="' + f1(y + 8) + '" rx="1.2" ry="2.2" fill="#fff" opacity=".55"/>';
+            k++;
+          }
+        }
+        return wire + bulbs;
+      }
+      /* bola de natal pendurada */
+      function ball(x, len, c1, c2, delay) {
+        const cy = len + 17;
+        return '<g class="swing" style="transform-origin:' + x + 'px 0;animation-delay:' + delay + 's">' +
+          '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + len + '" stroke="#c9a24a" stroke-width="1.6"/>' +
+          '<rect x="' + (x - 5) + '" y="' + len + '" width="10" height="6" rx="1.5" fill="#d9b45a"/>' +
+          '<circle cx="' + x + '" cy="' + cy + '" r="17" fill="url(#xg' + c1.slice(1) + ')"/>' +
+          '<path d="M' + (x - 14) + ' ' + (cy - 2) + 'Q' + x + ' ' + (cy + 9) + ' ' + (x + 14) + ' ' + (cy - 2) + '" fill="none" stroke="' + c2 + '" stroke-width="2.2" opacity=".75"/>' +
+          '<ellipse cx="' + (x - 6) + '" cy="' + (cy - 7) + '" rx="4" ry="6" fill="#fff" opacity=".4" transform="rotate(-25 ' + (x - 6) + ' ' + (cy - 7) + ')"/></g>';
+      }
+      /* ramo de azevinho (canto esquerdo; o direito é espelhado) */
+      const HOLLY = '<path d="M0 0Q40 -30 86 -22" fill="none" stroke="#1d6b3f" stroke-width="3" stroke-linecap="round"/>' +
+        [['M14 -12C8 -30 20 -46 36 -44C38 -26 30 -16 14 -12Z'], ['M34 -22C36 -42 54 -52 68 -44C64 -28 50 -20 34 -22Z'], ['M52 -20C66 -34 86 -34 94 -22C84 -8 64 -8 52 -20Z'], ['M22 -8C14 4 22 18 38 16C42 4 36 -4 22 -8Z'], ['M44 -16C48 -2 62 6 76 0C74 -12 60 -18 44 -16Z']]
+          .map(p => '<path d="' + p[0] + '" fill="url(#xgLeaf)" stroke="#145232" stroke-width="1.4" stroke-linejoin="round"/>').join('') +
+        '<g fill="url(#xgBerry)" stroke="#8a1018" stroke-width=".8"><circle cx="32" cy="-12" r="6.5"/><circle cx="44" cy="-17" r="6.5"/><circle cx="46" cy="-5" r="6.5"/></g>' +
+        '<g fill="#fff" opacity=".7"><circle cx="30" cy="-14.5" r="1.8"/><circle cx="42" cy="-19.5" r="1.8"/><circle cx="44" cy="-7.5" r="1.8"/></g>';
+      /* neve a cair */
+      function flakes(W, n, fall, base) {
+        let s = '';
+        for (let i = 0; i < n; i++) {
+          const x = (i * 197 + (i % 5) * 61) % W, r = 1.5 + (i % 4) * 0.7, dur = base + (i * 1.7) % 6, del = -((i * 2.3) % dur);
+          s += '<circle class="flake" cx="' + x + '" cy="0" r="' + r + '" style="--fall:' + fall + 'px;--sway:' + ((i % 2 ? 1 : -1) * (14 + (i % 3) * 9)) + 'px;animation-duration:' + dur.toFixed(1) + 's;animation-delay:' + del.toFixed(1) + 's"/>';
+        }
+        return s;
+      }
+      /* neve acumulada na base do cabeçalho */
+      function drift() {
+        let d = 'M0 ' + H;
+        for (let x = 0; x <= W; x += 10) d += ' L' + x + ' ' + f1(163 + 5 * Math.sin(x / 63) + 3 * Math.sin(x / 21 + 1) + 0);
+        return '<path d="' + d + ' L' + W + ' ' + H + 'Z" fill="url(#xgDrift)"/>';
+      }
+      const spark = (x, y, s, d) => '<path class="spark" d="M' + x + ' ' + (y - s) + 'L' + (x + s * 0.28) + ' ' + (y - s * 0.28) + 'L' + (x + s) + ' ' + y + 'L' + (x + s * 0.28) + ' ' + (y + s * 0.28) + 'L' + x + ' ' + (y + s) + 'L' + (x - s * 0.28) + ' ' + (y + s * 0.28) + 'L' + (x - s) + ' ' + y + 'L' + (x - s * 0.28) + ' ' + (y - s * 0.28) + 'Z" fill="#ffe08a" style="animation-delay:' + d + 's"/>';
+      const svgHTML = '<svg class="festive-decor" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>' +
+        '<radialGradient id="xgff4b4b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".55" stop-color="#d0262f"/><stop offset="1" stop-color="#8f1018"/></radialGradient>' +
+        '<radialGradient id="xgffd24a" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff0a8"/><stop offset=".55" stop-color="#e0a82e"/><stop offset="1" stop-color="#9a6a10"/></radialGradient>' +
+        '<radialGradient id="xgBerry" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#b3121b"/></radialGradient>' +
+        '<linearGradient id="xgLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fae6a"/><stop offset="1" stop-color="#1d6b3f"/></linearGradient>' +
+        '<linearGradient id="xgDrift" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".96"/><stop offset="1" stop-color="#bcd4f5" stop-opacity=".9"/></linearGradient>' +
+        '</defs>' +
+        flakes(W, 60, 185, 6) +
+        spark(70, 100, 9, 0) + spark(300, 70, 7, 1.1) + spark(1240, 80, 8, .6) + spark(1470, 105, 9, 1.7) + spark(540, 150, 6, 2.1) + spark(1000, 145, 6, .3) +
+        garland(W, 6) +
+        ball(150, 38, '#ff4b4b', '#ffd24a', 0) + ball(255, 62, '#ffd24a', '#d0262f', 1.1) +
+        ball(1279, 62, '#ffd24a', '#d0262f', .5) + ball(1384, 38, '#ff4b4b', '#ffd24a', 1.6) +
+        '<g transform="translate(0 174)">' + HOLLY + '</g>' +
+        '<g transform="translate(1534 174) scale(-1 1)">' + HOLLY + '</g>' +
+        drift() + '</svg>';
+
+      /* ----- barra lateral: neve, luzes, grinalda no logótipo e neve acumulada ----- */
+      function wreath() {
+        const cx = 193, cy = 97, R = 82;
+        let s = '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="#145232" stroke-width="9"/>';
+        for (let i = 0; i < 30; i++) {
+          const a = i * 12, x = cx + R * Math.cos(a * Math.PI / 180), y = cy + R * Math.sin(a * Math.PI / 180);
+          s += '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="13" ry="5.5" fill="' + (i % 2 ? 'url(#xgLeaf)' : '#2a8a52') + '" stroke="#145232" stroke-width="1" transform="rotate(' + (a + 90 + (i % 2 ? 35 : -35)) + ' ' + f1(x) + ' ' + f1(y) + ')"/>';
+        }
+        [200, 215, 230, 20, 35, 305, 320].forEach((a, i) => {
+          const x = cx + (R + (i % 2 ? 3 : -3)) * Math.cos(a * Math.PI / 180), y = cy + (R + (i % 2 ? 3 : -3)) * Math.sin(a * Math.PI / 180);
+          s += '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="4.6" fill="url(#xgBerry)" stroke="#8a1018" stroke-width=".7"/>';
+        });
+        s += '<g transform="translate(' + f1(cx + R * Math.cos(.8)) + ' ' + f1(cy + R * Math.sin(.8)) + ') rotate(-18)">' +
+          '<path d="M0 0L-26 -14Q-32 0 -26 14Z" fill="#d0262f" stroke="#8f1018" stroke-width="1.2"/><path d="M0 0L26 -14Q32 0 26 14Z" fill="#d0262f" stroke="#8f1018" stroke-width="1.2"/>' +
+          '<path d="M-3 4L-14 28L-6 24L-1 32Z" fill="#b01a24"/><path d="M3 4L14 28L6 24L1 32Z" fill="#b01a24"/><circle r="6" fill="#e8434b" stroke="#8f1018" stroke-width="1.2"/></g>';
+        return s;
+      }
+      function sideDrift() {
+        const SW = 386, SH = 1080;
+        let d = 'M0 ' + SH;
+        for (let x = 0; x <= SW; x += 8) d += ' L' + x + ' ' + f1(1072 + 3 * Math.sin(x / 40) + 2.5 * Math.sin(x / 14 + 1));
+        return '<path d="' + d + ' L' + SW + ' ' + SH + 'Z" fill="url(#xgDrift)" opacity=".9"/>';
+      }
+      const sideSVG = '<svg class="festive-decor" viewBox="0 0 386 1080" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>' +
+        '<radialGradient id="xgffd24a" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff0a8"/><stop offset=".55" stop-color="#e0a82e"/><stop offset="1" stop-color="#9a6a10"/></radialGradient>' +
+        '<radialGradient id="xgBerry" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff7a7a"/><stop offset="1" stop-color="#b3121b"/></radialGradient>' +
+        '<linearGradient id="xgLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fae6a"/><stop offset="1" stop-color="#1d6b3f"/></linearGradient>' +
+        '<linearGradient id="xgDrift" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#bcd4f5" stop-opacity=".9"/></linearGradient>' +
+        '</defs>' +
+        wreath() + sideDrift() + '</svg>';
+      const sideSnow = '<svg class="festive-decor festive-snow" viewBox="0 0 386 1080" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' + flakes(386, 36, 1085, 14) + '</svg>';
+      function getLisbonDate() {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Lisbon',
+          year: 'numeric',
+          month: 'numeric',
+          day: 'numeric'
+        }).formatToParts(new Date());
+        const result = {};
+        parts.forEach(part => {
+          if (part.type !== 'literal') {
+            result[part.type] = Number(part.value);
+          }
+        });
+        return result;
+      }
+      function updateChristmasTheme() {
+        const date = getLisbonDate();
+        const active = date.month === 12 || (date.month === 1 && date.day <= 8);
+        const decor = header.querySelector('.festive-decor');
+        const sideEl = document.getElementById('side');
+        if (active && !decor) {
+          header.insertAdjacentHTML('afterbegin', svgHTML);
+          sideEl.insertAdjacentHTML('afterbegin', sideSVG);
+          sideEl.insertAdjacentHTML('beforeend', sideSnow);
+        } else if (!active && decor) {
+          decor.remove();
+          sideEl.querySelectorAll('.festive-decor').forEach(e => e.remove());
+        }
+      }
+      updateChristmasTheme();
+      setInterval(updateChristmasTheme, 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          updateChristmasTheme();
+        }
+      });
+    })();
+
+
+
   </script>
 </body>
 </html>

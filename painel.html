@@ -48,6 +48,32 @@
     .pb {position: absolute; left: 0; right: 0; top: 46px; bottom: 0; padding: 3px; overflow: hidden;}
     .ph-box {background: rgba(255,255,255,.04); color: #cfdcf7; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 24px; line-height: 1.5; border: 1px dashed rgba(255,255,255,.28); border-radius: 12px; padding: 20px;}
     .ph-box small {display: block; font-size: 16px; color: var(--mut); margin-top: 8px; letter-spacing: 1px;}
+    /* ===================== 0 - ALARME PPI ===================== */
+    body.alarm-on .panel.active {opacity: 0; visibility: hidden;}
+    #alarm {position: absolute; left: 74px; top: 80px; width: 1385px; height: 787px; border: 2px solid var(--red); border-radius: 18px; background: #2a0a12; box-shadow: 0 24px 60px rgba(0,0,0,.55); overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; z-index: 5; display: flex; flex-direction: column;}
+    body.alarm-on #alarm {opacity: 1; visibility: visible; transition: opacity .5s ease; animation: alarmBg 1.6s ease-in-out infinite, alarmGlow 2s ease-in-out infinite;}
+    @keyframes alarmBg {0%, 100% {background-color: #2a0a12;} 50% {background-color: #5a0e1b;}}
+    @keyframes alarmGlow {0%, 100% {box-shadow: 0 0 0 0 rgba(208,38,47,0), 0 24px 60px rgba(0,0,0,.55);} 50% {box-shadow: 0 0 0 6px rgba(208,38,47,.55), 0 0 60px 10px rgba(208,38,47,.45);}}
+    #alarm::before, #alarm::after {content: ""; position: absolute; top: 62px; bottom: 10px; width: 440px; z-index: 1; pointer-events: none;}
+    #alarm::before {left: 0; background: radial-gradient(ellipse at 0% 50%, rgba(40,110,255,.8), transparent 70%); animation: alarmLeft 1s steps(1) infinite;}
+    #alarm::after {right: 0; background: radial-gradient(ellipse at 100% 50%, rgba(255,40,50,.85), transparent 70%); animation: alarmRight 1s steps(1) infinite;}
+    @keyframes alarmLeft {0% {opacity: 1;} 50% {opacity: .08;}}
+    @keyframes alarmRight {0% {opacity: .08;} 50% {opacity: 1;}}
+    #alarm .ah {height: 62px; flex: none; background: #c4161f; text-align: center; font-size: 36px; font-weight: 800; letter-spacing: 6px; line-height: 62px; text-transform: uppercase; position: relative; z-index: 2; animation: alarmHead .8s steps(1) infinite;}
+    @keyframes alarmHead {0% {background: #c4161f;} 50% {background: #ff2d38;}}
+    #alarm .ab {flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; gap: 20px; padding: 24px 50px; position: relative; z-index: 2;}
+    #alarm .ag {font-size: 70px; font-weight: 800; letter-spacing: 1px; text-align: center; line-height: 1.05;}
+    #alarm .al-lvl {font-size: 64px; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; padding: 18px 80px; border-radius: 16px; color: #fff; background: #d0262f; animation: alarmLvl .8s ease-in-out infinite;}
+    @keyframes alarmLvl {0%, 100% {transform: scale(1); box-shadow: 0 0 0 0 rgba(255,60,60,0);} 50% {transform: scale(1.05); box-shadow: 0 0 40px 10px rgba(255,60,60,.7);}}
+    #alarm .al-lvl.l1 {background: #d99a00; color: #1b1300;} #alarm .al-lvl.l2 {background: #e8620f;} #alarm .al-lvl.le {background: #c4161f;}
+    #alarm .al-lvl.amarelo {background: #e6c200; color: #1b1300;} #alarm .al-lvl.laranja {background: #e8620f;} #alarm .al-lvl.vermelho {background: #c4161f;}
+    #alarm .ao {font-size: 36px; color: #fff;}
+    #alarm .am {width: 100%; display: flex; flex-direction: column; align-items: center; gap: 28px;}
+    #alarm .am-t {font-size: 28px; letter-spacing: 3px; color: #ffd6d9; text-transform: uppercase;}
+    #alarm .am-l {display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; width: 100%; max-width: 1285px;}
+    #alarm .am-l span {flex: 0 1 calc(25% - 12px); font-size: 32px; font-weight: 700; padding: 20px 10px; border-radius: 14px; background: #839ec9; color: #fff; text-align: center; white-space: nowrap; letter-spacing: .5px; overflow: hidden; text-overflow: ellipsis;}
+    #alarm .abar {height: 10px; flex: none; background: rgba(255,255,255,.08); position: relative; z-index: 2;}
+    #alarm .abar i {display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #d0262f, #ff6b6b); transition: width 1s linear;}
     /* ===================== 1 - FORÇA MÍNIMA DE INTERVENÇÃO ===================== */
     #fmi {display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 125px 285px 154px 125px; gap: 6px; padding: 0; margin: 3px 0 0 3px; width: 1377px;}
     .cell {border: 1px solid var(--line); border-radius: 12px; background: #0b1630; overflow: hidden;}
@@ -62,7 +88,7 @@
     .a-log {grid-template-columns: 1fr 1fr;} .a-log .ch {grid-column: 1 / -1;} .a-log .pp {border-top-color: transparent;}
     .pp {display: flex; align-items: center; gap: 10px; padding: 3px 10px 3px 3px; border-top: 1px solid rgba(255,255,255,.07);}
     .pp .dv {position: relative; width: 105px; height: 75px; flex: none; overflow: hidden; background: #0d2a6b; border: 1px solid rgba(255,255,255,.25); border-radius: 8px;}
-    .pp .dv.y {background: #e5d30a;} .pp .dv.w {background: #fdfdfd;} .pp .dv.g {background: #0b621d;} .pp .dv.o {background: #e17218;} .pp .dv.r {background: #e31718;} .pp .dv.p {background: #6a2c91;}
+    .pp .dv.y {background: #e5d30a;} .pp .dv.f {background: #ca824e;} .pp .dv.w {background: #fdfdfd;} .pp .dv.g {background: #0b621d;} .pp .dv.o {background: #e17218;} .pp .dv.r {background: #e31718;} .pp .dv.p {background: #6a2c91;}
     .pp .dv img {position: absolute; left: 6px; top: 6px; width: 20px; height: 30px; object-fit: contain;}
     .pp .dv b {position: absolute; right: 4px; top: 4px; min-width: 48px; padding: 0 6px; text-align: center; font-size: 19px; line-height: 24px; font-weight: 700; color: #fff; background: #000; border: 1px solid rgba(255,255,255,.7); border-radius: 4px; font-variant-numeric: tabular-nums;}
     .pp .tx {flex: 1; min-width: 0; text-align: center;}
@@ -188,6 +214,7 @@
     .utab tr.sec.b td {background: linear-gradient(90deg, #14307c, #1d3a9a, #14307c);}
     .utab tr.sec.g td {background: linear-gradient(90deg, #0b7a3a, #12a150, #0b7a3a);}
     .uwarn {position: absolute; left: 0; right: 0; top: 592px; text-align: center; color: #ff6b6b; font-size: 20px; line-height: 40px; font-weight: 600; letter-spacing: 1px;}
+    
   </style>
 </head>
 <body>
@@ -357,8 +384,7 @@
       const url = CONFIG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + encodeURIComponent(table) + '?' + query;
       const r = await fetch(url, {
         method: 'GET',
-        headers: {'apikey': CONFIG.supabaseKey, 'Authorization': 'Bearer ' + CONFIG.supabaseKey, 'Content-Type': 'application/json', 'Accept': 'application/json',
-                  'x-my-corpo': String(CONFIG.corp), 'x-painel-key': CONFIG.painelKey}
+        headers: {'apikey': CONFIG.supabaseKey, 'Authorization': 'Bearer ' + CONFIG.supabaseKey, 'Content-Type': 'application/json', 'Accept': 'application/json', 'x-my-corpo': String(CONFIG.corp), 'x-painel-key': CONFIG.painelKey}
       });
       if (!r.ok) {
         const response = await r.text();
@@ -510,6 +536,7 @@
     /* ---------- rotação dos painéis + faixa de navegação + teclado ---------- */
     const panels = [...document.querySelectorAll('.panel')];
     let idx = 0, timer = null, paused = false;
+    let alarmOn = false, alarmKey = '';
     const panelMs = i => ((CONFIG.panelSeconds && CONFIG.panelSeconds[i]) || CONFIG.intervalMs / 1000) * 1000;   // tempo de cada painel
     const dotsEl = document.getElementById('dots'), rbName = document.getElementById('rb-name'), progI = document.querySelector('#prog i');
     panels.forEach(() => {const d = document.createElement('span'); d.className = 'dot'; dotsEl.appendChild(d);});
@@ -524,9 +551,10 @@
       [...dotsEl.children].forEach((d, k) => d.classList.toggle('on', k === idx));
       rbName.innerHTML = 'Painel <b>' + p2(idx + 1) + ' / ' + panels.length + '</b>';
     }
-    function start() {clearTimeout(timer); progress(); if (!paused) timer = setTimeout(() => {show(idx + 1); start();}, panelMs(idx));}
+    function start() {clearTimeout(timer); progress(); if (!paused && !alarmOn) timer = setTimeout(() => {show(idx + 1); start();}, panelMs(idx));}
     const toggleFullscreen = () => {document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();};
     addEventListener('keydown', e => {
+      if (alarmOn) return;
       if (e.key === 'ArrowRight') {show(idx + 1); start();}
       else if (e.key === 'ArrowLeft') {show(idx - 1); start();}
       else if (e.key === ' ') {paused = !paused; progI.style.animationPlayState = paused ? 'paused' : 'running'; paused ? clearTimeout(timer) : start(); e.preventDefault();}
@@ -540,22 +568,112 @@
     B. PAINÉIS
     ##################################################################### */
     /* =====================================================================
-    1 - FORÇA MÍNIMA DE INTERVENÇÃO  (tabela fomio_teams + divisas do bucket cb_logos)
+    0 - ALARME PPI
     ===================================================================== */
-    const RANK_BADGES = [[/2.{0,3}comandante/, '2 Comandante.png'], [/adj.*comando/, 'Adj. Comando.png'], [/^comandante/, 'Comandante.png'], [/^chefe/, 'Chefe.png'], [/especialista/, 'Esp.png'],
-                     [/estagiari/, 'Est..png'], [/bombeir[oa].*3/, 'B3C.png'], [/bombeir[oa].*2/, 'B2C.png'], [/bombeir[oa].*1/, 'B1C.png']];
+    CONFIG.alarmPollMs = 300000;
+    const alarmEl = document.createElement('div');
+    alarmEl.id = 'alarm';
+    document.getElementById('main').appendChild(alarmEl);
+    const ALARM_PPI_NAMES = {A22: 'PPI A22', LinhaFerrea: 'PPI Linha Férrea', Aeroporto: 'PPI Aeroporto'};
+    function alarmLevelClass(level) {
+      const n = norm(level);
+      if (n.includes('especial')) return 'le';
+      if (n.startsWith('1')) return 'l1';
+      if (n.startsWith('2')) return 'l2';
+      if (n.includes('amarelo')) return 'amarelo';
+      if (n.includes('laranja')) return 'laranja';
+      if (n.includes('vermelho')) return 'vermelho';
+      return '';
+    }
+    function renderAlarm(a, remainingMs, totalMs) {
+      const type = ALARM_PPI_NAMES[a.ppi_type] || esc(a.ppi_type || 'PPI');
+      const when = new Date(a.activated_at).toLocaleTimeString('pt-PT', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+      const n = (a.means || []).length;
+      const sz = n > 12 ? 24 : n > 9 ? 28 : n > 6 ? 32 : 38;
+      const shortName = m => String(m).split(' - ')[0].trim();
+      const means = (a.means || []).map(m => '<span style="font-size:' + sz + 'px">' + esc(shortName(m)) + '</span>').join('');
+      alarmEl.innerHTML =
+        '<div class="ah">Alarme PPI ativado · ' + when + '</div>' +
+        '<div class="ab">' +
+          '<div class="ag">' + type + ' - GRELHA ' + esc(a.grid_id) + '</div>' +
+          '<div class="al-lvl ' + alarmLevelClass(a.alarm_level) + '">' + esc(a.alarm_level) + '</div>' +
+          (a.occurrence_type ? '<div class="ao">' + esc(a.occurrence_type) + '</div>' : '') +
+          (means ? '<div class="am"><div class="am-t">Meios do Corpo de Bombeiros Afetos ao Alerta</div><div class="am-l">' + means + '</div></div>' : '') +
+        '</div>' +
+        '<div class="abar"><i style="width:' + Math.max(0, Math.min(100, remainingMs / totalMs * 100)) + '%"></i></div>';
+    }
+    function showAlarm(a, remainingMs, totalMs) {
+      const key = [a.ppi_type, a.grid_id, a.alarm_level, a.activated_at].join('|');
+      if (!alarmOn) {
+        alarmOn = true; clearTimeout(timer);
+        document.body.classList.add('alarm-on');
+        rbName.innerHTML = 'Painel <b>Alarme PPI</b>';
+        document.getElementById('prog').style.visibility = 'hidden';
+      }
+      if (key !== alarmKey) {alarmKey = key; renderAlarm(a, remainingMs, totalMs);}
+      const bar = alarmEl.querySelector('.abar i');
+      if (bar) bar.style.width = Math.max(0, Math.min(100, remainingMs / totalMs * 100)) + '%';
+    }
+    function hideAlarm() {
+      if (!alarmOn) return;
+      alarmOn = false; alarmKey = '';
+      document.body.classList.remove('alarm-on');
+      document.getElementById('prog').style.visibility = '';
+      show(idx);
+      if (!(fixed >= 1 && fixed <= panels.length)) start();
+    }
+    let alarmData = null;
+    function applyAlarm(a) {
+      alarmData = a;
+      const totalMs = a ? (a.duration_seconds || 240) * 1000 : 0;
+      const remaining = a && a.activated_at ? totalMs - (Date.now() - Date.parse(a.activated_at)) : 0;
+      if (a && a.activated && remaining > 0) showAlarm(a, remaining, totalMs);
+      else hideAlarm();
+    }
+    async function loadAlarm() {
+      try {
+        const rows = await sb('panel_alarm', 'select=*&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&limit=1');
+        applyAlarm(rows[0]);
+      } catch (e) {console.error('[ALARME PPI]', e);}
+    }
+    loadAlarm(); setInterval(loadAlarm, CONFIG.alarmPollMs);
+    function iniciarAlarmRealtime() {
+      if (!epeRealtimeClient) {setTimeout(iniciarAlarmRealtime, 1500); return;}
+      epeRealtimeClient
+        .channel('panel-alarm-' + CONFIG.corp)
+        .on('postgres_changes', {event: '*', schema: 'public', table: 'panel_alarm', filter: 'corp_oper_nr=eq.' + CONFIG.corp}, payload => {
+        if (payload.new && Object.keys(payload.new).length) applyAlarm(payload.new);
+        else loadAlarm();
+      })
+        .subscribe((status, err) => {
+        console.log('[ALARME REALTIME] estado:', status);
+        if (err) console.error('[ALARME REALTIME]', err);
+        if (status === 'SUBSCRIBED') loadAlarm();
+      });
+    }
+    iniciarAlarmRealtime();
+    setInterval(() => {if (alarmOn && alarmData) applyAlarm(alarmData);}, 1000);
+    /* =====================================================================
+    1 - FORÇA MÍNIMA DE INTERVENÇÃO
+    ===================================================================== */
+    const RANK_BADGES = [[/^comandante/, 'Comandante.png'], [/2.{0,3}comandante/, '2 Comandante.png'], [/adj.*comando/, 'Adj. Comando.png'], [/oficial\s+bº\s+superior/i, 'Of. Sup..png'],
+                         [/oficial\s+bº\s+principal/i, 'Of. Prc..png'], [/oficial\s+bº\s+1ª/i, 'Of. 1.png'], [/oficial\s+bº\s+2ª/i, 'Of. 2.png'], [/^chefe/, 'Chefe.png'],
+                         [/^subchefe/i, 'Subchefe.png'], [/bombeir[oa].*3/, 'B3C.png'], [/bombeir[oa].*2/, 'B2C.png'], [/bombeir[oa].*1/, 'B1C.png'], [/estagiari/, 'Est..png'],
+                         [/especialista/, 'Esp.png']];
     function rankBadgeUrl(rank) {
       const m = RANK_BADGES.find(d => d[0].test(norm(rank)));
       return m ? CONFIG.supabaseUrl + '/storage/v1/object/public/cb_logos/' + encodeURIComponent(m[1]) : '';
     }
     function rankColor(rank) {
       const k = norm(rank);
-      if (/oficial|chefe|subchefe/.test(k)) return 'y';
       if (/comandante|adj/.test(k)) return 'w';
-      if (/especialista/.test(k)) return 'p';
-      if (/estagiari/.test(k)) return 'r';
+      if (/oficial/.test(k)) return 'f';
+      if (/chefe|subchefe/.test(k)) return 'y';
       if (/bombeir[oa].*1/.test(k)) return 'g';
+      if (/bombeir[oa].*2/.test(k)) return '';
       if (/bombeir[oa].*3/.test(k)) return 'o';
+      if (/estagiari/.test(k)) return 'r';
+      if (/especialista/.test(k)) return 'p';
       return '';
     }
     function rankBadgeHtml(r) {
@@ -611,7 +729,8 @@
                      {code: 'GRIND', t: 'Grupo de Reforço para Incêndios Industriais (GRIND)', c: '#4b0050', f: '#fff'},
                      {code: 'GRUCI', t: 'Grupo de Reforço para Cheias e Intempéries (GRUCI)', c: '#8b4513', f: '#fff'},
                      {code: 'GRSD', t: 'Grupo de Reforço para Salvamento e Desencarceramento (GRSD)', c: '#708090', f: '#fff'},
-                     {code: 'GRMAQ', t: 'Grupo de Reforço de Maquinaria (GRMAQ)', c: '#ffdead', f: '#000'}];
+                     {code: 'GRMAQ', t: 'Grupo de Reforço de Maquinaria (GRMAQ)', c: '#ffdead', f: '#000'}
+                    ];
     const LAST_DAY = [31, '28/29', 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     const periodNr = d => d.getMonth() * 2 + (d.getDate() > 15 ? 2 : 1);
     function periodText(d) {
@@ -765,7 +884,6 @@
     const METEO_URL = 'https://api.open-meteo.com/v1/forecast' + '?latitude=37.0194' + '&longitude=-7.9304' + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m' + '&hourly=dew_point_2m,visibility,uv_index' + '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum' + '&timezone=Europe%2FLisbon' + '&forecast_days=1';
     const METEO_AR_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality' + '?latitude=37.0194' + '&longitude=-7.9304' + '&current=european_aqi,pm2_5,pm10' + '&timezone=Europe%2FLisbon';
     const METEO_REFRESH_MS = 15 * 60 * 1000;
-    const LUA_URL = '/api/lua';
     const LUA_REFRESH_MS = 6 * 60 * 60 * 1000;
     const ASTRO_POSITION_MS = 60 * 1000;
     let moonData = null;
@@ -1115,207 +1233,109 @@
       }).format(data);
     }
     function getMoonPeriod() {
-  if (typeof SunCalc === 'undefined') {
-    console.error('[LUA] SunCalc não está carregado.');
-    return null;
-  }
-
-  const now = new Date();
-  const latitude = 37.0194;
-  const longitude = -7.9304;
-
-  const moonrises = [];
-  const moonsets = [];
-
-  for (let i = -3; i <= 8; i++) {
-    const data = new Date(now);
-    data.setHours(12, 0, 0, 0);
-    data.setDate(data.getDate() + i);
-
-    const events = SunCalc.getMoonTimes(
-      data,
-      latitude,
-      longitude
-    );
-
-    if (events.rise instanceof Date) {
-      moonrises.push(events.rise);
+      if (typeof SunCalc === 'undefined') {
+        console.error('[LUA] SunCalc não está carregado.');
+        return null;
+      }
+      const now = new Date();
+      const latitude = 37.0194;
+      const longitude = -7.9304;
+      const moonrises = [];
+      const moonsets = [];
+      for (let i = -3; i <= 8; i++) {
+        const data = new Date(now);
+        data.setHours(12, 0, 0, 0);
+        data.setDate(data.getDate() + i);
+        const events = SunCalc.getMoonTimes(data, latitude, longitude);
+        if (events.rise instanceof Date) {
+          moonrises.push(events.rise);
+        }
+        if (events.set instanceof Date) {
+          moonsets.push(events.set);
+        }
+      }
+      moonrises.sort((a, b) => a.getTime() - b.getTime());
+      moonsets.sort((a, b) => a.getTime() - b.getTime());
+      const periods = [];
+      moonrises.forEach(moonrise => {
+        const moonset = moonsets.find(event => event.getTime() > moonrise.getTime());
+        if (!moonset) return;
+        periods.push({moonrise: moonrise, moonset: moonset});
+      });
+      const uniquePeriods = [];
+      periods.forEach(period => {
+        const duplicate = uniquePeriods.some(p => p.moonrise.getTime() === period.moonrise.getTime() && p.moonset.getTime() === period.moonset.getTime());
+        if (!duplicate) {
+          uniquePeriods.push(period);
+        }
+      });
+      uniquePeriods.sort((a, b) => a.moonrise.getTime() - b.moonrise.getTime());
+      const active = uniquePeriods.find(period => now.getTime() >= period.moonrise.getTime() && now.getTime() <= period.moonset.getTime());
+      if (active) {
+        return active;
+      }
+      const next = uniquePeriods.find(period => period.moonrise.getTime() > now.getTime());
+      return next || null;
     }
-
-    if (events.set instanceof Date) {
-      moonsets.push(events.set);
+    function getMoonPhaseName(date) {
+      if (typeof SunCalc === 'undefined') return '--';
+      const illumination = SunCalc.getMoonIllumination(date);
+      const phase = illumination.phase;
+      if (phase < 0.03 || phase >= 0.97) {return 'Lua Nova';}
+      if (phase < 0.22) {return 'Lua Crescente';}
+      if (phase < 0.28) {return 'Quarto Crescente';}
+      if (phase < 0.47) {return 'Lua Gibosa Crescente';}
+      if (phase < 0.53) {return 'Lua Cheia';}
+      if (phase < 0.72) {return 'Lua Gibosa Minguante';}
+      if (phase < 0.78) {return 'Quarto Minguante';}
+      return 'Lua Minguante';
     }
-  }
-
-  moonrises.sort((a, b) => a.getTime() - b.getTime());
-  moonsets.sort((a, b) => a.getTime() - b.getTime());
-
-  const periods = [];
-
-  moonrises.forEach(moonrise => {
-    const moonset = moonsets.find(
-      event => event.getTime() > moonrise.getTime()
-    );
-
-    if (!moonset) return;
-
-    periods.push({
-      moonrise: moonrise,
-      moonset: moonset
-    });
-  });
-
-  const uniquePeriods = [];
-
-  periods.forEach(period => {
-    const duplicate = uniquePeriods.some(
-      p =>
-        p.moonrise.getTime() === period.moonrise.getTime() &&
-        p.moonset.getTime() === period.moonset.getTime()
-    );
-
-    if (!duplicate) {
-      uniquePeriods.push(period);
+    function applyMoon() {
+      if (!faroPanel) return;
+      const period = getMoonPeriod();
+      if (!period) {
+        console.warn('[LUA] Sem período lunar disponível.');
+        return;
+      }
+      const moonrise = period.moonrise;
+      const moonset = period.moonset;
+      const moonDate = lisbonDate(moonrise);
+      const riseTime = formatMoonTime(moonrise);
+      const setTime = formatMoonTime(moonset);
+      const phase = getMoonPhaseName(moonrise);
+      setText('meteo-lua-data', formatMoonDate(moonDate));
+      setText('meteo-lua-saida', riseTime);
+      setText('meteo-lua-por', setTime);
+      setText('meteo-lua-fase', phase);
+      applyMoonPosition();
     }
-  });
-
-  uniquePeriods.sort(
-    (a, b) => a.moonrise.getTime() - b.moonrise.getTime()
-  );
-
-  const active = uniquePeriods.find(
-    period =>
-      now.getTime() >= period.moonrise.getTime() &&
-      now.getTime() <= period.moonset.getTime()
-  );
-
-  if (active) {
-    return active;
-  }
-
-  const next = uniquePeriods.find(
-    period => period.moonrise.getTime() > now.getTime()
-  );
-
-  return next || null;
-}
-function getMoonPhaseName(date) {
-  if (typeof SunCalc === 'undefined') return '--';
-
-  const illumination = SunCalc.getMoonIllumination(date);
-  const phase = illumination.phase;
-
-  if (phase < 0.03 || phase >= 0.97) {
-    return 'Lua Nova';
-  }
-
-  if (phase < 0.22) {
-    return 'Lua Crescente';
-  }
-
-  if (phase < 0.28) {
-    return 'Quarto Crescente';
-  }
-
-  if (phase < 0.47) {
-    return 'Lua Gibosa Crescente';
-  }
-
-  if (phase < 0.53) {
-    return 'Lua Cheia';
-  }
-
-  if (phase < 0.72) {
-    return 'Lua Gibosa Minguante';
-  }
-
-  if (phase < 0.78) {
-    return 'Quarto Minguante';
-  }
-
-  return 'Lua Minguante';
-}
-function applyMoon() {
-  if (!faroPanel) return;
-
-  const period = getMoonPeriod();
-
-  if (!period) {
-    console.warn('[LUA] Sem período lunar disponível.');
-    return;
-  }
-
-  const moonrise = period.moonrise;
-  const moonset = period.moonset;
-
-  const moonDate = lisbonDate(moonrise);
-
-  const riseTime = formatMoonTime(moonrise);
-  const setTime = formatMoonTime(moonset);
-
-  const phase = getMoonPhaseName(moonrise);
-
-  setText('meteo-lua-data', formatMoonDate(moonDate));
-  setText('meteo-lua-saida', riseTime);
-  setText('meteo-lua-por', setTime);
-  setText('meteo-lua-fase', phase);
-
-  applyMoonPosition();
-}
-function applyMoonPosition() {
-  const period = getMoonPeriod();
-
-  if (!period) return;
-
-  const path = document.getElementById('astro-lua-path');
-  const moon = document.getElementById('astro-lua-pos');
-  const clip = document.getElementById('astro-lua-clip-rect');
-
-  if (!path || !moon || !clip) return;
-
-  const now = Date.now();
-
-  const begin = period.moonrise.getTime();
-  const end = period.moonset.getTime();
-
-  if (end <= begin) return;
-
-  const fraction = Math.max(
-    0,
-    Math.min(1, (now - begin) / (end - begin))
-  );
-
-  const pathLength = path.getTotalLength();
-
-  const point = path.getPointAtLength(
-    pathLength * fraction
-  );
-
-  moon.setAttribute(
-    'transform',
-    'translate(' + point.x + ' ' + point.y + ')'
-  );
-
-  clip.setAttribute(
-    'width',
-    String(114 * fraction)
-  );
-}
-
-async function loadLua() {
-  try {
-    if (typeof SunCalc === 'undefined') {
-      throw new Error('Biblioteca SunCalc não carregada.');
+    function applyMoonPosition() {
+      const period = getMoonPeriod();
+      if (!period) return;
+      const path = document.getElementById('astro-lua-path');
+      const moon = document.getElementById('astro-lua-pos');
+      const clip = document.getElementById('astro-lua-clip-rect');
+      if (!path || !moon || !clip) return;
+      const now = Date.now();
+      const begin = period.moonrise.getTime();
+      const end = period.moonset.getTime();
+      if (end <= begin) return;
+      const fraction = Math.max(0, Math.min(1, (now - begin) / (end - begin)));
+      const pathLength = path.getTotalLength();
+      const point = path.getPointAtLength(pathLength * fraction);
+      moon.setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ')');
+      clip.setAttribute('width', String(114 * fraction));
     }
-
-    applyMoon();
-
-    console.log('[LUA] Dados lunares calculados localmente pelo SunCalc.');
-
-  } catch (err) {
-    console.error('[LUA] Erro no cálculo lunar:', err);
-  }
-}
+    async function loadLua() {
+      try {
+        if (typeof SunCalc === 'undefined') {
+          throw new Error('Biblioteca SunCalc não carregada.');
+        }
+        applyMoon();
+      } catch (err) {
+        console.error('[LUA] Erro no cálculo lunar:', err);
+      }
+    }
     function applyWeather() {
       if (!weatherData || !faroPanel) return;
       const data = weatherData;
@@ -1711,7 +1731,7 @@ async function loadLua() {
         `;
       });
     }
-    initPharmacyMap();
+    initPharmacyMap();   
     /* #####################################################################
     C. ARRANQUE
     ##################################################################### */

@@ -248,28 +248,31 @@
     #tk-bar {width: 0;}
     .tc-l .ph-box {flex: 1;}
     #cuts .ph-box {height: 100%;}
-    .kp {position: relative; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 18px; border-radius: 14px; background: linear-gradient(160deg, var(--card2), var(--card)); border: 1px solid var(--line); overflow: hidden;}
+    .kp {position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 0 18px 0 22px; border-radius: 14px; background: linear-gradient(160deg, var(--card2), var(--card)); border: 1px solid var(--line); overflow: hidden;}
     .kp::before {content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--kc);}
-    .kp-i {flex: none; width: 54px; height: 54px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--kc) 22%, transparent); color: var(--kc);}
-    .kp-i svg {width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;}
-    .kp-t {white-space: nowrap; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); line-height: 1.2;}
-    .kp-n {font-size: 52px; font-weight: 700; line-height: 1; margin-top: 4px; color: #fff; font-variant-numeric: tabular-nums;}
-    .kp.pg {flex-direction: column; align-items: stretch; justify-content: center; gap: 8px;}
-    .kp.pg .kp-row {display: flex; align-items: baseline; justify-content: space-between;}
-    .kp.pg .kp-n {margin: 0; color: var(--kc); font-size: 40px;}
-    .kp-bar {height: 12px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden;}
+    .kp-h {display: flex; align-items: center; gap: 10px;}
+    .kp-i {flex: none; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--kc) 22%, transparent); color: var(--kc);}
+    .kp-i svg {width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;}
+    .kp-t {white-space: nowrap; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); line-height: 1.2;}
+    .kp-n {font-size: 56px; font-weight: 700; line-height: 1; margin: 0; color: #fff; font-variant-numeric: tabular-nums;}
+    .kp .kp-n.is-red {color: #ff5a5f;} .kp .kp-n.is-green {color: #3ddc84;}
+    .kp.pg {align-items: stretch;}
+    .kp-bar {height: 12px; margin-top: 2px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden;}
     .kp-bar i {display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #0e8a43, #3ddc84); transition: width .8s;}
+    .kp-bar i.is-red {background: linear-gradient(90deg, #b3121b, #ff5a5f);}
     #tk-cols {flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;}
     .tc {min-height: 0; display: flex; flex-direction: column; gap: 10px;}
     .tc-h {flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; font-size: 24px; font-weight: 600; letter-spacing: .5px;}
     .tc-h span {display: inline-flex; align-items: center; gap: 12px;}
     .tc-h b {min-width: 38px; height: 34px; padding: 0 10px; border-radius: 17px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1; padding-bottom: 3px; font-variant-numeric: tabular-nums; background: var(--red); color: #fff;}
     .tc.done .tc-h b {background: var(--green);}
-    .tc-l {flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; position: relative;}
+    .tc-l {flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; position: relative; padding: 14px 0; box-sizing: border-box;}
+    .tc-s {display: flex; flex-direction: column; gap: 10px; will-change: transform;}
+    .tc-l.is-scrolling {-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);}
     .tk-c {flex: none; position: relative; padding: 12px 18px 12px 22px; border-radius: 12px; background: linear-gradient(160deg, var(--card2), var(--card)); border: 1px solid var(--line); overflow: hidden;}
-    .tk-c::before {content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--pc, var(--blue));}
+    .tk-c::before {content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--pc, var(--blue));}    
     .tk-c h4 {font-size: 23px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
-    .tk-c p {margin-top: 4px; font-size: 17px; line-height: 1.3; color: var(--mut); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
+    .tk-c p {margin-top: 4px; font-size: 17px; line-height: 1.3; color: var(--mut); display: block; white-space: normal; overflow: visible; overflow-wrap: anywhere;}
     .tk-f {margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase;}
     .tk-tag {padding: 2px 10px; border-radius: 6px; background: rgba(255,255,255,.1); color: #cfdcf7;}
     .tk-pr {font-weight: 700; color: var(--pc, var(--mut));}
@@ -277,8 +280,11 @@
     .tc.done .tk-c {opacity: .82;}
     .tc.done .tk-c h4 {color: #b9c9e8; text-decoration: line-through; text-decoration-color: rgba(255,255,255,.4);}
     .tk-c.p-alta {--pc: #e5484d;} .tk-c.p-media {--pc: #f5b800;} .tk-c.p-baixa {--pc: #3ddc84;}
+    .tc:not(.done) .tk-c {--pc: #e5484d;}
     .tc-more {flex: none; text-align: center; font-size: 16px; letter-spacing: 2px; color: var(--mut); text-transform: uppercase;}
     .tc-empty {flex: 1; display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,.18); border-radius: 12px; color: var(--mut); font-size: 22px;}
+    .tk-off {display: none;}
+    .tc-pg {font-style: normal; font-size: 16px; font-weight: 600; letter-spacing: 1px; color: var(--mut);}
     /* ###########################################
     CB360 — DECORAÇÃO SAZONAL
     ########################################### */
@@ -295,7 +301,6 @@
     #head .festive-decor .float {transform-box: view-box; animation: festFloat 5s ease-in-out infinite;}
     @keyframes festFloat {0%, 100% {transform: translateY(0) rotate(-2deg);} 50% {transform: translateY(-7px) rotate(2deg);}}
     /* ============================= PÁSCOA ============================= */
-    /* ===================== 12 - TAREFAS DO DIA ======================== */    
     @media (prefers-reduced-motion: reduce) {#head .festive-decor .bulb, #head .festive-decor .bulb-glow, #head .festive-decor .swing, #head .festive-decor .float, #head .festive-decor .flake, #head .festive-decor .spark, #side .festive-decor * {animation: none;} #head .festive-decor .flake, #side .festive-decor .flake {display: none;} #head .festive-decor .bulb {opacity: 1;}}
     /* ============================== NATAL ============================= */    
     #head .festive-decor .wire {fill: none; stroke: #0a1a33; stroke-width: 2.2; stroke-linecap: round;}
@@ -451,16 +456,16 @@
         </div>
       </section>
       <!-- 13 -->
-      <section class="panel" data-name="Tarefas do Dia" data-off>
-        <div class="ph">Tarefas do Dia</div>
+      <section class="panel" data-name="Tarefas do Dia">
+        <div class="ph">Plano de Atividades Diárias</div>
         <div class="pb tk-pb">
           <div id="tk">
             <div id="tk-kpi">
-            <div class="kp k-todo"><div class="kp-i"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></div><div><div class="kp-t">A Realizar</div><div class="kp-n" id="tk-n-todo">0</div></div></div>
-            <div class="kp k-done"><div class="kp-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></div><div><div class="kp-t">Concluídas</div><div class="kp-n" id="tk-n-done">0</div></div></div>
-            <div class="kp k-tick"><div class="kp-i"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M14 6v12" stroke-dasharray="2 3"/></svg></div><div><div class="kp-t">Tickets Abertos</div><div class="kp-n" id="tk-n-tick">0</div></div></div>
-            <div class="kp k-fix"><div class="kp-i"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div><div><div class="kp-t">Em Resolução</div><div class="kp-n" id="tk-n-fix">0</div></div></div>
-              <div class="kp pg k-done"><div class="kp-row"><div class="kp-t">Progresso do dia</div><div class="kp-n" id="tk-pct">0%</div></div><div class="kp-bar"><i id="tk-bar"></i></div></div>
+            <div class="kp k-todo"><div class="kp-h"><div class="kp-i"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></div><div class="kp-t">Por Realizar</div></div><div class="kp-n" id="tk-n-todo">0</div></div>
+            <div class="kp k-done"><div class="kp-h"><div class="kp-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></div><div class="kp-t">Concluídas</div></div><div class="kp-n" id="tk-n-done">0</div></div>
+            <div class="kp k-tick"><div class="kp-h"><div class="kp-i"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/><path d="M14 6v12" stroke-dasharray="2 3"/></svg></div><div class="kp-t">Tickets Abertos</div></div><div class="kp-n" id="tk-n-tick">0</div></div>
+            <div class="kp k-fix"><div class="kp-h"><div class="kp-i"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div><div class="kp-t">Em Resolução</div></div><div class="kp-n" id="tk-n-fix">0</div></div>
+              <div class="kp pg k-done"><div class="kp-t">Progresso do dia</div><div class="kp-n" id="tk-pct">0%</div><div class="kp-bar"><i id="tk-bar"></i></div></div>
             </div>
             <div id="tk-cols">
               <div class="tc"><div class="tc-h"><span>Tarefas por Realizar</span><b id="tk-c-todo">0</b></div><div class="tc-l" id="tk-l-todo"></div></div>
@@ -659,40 +664,190 @@
     iniciarEPERealtime();
     poll(loadEPE);
     /* ---------- rotação dos painéis + faixa de navegação + teclado ---------- */
-    /* painéis com data-off ficam fora da rotação (para testar um deles: ?panel=N). Para ativar, remover o atributo data-off da <section>. */
     const allPanels = [...document.querySelectorAll('.panel')];
     const wantedPanel = parseInt(Q.get('panel'), 10);
-    allPanels.forEach((p, k) => {if (p.hasAttribute('data-off') && wantedPanel === k + 1) p.removeAttribute('data-off');});
-    const panels = allPanels.filter(p => !p.hasAttribute('data-off'));
+    const initiallyOff = new Set(allPanels.filter(p => p.hasAttribute('data-off')));
+    const urlEnabledPanel = wantedPanel >= 1 && wantedPanel <= allPanels.length
+      ? allPanels[wantedPanel - 1]
+      : null;
+    let panels = [];
     let idx = 0, timer = null, paused = false;
     let alarmOn = false, alarmKey = '';
-    const panelMs = i => ((CONFIG.panelSeconds && CONFIG.panelSeconds[i]) || CONFIG.intervalMs / 1000) * 1000;   // tempo de cada painel
-    const dotsEl = document.getElementById('dots'), rbName = document.getElementById('rb-name'), progI = document.querySelector('#prog i');
-    panels.forEach(() => {const d = document.createElement('span'); d.className = 'dot'; dotsEl.appendChild(d);});
+    let remoteFixed = false;
+    let remotePanelNr = null;
+    const dotsEl = document.getElementById('dots');
+    const rbName = document.getElementById('rb-name');
+    const progI = document.querySelector('#prog i');
+    const panelMs = i => {
+      const originalIndex = allPanels.indexOf(panels[i]);
+      return ((CONFIG.panelSeconds && CONFIG.panelSeconds[originalIndex]) || CONFIG.intervalMs / 1000) * 1000;};
+    function rebuildPanels(forcePanelNr = null) {
+      const activePanel = panels[idx] || null;
+      allPanels.forEach((p, k) => {
+        const shouldBeOff = initiallyOff.has(p) && p !== urlEnabledPanel && k + 1 !== forcePanelNr;
+        if (shouldBeOff) p.setAttribute('data-off', '');
+        else p.removeAttribute('data-off');
+      });
+      panels = allPanels.filter(p => !p.hasAttribute('data-off'));
+      dotsEl.innerHTML = '';
+      panels.forEach(() => {
+        const d = document.createElement('span');
+        d.className = 'dot';
+        dotsEl.appendChild(d);
+      });
+      if (activePanel && panels.includes(activePanel)) {
+        idx = panels.indexOf(activePanel);
+      } else {
+        idx = 0;
+      }
+    }
+    rebuildPanels(urlEnabledPanel ? wantedPanel : null);
     function progress() {
-      progI.style.animation = 'none'; void progI.offsetWidth;
+      progI.style.animation = 'none';
+      void progI.offsetWidth;
       progI.style.animation = 'prog ' + panelMs(idx) + 'ms linear forwards';
-      progI.style.animationPlayState = paused ? 'paused' : 'running';
+      progI.style.animationPlayState = (paused || remoteFixed || alarmOn) ? 'paused' : 'running';
     }
     function show(i) {
+      if (!panels.length) return;
       idx = (i + panels.length) % panels.length;
       panels.forEach((p, k) => p.classList.toggle('active', k === idx));
-      [...dotsEl.children].forEach((d, k) => d.classList.toggle('on', k === idx));
-      rbName.innerHTML = 'Painel <b>' + p2(idx + 1) + ' / ' + panels.length + '</b>';
+      [...dotsEl.children].forEach((d, k) => {
+        d.classList.toggle('on', k === idx);
+      });
+      const originalNr = allPanels.indexOf(panels[idx]) + 1;
+      rbName.innerHTML = 'Painel <b>' + p2(originalNr) + ' / ' + panels.length + '</b>';
+      if (
+        typeof tkRestartScroll === 'function' && panels[idx].dataset.name === 'Tarefas do Dia') {
+        tkRestartScroll();
+      }
     }
-    function start() {clearTimeout(timer); progress(); if (!paused && !alarmOn) timer = setTimeout(() => {show(idx + 1); start();}, panelMs(idx));}
-    const toggleFullscreen = () => {document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();};
+    function start() {
+      clearTimeout(timer);
+      progress();
+      if (!paused && !alarmOn && !remoteFixed) {
+        timer = setTimeout(() => {
+          show(idx + 1);
+          start();
+        }, panelMs(idx));
+      }
+    }
+    const toggleFullscreen = () => {
+      document.fullscreenElement
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen();
+    };
     addEventListener('keydown', e => {
       if (alarmOn) return;
-      if (e.key === 'ArrowRight') {show(idx + 1); start();}
-      else if (e.key === 'ArrowLeft') {show(idx - 1); start();}
-      else if (e.key === ' ') {paused = !paused; progI.style.animationPlayState = paused ? 'paused' : 'running'; paused ? clearTimeout(timer) : start(); e.preventDefault();}
-      else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+      if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+        return;
+      }
+      if (remoteFixed) return;
+      if (e.key === 'ArrowRight') {
+        show(idx + 1);
+        start();
+      } else if (e.key === 'ArrowLeft') {
+        show(idx - 1);
+        start();
+      } else if (e.key === ' ') {
+        paused = !paused;
+        progI.style.animationPlayState = paused ? 'paused' : 'running';
+        paused ? clearTimeout(timer) : start();
+        e.preventDefault();
+      }
     });
     document.addEventListener('dblclick', toggleFullscreen);
-    /* rato escondido ao fim de 3 s sem mexer (ecrã de parede) */
-    let idleT; function wake() {document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000);}
-    addEventListener('mousemove', wake); wake();
+    let idleT;
+    function wake() {
+      document.body.classList.remove('idle');
+      clearTimeout(idleT);
+      idleT = setTimeout(() => document.body.classList.add('idle'), 3000);
+    }
+    addEventListener('mousemove', wake);
+    wake();
+    /* #####################################################################
+    PAINEL DIGITAL · CONTROLO REMOTO EM TEMPO REAL
+    ##################################################################### */
+    async function loadPanelControlState() {
+      try {
+        const rows = await sb('panel_control', 'select=mode,panel_nr,updated_at&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&limit=1');
+        const state = rows && rows.length ? rows[0] : null;
+        applyPanelControl(state);
+      } catch (e) {
+        console.error('[PAINEL CONTROL]', e);
+      }
+    }
+    function applyPanelControl(state) {
+      if (state && state.mode === 'fixed' && Number.isInteger(Number(state.panel_nr)) && Number(state.panel_nr) >= 1 && Number(state.panel_nr) <= allPanels.length) {
+        const nr = Number(state.panel_nr);
+        remoteFixed = true;
+        remotePanelNr = nr;
+        clearTimeout(timer);
+        rebuildPanels(nr);
+        const target = allPanels[nr - 1];
+        const targetIndex = panels.indexOf(target);
+        if (targetIndex >= 0) {
+          if (alarmOn) {
+            idx = targetIndex;
+          } else {
+            show(targetIndex);
+          }
+        }
+        progress();
+        if (alarmOn) {
+          document.getElementById('prog').style.visibility = 'hidden';
+        }
+      } else {
+        const wasFixed = remoteFixed;
+        remoteFixed = false;
+        remotePanelNr = null;
+        rebuildPanels(null);
+        if (!alarmOn) {
+          show(idx);
+          if (wasFixed || !paused) start();
+        }
+      }
+    }
+    let panelControlRealtimeClient = null;
+    let panelControlRealtimeChannel = null;
+    async function iniciarPanelControlRealtime() {
+      try {
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          console.error('[PAINEL CONTROL] Biblioteca Supabase não encontrada.');
+          return;
+        }
+        if (!CONFIG.painelKey || !CONFIG.corp) {
+          console.error('[PAINEL CONTROL] Configuração incompleta.');
+          return;
+        }
+        panelControlRealtimeClient = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
+          auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false},
+          realtime: {params: {eventsPerSecond: 5}}
+        });
+        await panelControlRealtimeClient.realtime.setAuth(CONFIG.supabaseKey);
+        const topic = 'panel-control:' + CONFIG.corp + ':' + CONFIG.painelKey;
+        panelControlRealtimeChannel = panelControlRealtimeClient.channel(topic, {config: {private: true}});
+        const refreshControl = () => {
+          loadPanelControlState();
+        };
+        panelControlRealtimeChannel
+          .on('broadcast', {event: 'INSERT'}, refreshControl)
+          .on('broadcast', {event: 'UPDATE'}, refreshControl)
+          .subscribe((status, err) => {
+          if (err) {
+            console.error('[PAINEL CONTROL REALTIME]', err);
+          }
+          if (status === 'SUBSCRIBED') {
+            loadPanelControlState();
+          }
+        });
+      } catch (e) {
+        console.error('[PAINEL CONTROL REALTIME]', e);
+      }
+    }
+    loadPanelControlState();
+    iniciarPanelControlRealtime();
     /* #####################################################################
     B. PAINÉIS
     ##################################################################### */
@@ -716,72 +871,109 @@
     }
     function renderAlarm(a, remainingMs, totalMs) {
       const type = ALARM_PPI_NAMES[a.ppi_type] || esc(a.ppi_type || 'PPI');
-      const when = new Date(a.activated_at).toLocaleTimeString('pt-PT', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+      const when = new Date(a.activated_at).toLocaleTimeString('pt-PT', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
       const n = (a.means || []).length;
       const sz = n > 12 ? 24 : n > 9 ? 28 : n > 6 ? 32 : 38;
       const shortName = m => String(m).split(' - ')[0].trim();
-      const means = (a.means || []).map(m => '<span style="font-size:' + sz + 'px">' + esc(shortName(m)) + '</span>').join('');
+      const means = (a.means || [])
+      .map(m => '<span style="font-size:' + sz + 'px">' +  esc(shortName(m)) + '</span>')
+      .join('');
       alarmEl.innerHTML =
         '<div class="ah">Alarme PPI ativado · ' + when + '</div>' +
         '<div class="ab">' +
           '<div class="ag">' + type + ' - GRELHA ' + esc(a.grid_id) + '</div>' +
-          '<div class="al-lvl ' + alarmLevelClass(a.alarm_level) + '">' + esc(a.alarm_level) + '</div>' +
-          (a.occurrence_type ? '<div class="ao">' + esc(a.occurrence_type) + '</div>' : '') +
-          (means ? '<div class="am"><div class="am-t">Meios do Corpo de Bombeiros Afetos ao Alerta</div><div class="am-l">' + means + '</div></div>' : '') +
+          '<div class="al-lvl ' + alarmLevelClass(a.alarm_level) + '">' +
+            esc(a.alarm_level) +
+          '</div>' +
+          (a.occurrence_type
+            ? '<div class="ao">' + esc(a.occurrence_type) + '</div>'
+            : '') +
+          (means
+            ? '<div class="am"><div class="am-t">Meios do Corpo de Bombeiros Afetos ao Alerta</div><div class="am-l">' +
+              means + '</div></div>'
+            : '') +
         '</div>' +
-        '<div class="abar"><i style="width:' + Math.max(0, Math.min(100, remainingMs / totalMs * 100)) + '%"></i></div>';
+        '<div class="abar"><i style="width:' +
+          Math.max(0, Math.min(100, remainingMs / totalMs * 100)) + '%"></i></div>';
     }
     function showAlarm(a, remainingMs, totalMs) {
       const key = [a.ppi_type, a.grid_id, a.alarm_level, a.activated_at].join('|');
       if (!alarmOn) {
-        alarmOn = true; clearTimeout(timer);
+        alarmOn = true;
+        clearTimeout(timer);
         document.body.classList.add('alarm-on');
         rbName.innerHTML = 'Painel <b>Alarme PPI</b>';
         document.getElementById('prog').style.visibility = 'hidden';
       }
-      if (key !== alarmKey) {alarmKey = key; renderAlarm(a, remainingMs, totalMs);}
+      if (key !== alarmKey) {
+        alarmKey = key;
+        renderAlarm(a, remainingMs, totalMs);
+      }
       const bar = alarmEl.querySelector('.abar i');
-      if (bar) bar.style.width = Math.max(0, Math.min(100, remainingMs / totalMs * 100)) + '%';
+      if (bar) {
+        bar.style.width = Math.max(0, Math.min(100, remainingMs / totalMs * 100)) + '%';
+      }
     }
     function hideAlarm() {
       if (!alarmOn) return;
-      alarmOn = false; alarmKey = '';
+      alarmOn = false;
+      alarmKey = '';
       document.body.classList.remove('alarm-on');
       document.getElementById('prog').style.visibility = '';
       show(idx);
-      if (!(fixed >= 1 && fixed <= panels.length)) start();
+      if (!remoteFixed) start();
     }
     let alarmData = null;
     function applyAlarm(a) {
       alarmData = a;
       const totalMs = a ? (a.duration_seconds || 240) * 1000 : 0;
-      const remaining = a && a.activated_at ? totalMs - (Date.now() - Date.parse(a.activated_at)) : 0;
-      if (a && a.activated && remaining > 0) showAlarm(a, remaining, totalMs);
-      else hideAlarm();
+      const remaining = a && a.activated_at
+        ? totalMs - (Date.now() - Date.parse(a.activated_at))
+        : 0;
+      if (a && a.activated && remaining > 0) {
+        showAlarm(a, remaining, totalMs);
+      } else {
+        hideAlarm();
+      }
     }
     async function loadAlarm() {
       try {
         const rows = await sb('panel_alarm', 'select=*&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&limit=1');
         applyAlarm(rows[0]);
-      } catch (e) {console.error('[ALARME PPI]', e);}
+      } catch (e) {
+        console.error('[ALARME PPI]', e);
+      }
     }
-    loadAlarm(); setInterval(loadAlarm, CONFIG.alarmPollMs);
+    loadAlarm();
+    setInterval(loadAlarm, CONFIG.alarmPollMs);
     function iniciarAlarmRealtime() {
-      if (!epeRealtimeClient) {setTimeout(iniciarAlarmRealtime, 1500); return;}
+      if (!epeRealtimeClient) {
+        setTimeout(iniciarAlarmRealtime, 1500);
+        return;
+      }
       epeRealtimeClient
         .channel('panel-alarm-' + CONFIG.corp)
-        .on('postgres_changes', {event: '*', schema: 'public', table: 'panel_alarm', filter: 'corp_oper_nr=eq.' + CONFIG.corp}, payload => {
-        if (payload.new && Object.keys(payload.new).length) applyAlarm(payload.new);
-        else loadAlarm();
-      })
-        .subscribe((status, err) => {
-        console.log('[ALARME REALTIME] estado:', status);
-        if (err) console.error('[ALARME REALTIME]', err);
+        .on('postgres_changes',{event: '*', schema: 'public', table: 'panel_alarm', filter: 'corp_oper_nr=eq.' + CONFIG.corp}, payload => {
+        if (payload.new && Object.keys(payload.new).length) {
+          applyAlarm(payload.new);
+        } else {
+          loadAlarm();
+        }
+      }).subscribe((status, err) => {
+        if (err) {
+          console.error('[ALARME REALTIME]', err);
+        }
         if (status === 'SUBSCRIBED') loadAlarm();
       });
     }
     iniciarAlarmRealtime();
-    setInterval(() => {if (alarmOn && alarmData) applyAlarm(alarmData);}, 1000);
+    setInterval(() => {
+      if (alarmOn && alarmData) applyAlarm(alarmData);
+    }, 1000);
     /* =====================================================================
     1 - FORÇA MÍNIMA DE INTERVENÇÃO
     ===================================================================== */
@@ -1914,7 +2106,7 @@
     /* =====================================================================
     13 - TAREFAS DO DIA
     ===================================================================== */
-    const TASKS = {table: 'daily_tasks', ticketsTable: 'tickets', maxCards: 4};
+    const TASKS = {table: 'daily_tasks', ticketsTable: 'tickets', scrollSpeed: 24, scrollPauseMs: 4000, padTop: 5, bottomGap: 20, fallbackMs: 600000};
     const TASK_DEMO = {
       tasks: [
         {title: 'Verificar se há garrafas de ARICA por encher', description: 'Garantir que não estão garrafas no espaço devido para encher, ou garrafas cheias que já estão cheias e não estão arrumadas no sítio certo.', category: 'Manutenção', priority: 'Prioritária', status: 'pending'},
@@ -1929,20 +2121,50 @@
       const st = norm(tkPick(r, ['status', 'state', 'estado']));
       const done = ['done', 'concluida', 'concluido', 'completed', 'complete', 'finalizada'].includes(st) || !!tkPick(r, ['completed_at', 'concluida_em']);
       const pr = norm(tkPick(r, ['priority', 'prioridade']));
-      return {title: String(tkPick(r, ['title', 'titulo', 'name', 'nome'])), desc: String(tkPick(r, ['description', 'descricao'])), cat: String(tkPick(r, ['category', 'categoria'])), pr: String(tkPick(r, ['priority', 'prioridade'])),
+      return {title: String(tkPick(r, ['title', 'titulo', 'name', 'nome'])), desc: String(tkPick(r, ['detail', 'description', 'descricao'])), cat: String(tkPick(r, ['category', 'categoria'])), pr: String(tkPick(r, ['priority', 'prioridade'])),
         prc: /alta|urgent|priorit|high/.test(pr) ? 'p-alta' : /media|medium|pend/.test(pr) ? 'p-media' : 'p-baixa', done: done,
         at: tkPick(r, ['completed_at', 'concluida_em']), by: String(tkPick(r, ['completed_by', 'concluida_por']))};
     }
+    /* lista com rotação: se houver mais cards do que cabem, sobe/desce devagar (ida e volta) */
+    var TK_SCROLL = {};
     function renderTaskList(elId, list, done) {
-      const el = document.getElementById(elId), n = list.length, shown = list.slice(0, TASKS.maxCards);
-      if (!n) {el.innerHTML = '<div class="ph-box">' + (done ? 'Sem tarefas concluídas' : 'Sem tarefas por realizar') + '</div>'; return;}
-      el.innerHTML = shown.map(x => {
+      const el = document.getElementById(elId), n = list.length;
+      const html = n ? '<div class="tc-s">' + list.map(x => {
         const hh = x.at ? new Date(x.at).toLocaleTimeString('pt-PT', {hour: '2-digit', minute: '2-digit'}) : '';
         return '<div class="tk-c ' + x.prc + '"><h4>' + esc(x.title) + '</h4>' + (x.desc ? '<p>' + esc(x.desc) + '</p>' : '') +
           '<div class="tk-f"><span class="tk-tag">' + esc(x.cat || 'Tarefa') + '</span>' +
           (done ? '<span class="tk-by">✓ Concluída' + (hh ? ' às ' + hh : '') + (x.by ? ' por ' + esc(x.by) : '') + '</span>' : '<span class="tk-pr">' + esc(x.pr) + '</span>') + '</div></div>';
-      }).join('') + (n > shown.length ? '<div class="tc-more">+ ' + (n - shown.length) + ' ' + (done ? 'concluídas' : 'por realizar') + '</div>' : '');
+      }).join('') + '</div>' : '<div class="ph-box">' + (done ? 'Sem tarefas concluídas' : 'Sem tarefas por realizar') + '</div>';
+      if (el.dataset.html === html) return;      // dados iguais: não mexe (mantém a posição do scroll)
+      el.dataset.html = html;
+      el.innerHTML = html;
+      el.classList.remove('is-scrolling');
+      if (!TK_SCROLL[elId]) TK_SCROLL[elId] = {y: 0, dir: 1, wait: TASKS.scrollPauseMs};
     }
+    function tkRestartScroll() {Object.values(TK_SCROLL).forEach(st => {st.y = 0; st.dir = 1; st.wait = TASKS.scrollPauseMs;});}
+    (function tkScrollLoop() {
+      let last = 0;
+      function tick(ts) {
+        const dt = Math.min(ts - (last || ts), 100); last = ts;
+        Object.keys(TK_SCROLL).forEach(id => {
+          const el = document.getElementById(id), inner = el && el.querySelector('.tc-s'), st = TK_SCROLL[id];
+          if (!inner || !el.clientHeight) return;                   // painel escondido ou lista vazia
+          /* quanto falta deslizar: altura dos cards + padding de cima + margem livre em baixo - altura visível */
+          const over = inner.offsetHeight + TASKS.padTop + TASKS.bottomGap - el.clientHeight;
+          el.classList.toggle('is-scrolling', over > 1);
+          if (over <= 1) {st.y = 0; inner.style.transform = ''; return;}
+          if (st.wait > 0) {st.wait -= dt;} else {
+            st.y += st.dir * TASKS.scrollSpeed * dt / 1000;
+            if (st.y >= over) {st.y = over; st.dir = -1; st.wait = TASKS.scrollPauseMs;}
+            else if (st.y <= 0) {st.y = 0; st.dir = 1; st.wait = TASKS.scrollPauseMs;}
+          }
+          st.y = Math.min(st.y, over);
+          inner.style.transform = 'translateY(' + (-st.y).toFixed(1) + 'px)';
+        });
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
     function renderTasks(rows, tickets) {
       const all = rows.map(tkMap).filter(x => x.title), todo = all.filter(x => !x.done), done = all.filter(x => x.done);
       const st = r => norm(tkPick(r, ['status', 'state', 'estado']));
@@ -1955,6 +2177,9 @@
       document.getElementById('tk-n-fix').textContent = fix.length;
       document.getElementById('tk-pct').textContent = pct + '%';
       document.getElementById('tk-bar').style.width = pct + '%';
+      const tone = (id, red) => {const e = document.getElementById(id); e.classList.toggle('is-red', red); e.classList.toggle('is-green', !red);};
+      tone('tk-n-todo', todo.length > 0); tone('tk-n-done', false); tone('tk-n-tick', true); tone('tk-pct', pct < 100);
+      document.getElementById('tk-bar').classList.toggle('is-red', pct < 100);
       document.getElementById('tk-c-todo').textContent = todo.length;
       document.getElementById('tk-c-done').textContent = done.length;
       renderTaskList('tk-l-todo', todo, false);
@@ -1964,11 +2189,27 @@
       if (Q.get('demo')) {renderTasks(TASK_DEMO.tasks, TASK_DEMO.tickets); return;}
       const corpQ = 'corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp);
       let rows = [], tickets = [];
-      try {rows = await sb(TASKS.table, 'select=*&' + corpQ); if (!Array.isArray(rows)) rows = [];} catch (e) {console.error('[TAREFAS] Erro na leitura:', e);}
+      try {rows = await sb(TASKS.table, 'select=*&' + corpQ + '&task_date=eq.' + lisbonDate() + '&order=start_time.asc.nullsfirst,title.asc'); if (!Array.isArray(rows)) rows = [];} catch (e) {console.error('[TAREFAS] Erro na leitura:', e);}
       try {tickets = await sb(TASKS.ticketsTable, 'select=*&' + corpQ); if (!Array.isArray(tickets)) tickets = [];} catch (e) {console.error('[TICKETS] Erro na leitura:', e);}
       renderTasks(rows, tickets);
     }
-    poll(loadTasks);
+    /* sem polling de 30 s: lê ao arrancar, quando o Realtime avisa e numa releitura de segurança muito espaçada */
+    loadTasks(); setInterval(loadTasks, TASKS.fallbackMs);
+    let tasksReloadT;
+    const loadTasksSoon = () => {clearTimeout(tasksReloadT); tasksReloadT = setTimeout(loadTasks, 400);};   // junta rajadas de alterações
+    function iniciarTasksRealtime() {
+      if (!epeRealtimeClient) {setTimeout(iniciarTasksRealtime, 1500); return;}
+      const f = 'corp_oper_nr=eq.' + CONFIG.corp;
+      epeRealtimeClient
+        .channel('tasks-' + CONFIG.corp)
+        .on('postgres_changes', {event: '*', schema: 'public', table: TASKS.table, filter: f}, loadTasksSoon)
+        .on('postgres_changes', {event: '*', schema: 'public', table: TASKS.ticketsTable, filter: f}, loadTasksSoon)
+        .subscribe((status, err) => {
+        if (err) console.error('[TAREFAS REALTIME]', err);
+        if (status === 'SUBSCRIBED') loadTasks();
+      });
+    }
+    iniciarTasksRealtime();
     /* #####################################################################
     C. ARRANQUE
     ##################################################################### */

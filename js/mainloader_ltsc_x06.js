@@ -1,4 +1,4 @@
-    /* =======================================
+        /* =======================================
     MEMÓRIA PARTILHADA (2 min) PARA DADOS QUE QUASE NUNCA MUDAM
     - Leituras (GET) aos dados da corporação, aos emails configurados e aos elementos ficam guardadas 2 minutos:
       abrir 10 páginas/escalas seguidas faz 1 pedido de cada (antes: 1 por página, ou 1 por pessoa).
@@ -823,18 +823,26 @@
         const hasPage = button.getAttribute("data-page")?.trim() !== "";
         const pageId = button.getAttribute("data-page");
         if (pageId === "page-panel-launch") {
-          const corp = (sessionStorage.getItem("currentCorpOperNr") || "").trim();
-          if (!corp) {
-            alert("Não foi possível identificar a corporação do utilizador.");
-            return;
-          }
-        const isProduction = window.location.hostname === "cb360-online.vercel.app";
-        const painelPath = isProduction
-          ? "/painel.html"
-          : "/painel";
-        const painelUrl = painelPath + "?corp=" + encodeURIComponent(corp);
-        window.open(painelUrl, "_blank");
-        return;
+          /* SQL 66: pede ao Supabase a chave do painel da própria corporação (cria na 1ª vez) e abre o painel com ela.
+             A janela abre já (antes da resposta) para o browser não a bloquear como popup. */
+          const isProduction = window.location.hostname === "cb360-online.vercel.app";
+          const painelPath = isProduction ? "/painel.html" : "/painel";
+          const win = window.open("about:blank", "_blank");
+          (async () => {
+            try {
+              const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/cb360_painel_key`, {method: "POST", headers: getSupabaseHeaders(), body: "{}"});
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              const row = (await r.json())[0];
+              if (!row || !row.panel_key) throw new Error("sem chave");
+              const url = `${painelPath}?corp=${encodeURIComponent(row.corp_oper_nr)}&k=${encodeURIComponent(row.panel_key)}`;
+              if (win) win.location.href = url; else window.open(url, "_blank");
+            } catch (e) {
+              console.error("[PAINEL] Não foi possível obter a chave do painel:", e);
+              if (win) win.close();
+              alert("Não foi possível abrir o Painel Digital. Tente novamente.");
+            }
+          })();
+          return;
         }
         if (isToggle) {
           deactivateSiblings(button);

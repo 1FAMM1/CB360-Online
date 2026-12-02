@@ -1020,8 +1020,16 @@
     }
     async function loadTeams() {
       const st = document.getElementById('rb-status');
-      try {renderTeams(await sb('fomio_teams', 'select=team_name,patente,nome,n_int,h_entrance,h_exit&order=id.asc')); st.textContent = '';}
-      catch (e) {console.error('[FOMIO]', e); st.textContent = 'SEM LIGAÇÃO – dados podem estar desatualizados';}
+      try {
+        const rows = await sb('fomio_teams', 'select=team_name,patente,nome,n_int,h_entrance,h_exit,observ&order=id.asc');
+        const filteredRows = rows.filter(r => !String(r.observ || '').toLocaleLowerCase('pt-PT').includes('falta'));
+        renderTeams(filteredRows);
+        st.textContent = '';
+      }
+      catch (e) {
+        console.error('[FOMIO]', e);
+        st.textContent = 'SEM LIGAÇÃO – dados podem estar desatualizados';
+      }
     }
     poll(loadTeams);
     /* =====================================================================

@@ -489,18 +489,34 @@
       intervalMs: 10000,
       panelSeconds: [25, 20, 25, 25, 25, 25, 25, 20, 30, 25, 25, 30, 60],
       city: 'Faro',
-      corp: new URLSearchParams(window.location.search).get('corp') || '0805',
+      corp: '',
       title: '',
       subtitle: 'Informação Operacional',
       supabaseUrl: 'https://rjkbodfqsvckvnhjwmhg.supabase.co',
       supabaseKey: 
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJqa2JvZGZxc3Zja3ZuaGp3bWhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDgxNjM3NjQsImV4cCI6MjA2MzczOTc2NH0.jX5OPZkz1JSSwrahCoFzqGYw8tYkgE8isbn12uP43-0',
-      painelKey: '45281db06c59d2faab368dce3e7a3e537574cdc84dc4521e',
+      painelKey: '',   /* SQL 66: chave da corporação — vem no endereço (?k=…), dada pelo CB360 Online; nunca no código */
       refreshMs: 30000,
       logoUrl: ''
     };
     const Q = new URLSearchParams(location.search);
-    CONFIG.corp = Q.get('corp') || CONFIG.corp;
+    /* chave e corporação: do endereço (lançado pelo Online) ou, se a TV reiniciar sem o endereço completo, as últimas guardadas neste ecrã */
+    (function () {
+      let saved = {};
+      try {saved = JSON.parse(localStorage.getItem('cb360_painel') || '{}') || {};} catch (e) {}
+      CONFIG.painelKey = (Q.get('k') || saved.k || '').trim();
+      CONFIG.corp = (Q.get('corp') || saved.corp || '').trim();
+      if (Q.get('k') && CONFIG.corp) {
+        try {localStorage.setItem('cb360_painel', JSON.stringify({k: CONFIG.painelKey, corp: CONFIG.corp}));} catch (e) {}
+        /* tira a chave da barra de endereço (não fica à vista no ecrã nem no histórico) */
+        try {const u = new URL(location.href); u.searchParams.delete('k'); history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash);} catch (e) {}
+      }
+      if (!CONFIG.painelKey || !CONFIG.corp) {
+        document.body.innerHTML = '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1a0000;color:#fff;font:600 22px Segoe UI,sans-serif;text-align:center;padding:40px">'
+          + 'Painel Digital sem chave.<br><span style="font-weight:400;font-size:16px;opacity:.75">Abra o painel a partir do CB360 Online: Painel Digital &rarr; Lançar Painel Digital.</span></div>';
+        throw new Error('Painel sem chave: lançar a partir do CB360 Online.');
+      }
+    })();
     if (Q.get('interval')) {CONFIG.intervalMs = Math.max(1, +Q.get('interval')) * 1000; CONFIG.panelSeconds = null;}
     /* ---------- utilitários ---------- */
     const p2 = n => String(n).padStart(2, '0');
@@ -601,7 +617,7 @@
       const resposta = await fetch(CONFIG.supabaseUrl.replace(/\/$/, '') + '/functions/v1/epe-realtime-token', {
         method: 'POST',
         headers: {'Content-Type': 'application/json', 'apikey': CONFIG.supabaseKey, 'Authorization': 'Bearer ' + CONFIG.supabaseKey},
-        body: JSON.stringify({corp: String(CONFIG.corp), panelKey: CONFIG.painelKey})
+        body: JSON.stringify({panelKey: CONFIG.painelKey})   /* a corporação vem da chave (SQL 66) */
       });
       if (!resposta.ok) {
         const erro = await resposta.text();
@@ -815,36 +831,19 @@
     let panelControlRealtimeClient = null;
     let panelControlRealtimeChannel = null;
     async function iniciarPanelControlRealtime() {
+      /* SQL 66: canal 'panel-control:<corp>' (sem a chave no nome), autorizado pelo token do painel (o mesmo do EPE) */
       try {
-        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-          console.error('[PAINEL CONTROL] Biblioteca Supabase não encontrada.');
-          return;
-        }
-        if (!CONFIG.painelKey || !CONFIG.corp) {
-          console.error('[PAINEL CONTROL] Configuração incompleta.');
-          return;
-        }
-        panelControlRealtimeClient = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
-          auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false},
-          realtime: {params: {eventsPerSecond: 5}}
-        });
-        await panelControlRealtimeClient.realtime.setAuth(CONFIG.supabaseKey);
-        const topic = 'panel-control:' + CONFIG.corp + ':' + CONFIG.painelKey;
-        panelControlRealtimeChannel = panelControlRealtimeClient.channel(topic, {config: {private: true}});
-        const refreshControl = () => {
-          loadPanelControlState();
-        };
+        if (!epeRealtimeClient) {setTimeout(iniciarPanelControlRealtime, 1500); return;}
+        const topic = 'panel-control:' + CONFIG.corp;
+        panelControlRealtimeChannel = epeRealtimeClient.channel(topic, {config: {private: true}});
+        const refreshControl = () => {loadPanelControlState();};
         panelControlRealtimeChannel
           .on('broadcast', {event: 'INSERT'}, refreshControl)
           .on('broadcast', {event: 'UPDATE'}, refreshControl)
           .subscribe((status, err) => {
-          if (err) {
-            console.error('[PAINEL CONTROL REALTIME]', err);
-          }
-          if (status === 'SUBSCRIBED') {
-            loadPanelControlState();
-          }
-        });
+            if (err) console.error('[PAINEL CONTROL REALTIME]', err);
+            if (status === 'SUBSCRIBED') loadPanelControlState();
+          });
       } catch (e) {
         console.error('[PAINEL CONTROL REALTIME]', e);
       }

@@ -245,9 +245,14 @@
       <button class="sidebar-menu-button" data-page="page-data" data-access="Data Center">
         <span class="fa fa-database" style="display: inline-flex; align-items: center; justify-content: center; background: #ddd; color: #444; width: 24px; height: 20px; border-radius: 4px;
                                             font-size: 11px; margin-right: 5px; position: relative; top: -2px; vertical-align: middle;"></span> Data Center</button>
-      <button class="sidebar-menu-button" data-page="page-panel" data-access="Painel Digital">
-        <span class="fa fa-database" style="display: inline-flex; align-items: center; justify-content: center; background: #ddd; color: #444; width: 24px; height: 20px; border-radius: 4px;
-                                            font-size: 11px; margin-right: 5px; position: relative; top: -2px; vertical-align: middle;"></span> Painel Digital</button>
+      <!-- ===================== PAINEL DIGITAL ====================== -->
+      <button class="sidebar-menu-button sub-submenu-toggle" data-page="" data-access="Painel Digital">
+        <span class="fa fa-database" style="display:inline-flex; align-items:center; justify-content:center; background:#ddd; color:#444; width:24px; height:20px; border-radius:4px; 
+                                            font-size:11px; margin-right:5px; position:relative; top:-2px; vertical-align:middle;"></span>Painel Digital</button>
+      <div class="submenu">
+          <button class="sidebar-submenu-button" data-page="page-panel-launch" data-access="Painel Digital">Lançar Painel Digital</button>
+          <button class="sidebar-submenu-button" data-page="page-panel-control" data-access="Controlo Painel Digital"> Controlo do Painel Digital</button>
+      </div>
     </aside>
     <!-- VERMELHO -->
     <div id="popup-danger" class="popup-modal">
@@ -498,6 +503,8 @@
     <div id="page-utilities" class="page"></div>
     <!-- DATA MANAGEMENT MODULE -->
     <div id="page-data" class="page"></div>
+    <!-- PAINEL DIGITAL · CONTROLO -->
+    <div id="page-panel-control" class="page"></div>
   </main>
   <footer class="status-bar">
     <div class="system-info">
@@ -520,6 +527,7 @@
     <script src="js/notificatons_ltsc_x06.js"></script>
     <script src="js/occorrence_redundance_ltsc_x06.js"></script>
     <script src="js/ocr_terreno.js"></script>
+    <script src="js/control_panel_ltsc_x06.js"></script>
   <script></script>
 </div>
 <script>

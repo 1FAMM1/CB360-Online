@@ -11,6 +11,9 @@
     html, body {width: 100%; height: 100%; background: #000; overflow: hidden; font-family: "Segoe UI", Inter, Roboto, Arial, Helvetica, sans-serif; color: var(--txt);}
     body.idle {cursor: none;}
     #stage {position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; background: var(--bg); overflow: hidden;}
+    html, body, body * {cursor: default !important;}
+    #painel {-webkit-user-select: none; user-select: none;}
+    #painel, #painel * {cursor: default !important;}
     /* ---------- barra lateral ---------- */
     #side {position: absolute; left: 0; top: 0; width: 386px; height: 1080px; background: linear-gradient(180deg, #123566 0, #0d2447 185px, #0a1830 520px, #07111f 100%); border-right: 1px solid var(--line); z-index: 3;}
     #logo {position: absolute; left: 118px; top: 22px; width: 150px; height: 150px; border-radius: 50%; background: transparent; border: 5px solid rgba(255,255,255,.28); box-shadow: 0 10px 30px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #fff; text-align: center; overflow: hidden;}
@@ -309,7 +312,7 @@
     @keyframes xmasBulb {0%, 100% {opacity: .0;} 50% {opacity: .55;}}
     @keyframes xmasBulbCore {0%, 100% {opacity: .55;} 50% {opacity: 1;}}
     #head .festive-decor .spark {transform-box: fill-box; transform-origin: center; animation: xmasSpark 3s ease-in-out infinite;}
-    @keyframes xmasSpark {0%, 100% {opacity: .25; transform: scale(.6) rotate(0deg);} 50% {opacity: 1; transform: scale(1.15) rotate(45deg);}}   
+    @keyframes xmasSpark {0%, 100% {opacity: .25; transform: scale(.6) rotate(0deg);} 50% {opacity: 1; transform: scale(1.15) rotate(45deg);}}
   </style>
 </head>
 <body>
@@ -2483,6 +2486,21 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
           updateChristmasTheme();
+        }
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      document.addEventListener('selectstart', function (e) {
+        e.preventDefault();
+      });
+      document.addEventListener('dblclick', function (e) {
+        e.preventDefault();
+      });
+      document.addEventListener('mousedown', function (e) {
+        if (e.detail > 1) {
+          e.preventDefault();
         }
       });
     })();

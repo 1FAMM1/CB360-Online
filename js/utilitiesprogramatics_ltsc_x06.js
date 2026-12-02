@@ -334,7 +334,7 @@
   const PPI_CARDS = [{id: 'ppi-aero', label: 'PPI AEROPORTO', buttons: ['MONITORIZAÇÃO', 'AMARELO', 'VERMELHO', '', '', '']},
                      {id: 'ppi-a22', label: 'PPI A22', buttons: ['MONITORIZAÇÃO', '1º ALARME', '2º ALARME', 'ALARME ESPECIAL', '', '']},
                      {id: 'ppi-linfer', label: 'PPI LINHA FÉRREA', buttons: ['MONITORIZAÇÃO', '1º ALARME', '2º ALARME', 'ALARME ESPECIAL', '', '']}];
-  const STATE_CLASS = {'MONITORIZAÇÃO': 's-monitor', 'NÍVEL I': 's-yellow', 'NÍVEL II': 's-orange', 'NÍVEL III': 's-red', 'NÍVEL IV': 's-critical',
+  const STATE_CLASS = {'EPE NORMAL': 's-monitor', 'EPE NÍVEL I': 's-yellow', 'EPE NÍVEL II': 's-orange', 'EPE NÍVEL III': 's-red', 'EPE NÍVEL IV': 's-critical',
                        'AMARELO': 's-yellow', 'VERMELHO': 's-red', '1º ALARME': 's-yellow', '2º ALARME': 's-orange', 'ALARME ESPECIAL': 's-critical'};
   const EPE_COLORS = [{bg: '#4CAF50', text: 'white'}, {bg: '#5B9BD5', text: 'white'}, {bg: '#FFD966', text: 'black'}, {bg: '#F4A460', text: 'black'}, {bg: '#E57373', text: 'white'}, {bg: '#D3D1C7', text: '#5F5E5A'}];
   const GREY = {bg: '#D3D1C7', text: '#5F5E5A'};

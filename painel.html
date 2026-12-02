@@ -319,7 +319,7 @@
       <div id="logo">LOGO</div>
       <div id="clock">--:--:--</div>
       <div id="date">&nbsp;</div>
-      <div id="alerts-title">Estados de Alerta Especial</div>
+      <div id="alerts-title">Estados de Prontidão</div>
       <div id="alerts"></div>
       <div id="foot">CB360 Online | Painel Digital<br>Powered by: CB360 | Produced by: Fábio Martins | Sistemas de Informação</div>
     </div>
@@ -570,11 +570,11 @@
         const state = reg ? String(reg.epe || '').trim() : 'SEM REGISTO';
         const n = norm(state);
         let bgColor = '', textColor = '#fff';
-        if (n.includes('monitorizacao')) bgColor = '#2e7d32';
-        else if (n.includes('nivel iv')) bgColor = '#c62828';
-        else if (n.includes('nivel iii')) bgColor = '#ef6c00';
-        else if (n.includes('nivel ii')) {bgColor = '#fdd835'; textColor = '#000';}
-        else if (n.includes('nivel i')) bgColor = '#1976d2';
+        if (n.includes('epe normal')) bgColor = 'linear-gradient(#19ad5d, #0f8a46)';
+        else if (n.includes('epe nivel iv')) bgColor = '#c62828';
+        else if (n.includes('epe nivel iii')) bgColor = '#ef6c00';
+        else if (n.includes('epe nivel ii')) {bgColor = '#fdd835'; textColor = '#000';}
+        else if (n.includes('epe nivel i')) bgColor = '#1976d2';
         else if (n.includes('1º alarme')) {bgColor = '#fdd835'; textColor = '#000';}
         else if (n.includes('2º alarme')) bgColor = '#ef6c00';
         else if (n.includes('amarelo')) {bgColor = '#fdd835'; textColor = '#000';}

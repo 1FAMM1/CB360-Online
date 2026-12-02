@@ -1,4 +1,4 @@
-    /* =======================================================================
+/* =======================================================================
     UTILITÁRIOS · CONSOLA DE UTILITÁRIOS (CB360)
     ======================================================================= */
 (function () {
@@ -329,7 +329,7 @@
   /* =======================================================================
      ESTADOS EPE / PPI
      ======================================================================= */
-  const EPE_LEVELS = ['MONITORIZAÇÃO', 'NÍVEL I', 'NÍVEL II', 'NÍVEL III', 'NÍVEL IV', ''];
+  const EPE_LEVELS = ['EPE NORMAL', 'EPE NÍVEL I', 'EPE NÍVEL II', 'EPE NÍVEL III', 'EPE NÍVEL IV', ''];
   const EPE_CARDS = [{id: 'epe-decir', label: 'EPE SIOPS DECIR', buttons: EPE_LEVELS}, {id: 'epe-diops', label: 'EPE SIOPS DIOPS', buttons: EPE_LEVELS}, {id: 'epe-nrbq', label: 'EPE SIOPS NRBQ', buttons: EPE_LEVELS}];
   const PPI_CARDS = [{id: 'ppi-aero', label: 'PPI AEROPORTO', buttons: ['MONITORIZAÇÃO', 'AMARELO', 'VERMELHO', '', '', '']},
                      {id: 'ppi-a22', label: 'PPI A22', buttons: ['MONITORIZAÇÃO', '1º ALARME', '2º ALARME', 'ALARME ESPECIAL', '', '']},

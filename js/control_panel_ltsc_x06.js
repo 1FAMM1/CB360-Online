@@ -13,8 +13,8 @@
                   'Interrompimento de Arruamentos/Vias', 'Constrangimentos Hospitalares', 'Centros de Meios Aéreos', 'Análise de Risco Nacional', 'Análise de Risco Concelho de Faro',
                   'Ocorrências Ativas', 'Informações de Utilidade Pública', 'Tarefas do Dia'];
   const COLS = 7;
-  /* miniaturas: bucket público cb_logos, pasta painel/ → painel_01.png … painel_13.png */
-  const THUMB = n => `${SUPABASE_URL}/storage/v1/object/public/cb_logos/painel/painel_${String(n).padStart(2, '0')}.png`;
+  /* miniaturas: bucket público cb_logos, pasta <corp>/Painel/ → painel_01.png … painel_13.png */
+  const THUMB = n => `${SUPABASE_URL}/storage/v1/object/public/cb_logos/${encodeURIComponent(corp())}/Painel/painel_${String(n).padStart(2, '0')}.png`;
   const TABLE = 'panel_control';
   const corp = () => (sessionStorage.getItem('currentCorpOperNr') || '').trim();
   const pad = n => String(n).padStart(2, '0');

@@ -867,18 +867,26 @@
       }
     }
     /* lê os painéis desligados da corporação; aplica-se sem recarregar o ecrã */
+    /* ao abrir, o contador e as bolinhas só aparecem depois de saber que painéis estão desligados
+       (senão mostravam "/ 13" uma fração de segundo antes de passar a "/ 12"); se a leitura demorar, aparecem ao fim de 4 s */
+    const ribbonEl = document.getElementById('ribbon');
+    let panelsOffLoaded = false;
+    const revealRibbon = () => {if (!panelsOffLoaded) {panelsOffLoaded = true; ribbonEl.style.visibility = '';}};
+    ribbonEl.style.visibility = 'hidden';
+    setTimeout(revealRibbon, 4000);
     async function loadPanelsOff() {
       try {
         const rows = await sb('corporation_data', 'select=painel_off&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&limit=1');
         const txt = Array.isArray(rows) && rows[0] ? String(rows[0].painel_off || '') : '';
         const next = new Set(txt.split(',').map(x => Number(x.trim())).filter(n => Number.isInteger(n) && n >= 1 && n <= allPanels.length));
         if (next.size >= allPanels.length) next.clear();            /* nunca desligar todos */
-        if ([...next].sort().join(',') === [...corpOff].sort().join(',')) return;
+        if ([...next].sort().join(',') === [...corpOff].sort().join(',')) {revealRibbon(); return;}
         corpOff = next;
         console.log('[PAINÉIS] Desligados:', [...corpOff].join(', ') || 'nenhum');
         if (lastControlState) applyPanelControl(lastControlState);
         else {rebuildPanels(null); if (!alarmOn) {show(idx); if (!paused) start();}}
-      } catch (error) {console.error('[PAINÉIS] Erro ao ler os painéis desligados:', error);}
+        revealRibbon();
+      } catch (error) {console.error('[PAINÉIS] Erro ao ler os painéis desligados:', error); revealRibbon();}
     }
     let panelControlRealtimeClient = null;
     let panelControlRealtimeChannel = null;

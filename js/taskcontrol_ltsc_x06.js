@@ -4,6 +4,7 @@
    e os tickets dos elementos (Tomei Conhecimento · Comentar, com push à Mobile).
    Layout igual aos Pedidos de Fardamento (classes ufx-* do FOMIO).
    Precisa do SQL 71 (colunas novas dos tickets + ticket_comments).
+   Gerir Tarefas: edita o plano (daily_task_templates) e acerta o plano de hoje. Precisa do SQL 72.
    ======================================================================= */
 (function () {
   const page = document.getElementById('page-task-control');
@@ -57,8 +58,8 @@
       #page-task-control .tc-tag.todo {background: #e3f2fd; color: #1565c0;}
       #page-task-control .tc-tag.open {background: #fff3e0; color: #b45309;}
       #page-task-control .tc-tag.closed {background: #eef1f4; color: #5b6670;}
-      #page-task-control .tc-grp {font-size: 11px; font-weight: 800; color: #5b6670;}
-      #page-task-control .tc-sub {display: block; font-size: 11px; color: #8a949e; margin-top: 2px;}
+      #page-task-control .tc-grp, #tcPlan .tc-grp {font-size: 11px; font-weight: 800; color: #5b6670;}
+      #page-task-control .tc-sub, #tcPlan .tc-sub {display: block; font-size: 11px; color: #8a949e; margin-top: 2px;}
       #page-task-control .tc-desc {max-width: 420px; white-space: pre-wrap; overflow-wrap: anywhere;}
       .tc-acts {display: flex; gap: 6px; flex-wrap: wrap;}
       .tc-act {display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 8px; border: 1px solid #d5dbe1; background: #fff; color: #2c3e50;
@@ -90,6 +91,49 @@
       .tc-foot textarea:focus {border-color: #c62828; box-shadow: 0 0 0 2px rgba(198,40,40,.12);}
       .tc-foot .row {display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; color: #8a949e;}
       .tc-closed-note {font-size: 12px; color: #5b6670; text-align: center;}
+      /* ---- Gerir Plano (tarefas-modelo) ---- */
+      .tc-box.wide {width: min(980px, 100%);}
+      .tc-plan-bar {display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid #eef0f2; background: #fff;}
+      .tc-plan-bar .ufx-search {margin-left: auto;}
+      .tc-plan-list {padding: 0; background: #fff; overflow: auto;}
+      .tc-plan-list table {width: 100%;}
+      .tc-plan-list tr.off td {opacity: .55;}
+      .tc-plan-list tr.off td:last-child {opacity: 1;}
+      .tc-wd {display: inline-flex; gap: 3px;}
+      .tc-wd i {font-style: normal; width: 19px; height: 19px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+                font-size: 9.5px; font-weight: 800; background: #eef1f4; color: #a4adb6;}
+      .tc-wd i.on {background: #c62828; color: #fff;}
+      .tc-sw {position: relative; width: 36px; height: 20px; border-radius: 999px; border: 0; background: #cfd5db; cursor: pointer; padding: 0; transition: background .15s; vertical-align: middle;}
+      .tc-sw::after {content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: left .15s;}
+      .tc-sw.on {background: #2e7d32;}
+      .tc-sw.on::after {left: 18px;}
+      .tc-sw:disabled {opacity: .5; cursor: default;}
+      .tc-act.danger {color: #c62828; border-color: #f0c4c4;}
+      .tc-act.danger:hover {background: #fdecea;}
+      .tc-act.danger.solid {background: #c62828; border-color: #c62828; color: #fff;}
+      .tc-confirm {display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; font-weight: 700; color: #b71c1c;}
+      .tc-form {padding: 16px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 14px; background: #f7f8fa; overflow-y: auto;}
+      .tc-form label, .tc-form .fld {display: flex; flex-direction: column; gap: 5px; font-size: 11px; font-weight: 800; color: #5b6670; letter-spacing: .2px; min-width: 0;}
+      .tc-form label > span em, .tc-form .fld > span em {font-style: normal; color: #c62828;}
+      .tc-form input[type=text], .tc-form input[type=time], .tc-form input[type=date], .tc-form select, .tc-form textarea {
+        height: 34px; border: 1px solid #d5dbe1; border-radius: 9px; padding: 0 10px; font: inherit; font-size: 12.5px; font-weight: 600; color: #2c3e50; background: #fff; outline: none; box-sizing: border-box; width: 100%;}
+      .tc-form textarea {height: auto; min-height: 64px; padding: 8px 10px; resize: vertical; font-weight: 500;}
+      .tc-form input:focus, .tc-form select:focus, .tc-form textarea:focus {border-color: #c62828; box-shadow: 0 0 0 2px rgba(198,40,40,.12);}
+      .tc-form .c6 {grid-column: span 6;} .tc-form .c4 {grid-column: span 4;} .tc-form .c3 {grid-column: span 3;} .tc-form .c2 {grid-column: span 2;}
+      .tc-days {display: flex; gap: 5px; flex-wrap: wrap; align-items: center;}
+      .tc-days button {width: 38px; height: 34px; border-radius: 9px; border: 1px solid #d5dbe1; background: #fff; font: inherit; font-size: 11.5px; font-weight: 800; color: #5b6670; cursor: pointer;}
+      .tc-days button.on {background: #c62828; border-color: #c62828; color: #fff;}
+      .tc-days .q {width: auto; padding: 0 9px; height: 26px; border-radius: 999px; font-size: 10.5px; color: #6c757d; background: #f1f3f5; border-color: #f1f3f5;}
+      .tc-days .sep {width: 1px; height: 20px; background: #d5dbe1; margin: 0 4px;}
+      .tc-seg {display: inline-flex; border: 1px solid #d5dbe1; border-radius: 9px; overflow: hidden; height: 34px; width: 100%;}
+      .tc-seg button {flex: 1; border: 0; background: #fff; font: inherit; font-size: 12px; font-weight: 800; color: #5b6670; cursor: pointer; padding: 0 10px;}
+      .tc-seg button + button {border-left: 1px solid #d5dbe1;}
+      .tc-seg button.on {background: #2c3e50; color: #fff;}
+      .tc-check {flex-direction: row !important; align-items: center; gap: 8px !important; font-size: 12px !important; font-weight: 700 !important; color: #2c3e50 !important; cursor: pointer;}
+      .tc-check input {width: 16px; height: 16px; accent-color: #c62828; margin: 0;}
+      .tc-hint {font-size: 11px; color: #8a949e; font-weight: 500;}
+      .tc-err {grid-column: span 6; font-size: 12px; font-weight: 700; color: #b71c1c; background: #fdecea; border-radius: 8px; padding: 8px 10px;}
+      @media (max-width: 720px) { .tc-form .c4, .tc-form .c3, .tc-form .c2 {grid-column: span 6;} }
     `;
     document.head.appendChild(st);
   }
@@ -123,6 +167,7 @@
               <div class="ufx-pills" id="tcTaskPills">${[['todas', 'Todas'], ['realizadas', 'Realizadas'], ['nao', 'Não realizadas']]
                 .map(([v, t]) => `<button type="button" class="ufx-pill" data-tf="${v}">${t}</button>`).join('')}</div>
               <input type="search" id="tcSearch" class="ufx-search" placeholder="Procurar tarefa ou elemento...">
+              <button type="button" class="tc-act" id="tcPlanBtn"><i class="fa-solid fa-sliders"></i>Gerir Tarefas</button>
             </div>
           </div>
           ${table('tcTaskBody', [['Data', 100], ['Hora', 110], ['Tarefa'], ['Grupo', 110], ['Estado', 140], ['Realizada por', 220]])}
@@ -156,6 +201,54 @@
         </div>
       </div>`;
     document.body.appendChild(modal);
+  }
+  /* janela Gerir Tarefas (o plano: tarefas-modelo que o sistema copia para cada dia às 00:05) */
+  let plan = $('tcPlan');
+  if (!plan) {
+    plan = document.createElement('div');
+    plan.id = 'tcPlan'; plan.className = 'tc-modal'; plan.hidden = true;
+    plan.innerHTML = `<div class="tc-box wide ufx" role="dialog" aria-modal="true">
+        <div class="tc-head"><i class="fa-solid fa-sliders"></i><span id="tcPTitle">Gerir Tarefas · Plano de Atividades Diárias</span><button type="button" id="tcPClose" aria-label="Fechar">✕</button></div>
+        <div id="tcPList" style="display:flex; flex-direction:column; min-height:0; flex:1;">
+          <div class="tc-plan-bar">
+            <button type="button" class="tc-act ok" id="tcPNew"><i class="fa-solid fa-plus"></i>Nova tarefa</button>
+            <div class="ufx-pills" id="tcPPills">${[['todas', 'Todas'], ['ativas', 'Ativas'], ['inativas', 'Inativas']]
+              .map(([v, t]) => `<button type="button" class="ufx-pill" data-pf="${v}">${t}</button>`).join('')}</div>
+            <input type="search" id="tcPSearch" class="ufx-search" placeholder="Procurar tarefa...">
+          </div>
+          <div class="tc-plan-list">
+            <table class="fo-utbl"><thead><tr><th style="width:110px;">Hora</th><th>Tarefa</th><th style="width:190px;">Dias</th><th style="width:105px;">Grupo</th>
+              <th style="width:70px;">Ativa</th><th style="width:200px;">Ações</th></tr></thead><tbody id="tcPBody"></tbody></table>
+          </div>
+          <div class="tc-foot"><span class="tc-hint">O plano de cada dia é criado às 00:05 a partir destas tarefas. Ao gravar, ativar, desativar ou remover, o plano de hoje
+            também é acertado, sem mexer nas tarefas já realizadas. O histórico dos dias anteriores fica sempre guardado.</span></div>
+        </div>
+        <div id="tcPForm" style="display:none; flex-direction:column; min-height:0; flex:1;">
+          <div class="tc-form" id="tcFGrid">
+            <label class="c4"><span>Tarefa <em>*</em></span><input type="text" id="tcFTitle" maxlength="150" placeholder="Ex.: Limpeza e Manutenção (ABSC 01)"></label>
+            <label class="c2"><span>Categoria</span><input type="text" id="tcFCat" maxlength="60" list="tcFCats" placeholder="Ex.: Manutenção"><datalist id="tcFCats"></datalist></label>
+            <label class="c2"><span>Início</span><input type="time" id="tcFStart"></label>
+            <label class="c2"><span>Fim</span><input type="time" id="tcFEnd"></label>
+            <label class="c2"><span>Prioridade</span><select id="tcFPr"><option>Normal</option><option>Média</option><option>Alta</option></select></label>
+            <div class="c6 fld"><span>Dias da semana <em>*</em></span>
+              <div class="tc-days" id="tcFDays">${['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((d, i) => `<button type="button" data-wd="${i + 1}">${d}</button>`).join('')}
+                <span class="sep"></span><button type="button" class="q" data-wq="1,2,3,4,5,6,7">Todos</button><button type="button" class="q" data-wq="1,2,3,4,5">Dias úteis</button>
+                <button type="button" class="q" data-wq="6,7">Fim de semana</button><button type="button" class="q" data-wq="">Limpar</button></div></div>
+            <div class="c3 fld"><span>Para quem</span>
+              <div class="tc-seg" id="tcFGrp"><button type="button" data-g="EIP">EIP</button><button type="button" data-g="Profissional">Profissionais</button><button type="button" data-g="EIP,Profissional">Todos</button></div></div>
+            <div class="c3 fld"><span>Período (opcional)</span>
+              <div style="display:flex; gap:8px; align-items:center;"><input type="date" id="tcFFrom" title="Válida a partir de"><span class="tc-hint">até</span><input type="date" id="tcFTo" title="Válida até"></div></div>
+            <label class="c6"><span>Detalhe / instruções</span><textarea id="tcFDet" maxlength="1000" placeholder="O que fazer, material, local… (aparece na Mobile ao abrir a tarefa)"></textarea></label>
+            <label class="c3 tc-check"><input type="checkbox" id="tcFActive" checked>Tarefa ativa</label>
+            <label class="c3 tc-check"><input type="checkbox" id="tcFToday" checked>Aplicar também ao plano de hoje</label>
+            <div class="tc-err" id="tcFErr" hidden></div>
+          </div>
+          <div class="tc-foot"><div class="row"><span class="tc-hint" id="tcFInfo"></span>
+            <div class="tc-acts"><button type="button" class="tc-act" id="tcFBack"><i class="fa-solid fa-arrow-left"></i>Voltar à lista</button>
+              <button type="button" class="tc-act ok" id="tcFSave"><i class="fa-solid fa-floppy-disk"></i>Gravar</button></div></div></div>
+        </div>
+      </div>`;
+    document.body.appendChild(plan);
   }
 
   /* ----------------------------- supabase ----------------------------- */
@@ -365,6 +458,193 @@
   }
   const closeChat = () => { modal.hidden = true; S.open = null; };
 
+  /* ======================= GERIR TAREFAS (tarefas-modelo) ======================= */
+  const WD = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+  const WD_FULL = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+  const P = {list: [], filter: 'todas', q: '', edit: null, days: new Set(), grp: 'EIP,Profissional', busy: false, confirm: null, dirty: false};
+  const todayIsoDow = () => { const [y, m, d] = today.iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay() || 7; };
+  const normLink = l => { const g = group(l); return g === 'Todos' ? 'EIP,Profissional' : g === 'EIP' ? 'EIP' : 'Profissional'; };
+  const appliesToday = t => !!t.active && (t.weekdays || []).map(Number).includes(todayIsoDow())
+    && (!t.valid_from || today.iso >= String(t.valid_from).slice(0, 10)) && (!t.valid_to || today.iso <= String(t.valid_to).slice(0, 10));
+  const showPlanView = v => { $('tcPList').style.display = v === 'list' ? 'flex' : 'none'; $('tcPForm').style.display = v === 'form' ? 'flex' : 'none'; };
+
+  async function openPlan() {
+    plan.hidden = false; P.confirm = null; showPlanView('list');
+    $('tcPTitle').textContent = 'Gerir Tarefas · Plano de Atividades Diárias';
+    $('tcPBody').innerHTML = '<tr><td class="ufx-empty" colspan="6">A carregar…</td></tr>';
+    await loadPlan();
+  }
+  async function loadPlan() {
+    try {
+      P.list = await rest(`daily_task_templates?select=*&corp_oper_nr=eq.${encodeURIComponent(corp())}&order=start_time.asc.nullsfirst,title.asc`) || [];
+      drawPlan();
+    } catch (e) {
+      $('tcPBody').innerHTML = `<tr><td class="ufx-empty" colspan="6">Não foi possível carregar: ${esc(e.message)}</td></tr>`;
+    }
+  }
+  function drawPlan() {
+    plan.querySelectorAll('#tcPPills .ufx-pill').forEach(b => b.classList.toggle('on', b.dataset.pf === P.filter));
+    const q = norm(P.q);
+    const rows = P.list.filter(t => (P.filter === 'todas' || (P.filter === 'ativas' ? t.active : !t.active))
+      && (!q || norm(t.title).includes(q) || norm(t.category).includes(q)));
+    $('tcPBody').innerHTML = rows.length ? rows.map(t => {
+      const time = t.start_time && t.end_time ? `${hm(t.start_time)} – ${hm(t.end_time)}` : hm(t.start_time) || '—';
+      const wds = (t.weekdays || []).map(Number);
+      const days = `<span class="tc-wd" title="${esc(wds.map(d => WD_FULL[d - 1]).join(', '))}">${WD.map((d, i) => `<i class="${wds.includes(i + 1) ? 'on' : ''}">${d}</i>`).join('')}</span>`;
+      const period = t.valid_from || t.valid_to ? `<span class="tc-sub">${t.valid_from ? 'de ' + fmtDate(t.valid_from) : ''}${t.valid_to ? ' até ' + fmtDate(t.valid_to) : ''}</span>` : '';
+      const acts = P.confirm === t.id
+        ? `<div class="tc-confirm">Remover?<button type="button" class="tc-act danger solid" data-pdelok="${t.id}">Sim, remover</button><button type="button" class="tc-act" data-pdelno="1">Não</button></div>`
+        : `<div class="tc-acts"><button type="button" class="tc-act" data-pedit="${t.id}"><i class="fa-solid fa-pen"></i>Editar</button>
+             <button type="button" class="tc-act danger" data-pdel="${t.id}"><i class="fa-solid fa-trash"></i>Remover</button></div>`;
+      return `<tr class="${t.active ? '' : 'off'}"><td>${esc(time)}</td>
+        <td><b>${esc(t.title)}</b>${t.category || t.priority && t.priority !== 'Normal' ? `<span class="tc-sub">${esc([t.category, t.priority !== 'Normal' ? 'Prioridade ' + t.priority : ''].filter(Boolean).join(' · '))}</span>` : ''}${period}</td>
+        <td>${days}</td><td><span class="tc-grp">${group(t.link)}</span></td>
+        <td><button type="button" class="tc-sw${t.active ? ' on' : ''}" data-ptog="${t.id}" title="${t.active ? 'Desativar' : 'Ativar'}" aria-label="${t.active ? 'Desativar' : 'Ativar'}"></button></td>
+        <td>${acts}</td></tr>`;
+    }).join('') : `<tr><td class="ufx-empty" colspan="6">${P.list.length ? 'Sem tarefas com este filtro.' : 'Ainda não há tarefas no plano. Use “Nova tarefa”.'}</td></tr>`;
+  }
+
+  /* ---- formulário ---- */
+  function openForm(t) {
+    P.edit = t || null;
+    $('tcPTitle').textContent = t ? `Editar tarefa · ${t.title}` : 'Nova tarefa · Plano de Atividades Diárias';
+    $('tcFTitle').value = t?.title || '';
+    $('tcFCat').value = t?.category || '';
+    $('tcFStart').value = hm(t?.start_time);
+    $('tcFEnd').value = hm(t?.end_time);
+    const pr = t?.priority || 'Normal';
+    $('tcFPr').value = ['Normal', 'Média', 'Alta'].includes(pr) ? pr : 'Normal';
+    P.days = new Set((t?.weekdays || (t ? [] : [1, 2, 3, 4, 5, 6, 7])).map(Number));
+    P.grp = t ? normLink(t.link) : 'EIP,Profissional';
+    $('tcFFrom').value = t?.valid_from ? String(t.valid_from).slice(0, 10) : '';
+    $('tcFTo').value = t?.valid_to ? String(t.valid_to).slice(0, 10) : '';
+    $('tcFDet').value = t?.detail || '';
+    $('tcFActive').checked = t ? !!t.active : true;
+    $('tcFToday').checked = true;
+    $('tcFCats').innerHTML = [...new Set(P.list.map(x => x.category).filter(Boolean))].sort().map(c => `<option value="${esc(c)}">`).join('');
+    $('tcFErr').hidden = true;
+    $('tcFInfo').textContent = t ? `Criada em ${fmtStamp(t.created_at)}` : '';
+    drawForm();
+    showPlanView('form');
+    setTimeout(() => $('tcFTitle').focus(), 60);
+  }
+  function drawForm() {
+    plan.querySelectorAll('#tcFDays [data-wd]').forEach(b => b.classList.toggle('on', P.days.has(Number(b.dataset.wd))));
+    plan.querySelectorAll('#tcFGrp button').forEach(b => b.classList.toggle('on', b.dataset.g === P.grp));
+  }
+  function formError(msg) { $('tcFErr').innerHTML = msg; $('tcFErr').hidden = !msg; }
+
+  /* acerta o plano de HOJE com a tarefa-modelo (nunca mexe em tarefas já realizadas nem em dias anteriores) */
+  async function syncToday(t, removed) {
+    const c = encodeURIComponent(corp());
+    const rows = await rest(`daily_tasks?select=id,status,completed_at,start_time&corp_oper_nr=eq.${c}&template_id=eq.${t.id}&task_date=eq.${today.iso}`) || [];
+    const cur = rows[0];
+    const done = cur && (DONE_RE.test(norm(cur.status)) || cur.completed_at);
+    if (done) return 'feita';
+    const should = !removed && appliesToday(t);
+    if (cur && !should) {
+      await rest(`daily_tasks?id=eq.${cur.id}&completed_at=is.null`, {method: 'DELETE', headers: {'Prefer': 'return=minimal'}});
+      return 'removida';
+    }
+    if (!should) return '';
+    const fields = {title: t.title, detail: t.detail || null, category: t.category || null, priority: t.priority || 'Normal',
+                    start_time: t.start_time || null, end_time: t.end_time || null, link: t.link};
+    if (cur) {
+      /* se a hora mudou, volta a avisar (push 10 min antes da nova hora) */
+      if (hm(cur.start_time) !== hm(t.start_time)) fields.notified_at = null;
+      await rest(`daily_tasks?id=eq.${cur.id}&completed_at=is.null`, {method: 'PATCH', headers: {'Prefer': 'return=minimal'}, body: JSON.stringify(fields)});
+      return 'atualizada';
+    }
+    /* hora já passada: não cria hoje (ficava logo "em atraso" e sem aviso) */
+    if (t.start_time && hm(t.start_time) < today.hm) return 'passou';
+    await rest('daily_tasks?on_conflict=template_id,task_date', {method: 'POST', headers: {'Prefer': 'resolution=ignore-duplicates,return=minimal'},
+      body: JSON.stringify({corp_oper_nr: corp(), template_id: t.id, task_date: today.iso, ...fields})});
+    return 'criada';
+  }
+  const TODAY_MSG = {criada: ' Foi acrescentada ao plano de hoje.', atualizada: ' O plano de hoje foi atualizado.', removida: ' Saiu do plano de hoje.',
+                     feita: ' A de hoje já estava realizada e ficou como estava.', passou: ' Hoje já passou a hora, por isso entra a partir do próximo dia.'};
+  async function afterChange(msg) {
+    popup('popup-success', msg);
+    P.dirty = true;
+    await loadPlan();
+  }
+
+  async function saveForm() {
+    if (P.busy) return;
+    Object.assign(today, lisbonParts());
+    const title = $('tcFTitle').value.trim().replace(/\s+/g, ' ');
+    const start = $('tcFStart').value, end = $('tcFEnd').value, from = $('tcFFrom').value, to = $('tcFTo').value;
+    const days = [...P.days].sort((a, b) => a - b);
+    if (!title) return formError('Escreva o nome da tarefa.');
+    if (!days.length) return formError('Escolha pelo menos um dia da semana.');
+    if (start && end && end <= start) return formError('A hora de fim tem de ser depois da hora de início.');
+    if (from && to && to < from) return formError('A data “até” tem de ser igual ou depois da data “de”.');
+    formError('');
+    const body = {title, category: $('tcFCat').value.trim() || null, priority: $('tcFPr').value, weekdays: days,
+                  start_time: start || null, end_time: end || null, link: P.grp, valid_from: from || null, valid_to: to || null,
+                  detail: $('tcFDet').value.trim() || null, active: $('tcFActive').checked};
+    P.busy = true; $('tcFSave').disabled = true;
+    try {
+      let saved;
+      if (P.edit) {
+        saved = (await rest(`daily_task_templates?id=eq.${P.edit.id}&corp_oper_nr=eq.${encodeURIComponent(corp())}`,
+                            {method: 'PATCH', headers: {'Prefer': 'return=representation'}, body: JSON.stringify(body)}) || [])[0];
+      } else {
+        saved = (await rest('daily_task_templates', {method: 'POST', headers: {'Prefer': 'return=representation'},
+                                                     body: JSON.stringify({...body, corp_oper_nr: corp()})}) || [])[0];
+      }
+      if (!saved) throw new Error('Sem permissão para gravar.');
+      let extra = '';
+      if ($('tcFToday').checked) {
+        try { extra = TODAY_MSG[await syncToday(saved)] || ''; }
+        catch (e) { extra = ' (Não foi possível acertar o plano de hoje.)'; console.warn('[GERIR TAREFAS] hoje:', e); }
+      }
+      showPlanView('list');
+      $('tcPTitle').textContent = 'Gerir Tarefas · Plano de Atividades Diárias';
+      await afterChange(`Tarefa ${P.edit ? 'atualizada' : 'criada'}.${extra}`);
+    } catch (e) {
+      formError(`Não foi possível gravar.<br><small>${esc(e.message)}</small>`);
+    } finally { P.busy = false; $('tcFSave').disabled = false; }
+  }
+
+  async function toggleTemplate(id, btn) {
+    const t = P.list.find(x => x.id === id);
+    if (!t || P.busy) return;
+    P.busy = true; btn.disabled = true;
+    Object.assign(today, lisbonParts());
+    try {
+      const saved = (await rest(`daily_task_templates?id=eq.${id}&corp_oper_nr=eq.${encodeURIComponent(corp())}`,
+                                {method: 'PATCH', headers: {'Prefer': 'return=representation'}, body: JSON.stringify({active: !t.active})}) || [])[0];
+      if (!saved) throw new Error('Sem permissão.');
+      let extra = '';
+      try { extra = TODAY_MSG[await syncToday(saved)] || ''; } catch (e) { console.warn('[GERIR TAREFAS] hoje:', e); }
+      await afterChange(`Tarefa ${saved.active ? 'ativada' : 'desativada'}.${extra}`);
+    } catch (e) {
+      popup('popup-danger', `Não foi possível alterar.<br><small>${esc(e.message)}</small>`);
+    } finally { P.busy = false; btn.disabled = false; }
+  }
+
+  async function removeTemplate(id) {
+    const t = P.list.find(x => x.id === id);
+    if (!t || P.busy) return;
+    P.busy = true;
+    Object.assign(today, lisbonParts());
+    try {
+      let extra = '';
+      try { extra = TODAY_MSG[await syncToday(t, true)] || ''; } catch (e) { console.warn('[GERIR TAREFAS] hoje:', e); }
+      await rest(`daily_task_templates?id=eq.${id}&corp_oper_nr=eq.${encodeURIComponent(corp())}`, {method: 'DELETE', headers: {'Prefer': 'return=minimal'}});
+      P.confirm = null;
+      await afterChange(`Tarefa removida do plano. O histórico dos dias anteriores mantém-se.${extra}`);
+    } catch (e) {
+      popup('popup-danger', `Não foi possível remover.<br><small>${esc(e.message)}</small>`);
+    } finally { P.busy = false; }
+  }
+
+  function closePlan() {
+    plan.hidden = true;
+    if (P.dirty) { P.dirty = false; load(); }
+  }
+
   /* ----------------------------- eventos ----------------------------- */
   page.addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -381,7 +661,32 @@
   $('tcMClose').addEventListener('click', closeChat);
   $('tcMCancel').addEventListener('click', closeChat);
   modal.addEventListener('click', e => { if (e.target === modal) closeChat(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeChat(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!modal.hidden) closeChat();
+    else if (!plan.hidden) closePlan();
+  });
+  /* Gerir Tarefas */
+  $('tcPlanBtn').addEventListener('click', openPlan);
+  $('tcPClose').addEventListener('click', closePlan);
+  plan.addEventListener('click', e => {
+    if (e.target === plan) return closePlan();
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'tcPNew') return openForm(null);
+    if (b.id === 'tcFBack') { showPlanView('list'); $('tcPTitle').textContent = 'Gerir Tarefas · Plano de Atividades Diárias'; return; }
+    if (b.id === 'tcFSave') return saveForm();
+    if (b.dataset.pf) { P.filter = b.dataset.pf; return drawPlan(); }
+    if (b.dataset.pedit) return openForm(P.list.find(x => x.id === Number(b.dataset.pedit)));
+    if (b.dataset.ptog) return toggleTemplate(Number(b.dataset.ptog), b);
+    if (b.dataset.pdel) { P.confirm = Number(b.dataset.pdel); return drawPlan(); }
+    if (b.dataset.pdelno) { P.confirm = null; return drawPlan(); }
+    if (b.dataset.pdelok) return removeTemplate(Number(b.dataset.pdelok));
+    if (b.dataset.wd) { const d = Number(b.dataset.wd); P.days.has(d) ? P.days.delete(d) : P.days.add(d); return drawForm(); }
+    if (b.dataset.wq !== undefined) { P.days = new Set(b.dataset.wq ? b.dataset.wq.split(',').map(Number) : []); return drawForm(); }
+    if (b.dataset.g) { P.grp = b.dataset.g; return drawForm(); }
+  });
+  $('tcPSearch').addEventListener('input', e => { P.q = e.target.value; drawPlan(); });
   $('tcMText').addEventListener('input', syncCount);
   $('tcMSend').addEventListener('click', sendComment);
 

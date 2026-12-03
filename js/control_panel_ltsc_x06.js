@@ -1,339 +1,235 @@
 /* =======================================================================
-    PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
-    ======================================================================= */
-    (function () {
-      const page = document.getElementById('page-panel-control');
-      if (!page) return;
-      if (page.dataset.panelControlInitialized === 'true') return;
-      page.dataset.panelControlInitialized = 'true';
-      const $ = id => page.querySelector('#' + id);
-      const PANELS = ['Força Mínima de Intervenção', 'Disponibilidade de Elementos', 'Grupos de Reforço Especializado', 'Situação Operacional de Veículos', 'Informações Relevantes',
-                      'Interrompimento de Arruamentos/Vias', 'Constrangimentos Hospitalares', 'Centros de Meios Aéreos', 'Análise de Risco Nacional', 'Análise de Risco Concelho de Faro',
-                      'Ocorrências Ativas', 'Informações de Utilidade Pública', 'Tarefas do Dia'
-                     ];
-      const TABLE = 'panel_control';
-      const corp = (
-        sessionStorage.getItem('currentCorpOperNr') || ''
-      ).trim();
-      let selectedPanel = null;
-      let mode = 'rotation';
-      let busy = false;
-      let initialized = false;
-      /* ============================================================
-      ESTILOS
-      ============================================================ */
-      const style = document.createElement('style');
-      style.id = 'panel-control-css';
-      style.textContent = `
-        #page-panel-control {--pc-red: #7b0000; --pc-red-dark: #5a0000; --pc-red-light: #9a0f0f; --pc-bg: #fff; --pc-border: #e3e7eb; --pc-text: #252525; --pc-muted: #888; font-family: 'Segoe UI', sans-serif; color: var(--pc-text);}
-        #page-panel-control .pc-wrapper {width: 100%; max-width: 1100px; margin: 0 auto; padding: 18px; box-sizing: border-box;}
-        #page-panel-control .pc-header {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 13px 16px; margin-bottom: 18px; border-radius: 9px; background: linear-gradient(135deg, #5a0000 0%, #7b0000 45%, #9a0f0f 100%); color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.13); position: relative; overflow: hidden;}
-        #page-panel-control .pc-header::before {content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.07), transparent); pointer-events: none;}
-        #page-panel-control .pc-header > div {position: relative; z-index: 1;}
-        #page-panel-control .pc-title {font-family: 'Segoe UI', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: .2px; margin: 0; color: #fff;}
-        #page-panel-control .pc-title i {margin-right: 7px; opacity: .9;}
-        #page-panel-control .pc-subtitle {color: rgba(255,255,255,.55); font-size: 10.5px; margin-top: 3px;}
-        #page-panel-control .pc-status {display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.9); font-size: 11px; font-weight: 700; white-space: nowrap; position: relative; z-index: 1;}
-        #page-panel-control .pc-status-dot {width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.15);}
-        #page-panel-control .pc-status.fixed .pc-status-dot {background: #f87171; box-shadow: 0 0 0 3px rgba(248,113,113,.15);}
-        #page-panel-control .pc-status.error .pc-status-dot {background: #fbbf24;}
-        #page-panel-control .pc-status.loading .pc-status-dot {background: #fbbf24; animation: pcPulse 1s infinite;}
-        @keyframes pcPulse {50% {opacity: .35;}}
-        #page-panel-control .pc-current {padding: 15px 17px; border: 1px solid #e3e7eb; border-left: 4px solid #7b0000; border-radius: 8px; background: #fff; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.045);}
-        #page-panel-control .pc-current-label {color: #888; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .7px; margin-bottom: 6px;}
-        #page-panel-control .pc-current-name {font-size: 15px; font-weight: 800; color: #333;}
-        #page-panel-control .pc-current-info {color: #888; font-size: 11px; margin-top: 5px; line-height: 1.5;}
-        #page-panel-control .pc-error {display: none; padding: 11px 14px; margin-bottom: 16px; border: 1px solid #f5c6c2; border-radius: 7px; background: #fff5f5; color: #b71c1c; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere;}
-        #page-panel-control .pc-error.visible {display: block; animation: pcFade .2s ease;}
-        @keyframes pcFade {from {opacity: 0; transform: translateY(-4px);} to {opacity: 1; transform: translateY(0);}}
-        #page-panel-control .pc-actions {display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px;}
-        #page-panel-control .pc-btn {border: 0; border-radius: 6px; padding: 9px 16px; font-family: 'Segoe UI', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background .15s, transform .15s, opacity .15s;}
-        #page-panel-control .pc-btn:active {transform: scale(.97);}
-        #page-panel-control .pc-btn:disabled, #page-panel-control .pc-card:disabled {opacity: .4; cursor: not-allowed; transform: none;}
-        #page-panel-control .pc-btn-rotation {background: linear-gradient(135deg, #166534, #15803d); color: #fff; box-shadow: 0 2px 4px rgba(22,101,52,.15);}
-        #page-panel-control .pc-btn-rotation:hover:not(:disabled) {background: #14532d;}
-        #page-panel-control .pc-btn-secondary {background: #fff; color: #555; border: 1px solid #dfe3e8;}
-        #page-panel-control .pc-btn-secondary:hover:not(:disabled) {background: #f5f6f8; border-color: #bbb;}
-        #page-panel-control .pc-section-title {font-family: 'Segoe UI', sans-serif; font-size: 12px; font-weight: 800; color: #5b6670; text-transform: uppercase; letter-spacing: .5px; margin: 0 0 11px; padding-bottom: 8px; border-bottom: 1px solid #e3e7eb;}
-        #page-panel-control .pc-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;}
-        #page-panel-control .pc-card {position: relative; min-height: 98px; padding: 13px; border: 1px solid #e3e7eb; border-radius: 8px; background: #fff; color: #333; cursor: pointer; text-align: left; font-family: 'Segoe UI', sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,.035); transition: border-color .15s, background .15s, box-shadow .15s, transform .15s;}
-        #page-panel-control .pc-card:hover:not(:disabled) {border-color: #c58b8b; background: #fffafa; box-shadow: 0 3px 8px rgba(90,0,0,.08); transform: translateY(-2px);}
-        #page-panel-control .pc-card.active {border: 1px solid #9a0f0f; background: #fff5f5; box-shadow: 0 2px 7px rgba(123,0,0,.1);}
-        #page-panel-control .pc-card-number {display: inline-flex; align-items: center; justify-content: center; width: 27px; height: 27px; border-radius: 6px; background: #f1f3f5; color: #5b6670; font-size: 11px; font-weight: 900; margin-bottom: 9px;}
-        #page-panel-control .pc-card.active .pc-card-number {background: #7b0000; color: #fff;}
-        #page-panel-control .pc-card-name {display: block; font-size: 12px; font-weight: 700; line-height: 1.4; padding-right: 5px; color: #333;}
-        #page-panel-control .pc-card-tag {display: none; position: absolute; top: 13px; right: 12px; color: #8b0000; font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: .4px;}
-        #page-panel-control .pc-card.active .pc-card-tag {display: block;}
-        #page-panel-control .pc-footer {margin-top: 20px; padding: 10px 12px; border-top: 1px solid #e3e7eb; color: #999; font-size: 10px; text-align: center; letter-spacing: .2px;}
-        @media(max-width:600px) {#page-panel-control .pc-wrapper {padding: 12px;}
-        #page-panel-control .pc-header {align-items: flex-start; padding: 12px;}
-        #page-panel-control .pc-title {font-size: 14px;}
-        #page-panel-control .pc-status {font-size: 10px; padding: 6px 9px;}
-        #page-panel-control .pc-grid {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;}
-        #page-panel-control .pc-card {min-height: 100px; padding: 10px;}
-        #page-panel-control .pc-card.active {padding: 10px;}
-        #page-panel-control .pc-card-name {font-size: 11px;}
-        #page-panel-control .pc-card-tag {top: 10px; right: 8px;  font-size: 8px;}
-        #page-panel-control .pc-actions {display: grid; grid-template-columns: 1fr;}
-        #page-panel-control .pc-btn {width: 100%;}
-        #page-panel-control .pc-current-name {font-size: 14px;}}
-      `;
-      document.head.appendChild(style);
-      /* ============================================================
-      HTML
-      ============================================================ */
-      page.innerHTML = `
-        <div class="pc-wrapper">  
-          <div class="pc-header">
+   PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
+   Layout padrão CB360: major-card + cabeçalho, corpo cinza, cartões
+   brancos com título de barra vermelha e botões-pill com LED (iguais
+   aos EPE/PPI dos Utilitários).
+   ======================================================================= */
+(function () {
+  const page = document.getElementById('page-panel-control');
+  if (!page || page.dataset.panelControlInitialized === 'true') return;
+  page.dataset.panelControlInitialized = 'true';
+  const $ = id => page.querySelector('#' + id);
+  const PANELS = ['Força Mínima de Intervenção', 'Disponibilidade de Elementos', 'Grupos de Reforço Especializado', 'Situação Operacional de Veículos', 'Informações Relevantes',
+                  'Interrompimento de Arruamentos/Vias', 'Constrangimentos Hospitalares', 'Centros de Meios Aéreos', 'Análise de Risco Nacional', 'Análise de Risco Concelho de Faro',
+                  'Ocorrências Ativas', 'Informações de Utilidade Pública', 'Tarefas do Dia'];
+  const COLS = 7;
+  /* miniaturas: bucket público cb_logos, pasta painel/ → painel_01.png … painel_13.png */
+  const THUMB = n => `${SUPABASE_URL}/storage/v1/object/public/cb_logos/painel/painel_${String(n).padStart(2, '0')}.png`;
+  const TABLE = 'panel_control';
+  const corp = () => (sessionStorage.getItem('currentCorpOperNr') || '').trim();
+  const pad = n => String(n).padStart(2, '0');
+  let selectedPanel = null, mode = 'rotation', busy = false, loaded = false;
+
+  /* ----------------------------- estilos ----------------------------- */
+  if (!document.getElementById('panel-control-css')) {
+    const st = document.createElement('style');
+    st.id = 'panel-control-css';
+    st.textContent = `
+      #page-panel-control .options-panel-container {background: #efefef; padding: 12px; gap: 12px; align-items: stretch; min-height: 0;}
+      #page-panel-control .pc-content {flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px;}
+      #page-panel-control .pc-head {display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 11px; background: #fff; border: 1px solid #e9ecef; border-radius: 12px;
+                      box-shadow: 0 1px 3px rgba(0,0,0,.05);}
+      #page-panel-control .pc-head h3 {display: flex; align-items: center; gap: 9px; margin: 0; font-size: 13px; font-weight: 800; color: #2c3e50; letter-spacing: .4px;}
+      #page-panel-control .pc-head p {margin: 2px 0 0 13px; font-size: 12px; color: #6c757d; line-height: 1.4;}
+      #page-panel-control .pc-head h3::before, #page-panel-control .pc-label::before {content: ''; width: 4px; height: 16px; border-radius: 3px; background: #c62828; flex-shrink: 0;}
+      #page-panel-control .pc-card {background: #fff; border: 1px solid #e9ecef; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05); padding: 12px 14px;}
+      #page-panel-control .pc-label {display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: #2c3e50; text-transform: uppercase; letter-spacing: .4px;
+                      border-bottom: 1px solid #eef0f2; padding-bottom: 8px; margin-bottom: 10px;}
+      #page-panel-control .pc-label::before {height: 14px;}
+      #page-panel-control .pc-state {display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 999px; background: #f8f9fa; border: 1px solid #dfe3e7;
+                      font-size: 10.5px; font-weight: 800; letter-spacing: .3px; color: #5b6670; white-space: nowrap;}
+      #page-panel-control .pc-state::before {content: ''; width: 7px; height: 7px; border-radius: 50%; background: #c8cdd2;}
+      #page-panel-control .pc-state.rotation {background: #e8f5e9; border-color: #c8e6c9; color: #1e7e34;}
+      #page-panel-control .pc-state.fixed {background: #fdecea; border-color: #f5c6c2; color: #b71c1c;}
+      #page-panel-control .pc-state.rotation::before, #page-panel-control .pc-state.fixed::before {background: lime; box-shadow: 0 0 6px 2px lime;}
+      #page-panel-control .pc-state.loading::before {background: #fbbf24; animation: pcPulse 1s infinite;}
+      #page-panel-control .pc-state.error {background: #fff8e1; border-color: #ffe08a; color: #8a6100;}
+      #page-panel-control .pc-state.error::before {background: #fbbf24;}
+      @keyframes pcPulse {50% {opacity: .35;}}
+      #page-panel-control .pc-mode {display: grid; grid-template-columns: repeat(${COLS}, minmax(0, 1fr)); gap: 6px; align-items: center;}
+      #page-panel-control .pc-info {grid-column: span ${COLS - 1}; font-size: 12px; color: #6c757d; line-height: 1.4; padding-left: 6px;}
+      #page-panel-control .pc-info b {color: #2c3e50;}
+      #page-panel-control .pc-grid {display: grid; grid-template-columns: repeat(${COLS}, minmax(0, 1fr)); gap: 6px;}
+      #page-panel-control .pc-btn {display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: 54px; padding: 0 8px;
+                      border: 1px solid #dfe3e7; border-radius: 10px; background: #f8f9fa; color: #5b6670; cursor: pointer; font-family: inherit; font-size: 10.5px; font-weight: 800;
+                      letter-spacing: .3px; line-height: 1.25; text-transform: uppercase; text-align: center; transition: background .15s, border-color .15s, color .15s;}
+      #page-panel-control .pc-btn::before {content: ''; width: 6px; height: 6px; border-radius: 50%; background: #c8cdd2; flex-shrink: 0;}
+      #page-panel-control .pc-btn.inactive::before {background: #E24B4A; box-shadow: 0 0 6px 2px #E24B4A;}
+      #page-panel-control .pc-btn:hover:not(:disabled) {border-color: #e6b3ad; color: #b71c1c;}
+      #page-panel-control .pc-btn.on {background: #4CAF50; color: #fff; border-color: transparent; box-shadow: 0 2px 6px rgba(0,0,0,.12);}
+      #page-panel-control .pc-btn.on::before {background: lime; box-shadow: 0 0 6px 2px lime;}
+      #page-panel-control .pc-btn.on:hover:not(:disabled) {color: #fff; filter: brightness(1.04);}
+      #page-panel-control .pc-btn:disabled {cursor: default;}
+      #page-panel-control .pc-btn.empty {background: #fafbfc; border: 1px dashed #e3e7eb; pointer-events: none;}
+      #page-panel-control .pc-btn.empty::before {display: none;}
+      #page-panel-control .nr {opacity: .65;}
+      /* cartões com miniatura */
+      #page-panel-control .pc-grid {gap: 10px;}
+      #page-panel-control .pc-thumb {display: flex; flex-direction: column; min-width: 0; padding: 0; border: 1px solid #dfe3e7; border-radius: 10px; background: #f8f9fa; overflow: hidden;
+                      cursor: pointer; font-family: inherit; text-align: left; transition: border-color .15s, box-shadow .15s;}
+      #page-panel-control .pc-thumb:hover:not(:disabled) {border-color: #e6b3ad; box-shadow: 0 2px 6px rgba(0,0,0,.08);}
+      #page-panel-control .pc-thumb:disabled {cursor: default;}
+      #page-panel-control .pc-img {position: relative; aspect-ratio: 16 / 9; background: #1d2228; display: flex; align-items: center; justify-content: center; color: #5b6670;}
+      #page-panel-control .pc-img img {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;}
+      #page-panel-control .pc-img.noimg img {display: none;}
+      #page-panel-control .pc-img .big {font-size: 22px; font-weight: 800; letter-spacing: 1px;}
+      #page-panel-control .pc-img:not(.noimg) .big {display: none;}
+      #page-panel-control .pc-cap {display: flex; align-items: center; gap: 7px; min-height: 38px; padding: 6px 10px; border-top: 1px solid #e3e7eb; color: #5b6670; font-size: 10px;
+                      font-weight: 800; letter-spacing: .3px; line-height: 1.25; text-transform: uppercase;}
+      #page-panel-control .pc-cap::before {content: ''; width: 6px; height: 6px; border-radius: 50%; background: #c8cdd2; flex-shrink: 0;}
+      #page-panel-control .pc-thumb.inactive .pc-cap::before {background: #E24B4A; box-shadow: 0 0 6px 2px #E24B4A;}
+      #page-panel-control .pc-thumb:hover:not(:disabled) .pc-cap {color: #b71c1c;}
+      #page-panel-control .pc-thumb.on {border: 2px solid #4CAF50; box-shadow: 0 2px 8px rgba(76,175,80,.35);}
+      #page-panel-control .pc-thumb.on .pc-cap {background: #4CAF50; color: #fff; border-top-color: #4CAF50;}
+      #page-panel-control .pc-thumb.on .pc-cap::before {background: lime; box-shadow: 0 0 6px 2px lime;}
+      #page-panel-control .pc-thumb.empty {background: #fafbfc; border: 1px dashed #e3e7eb; pointer-events: none;}
+    `;
+    document.head.appendChild(st);
+  }
+
+  /* ----------------------------- página ----------------------------- */
+  const empties = (COLS - PANELS.length % COLS) % COLS;
+  page.innerHTML = `
+    <div class="major-card major-last-card">
+      <div class="major-card-header">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        <span>PAINEL DIGITAL · CONSOLA DE CONTROLO</span>
+      </div>
+      <div class="options-panel-container">
+        <div class="pc-content">
+          <div class="pc-head">
             <div>
-              <h2 class="pc-title">
-                <i class="fa fa-desktop"></i> Painel Digital
-              </h2>
-              <div class="pc-subtitle">
-                Consola de controlo e gestão da apresentação
-              </div>
-            </div>  
-            <div class="pc-status loading" id="pc-status">
-              <span class="pc-status-dot"></span>
-              <span id="pc-status-text">A ligar ao Supabase...</span>
+              <h3>CONTROLO DO PAINEL DIGITAL</h3>
+              <p>Escolha o painel a apresentar no ecrã ou mantenha a rotação automática.</p>
             </div>
-          </div>  
-          <div class="pc-current">
-            <div class="pc-current-label">Estado da apresentação</div>
-            <div class="pc-current-name" id="pc-current-name">
-              A consultar estado...
+            <span class="pc-state loading" id="pc-state">A LIGAR…</span>
+          </div>
+          <div class="pc-card">
+            <div class="pc-label">MODO DE APRESENTAÇÃO</div>
+            <div class="pc-mode">
+              <button type="button" class="pc-btn" id="pc-rotation" disabled>ROTAÇÃO AUTOMÁTICA</button>
+              <div class="pc-info" id="pc-info">A consultar o estado do Painel Digital…</div>
             </div>
-            <div class="pc-current-info" id="pc-current-info">
-              A obter informação do Painel Digital.
+          </div>
+          <div class="pc-card">
+            <div class="pc-label">PAINEL A APRESENTAR</div>
+            <div class="pc-grid" id="pc-grid">
+              ${PANELS.map((name, i) => `<button type="button" class="pc-thumb" data-panel="${i + 1}" disabled>
+                <span class="pc-img noimg"><img src="${THUMB(i + 1)}" alt="" onload="this.parentNode.classList.remove('noimg')"><span class="big">${pad(i + 1)}</span></span>
+                <span class="pc-cap"><span><span class="nr">${pad(i + 1)} ·</span> ${name}</span></span></button>`).join('')}
+              ${'<span class="pc-thumb empty"></span>'.repeat(empties)}
             </div>
-          </div>  
-          <div class="pc-error" id="pc-error"></div>  
-          <div class="pc-actions">
-            <button type="button" class="pc-btn pc-btn-rotation" id="pc-rotation" disabled><i class="fa fa-refresh"></i> Retomar Rotação</button>  
-            <button type="button" class="pc-btn pc-btn-secondary" id="pc-clear" disabled><i class="fa fa-unlock"></i> Libertar Painel</button>
-          </div>  
-          <h3 class="pc-section-title">
-            Selecionar painel a apresentar
-          </h3>  
-          <div class="pc-grid" id="pc-grid">
-            ${PANELS.map((name, i) => `
-              <button type="button" class="pc-card" data-panel="${i + 1}" disabled>
-                <span class="pc-card-number">${String(i + 1).padStart(2, '0')}</span>
-                <span class="pc-card-tag">Selecionado</span>
-                <span class="pc-card-name">${name}</span>
-              </button>
-            `).join('')}
-          </div>  
-          <div class="pc-footer">
-            CB360 · Painel Digital · Consola de Controlo
-          </div>  
+          </div>
         </div>
-      `;
-      const grid = $('pc-grid');
-      const status = $('pc-status');
-      const statusText = $('pc-status-text');
-      const currentName = $('pc-current-name');
-      const currentInfo = $('pc-current-info');
-      const errorBox = $('pc-error');
-      const rotationBtn = $('pc-rotation');
-      const clearBtn = $('pc-clear');
-      /* ============================================================
-      AUTENTICAÇÃO E HEADERS
-      ============================================================ */
-      function getHeaders() {
-        if (typeof getSupabaseHeaders !== 'function') {
-          throw new Error(
-            'A função getSupabaseHeaders() não está disponível.'
-          );
-        }
-        const token = sessionStorage.getItem('authToken');
-        if (!token) {
-          throw new Error('Sessão não encontrada. Volta a iniciar sessão no CB360.');
-        }
-        if (!corp) {
-          throw new Error('Não foi possível identificar a corporação.');
-        }
-        const headers = getSupabaseHeaders({
-          returnRepresentation: true
-        });
-        headers['Content-Type'] = 'application/json';
-        headers['Accept'] = 'application/json';
-        headers['Prefer'] = 'return=representation';
-        return headers;
-      }
-      /* ============================================================
-      SUPABASE REST
-      ============================================================ */
-      function getTableUrl() {
-        if (typeof SUPABASE_URL === 'undefined') {
-          throw new Error('SUPABASE_URL não está definida.');
-        }
-        return `${SUPABASE_URL}/rest/v1/${TABLE}`;
-      }
-      async function supabaseRequest(url, options = {}) {
-        const response = await fetch(url, {
-          ...options,
-          headers: {...getHeaders(), ...(options.headers || {})}
-        });
-        const responseText = await response.text();
-        let result = null;
-        if (responseText) {
-          try {
-            result = JSON.parse(responseText);
-          } catch {
-            result = responseText;
-          }
-        }
-        if (!response.ok) {
-          const message = result?.message || result?.hint || result?.details || responseText || `Erro HTTP ${response.status}`;
-          throw new Error(message);
-        }
-        return result;
-      }
-      /* ============================================================
-      LEITURA DO ESTADO
-      ============================================================ */
-      async function loadState() {
-        const url = `${getTableUrl()}` + `?select=corp_oper_nr,mode,panel_nr,updated_at` + `&corp_oper_nr=eq.${encodeURIComponent(corp)}` + `&limit=1`;
-        const data = await supabaseRequest(url, {
-          method: 'GET'
-        });
-        if (Array.isArray(data) && data.length > 0) {
-          const record = data[0];
-          if (
-            record.mode === 'fixed' && Number.isInteger(Number(record.panel_nr)) && Number(record.panel_nr) >= 1 && Number(record.panel_nr) <= PANELS.length) {
-            mode = 'fixed';
-            selectedPanel = Number(record.panel_nr);
-          } else {
-            mode = 'rotation';
-            selectedPanel = null;
-          }
-          return;
-        }
-        await saveState('rotation', null);
-      }
-      /* ============================================================
-      GRAVAR ESTADO
-      ============================================================ */
-      async function saveState(newMode, newPanel) {
-        const payload = {corp_oper_nr: corp, mode: newMode, panel_nr: newPanel};
-        const url = `${getTableUrl()}?on_conflict=corp_oper_nr`;
-        await supabaseRequest(url, {
-          method: 'POST',
-          headers: {'Prefer': 'resolution=merge-duplicates,return=representation'},
-          body: JSON.stringify(payload)
-        });
-        mode = newMode;
-        selectedPanel = newPanel;
-        render();
-      }
-      /* ============================================================
-      INTERFACE
-      ============================================================ */
-      function render() {
-        const fixed = mode === 'fixed';
-        status.classList.remove('loading', 'error');
-        status.classList.toggle('fixed', fixed); 
-        statusText.textContent = fixed
-          ? 'Painel fixo'
-          : 'Rotação automática';
-        currentName.textContent = fixed
-          ? `Painel ${String(selectedPanel).padStart(2, '0')} · ${PANELS[selectedPanel - 1]}`
-          : 'Rotação automática ativa';
-        currentInfo.textContent = fixed
-          ? 'O ecrã mantém este painel até receber nova instrução.'
-          : 'O ecrã percorre automaticamente os painéis disponíveis.';
-        grid.querySelectorAll('.pc-card').forEach(card => {
-        const active = fixed && Number(card.dataset.panel) === selectedPanel;
-          card.classList.toggle('active', active);
-          card.setAttribute('aria-pressed', String(active));
-        });
-      }
-      /* ============================================================
-      ESTADO DE CARREGAMENTO
-      ============================================================ */
-      function setBusy(value) {
-        busy = value;
-        grid.querySelectorAll('.pc-card').forEach(card => {
-          card.disabled = value || !initialized;
-        });
-        rotationBtn.disabled = value || !initialized;
-        clearBtn.disabled = value || !initialized;
-        if (value) {
-          status.classList.remove('fixed', 'error');
-          status.classList.add('loading');
-          statusText.textContent = 'A guardar alteração...';
-        }
-      }
-      function showError(message) {
-        errorBox.textContent = message;
-        errorBox.classList.add('visible');
-        status.classList.remove('fixed', 'loading');
-        status.classList.add('error');
-        statusText.textContent = 'Erro de comunicação';
-        console.error('[CB360 Painel Digital]', message);
-      }
-      function clearError() {
-        errorBox.textContent = '';
-        errorBox.classList.remove('visible');
-      }
-      /* ============================================================
-      AÇÕES
-      ============================================================ */
-      async function changePanel(panelNumber) {
-        if (busy || !initialized) return;
-        if (!Number.isInteger(panelNumber) || panelNumber < 1 || panelNumber > PANELS.length) return;
-        clearError();
-        setBusy(true);
-        try {
-          await saveState('fixed', panelNumber);
-          console.info('[CB360 Painel Digital] Painel selecionado:', panelNumber);
-        } catch (error) {
-          showError(`Não foi possível selecionar o painel ${panelNumber}: ${error.message}`);
-        } finally {
-          setBusy(false);
-        }
-      }
-      async function resumeRotation() {
-        if (busy || !initialized) return;
-        clearError();
-        setBusy(true);
-        try {
-          await saveState('rotation', null);
-          console.info('[CB360 Painel Digital] Rotação automática retomada.');
-        } catch (error) {
-          showError(`Não foi possível retomar a rotação: ${error.message}`);
-        } finally {
-          setBusy(false);
-        }
-      }
-      /* ============================================================
-      EVENTOS
-      ============================================================ */
-      grid.addEventListener('click', event => {
-        const card = event.target.closest('.pc-card');
-        if (!card || busy || !initialized) return;
-        changePanel(Number(card.dataset.panel));
-      });
-      rotationBtn.addEventListener('click', resumeRotation);
-      clearBtn.addEventListener('click', resumeRotation);
-      /* ============================================================
-      ARRANQUE
-      ============================================================ */
-      async function init() {
-        try {
-          clearError();
-          await loadState();
-          initialized = true;
-          render();
-          console.info('[CB360 Painel Digital] Estado carregado:', {corp, mode, panel_nr: selectedPanel});
-        } catch (error) {
-          showError(`Não foi possível carregar o estado do Painel Digital: ${error.message}`);
-          console.error('[CB360 Painel Digital] Erro no arranque:', error);
-        } finally {
-          setBusy(false);
-        }
-      }
-      init();
-    })();
-  
+      </div>
+      <div class="major-card-footer"></div>
+    </div>`;
+  const grid = $('pc-grid'), state = $('pc-state'), info = $('pc-info'), rotationBtn = $('pc-rotation');
+
+  /* ----------------------------- supabase ----------------------------- */
+  function headers() {
+    if (typeof getSupabaseHeaders !== 'function') throw new Error('getSupabaseHeaders() indisponível.');
+    if (!sessionStorage.getItem('authToken')) throw new Error('Sessão não encontrada. Volte a iniciar sessão no CB360.');
+    if (!corp()) throw new Error('Não foi possível identificar a corporação.');
+    return {...getSupabaseHeaders({returnRepresentation: true}), 'Content-Type': 'application/json', 'Accept': 'application/json'};
+  }
+  async function request(query, options = {}) {
+    const resp = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE}${query}`, {...options, headers: {...headers(), ...(options.headers || {})}});
+    const text = await resp.text();
+    let data = null;
+    if (text) { try { data = JSON.parse(text); } catch { data = text; } }
+    if (!resp.ok) throw new Error(data?.message || data?.hint || data?.details || text || `Erro HTTP ${resp.status}`);
+    return data;
+  }
+  async function loadState() {
+    const data = await request(`?select=mode,panel_nr&corp_oper_nr=eq.${encodeURIComponent(corp())}&limit=1`, {method: 'GET'});
+    if (!Array.isArray(data) || !data.length) return saveState('rotation', null);
+    const nr = Number(data[0].panel_nr);
+    const fixed = data[0].mode === 'fixed' && Number.isInteger(nr) && nr >= 1 && nr <= PANELS.length;
+    mode = fixed ? 'fixed' : 'rotation';
+    selectedPanel = fixed ? nr : null;
+  }
+  async function saveState(newMode, newPanel) {
+    await request('?on_conflict=corp_oper_nr', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates,return=representation'},
+                                                body: JSON.stringify({corp_oper_nr: corp(), mode: newMode, panel_nr: newPanel})});
+    mode = newMode;
+    selectedPanel = newPanel;
+  }
+
+  /* ----------------------------- interface ----------------------------- */
+  function popup(id, msg) { if (typeof showPopup === 'function') showPopup(id, msg); }
+  function setState(cls, text) { state.className = 'pc-state ' + cls; state.textContent = text; }
+  function render() {
+    const fixed = mode === 'fixed';
+    setState(fixed ? 'fixed' : 'rotation', fixed ? `PAINEL ${pad(selectedPanel)} FIXO` : 'ROTAÇÃO AUTOMÁTICA');
+    info.innerHTML = fixed
+      ? `O ecrã mantém <b>${pad(selectedPanel)} · ${PANELS[selectedPanel - 1]}</b> até nova instrução. Clique em <b>Rotação Automática</b> para libertar o painel.`
+      : 'O ecrã percorre automaticamente todos os painéis. Selecione um painel abaixo para o fixar no ecrã.';
+    rotationBtn.classList.toggle('on', !fixed);
+    rotationBtn.classList.toggle('inactive', fixed);
+    grid.querySelectorAll('.pc-thumb[data-panel]').forEach(b => {
+      const on = fixed && Number(b.dataset.panel) === selectedPanel;
+      b.classList.toggle('on', on);
+      b.classList.toggle('inactive', !on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  function setBusy(v) {
+    busy = v;
+    page.querySelectorAll('.pc-btn, .pc-thumb:not(.empty)').forEach(b => { b.disabled = v || !loaded; });
+    if (v) setState('loading', 'A GRAVAR…');
+  }
+  function fail(msg, err) {
+    setState('error', 'ERRO DE COMUNICAÇÃO');
+    console.error('[CB360 Painel Digital]', msg, err);
+    popup('popup-danger', `${msg}<br><small>${err?.message || ''}</small>`);
+  }
+
+  /* ----------------------------- ações ----------------------------- */
+  async function apply(newMode, nr) {
+    if (busy || !loaded) return;
+    if (newMode === mode && nr === selectedPanel) return;
+    setBusy(true);
+    try {
+      await saveState(newMode, nr);
+      render();
+      popup('popup-success', newMode === 'fixed'
+        ? `Painel Digital fixo em <b>${pad(nr)} · ${PANELS[nr - 1]}</b>.`
+        : 'Painel Digital em <b>rotação automática</b>.');
+    } catch (e) {
+      fail(newMode === 'fixed' ? `Não foi possível selecionar o painel ${pad(nr)}.` : 'Não foi possível retomar a rotação.', e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('.pc-thumb[data-panel]');
+    if (b) apply('fixed', Number(b.dataset.panel));
+  });
+  rotationBtn.addEventListener('click', () => apply('rotation', null));
+
+  /* ----------------------------- arranque (ao abrir a página) ----------------------------- */
+  async function refresh() {
+    if (busy) return;
+    setBusy(true);
+    setState('loading', 'A LIGAR…');
+    try {
+      await loadState();
+      loaded = true;
+      render();
+    } catch (e) {
+      fail('Não foi possível carregar o estado do Painel Digital.', e);
+    } finally {
+      setBusy(false);
+    }
+  }
+  let wasActive = false;
+  const check = () => {
+    const active = page.classList.contains('active');
+    if (active && !wasActive) refresh();
+    wasActive = active;
+  };
+  new MutationObserver(check).observe(page, {attributes: true, attributeFilter: ['class']});
+  check();
+})();

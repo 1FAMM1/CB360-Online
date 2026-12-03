@@ -428,8 +428,8 @@
         </div>
       </section>
       <!-- 10 -->
-      <section class="panel" data-name="Análise de Risco Concelho de Faro">
-        <div class="ph">Análise de Risco Concelho de Faro</div>
+      <section class="panel" data-name="Análise de Risco Concelho" id="panel-ipma">
+        <div class="ph" id="ipma-title">Análise de Risco Concelho</div>
         <div class="pb" style="padding:0"><div id="faro"></div></div>
       </section>
       <!-- 11 -->
@@ -491,7 +491,7 @@
     const CONFIG = {
       intervalMs: 10000,
       panelSeconds: [25, 20, 25, 25, 25, 25, 25, 20, 30, 25, 25, 30, 60],
-      city: 'Faro',
+      city: '',          /* vem da corporação (localidade / concelho) */
       corp: '',
       title: '',
       subtitle: 'Informação Operacional',
@@ -558,7 +558,7 @@
     function tick() {
       const d = new Date();
       document.getElementById('clock').textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
-      document.getElementById('date').textContent = CONFIG.city + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear();
+      document.getElementById('date').textContent = (CONFIG.city ? CONFIG.city + ', ' : '') + d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear();
     }
     tick(); setInterval(tick, 1000);
     /* ---------- corporação (nome e logo) ---------- */
@@ -581,6 +581,29 @@
       } catch (error) {console.error('[CORPORAÇÃO] Erro na leitura:', error);}
     }
     poll(loadCorporation);
+    /* ---------- localização da corporação (Painel 10: IPMA, tempo, lua) ----------
+       concelho/distrito -> concelho principal do IPMA; coordenadas -> Open-Meteo e Lua.
+       Sem coordenadas usa o centro do concelho (do desenho do IPMA). */
+    const LOC = {council: '', district: '', city: '', lat: null, lng: null, key: ''};
+    const titleCase = t => String(t || '').toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase())
+      .replace(/\s(De|Da|Do|Das|Dos|E)\s/g, m => m.toLowerCase());
+    async function loadLocation() {
+      try {
+        const rows = await sb('corporation_data', 'select=corp_council,corp_district,corp_localitie,default_lat,default_lng&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&limit=1');
+        const c = Array.isArray(rows) && rows[0];
+        if (!c) {console.warn('[LOCALIZAÇÃO] Sem dados da corporação.'); return;}
+        const lat = Number(c.default_lat), lng = Number(c.default_lng);
+        const key = [c.corp_council, c.corp_district, c.corp_localitie, c.default_lat, c.default_lng].join('|');
+        if (key === LOC.key) return;
+        Object.assign(LOC, {council: c.corp_council || '', district: c.corp_district || '', key,
+                            city: c.corp_localitie || titleCase(c.corp_council),
+                            lat: Number.isFinite(lat) && c.default_lat !== null && c.default_lat !== '' ? lat : null,
+                            lng: Number.isFinite(lng) && c.default_lng !== null && c.default_lng !== '' ? lng : null});
+        CONFIG.city = LOC.city;
+        tick();
+        if (typeof onLocationChange === 'function') onLocationChange();
+      } catch (error) {console.error('[LOCALIZAÇÃO] Erro na leitura:', error);}
+    }
     /* ---------- estados de alerta especial (barra lateral) - tabela epe_status ---------- */
     const EPE_TYPES = [{type: 'epe-decir', name: 'DECIR'}, {type: 'epe-diops', name: 'DIOPS'}, {type: 'epe-nrbq', name: 'NRBQ'}, {type: 'ppi-a22', name: 'A22'},
                        {type: 'ppi-aero', name: 'Aeroporto Gago Coutinho'}, {type: 'ppi-linfer', name: 'Linha Férrea do Algarve'}];
@@ -1265,14 +1288,18 @@
     ===================================================================== */
     const IPMA_URL = '/api/ipma';
     const IPMA_REFRESH_MS = 15 * 60 * 1000;
-    const IPMA_MUNICIPALITIES = [{code: '0805', name: 'FARO', x: 8, y: 375, w: 362, h: 350, big: true}, {code: '0810', name: 'OLHÃO', x: 381, y: 375, w: 245, h: 350},
-                            {code: '0812', name: 'SÃO BRÁS DE ALPORTEL', x: 631, y: 375, w: 245, h: 350}, {code: '0808', name: 'LOULÉ', x: 881, y: 375, w: 245, h: 350},
-                            {code: '0814', name: 'TAVIRA', x: 1131, y: 375, w: 245, h: 350}
-                           ];
+    /* posições dos 5 cartões: o 1.º é o concelho da corporação, os outros 4 os vizinhos.
+       Os concelhos vêm do desenho que o próprio IPMA publica (concPT: DICO, Concelho, Distrito e contorno). */
+    const IPMA_SLOTS = [{x: 8, y: 375, w: 362, h: 350, big: true}, {x: 381, y: 375, w: 245, h: 350}, {x: 631, y: 375, w: 245, h: 350},
+                        {x: 881, y: 375, w: 245, h: 350}, {x: 1131, y: 375, w: 245, h: 350}];
+    let IPMA_CONC = null;          /* [{dico, name, district, keys:Set, cx, cy}] (desenho do IPMA, lido uma vez) */
+    let IPMA_CARDS = [];           /* [{code, name, district}] — principal + 4 vizinhos */
+    let IPMA_LAST_DAY = null;
+    let IPMA_STATUS = 'A carregar dados do IPMA…';
     const IPMA_WIND = ['Variável', 'Fraco', 'Moderado', 'Forte', 'Muito Forte'];
     const IPMA_PRECIPITATION = ['S/Precip.', 'Fraca', 'Moderada', 'Forte'];
-    const METEO_URL = 'https://api.open-meteo.com/v1/forecast' + '?latitude=37.0194' + '&longitude=-7.9304' + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m' + '&hourly=dew_point_2m,visibility,uv_index' + '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum' + '&timezone=Europe%2FLisbon' + '&forecast_days=1';
-    const METEO_AR_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality' + '?latitude=37.0194' + '&longitude=-7.9304' + '&current=european_aqi,pm2_5,pm10' + '&timezone=Europe%2FLisbon';
+    const meteoUrl = () => 'https://api.open-meteo.com/v1/forecast' + '?latitude=' + LOC.lat + '&longitude=' + LOC.lng + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m' + '&hourly=dew_point_2m,visibility,uv_index' + '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum' + '&timezone=Europe%2FLisbon' + '&forecast_days=1';
+    const meteoArUrl = () => 'https://air-quality-api.open-meteo.com/v1/air-quality' + '?latitude=' + LOC.lat + '&longitude=' + LOC.lng + '&current=european_aqi,pm2_5,pm10' + '&timezone=Europe%2FLisbon';
     const METEO_REFRESH_MS = 15 * 60 * 1000;
     const LUA_REFRESH_MS = 6 * 60 * 60 * 1000;
     const ASTRO_POSITION_MS = 60 * 1000;
@@ -1327,7 +1354,7 @@
               wind: d.ff_int_id !== null && d.ff_int_id !== undefined ?
               (IPMA_WIND[d.ff_int_id] || '--') + (d.ff_dir_id ? ' - ' + d.ff_dir_id : '') : '--', precipitation: d.rr_id !== null && d.rr_id !== undefined ? (IPMA_PRECIPITATION[d.rr_id] || '--') : '--'};
     }
-    function gcard(x, y, w, h, name, data, big) {
+    function gcard(x, y, w, h, name, data, big, district) {
       const rh = big ? 30 : 32;
       const fs = big ? 19 : 15;
       const risk = data.rcm === null || data.rcm === undefined || data.rcm === '' || !Number.isFinite(Number(data.rcm)) ? null : Math.max(0, Math.min(4, Number(data.rcm) - 1));
@@ -1338,7 +1365,7 @@
       const wind = data.wind || '--';
       const precip = data.precipitation || '--';
       return '<div class="gcard' + (big ? '' : ' sm') + '" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;font-size:' + fs + 'px">' + '<div class="gn" style="padding:' + (big ? 8 : 6) +
-             'px 0;line-height:' + (big ? 26 : 18) + 'px;font-size:' + (big ? 22 : 15) + 'px">' + name + '<br>( FARO )</div>' + '<div style="text-align:center;margin-top:' + (big ? 12 : 20) + 'px">' +
+             'px 0;line-height:' + (big ? 26 : 18) + 'px;font-size:' + (big ? 22 : 15) + 'px">' + esc(name || '—') + '<br>( ' + esc(district || '—') + ' )</div>' + '<div style="text-align:center;margin-top:' + (big ? 12 : 20) + 'px">' +
              gauge(risk, big ? 200 : 210) + '</div>' + '<div class="gtab">' + '<div class="hd" style="height:' + rh + 'px"><span></span><b>Min</b><b>Máx</b></div>' + '<div style="height:' + rh + 'px">' +
              '<span>Temperatura (°C)</span>' + '<b class="mn">' + tempMin + '</b>' + '<b class="mx">' + tempMax + '</b></div>' + '<div style="height:' + rh + 'px">' + '<span>Humidade Rel. (%)</span>' +
              '<b>' + humMin + '</b>' + '<b>' + humMax + '</b></div>' + '<div style="height:' + rh + 'px">' + '<span>Vento</span>' + '<b class="full" style="width:50%;font-weight:700">' + esc(wind) + '</b></div>' +
@@ -1353,9 +1380,9 @@
                    '<circle cx="0" cy="0" r="12" fill="#FFD54F" opacity=".28"/><circle cx="0" cy="0" r="8" fill="#FFD54F" stroke="#FFF2B0" stroke-width="2"/>' +
                    '</g></g>' + '<path d="M8 64 H142" stroke="rgba(255,255,255,.3)" stroke-width="1"/>' +
                    '<text x="18" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Nascer</text>' + '<text x="132" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Pôr</text>' + '</svg>';
-    const faroBaseHtml = '<div class="cloud" style="left:40px;top:520px;width:420px;height:160px"></div>' + '<div class="cloud" style="left:700px;top:600px;width:560px;height:150px"></div>' +
+    const faroBaseHtml = () => '<div class="cloud" style="left:40px;top:520px;width:420px;height:160px"></div>' + '<div class="cloud" style="left:700px;top:600px;width:560px;height:150px"></div>' +
                          '<div class="cloud" style="left:1010px;top:300px;width:300px;height:110px;opacity:.6"></div>' + '<div class="meteo-main">' + '<div class="meteo-hero">' + '<div class="meteo-hero-title">' +
-                         CONFIG.city + ', Portugal' + '</div>' + '<div id="meteo-icon" class="meteo-hero-icon"></div>' + '<div id="meteo-temp" class="meteo-hero-value">--</div>' +
+                         esc(CONFIG.city || '—') + ', Portugal' + '</div>' + '<div id="meteo-icon" class="meteo-hero-icon"></div>' + '<div id="meteo-temp" class="meteo-hero-value">--</div>' +
                          '<div id="meteo-resumo" class="meteo-hero-sub">' + 'A consultar condições meteorológicas...' + '</div>' + '<div id="meteo-minmax" class="meteo-hero-sub">' + 'Mín. --°  |  Máx. --°' +
                          '</div>' + '<div id="meteo-sensacao" class="meteo-hero-sub">' + 'Sensação térmica: --' + '</div>' + '</div>' + '<div class="meteo-grid">' + weatherCards.map((m, i) =>
                          '<div class="mt" data-meteo-index="' + i + '">' + '<div class="k">' + m[0] + '</div>' + '<div class="v">' + m[1] + '</div>' + '<div class="s">' + m[2] + '</div>' + '</div>'
@@ -1368,8 +1395,10 @@
                          '</clipPath>' + '</defs>' + '<path d="M18 64 A57 50 0 0 1 132 64" ' + 'stroke="#FFF0B5" stroke-width="2.5" ' + 'stroke-dasharray="4 4" fill="none" ' + 'clip-path="url(#astro-lua-clip)"/>' +    
                          '<g clip-path="url(#astro-lua-horizon)"><g id="astro-lua-pos" transform="translate(18 64)">' + '<circle cx="0" cy="0" r="7" ' + 'fill="#FFF0B5" stroke="#FFFFFF" stroke-width="1"/>' + '<circle cx="-2.5" cy="-2" r="1.8" fill="#E3D49A" opacity=".7"/><circle cx="2.5" cy="2.5" r="1.4" fill="#E3D49A" opacity=".7"/><circle cx="2.8" cy="-3" r="1" fill="#E3D49A" opacity=".7"/>' +
                          '</g></g>' + '<path d="M8 64 H142" ' + 'stroke="rgba(255,255,255,.45)" stroke-width="1"/>' + '<text x="18" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Saída</text>' +
-                         '<text x="132" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Pôr</text>' + '</svg>' + '</div>' + '</div>' + '<div class="fh" style="left:3px;top:330px;width:370px">' +
-                         'Perigo Incêndio Rural (' + CONFIG.city + ')' + '</div>' + '<div class="fh" style="left:381px;top:330px;width:995px">' + 'Concelhos Susceptiveis de Triangulação para Incêndios Rurais' +                                  '</div>';
+                         '<text x="132" y="73" fill="#fff" font-size="9.5" text-anchor="middle">Pôr</text>' + '</svg>' + '</div>' + '</div>' + (() => {const t = 'Perigo Incêndio Rural (' + (IPMA_CARDS[0] ? titleCase(IPMA_CARDS[0].name) : CONFIG.city) + ')';
+                           /* nomes compridos (ex.: Vila Real de Santo António): letra mais pequena para caber */
+                           return '<div class="fh" style="left:3px;top:330px;width:370px;white-space:nowrap;overflow:hidden;' +
+                                  (t.length > 44 ? 'font-size:13px' : t.length > 32 ? 'font-size:15px' : '') + '">' + esc(t) + '</div>';})() + '<div class="fh" style="left:381px;top:330px;width:995px">' + 'Concelhos Susceptíveis de Triangulação para Incêndios Rurais' +                                  '</div>';
     const faroPanel = document.getElementById('faro');
     function formatNumber(value, decimals = 0) {
       if (
@@ -1631,8 +1660,9 @@
         return null;
       }
       const now = new Date();
-      const latitude = 37.0194;
-      const longitude = -7.9304;
+      if (LOC.lat === null || LOC.lng === null) return null;   /* ainda sem localização */
+      const latitude = LOC.lat;
+      const longitude = LOC.lng;
       const moonrises = [];
       const moonsets = [];
       for (let i = -3; i <= 8; i++) {
@@ -1783,7 +1813,8 @@
     }
     async function loadOpenMeteo() {
       try {
-        const response = await fetch(METEO_URL, {
+        if (LOC.lat === null || LOC.lng === null) return;   /* ainda sem localização */
+        const response = await fetch(meteoUrl(), {
           method: 'GET',
           cache: 'no-store'
         });
@@ -1800,7 +1831,7 @@
         console.error('[METEO] Erro na consulta meteorológica:', error);
       }
       try {
-        const airResponse = await fetch(METEO_AR_URL, {
+        const airResponse = await fetch(meteoArUrl(), {
           method: 'GET',
           cache: 'no-store'
         });
@@ -1815,10 +1846,13 @@
         console.error('[METEO] Erro na qualidade do ar:', error);
       }
     }
+    /* aviso por cima dos cartões (sem concelho / sem dados do IPMA) */
+    const ipmaNotice = () => IPMA_STATUS ? '<div class="fh" style="left:381px;top:560px;width:995px;background:rgba(0,0,0,.55);border-radius:10px;padding:14px 0">' +
+                                           '⚠ ' + esc(IPMA_STATUS) + '</div>' : '';
     function renderEmptyCards() {
-      let html = faroBaseHtml;
-      IPMA_MUNICIPALITIES.forEach(c => {html += gcard(c.x, c.y, c.w, c.h, c.name, cardData({}), c.big);});
-      faroPanel.innerHTML = html;
+      let html = faroBaseHtml();
+      IPMA_SLOTS.forEach((p, i) => {const c = IPMA_CARDS[i] || {}; html += gcard(p.x, p.y, p.w, p.h, c.name, cardData({}), p.big, c.district);});
+      faroPanel.innerHTML = html + ipmaNotice();
       applyWeather();
       applyMoon();
     }
@@ -1869,24 +1903,93 @@
     }
     function renderIPMA(day) {
       const records = day?.local || {};
-      let html = faroBaseHtml;
+      let html = faroBaseHtml();
       let total = 0;
-      IPMA_MUNICIPALITIES.forEach(c => {
-        const local = records[String(c.code)];
+      IPMA_SLOTS.forEach((p, i) => {
+        const c = IPMA_CARDS[i];
+        const local = c && records[String(c.code)];
         if (!local || !local.data) {
-          html += gcard(c.x, c.y, c.w, c.h, c.name, cardData({}), c.big);
+          html += gcard(p.x, p.y, p.w, p.h, c && c.name, cardData({}), p.big, c && c.district);
           return;
         }
-        const data = cardData(local.data);
-        html += gcard(c.x, c.y, c.w, c.h, c.name, data, c.big);
+        html += gcard(p.x, p.y, p.w, p.h, c.name, cardData(local.data), p.big, c.district);
         total++;
       });
-      faroPanel.innerHTML = html;
+      if (IPMA_CARDS.length && !total) IPMA_STATUS = 'Sem dados do IPMA para estes concelhos de momento.';
+      faroPanel.innerHTML = html + ipmaNotice();
       applyWeather();
       applyMoon();
-      if (total !== IPMA_MUNICIPALITIES.length) {
+      if (IPMA_CARDS.length && total !== IPMA_CARDS.length) {
         console.warn('[IPMA] Nem todos os concelhos devolveram dados.');
       }
+    }
+    /* lê um objeto JSON que vem a seguir a um marcador no HTML do IPMA (ex.: "var concPT=") */
+    function jsonAfter(html, marker) {
+      const at = html.indexOf(marker);
+      if (at < 0) return null;
+      const begin = html.indexOf('{', at);
+      let depth = 0, string = false, escape = false, pos = begin;
+      for (; pos < html.length; pos++) {
+        const c = html[pos];
+        if (string) {if (escape) escape = false; else if (c === '\\') escape = true; else if (c === '"') string = false; continue;}
+        if (c === '"') string = true;
+        else if (c === '{') depth++;
+        else if (c === '}') {depth--; if (depth === 0) {pos++; break;}}
+      }
+      return depth === 0 ? JSON.parse(html.substring(begin, pos)) : null;
+    }
+    /* desenho dos concelhos: pontos do contorno (para saber quem faz fronteira) e o centro */
+    function parseConcelhos(html) {
+      const fc = jsonAfter(html, 'var concPT');
+      if (!fc || !Array.isArray(fc.features)) return null;
+      return fc.features.map(f => {
+        const pr = f.properties || {};
+        const g = f.geometry || {};
+        const polys = g.type === 'MultiPolygon' ? g.coordinates : g.type === 'Polygon' ? [g.coordinates] : [];
+        const keys = new Set();
+        let sx = 0, sy = 0, n = 0;
+        polys.forEach(poly => (poly || []).forEach(ring => (ring || []).forEach(pt => {
+          keys.add(Number(pt[0]).toFixed(4) + ',' + Number(pt[1]).toFixed(4));
+          sx += Number(pt[0]); sy += Number(pt[1]); n++;
+        })));
+        return {dico: String(pr.DICO || ''), name: String(pr.Concelho || ''), district: String(pr.Distrito || ''), keys, cx: n ? sx / n : 0, cy: n ? sy / n : 0};
+      }).filter(c => c.dico);
+    }
+    /* concelho da corporação + 4 vizinhos: primeiro os que fazem fronteira (mais fronteira primeiro), depois os mais próximos */
+    function pickCards() {
+      IPMA_CARDS = [];
+      if (!IPMA_CONC) return;
+      if (!LOC.council) {IPMA_STATUS = 'A corporação não tem o concelho preenchido (system_admin).'; return;}
+      const nc = norm(LOC.council), nd = norm(LOC.district);
+      let main = IPMA_CONC.find(c => norm(c.name) === nc && (!nd || norm(c.district) === nd));
+      if (!main) {const same = IPMA_CONC.filter(c => norm(c.name) === nc); if (same.length === 1) main = same[0];}
+      if (!main) {IPMA_STATUS = 'O concelho "' + LOC.council + '" não foi encontrado nos dados do IPMA.'; return;}
+      const dist = c => Math.hypot((c.cx - main.cx) * Math.cos(main.cy * Math.PI / 180), c.cy - main.cy);
+      const others = IPMA_CONC.filter(c => c !== main).map(c => {
+        let shared = 0;
+        c.keys.forEach(k => {if (main.keys.has(k)) shared++;});
+        return {c, shared, d: dist(c)};
+      });
+      const border = others.filter(o => o.shared >= 2).sort((a, b) => b.shared - a.shared || a.d - b.d);
+      const near = others.filter(o => o.shared < 2).sort((a, b) => a.d - b.d);
+      const four = border.concat(near).slice(0, 4).map(o => o.c);
+      IPMA_CARDS = [main].concat(four).map(c => ({code: c.dico, name: c.name, district: c.district}));
+      if (LOC.lat === null || LOC.lng === null) {LOC.lat = +main.cy.toFixed(4); LOC.lng = +main.cx.toFixed(4); loadOpenMeteo(); loadLua();}
+      IPMA_STATUS = '';
+      console.log('[IPMA] Concelho ' + main.dico + ' ' + main.name + ' | vizinhos: ' + four.map(c => c.dico + ' ' + c.name).join(', '));
+    }
+    function setIpmaTitle() {
+      const t = 'Análise de Risco Concelho' + (IPMA_CARDS[0] ? ' de ' + titleCase(IPMA_CARDS[0].name) : '');
+      const el = document.getElementById('ipma-title');
+      if (el) el.textContent = t;
+    }
+    /* a localização da corporação mudou (ou chegou): refaz concelhos, tempo e lua */
+    function onLocationChange() {
+      pickCards();
+      setIpmaTitle();
+      if (IPMA_LAST_DAY) renderIPMA(IPMA_LAST_DAY); else renderEmptyCards();
+      loadOpenMeteo();
+      loadLua();
     }
     async function loadIPMARisk() {
       try {
@@ -1898,6 +2001,11 @@
           throw new Error('HTTP ' + response.status);
         }
         const html = await response.text();
+        if (!IPMA_CONC) {
+          IPMA_CONC = parseConcelhos(html);
+          if (!IPMA_CONC || !IPMA_CONC.length) {IPMA_CONC = null; IPMA_STATUS = 'Sem dados do IPMA (desenho dos concelhos em falta).'; renderEmptyCards();}
+          else {pickCards(); setIpmaTitle();}
+        }
         const days = parseIpmaDays(html);
         if (!days.length) {
           throw new Error('Não foram encontrados dados de previsão.');
@@ -1906,12 +2014,15 @@
         if (!day || !day.local) {
           throw new Error('Dados do primeiro dia inválidos.');
         }
+        IPMA_LAST_DAY = day;
         renderIPMA(day);
       } catch (error) {
         console.error('[IPMA] Erro na atualização:', error);
+        if (!IPMA_LAST_DAY) {IPMA_STATUS = 'Sem dados do IPMA de momento.'; renderEmptyCards();}
       }
     }
     renderEmptyCards();
+    poll(loadLocation);
     loadIPMARisk();
     setInterval(
       loadIPMARisk,

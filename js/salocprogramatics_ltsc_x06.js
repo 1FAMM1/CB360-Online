@@ -5850,6 +5850,13 @@
               if (!insTeam.ok) saveWarnings.push(`FOMIO (${table.title})`);
             }
           })).catch(() => saveWarnings.push("FOMIO"));
+          /* grupos que não existem neste turno (ex.: OFOPE no turno D) ficam vazios no fomio_teams,
+             para o Painel Digital não continuar a mostrar o do turno anterior */
+          const shownTeams = new Set(tables.map(t => teamNameMap[t.title]).filter(Boolean));
+          const clearMissingTeams = Promise.all(Object.values(teamNameMap).filter(t => !shownTeams.has(t)).map(async team_name => {
+            const del = await fetch(`${SUPABASE_URL}/rest/v1/fomio_teams?team_name=eq.${encodeURIComponent(team_name)}&corp_oper_nr=eq.${corpOperNr}`, {method: "DELETE", headers: getSupabaseHeaders()});
+            if (!del.ok) saveWarnings.push(`FOMIO (${team_name})`);
+          })).catch(() => saveWarnings.push("FOMIO"));
           const saveFomioDate = (async () => {
             const delDate = await fetch(`${SUPABASE_URL}/rest/v1/fomio_date?corp_oper_nr=eq.${corpOperNr}`, {method: "DELETE", headers: getSupabaseHeaders()});
             const insDate = delDate.ok ? await fetch(`${SUPABASE_URL}/rest/v1/fomio_date`, {
@@ -5868,7 +5875,7 @@
           const saveDecir = saveDecirEcin(tables, shift, corpOperNr, day, month, year)
             .then(r => { if (!r.ok) { console.warn(`⚠️ Aviso: DECIR não gravado — ${r.reason}`); saveWarnings.push(`DECIR (${r.reason})`); } })
             .catch(err => saveWarnings.push(`DECIR (${err.message})`));
-          await Promise.all([saveFomioTeams, saveFomioDate, saveAtt, saveElig, saveDecir]);
+          await Promise.all([saveFomioTeams, clearMissingTeams, saveFomioDate, saveAtt, saveElig, saveDecir]);
           /* ---------- 3) Esperar pelo envio ---------- */
           loading("A gerar o PDF e a enviar...");
           const sent = await sendPromise;

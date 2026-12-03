@@ -1,4 +1,4 @@
-    /* =======================================
+        /* =======================================
     SALOC PROGRAMATICS (CB360)
     ======================================= */
     (() => {
@@ -4320,9 +4320,14 @@
         return out;
       }
       /* ================= EPE STATUS UPSERT ================= */
+      /* o nível gravado no epe_status é sempre igual ao dos Utilitários: EPE NORMAL / EPE I / EPE II / EPE III / EPE IV
+         (aceita a opção escrita como "Nível II - ...", "EPE II", "Normal", "Monitorização", ...) */
       function extractEpeLevel(epeType) {
         if (!epeType) return "";
-        return epeType.split(" - ")[0].trim().toUpperCase();
+        const s = epeType.split(" - ")[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+        if (/NORMAL|MONITORIZ/.test(s)) return "EPE NORMAL";
+        const m = s.match(/\b(IV|III|II|I)\b/);
+        return m ? `EPE ${m[1]}` : "";
       }
       /* Dispositivo escolhido na MOA -> linha da epe_status que muda */
       const MOA_EPE_TYPES = {DIOPS: "epe-diops", DECIR: "epe-decir", NRBQ: "epe-nrbq"};   /* DIRACAERO: não tem EPE na epe_status */
@@ -4365,7 +4370,7 @@
                 method: "POST",
                 headers: {...getSupabaseHeaders(), "Content-Type": "application/json", "Prefer": "return=minimal"},
                 body: JSON.stringify({corp_oper_nr: corpOperNr, epe_type: epeType,
-                                      ...(future ? {epe: "MONITORIZAÇÃO"} : {}), ...fields})
+                                      ...(future ? {epe: "EPE NORMAL"} : {}), ...fields})
               }
             );
             if (!postRes.ok) throw new Error(`Erro ao inserir epe_status (${postRes.status})`);

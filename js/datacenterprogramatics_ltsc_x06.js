@@ -1868,15 +1868,17 @@
         function removeVeicPhoto() {
           setVeicPhoto("");
         }
-        /* a foto fica no bucket público cb_logos e guarda-se o URL completo (o Mobile usa-o diretamente como src) */
-        async function uploadVeicPhoto(file, corpOperNr) {
+        /* a foto fica no bucket público cb_logos, em <corp>/Veiculos/<nome do veículo>.<ext> (ex.: 0805/Veiculos/ABSC-01.jpg);
+           trocar a foto substitui o ficheiro (x-upsert) e o ?v= no URL obriga o Mobile e o Painel a irem buscar a nova */
+        async function uploadVeicPhoto(file, corpOperNr, vehicleName) {
           const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-          const fileName = `veic_${corpOperNr}_${Date.now()}.${ext}`;
+          const safeName = vehicleName.replace(/[\\/?#%]+/g, "-").trim();
+          const fileName = `${encodeURIComponent(corpOperNr)}/Veiculos/${encodeURIComponent(safeName)}.${ext}`;
           const formData = new FormData();
           formData.append("file", file);
-          const res = await fetch(`${SUPABASE_URL}/storage/v1/object/cb_logos/${fileName}`, {method: "POST", headers: storageHeaders(), body: formData});
+          const res = await fetch(`${SUPABASE_URL}/storage/v1/object/cb_logos/${fileName}`, {method: "POST", headers: {...storageHeaders(), "x-upsert": "true"}, body: formData});
           if (!res.ok) throw new Error("Erro ao fazer upload da foto: " + await res.text());
-          return `${SUPABASE_URL}/storage/v1/object/public/cb_logos/${fileName}`;
+          return `${SUPABASE_URL}/storage/v1/object/public/cb_logos/${fileName}?v=${Date.now()}`;
         }
         /* ================= GUARDAR ================= */
         document.getElementById("veics-saveBtn").addEventListener("click", async () => {
@@ -1896,7 +1898,7 @@
           try {
             let photoUrl = document.getElementById("veic_photo_preview").dataset.photoUrl || "";
             const photoFile = document.getElementById("veic_photo_input").files[0];
-            if (photoFile) photoUrl = await uploadVeicPhoto(photoFile, currentCorpOperNr);
+            if (photoFile) photoUrl = await uploadVeicPhoto(photoFile, currentCorpOperNr, name);
             payload.photo_url = photoUrl || null;
             const url = editVehicleId ? `${SUPABASE_URL}/rest/v1/vehicle_status?id=eq.${editVehicleId}` : `${SUPABASE_URL}/rest/v1/vehicle_status`;
             const response = await fetch(url, {method: editVehicleId ? "PATCH" : "POST", headers: getSupabaseHeaders({Prefer: "return=representation"}), body: JSON.stringify(payload)});

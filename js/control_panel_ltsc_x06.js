@@ -18,7 +18,8 @@
   const TABLE = 'panel_control';
   const corp = () => (sessionStorage.getItem('currentCorpOperNr') || '').trim();
   const pad = n => String(n).padStart(2, '0');
-  let selectedPanel = null, mode = 'rotation', busy = false, loaded = false;
+  const LIGHTS = [0, 10, 20, 30, 40, 50, 60];   /* luz do ecrã (%): clareia os tons escuros do painel */
+  let selectedPanel = null, mode = 'rotation', light = 0, busy = false, loaded = false;
 
   /* ----------------------------- estilos ----------------------------- */
   if (!document.getElementById('panel-control-css')) {
@@ -124,6 +125,12 @@
             </div>
           </div>
           <div class="pc-card">
+            <div class="pc-label">LUZ DO ECRÃ</div>
+            <div class="pc-grid pc-light" id="pc-light">
+              ${LIGHTS.map(v => `<button type="button" class="pc-btn" data-light="${v}" disabled>${v ? v + '%' : 'NORMAL'}</button>`).join('')}
+            </div>
+          </div>
+          <div class="pc-card">
             <div class="pc-label">PAINEL A APRESENTAR</div>
             <div class="pc-grid" id="pc-grid">
               ${PANELS.map((name, i) => `<button type="button" class="pc-thumb" data-panel="${i + 1}" disabled>
@@ -136,7 +143,7 @@
       </div>
       <div class="major-card-footer"></div>
     </div>`;
-  const grid = $('pc-grid'), state = $('pc-state'), info = $('pc-info'), rotationBtn = $('pc-rotation');
+  const grid = $('pc-grid'), state = $('pc-state'), info = $('pc-info'), rotationBtn = $('pc-rotation'), lightGrid = $('pc-light');
 
   /* ----------------------------- supabase ----------------------------- */
   function headers() {
@@ -154,12 +161,18 @@
     return data;
   }
   async function loadState() {
-    const data = await request(`?select=mode,panel_nr&corp_oper_nr=eq.${encodeURIComponent(corp())}&limit=1`, {method: 'GET'});
+    const data = await request(`?select=mode,panel_nr,light_level&corp_oper_nr=eq.${encodeURIComponent(corp())}&limit=1`, {method: 'GET'});
     if (!Array.isArray(data) || !data.length) return saveState('rotation', null);
     const nr = Number(data[0].panel_nr);
     const fixed = data[0].mode === 'fixed' && Number.isInteger(nr) && nr >= 1 && nr <= PANELS.length;
     mode = fixed ? 'fixed' : 'rotation';
     selectedPanel = fixed ? nr : null;
+    light = LIGHTS.includes(Number(data[0].light_level)) ? Number(data[0].light_level) : 0;
+  }
+  async function saveLight(v) {
+    await request('?on_conflict=corp_oper_nr', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates,return=representation'},
+                                                body: JSON.stringify({corp_oper_nr: corp(), light_level: v})});
+    light = v;
   }
   async function saveState(newMode, newPanel) {
     await request('?on_conflict=corp_oper_nr', {method: 'POST', headers: {'Prefer': 'resolution=merge-duplicates,return=representation'},
@@ -179,6 +192,11 @@
       : 'O ecrã percorre automaticamente todos os painéis. Selecione um painel abaixo para o fixar no ecrã.';
     rotationBtn.classList.toggle('on', !fixed);
     rotationBtn.classList.toggle('inactive', fixed);
+    lightGrid.querySelectorAll('.pc-btn[data-light]').forEach(b => {
+      const on = Number(b.dataset.light) === light;
+      b.classList.toggle('on', on);
+      b.classList.toggle('inactive', !on);
+    });
     grid.querySelectorAll('.pc-thumb[data-panel]').forEach(b => {
       const on = fixed && Number(b.dataset.panel) === selectedPanel;
       b.classList.toggle('on', on);
@@ -220,6 +238,22 @@
     if (b) apply('fixed', Number(b.dataset.panel), b);
   });
   rotationBtn.addEventListener('click', () => apply('rotation', null, rotationBtn));
+  lightGrid.addEventListener('click', async e => {
+    const b = e.target.closest('.pc-btn[data-light]');
+    const v = b ? Number(b.dataset.light) : NaN;
+    if (!b || busy || !loaded || v === light) return;
+    b.classList.add('saving');
+    setBusy(true);
+    try {
+      await saveLight(v);
+      render();
+    } catch (err) {
+      fail('Não foi possível alterar a luz do ecrã.', err);
+    } finally {
+      b.classList.remove('saving');
+      setBusy(false);
+    }
+  });
 
   /* ----------------------------- arranque (ao abrir a página) ----------------------------- */
   async function refresh() {

@@ -26,6 +26,10 @@
     .al {margin-bottom: 9px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid var(--line); padding: 0 8px 8px; overflow: hidden;}
     .al .h {height: 34px; display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 600; color: #fff; white-space: nowrap; margin: 0 -8px 8px; padding: 0 14px; background: linear-gradient(90deg, #22498c, #17356a); border-bottom: 1px solid var(--line);}
     .al .h::before {content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); flex: none;}
+    /* 7 ou mais cartões: versão compacta (mesmo desenho, um pouco mais baixa) para caber até ao rodapé */
+    #alerts.compact .al {margin-bottom: 7px; padding: 0 7px 6px;}
+    #alerts.compact .al .h {height: 30px; font-size: 17px; margin: 0 -7px 6px;}
+    #alerts.compact .al .s {height: 42px; font-size: 19px;}
     .al .s {height: 50px; border-radius: 10px; background: linear-gradient(#19ad5d, #0f8a46); font-size: 21px; font-weight: 700; letter-spacing: 1.5px; display: flex; align-items: center; justify-content: center; text-transform: uppercase; box-shadow: inset 0 1px 0 rgba(255,255,255,.25);}
     #foot {position: absolute; left: 20px; top: 1026px; font-size: 11px; line-height: 14px; color: var(--mut);}
     /* ---------- cabeçalho ---------- */
@@ -605,11 +609,12 @@
       } catch (error) {console.error('[LOCALIZAÇÃO] Erro na leitura:', error);}
     }
     /* ---------- estados de alerta especial (barra lateral) - tabela epe_status ---------- */
-    const EPE_TYPES = [{type: 'epe-decir', name: 'DECIR'}, {type: 'epe-diops', name: 'DIOPS'}, {type: 'epe-nrbq', name: 'NRBQ'}, {type: 'ppi-a22', name: 'A22'},
+    const EPE_TYPES = [{type: 'epe-decir', name: 'DECIR'}, {type: 'epe-diops', name: 'DIOPS'}, {type: 'epe-nrbq', name: 'NRBQ'}, {type: 'epe-diracaero', name: 'DIRACAERO'}, {type: 'ppi-a22', name: 'A22'},
                        {type: 'ppi-aero', name: 'Aeroporto Gago Coutinho'}, {type: 'ppi-linfer', name: 'Linha Férrea do Algarve'}];
     function renderAlerts(rows = []) {
       const byType = {};
       rows.forEach(r => {byType[r.epe_type] = r;});
+      document.getElementById('alerts').classList.toggle('compact', EPE_TYPES.length > 6);
       document.getElementById('alerts').innerHTML = EPE_TYPES.map(type => {
         const reg = byType[type.type];
         const state = reg ? String(reg.epe || '').trim() : 'SEM REGISTO';

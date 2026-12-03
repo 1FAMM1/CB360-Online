@@ -17,6 +17,7 @@
   const MONTHS_FULL = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
   const DONE_RE = /^(done|concluida|concluido|completed|complete|finalizada)$/;
   const CLOSED_RE = /closed|fechado|resolved|resolvido|done|concluid/;
+  const END_OF_SHIFT = '20:00';   /* fim do turno D */
   const PUSH_API = 'https://cb-360-app.vercel.app/api/sendPush';
   const corp = () => (sessionStorage.getItem('currentCorpOperNr') || '').trim();
   const norm = t => String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -338,6 +339,9 @@
   function taskState(t) {
     if (DONE_RE.test(norm(t.status)) || t.completed_at) return {k: 'ok', label: 'Realizada', done: true};
     if (t.task_date < today.iso) return {k: 'no', label: 'Não realizada', done: false};
+    /* hoje, depois do fim do turno D (20:00): o que ficou por fazer conta como não realizada */
+    const nowHm = lisbonParts().hm;
+    if (t.task_date === today.iso && nowHm >= END_OF_SHIFT && (!t.start_time || hm(t.start_time) < END_OF_SHIFT)) return {k: 'no', label: 'Não realizada', done: false};
     /* em atraso: já passou a hora de fim (ou, sem fim, a de início) e ainda não foi feita */
     const lim = t.end_time || t.start_time;
     if (t.task_date === today.iso && lim && String(lim).slice(0, 5) < lisbonParts().hm) return {k: 'late', label: 'Em atraso', done: false};

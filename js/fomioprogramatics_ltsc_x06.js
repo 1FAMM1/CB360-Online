@@ -1,4 +1,4 @@
-    /* =======================================
+        /* =======================================
     FOMIO (CB360)
     ======================================= */
     (() => {
@@ -157,6 +157,7 @@
         ["fa-calendar-check", "Eventos/Prevenções", "Criação de eventos e disponibilidades dos elementos para cada turno.", "page-fomio", "Eventos", [["fa-calendar-plus", "Criação de Eventos", "Eventos e prevenções, com turnos e vagas.", "page-events", "Criação de Eventos"], ["fa-user-check", "Consultar Disponibilidades", "Disponibilidades dos elementos para cada turno, para aprovar.", "page-event-disp", "Consulta Disponibilidades"]]],
         ["fa-hand-holding-dollar", "Serviços Remunerados", "Registo e consulta dos serviços remunerados do voluntariado e configuração dos valores.", "page-fomio", "Serviços de Voluntariado", [["fa-pen-to-square", "Registo de Serviços", "Registo de cada serviço remunerado.", "volunteer-services-register", "Registo de Serviços"], ["fa-magnifying-glass", "Consulta de Serviços", "Consulta por mês, tipo, local e elemento, com relatórios PDF e Excel.", "volunteer-services-consulting", "Consulta de Serviços"], ["fa-euro-sign", "Configuração de Valores", "Valores por tipo de serviço e local.", "volunteer-services-values", "Configuração de Valores"]]],
         ["fa-bullhorn", "Comunicados", "Comunicados internos aos elementos da corporação.", "page-comunicados", "Comunicados"],
+        ["fa-list-check", "Controlo de Tarefas", "Plano de Atividades Diárias: o que foi feito, por quem, o que ficou por fazer e os tickets dos elementos.", "page-task-control", "Controlo de Tarefas"],
         ["fa-truck-fast", "Estados dos Veículos", "Saídas, chegadas e retenções dos veículos, em tempo real.", "page-veic-status", "Estados dos Veículos"],
         ["fa-umbrella-beach", "Pedidos de Férias", "Aprovação dos pedidos de férias do voluntariado.", "page-fomio", "Pedidos de Férias", [["fa-umbrella-beach", "Consultar Pedidos", "Pedidos de férias do voluntariado, por mês, para aprovar ou recusar.", "page-vacations-request", "Consultar Pedidos"]]],
         ["fa-shirt", "Pedidos de Fardamento", "Pedidos de fardamento dos elementos e gestão dos artigos.", "page-fomio", "Pedidos de Fardamento", [["fa-shirt", "Consultar Pedidos", "Pedidos de fardamento dos elementos, para aprovar e entregar.", "page-uniform-orders", "Gestão de Pedidos Fardamento"], ["fa-tags", "Artigos", "Catálogo de artigos de fardamento e tamanhos.", "page-uniform-items", "Artigos de Fardamento"]]]

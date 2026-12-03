@@ -1,9 +1,6 @@
 /* =======================================================================
-   PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
-   Layout padrão CB360: major-card + cabeçalho, corpo cinza, cartões
-   brancos com título de barra vermelha e botões-pill com LED (iguais
-   aos EPE/PPI dos Utilitários).
-   ======================================================================= */
+PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
+======================================================================= */
 (function () {
   const page = document.getElementById('page-panel-control');
   if (!page || page.dataset.panelControlInitialized === 'true') return;
@@ -19,8 +16,11 @@
   const corp = () => (sessionStorage.getItem('currentCorpOperNr') || '').trim();
   const pad = n => String(n).padStart(2, '0');
   const LIGHTS = [0, 10, 20, 30, 40, 50, 60];   /* luz do ecrã (%): clareia os tons escuros do painel */
+  const lightColor = v => '#' + [[0x0f, 70], [0x1a, 110], [0x31, 170]]
+    .map(([b, c]) => Math.round(255 - (255 - b) * (255 - c * v / 100) / 255).toString(16).padStart(2, '0')).join('');
+  const ICON_ROT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v3.8h-3.8M5.5 22v-3.8h3.8"/></svg>';
+  const ICON_LOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   let selectedPanel = null, mode = 'rotation', light = 0, busy = false, loaded = false;
-
   /* ----------------------------- estilos ----------------------------- */
   if (!document.getElementById('panel-control-css')) {
     const st = document.createElement('style');
@@ -47,22 +47,35 @@
       #page-panel-control .pc-state.error {background: #fff8e1; border-color: #ffe08a; color: #8a6100;}
       #page-panel-control .pc-state.error::before {background: #fbbf24;}
       @keyframes pcPulse {50% {opacity: .35;}}
-      #page-panel-control .pc-mode {display: grid; grid-template-columns: repeat(${COLS}, minmax(0, 1fr)); gap: 6px; align-items: center;}
-      #page-panel-control .pc-info {grid-column: span ${COLS - 1}; font-size: 12px; color: #6c757d; line-height: 1.4; padding-left: 6px;}
-      #page-panel-control .pc-info b {color: #2c3e50;}
       #page-panel-control .pc-grid {display: grid; grid-template-columns: repeat(${COLS}, minmax(0, 1fr)); gap: 6px;}
-      #page-panel-control .pc-btn {display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: 54px; padding: 0 8px;
-                      border: 1px solid #dfe3e7; border-radius: 10px; background: #f8f9fa; color: #5b6670; cursor: pointer; font-family: inherit; font-size: 10.5px; font-weight: 800;
-                      letter-spacing: .3px; line-height: 1.25; text-transform: uppercase; text-align: center; transition: background .15s, border-color .15s, color .15s;}
-      #page-panel-control .pc-btn::before {content: ''; width: 6px; height: 6px; border-radius: 50%; background: #c8cdd2; flex-shrink: 0;}
-      #page-panel-control .pc-btn.inactive::before {background: #E24B4A; box-shadow: 0 0 6px 2px #E24B4A;}
-      #page-panel-control .pc-btn:hover:not(:disabled) {border-color: #e6b3ad; color: #b71c1c;}
-      #page-panel-control .pc-btn.on {background: #4CAF50; color: #fff; border-color: transparent; box-shadow: 0 2px 6px rgba(0,0,0,.12);}
-      #page-panel-control .pc-btn.on::before {background: lime; box-shadow: 0 0 6px 2px lime;}
-      #page-panel-control .pc-btn.on:hover:not(:disabled) {color: #fff; filter: brightness(1.04);}
-      #page-panel-control .pc-btn:disabled {cursor: default;}
-      #page-panel-control .pc-btn.empty {background: #fafbfc; border: 1px dashed #e3e7eb; pointer-events: none;}
-      #page-panel-control .pc-btn.empty::before {display: none;}
+      /* modo de apresentação: duas opções lado a lado (R2) */
+      #page-panel-control .pc-mode {display: flex; align-items: center; gap: 14px;}
+      #page-panel-control .pc-info {flex: 1; min-width: 0; font-size: 12px; color: #6c757d; line-height: 1.4;}
+      #page-panel-control .pc-info b {color: #2c3e50;}
+      #page-panel-control .pc-seg {display: flex; flex: none; width: 520px; border: 1px solid #dfe3e7; border-radius: 12px; overflow: hidden;}
+      #page-panel-control .pc-seg .pc-btn {flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 14px 0; border: 0; background: #f8f9fa; color: #5b6670;
+                      font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: .4px; cursor: pointer; transition: background .15s, color .15s;}
+      #page-panel-control .pc-seg .pc-btn + .pc-btn {border-left: 1px solid #e3e7eb;}
+      #page-panel-control .pc-seg .pc-btn:hover:not(:disabled):not(.on) {background: #eef1f4; color: #2c3e50;}
+      #page-panel-control .pc-seg .pc-btn.on {background: #4CAF50; color: #fff;}
+      #page-panel-control .pc-seg #pc-fixed {pointer-events: none;}
+      #page-panel-control .pc-seg #pc-fixed.on {background: #b71c1c;}
+      #page-panel-control .pc-seg .pc-btn:disabled {cursor: default;}
+      #page-panel-control .pc-seg .pc-btn.saving svg {animation: pcSpin .8s linear infinite;}
+      /* luz do ecrã: amostra da cor que a TV fica + barras de intensidade (A+D) */
+      #page-panel-control .pc-light {display: grid; grid-template-columns: repeat(${LIGHTS.length}, minmax(0, 1fr)); gap: 8px;}
+      #page-panel-control .pc-lt {position: relative; height: 70px; border: 1px solid rgba(0,0,0,.12); border-radius: 10px; display: flex; flex-direction: column; align-items: center;
+                      justify-content: center; gap: 9px; color: #fff; font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: .5px; cursor: pointer; transition: transform .15s;}
+      #page-panel-control .pc-lt:hover:not(:disabled) {transform: translateY(-2px);}
+      #page-panel-control .pc-lt:disabled {cursor: default;}
+      #page-panel-control .pc-lt .bars {display: flex; align-items: flex-end; gap: 3px; height: 22px;}
+      #page-panel-control .pc-lt .bars i {width: 5px; border-radius: 2px; background: rgba(255,255,255,.22);}
+      #page-panel-control .pc-lt .bars i.f {background: #f5b800; box-shadow: 0 0 6px rgba(245,184,0,.55);}
+      #page-panel-control .pc-lt.on {outline: 3px solid #4CAF50; outline-offset: 2px;}
+      #page-panel-control .pc-lt.on::after {content: '✓'; position: absolute; top: 6px; right: 7px; width: 18px; height: 18px; border-radius: 50%; background: #4CAF50; font-size: 11px;
+                      display: flex; align-items: center; justify-content: center;}
+      #page-panel-control .pc-lt.saving::after {content: ''; position: absolute; top: 6px; right: 7px; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3);
+                      border-top-color: #fff; border-radius: 50%; background: none; animation: pcSpin .8s linear infinite;}
       #page-panel-control .nr {opacity: .65;}
       /* cartões com miniatura */
       #page-panel-control .pc-grid {gap: 10px;}
@@ -94,11 +107,9 @@
       #page-panel-control .pc-thumb.saving .pc-img::after {content: ''; position: absolute; inset: 0; background: rgba(15,17,23,.55);}
       #page-panel-control .pc-thumb.saving .pc-img::before {content: ''; position: absolute; z-index: 2; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px;
                       border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: pcSpin .8s linear infinite;}
-      #page-panel-control .pc-btn.saving::before {background: #fbbf24; box-shadow: 0 0 6px 2px #fbbf24; animation: pcPulse 1s infinite;}
     `;
     document.head.appendChild(st);
   }
-
   /* ----------------------------- página ----------------------------- */
   const empties = (COLS - PANELS.length % COLS) % COLS;
   page.innerHTML = `
@@ -120,14 +131,18 @@
           <div class="pc-card">
             <div class="pc-label">MODO DE APRESENTAÇÃO</div>
             <div class="pc-mode">
-              <button type="button" class="pc-btn" id="pc-rotation" disabled>ROTAÇÃO AUTOMÁTICA</button>
+              <div class="pc-seg">
+                <button type="button" class="pc-btn" id="pc-rotation" disabled>${ICON_ROT} ROTAÇÃO AUTOMÁTICA</button>
+                <button type="button" class="pc-btn" id="pc-fixed" disabled tabindex="-1">${ICON_LOCK} <span id="pc-fixed-txt">PAINEL FIXO</span></button>
+              </div>
               <div class="pc-info" id="pc-info">A consultar o estado do Painel Digital…</div>
             </div>
           </div>
           <div class="pc-card">
             <div class="pc-label">LUZ DO ECRÃ</div>
-            <div class="pc-grid pc-light" id="pc-light">
-              ${LIGHTS.map(v => `<button type="button" class="pc-btn" data-light="${v}" disabled>${v ? v + '%' : 'NORMAL'}</button>`).join('')}
+            <div class="pc-light" id="pc-light">
+              ${LIGHTS.map(v => `<button type="button" class="pc-lt" data-light="${v}" style="background: ${lightColor(v)};" disabled>
+                <span class="bars">${[1, 2, 3, 4, 5, 6].map(k => `<i class="${k * 10 <= v ? 'f' : ''}" style="height: ${Math.round(6 + (k - 1) * 2.7)}px;"></i>`).join('')}</span>${v ? v + '%' : 'NORMAL'}</button>`).join('')}
             </div>
           </div>
           <div class="pc-card">
@@ -143,8 +158,7 @@
       </div>
       <div class="major-card-footer"></div>
     </div>`;
-  const grid = $('pc-grid'), state = $('pc-state'), info = $('pc-info'), rotationBtn = $('pc-rotation'), lightGrid = $('pc-light');
-
+  const grid = $('pc-grid'), state = $('pc-state'), info = $('pc-info'), rotationBtn = $('pc-rotation'), fixedBtn = $('pc-fixed'), lightGrid = $('pc-light');
   /* ----------------------------- supabase ----------------------------- */
   function headers() {
     if (typeof getSupabaseHeaders !== 'function') throw new Error('getSupabaseHeaders() indisponível.');
@@ -180,7 +194,6 @@
     mode = newMode;
     selectedPanel = newPanel;
   }
-
   /* ----------------------------- interface ----------------------------- */
   function popup(id, msg) { if (typeof showPopup === 'function') showPopup(id, msg); }
   function setState(cls, text) { state.className = 'pc-state ' + cls; state.textContent = text; state.style.visibility = ''; }
@@ -191,12 +204,9 @@
       ? `O ecrã mantém <b>${pad(selectedPanel)} · ${PANELS[selectedPanel - 1]}</b> até nova instrução. Clique em <b>Rotação Automática</b> para libertar o painel.`
       : 'O ecrã percorre automaticamente todos os painéis. Selecione um painel abaixo para o fixar no ecrã.';
     rotationBtn.classList.toggle('on', !fixed);
-    rotationBtn.classList.toggle('inactive', fixed);
-    lightGrid.querySelectorAll('.pc-btn[data-light]').forEach(b => {
-      const on = Number(b.dataset.light) === light;
-      b.classList.toggle('on', on);
-      b.classList.toggle('inactive', !on);
-    });
+    fixedBtn.classList.toggle('on', fixed);
+    $('pc-fixed-txt').textContent = fixed ? `PAINEL ${pad(selectedPanel)} FIXO` : 'PAINEL FIXO';
+    lightGrid.querySelectorAll('.pc-lt[data-light]').forEach(b => b.classList.toggle('on', Number(b.dataset.light) === light));
     grid.querySelectorAll('.pc-thumb[data-panel]').forEach(b => {
       const on = fixed && Number(b.dataset.panel) === selectedPanel;
       b.classList.toggle('on', on);
@@ -206,14 +216,13 @@
   }
   function setBusy(v) {
     busy = v;
-    page.querySelectorAll('.pc-btn, .pc-thumb:not(.empty)').forEach(b => { b.disabled = v || !loaded; });
+    page.querySelectorAll('.pc-btn, .pc-lt, .pc-thumb:not(.empty)').forEach(b => { b.disabled = v || !loaded; });
   }
   function fail(msg, err) {
     setState('error', 'ERRO DE COMUNICAÇÃO');
     console.error('[CB360 Painel Digital]', msg, err);
     popup('popup-danger', `${msg}<br><small>${err?.message || ''}</small>`);
   }
-
   /* ----------------------------- ações ----------------------------- */
   async function apply(newMode, nr, el) {
     if (busy || !loaded) return;
@@ -239,7 +248,7 @@
   });
   rotationBtn.addEventListener('click', () => apply('rotation', null, rotationBtn));
   lightGrid.addEventListener('click', async e => {
-    const b = e.target.closest('.pc-btn[data-light]');
+    const b = e.target.closest('.pc-lt[data-light]');
     const v = b ? Number(b.dataset.light) : NaN;
     if (!b || busy || !loaded || v === light) return;
     b.classList.add('saving');
@@ -254,7 +263,6 @@
       setBusy(false);
     }
   });
-
   /* ----------------------------- arranque (ao abrir a página) ----------------------------- */
   async function refresh() {
     if (busy) return;

@@ -1288,20 +1288,25 @@
         cx + r * Math.cos(deg * Math.PI / 180),
         cy - r * Math.sin(deg * Math.PI / 180)
       ];
-      let s = '';
-      cols.forEach((c, i) => {
+      const has = level !== null && level !== undefined && level !== '' && Number.isFinite(Number(level));
+      const active = has ? Math.max(0, Math.min(4, Math.round(Number(level)))) : -1;
+      /* setor do nível atual destacado como no IPMA: maior e ligeiramente puxado para fora (desenhado por último, por cima dos outros) */
+      const seg = (c, i, ro, ri, off) => {
         const a0 = 180 - i * 36;
         const a1 = 180 - (i + 1) * 36;
-        const o0 = pt(r2, a0);
-        const o1 = pt(r2, a1);
-        const i1 = pt(r1, a1);
-        const i0 = pt(r1, a0);
-        s += '<path d="M' + o0 + ' A' + r2 + ' ' + r2 + ' 0 0 1 ' + o1 + ' L' + i1 + ' A' + r1 + ' ' + r1 + ' 0 0 0 ' + i0 + ' Z" fill="' + c + '"/>';
-      });
-      if (level !== null && level !== undefined && level !== '' && Number.isFinite(Number(level))) {
+        const d = pt(off, (a0 + a1) / 2).map((v, k) => v - (k ? cy : cx));
+        const mv = p => [p[0] + d[0], p[1] + d[1]];
+        const o0 = mv(pt(ro, a0)), o1 = mv(pt(ro, a1)), i1 = mv(pt(ri, a1)), i0 = mv(pt(ri, a0));
+        return '<path d="M' + o0 + ' A' + ro + ' ' + ro + ' 0 0 1 ' + o1 + ' L' + i1 + ' A' + ri + ' ' + ri + ' 0 0 0 ' + i0 + ' Z" fill="' + c + '"' +
+          (off ? ' stroke="#fff" stroke-width="1.5" stroke-linejoin="round"' : '') + '/>';
+      };
+      let s = '';
+      cols.forEach((c, i) => { if (i !== active) s += seg(c, i, r2, r1, 0); });
+      if (active >= 0) s += seg(cols[active], active, r2 + 6, r1 - 2, 3);
+      if (has) {
         const needleAngle = 180 - (Number(level) + 0.5) * 36;
         const n = pt(86, needleAngle);
-        s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + n[0] + '" y2="' + n[1] + '" stroke="#111" stroke-width="5" stroke-linecap="round"/>' + '<circle cx="' + cx + '" cy="' + cy + '" r="14" fill="#fff"/>';
+        s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + n[0] + '" y2="' + n[1] + '" stroke="#111" stroke-width="5" stroke-linecap="round"/>' + '<circle cx="' + cx + '" cy="' + cy + '" r="14" fill="#111"/>';
       }
       return '<svg viewBox="0 0 200 108" width="' + w + '" height="' + (w * 0.54) + '">' + s + '</svg>';
     }
@@ -2522,4 +2527,3 @@
   </script>
 </body>
 </html>
-

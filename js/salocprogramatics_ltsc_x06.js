@@ -2180,7 +2180,7 @@
       }
       /* ─── ESTADO DA PPI (epe_status), como a MOA faz com o EPE ───
          Aeroporto: ALERTA AMARELO/VERMELHO -> AMARELO/VERMELHO · A22/Linha Férrea: 1º ALARME / 2º ALARME / ALARME ESPECIAL
-         Fica até alguém voltar a pôr MONITORIZAÇÃO nos Utilitários. */
+         Fica até alguém voltar a pôr INATIVO nos Utilitários. */
       const PPI_STATE_TYPES = {A22: "ppi-a22", Aeroporto: "ppi-aero", LinhaFerrea: "ppi-linfer"};
       async function ppiStateUpdate(type, level) {
         const corpNr = getCorpNr(), epeType = PPI_STATE_TYPES[type];
@@ -4339,12 +4339,12 @@
         return out;
       }
       /* ================= EPE STATUS UPSERT ================= */
-      /* o nível gravado no epe_status é sempre igual ao dos Utilitários: EPE NORMAL / EPE I / EPE II / EPE III / EPE IV
-         (aceita a opção escrita como "Nível II - ...", "EPE II", "Normal", "Monitorização", ...) */
+      /* o nível gravado no epe_status é sempre igual ao dos Utilitários: EPN / EPE I / EPE II / EPE III / EPE IV
+         (aceita a opção escrita como "Nível II - ...", "EPE II", "EPN", "Normal", "Monitorização", ...) */
       function extractEpeLevel(epeType) {
         if (!epeType) return "";
         const s = epeType.split(" - ")[0].normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
-        if (/NORMAL|MONITORIZ/.test(s)) return "EPE NORMAL";
+        if (/^EPN\b|NORMAL|MONITORIZ/.test(s)) return "EPN";
         const m = s.match(/\b(IV|III|II|I)\b/);
         return m ? `EPE ${m[1]}` : "";
       }
@@ -4356,7 +4356,7 @@
       /* Grava o EPE da MOA:
          - início agora ou já passado -> passa logo a ser o nível atual (epe / start_date / end_date)
          - início no futuro           -> fica como PRÓXIMO nível (next_*); o Supabase troca-o
-                                         sozinho quando chega a hora (tarefa epe-voltar-monitorizacao) */
+                                         sozinho quando chega a hora (tarefa epe-voltar-epn-inativo) */
       async function updateEpeStatus(corpOperNr, epeType, epeLevel, startDate, endDate, startAt) {
         if (!epeType || !epeLevel) {
           console.warn("MOA: tipo/nível de EPE não identificado — epe_status não foi alterado.");
@@ -4389,7 +4389,7 @@
                 method: "POST",
                 headers: {...getSupabaseHeaders(), "Content-Type": "application/json", "Prefer": "return=minimal"},
                 body: JSON.stringify({corp_oper_nr: corpOperNr, epe_type: epeType,
-                                      ...(future ? {epe: "EPE NORMAL"} : {}), ...fields})
+                                      ...(future ? {epe: "EPN"} : {}), ...fields})
               }
             );
             if (!postRes.ok) throw new Error(`Erro ao inserir epe_status (${postRes.status})`);

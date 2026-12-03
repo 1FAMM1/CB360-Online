@@ -4349,7 +4349,7 @@
         return m ? `EPE ${m[1]}` : "";
       }
       /* Dispositivo escolhido na MOA -> linha da epe_status que muda */
-      const MOA_EPE_TYPES = {DIOPS: "epe-diops", DECIR: "epe-decir", NRBQ: "epe-nrbq", DIRACAERO: "epe-diracaero"};
+      const MOA_EPE_TYPES = {DIOPS: "epe-diops", DECIR: "epe-decir", NRBQ: "epe-nrbq", DIONRBQ: "epe-nrbq", DIRACAERO: "epe-diracaero"};
       function moaEpeType(data) {
         return MOA_EPE_TYPES[String(data.moa_device_type || "").trim().toUpperCase()] || null;
       }

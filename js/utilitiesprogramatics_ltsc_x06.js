@@ -330,7 +330,8 @@
      ESTADOS EPE / PPI
      ======================================================================= */
   const EPE_LEVELS = ['EPN', 'EPE I', 'EPE II', 'EPE III', 'EPE IV', ''];
-  const EPE_CARDS = [{id: 'epe-decir', label: 'EPE SIOPS DECIR', buttons: EPE_LEVELS}, {id: 'epe-diops', label: 'EPE SIOPS DIOPS', buttons: EPE_LEVELS}, {id: 'epe-nrbq', label: 'EPE SIOPS NRBQ', buttons: EPE_LEVELS}];
+  const EPE_CARDS = [{id: 'epe-decir', label: 'EPE SIOPS DECIR', buttons: EPE_LEVELS}, {id: 'epe-diops', label: 'EPE SIOPS DIOPS', buttons: EPE_LEVELS}, {id: 'epe-nrbq', label: 'EPE SIOPS NRBQ', buttons: EPE_LEVELS},
+                     {id: 'epe-diracaero', label: 'EPE DIRACAERO', buttons: EPE_LEVELS}];
   const PPI_CARDS = [{id: 'ppi-aero', label: 'PPI AEROPORTO', buttons: ['INATIVO', 'AMARELO', 'VERMELHO', '', '', '']},
                      {id: 'ppi-a22', label: 'PPI A22', buttons: ['INATIVO', '1º ALARME', '2º ALARME', 'ALARME ESPECIAL', '', '']},
                      {id: 'ppi-linfer', label: 'PPI LINHA FÉRREA', buttons: ['INATIVO', '1º ALARME', '2º ALARME', 'ALARME ESPECIAL', '', '']}];
@@ -338,7 +339,7 @@
                        'AMARELO': 's-yellow', 'VERMELHO': 's-red', '1º ALARME': 's-yellow', '2º ALARME': 's-orange', 'ALARME ESPECIAL': 's-critical'};
   const EPE_COLORS = [{bg: '#4CAF50', text: 'white'}, {bg: '#5B9BD5', text: 'white'}, {bg: '#FFD966', text: 'black'}, {bg: '#F4A460', text: 'black'}, {bg: '#E57373', text: 'white'}, {bg: '#D3D1C7', text: '#5F5E5A'}];
   const GREY = {bg: '#D3D1C7', text: '#5F5E5A'};
-  const COLORS = {'epe-decir': EPE_COLORS, 'epe-diops': EPE_COLORS, 'epe-nrbq': EPE_COLORS,
+  const COLORS = {'epe-decir': EPE_COLORS, 'epe-diops': EPE_COLORS, 'epe-nrbq': EPE_COLORS, 'epe-diracaero': EPE_COLORS,
                   'ppi-aero': [{bg: '#4CAF50', text: 'white'}, {bg: '#FFD966', text: 'black'}, {bg: '#E57373', text: 'white'}, GREY, GREY, GREY],
                   'ppi-a22': [{bg: '#4CAF50', text: 'white'}, {bg: '#FFD966', text: 'black'}, {bg: '#F4A460', text: 'black'}, {bg: '#E57373', text: 'white'}, GREY, GREY]};
   COLORS['ppi-linfer'] = COLORS['ppi-a22'];

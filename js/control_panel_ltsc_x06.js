@@ -83,6 +83,17 @@
       #page-panel-control .pc-thumb.on .pc-cap {background: #4CAF50; color: #fff; border-top-color: #4CAF50;}
       #page-panel-control .pc-thumb.on .pc-cap::before {background: lime; box-shadow: 0 0 6px 2px lime;}
       #page-panel-control .pc-thumb.empty {background: #fafbfc; border: 1px dashed #e3e7eb; pointer-events: none;}
+      /* títulos dos cards com cor (azul do Painel Digital) */
+      #page-panel-control .pc-thumb:not(.empty) .pc-cap {background: linear-gradient(#1f3d6e, #152b52); color: #fff; border-top-color: #0f1f3d;}
+      #page-panel-control .pc-thumb:not(.empty) .pc-cap .nr {opacity: .7;}
+      #page-panel-control .pc-thumb:hover:not(:disabled) .pc-cap {color: #fff; filter: brightness(1.15);}
+      #page-panel-control .pc-thumb.on .pc-cap {background: linear-gradient(#4CAF50, #3d9441); border-top-color: #3d9441;}
+      /* a gravar: o card escolhido mostra a roda a carregar */
+      @keyframes pcSpin {to {transform: rotate(360deg);}}
+      #page-panel-control .pc-thumb.saving .pc-img::after {content: ''; position: absolute; inset: 0; background: rgba(15,17,23,.55);}
+      #page-panel-control .pc-thumb.saving .pc-img::before {content: ''; position: absolute; z-index: 2; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px;
+                      border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: pcSpin .8s linear infinite;}
+      #page-panel-control .pc-btn.saving::before {background: #fbbf24; box-shadow: 0 0 6px 2px #fbbf24; animation: pcPulse 1s infinite;}
     `;
     document.head.appendChild(st);
   }
@@ -178,7 +189,6 @@
   function setBusy(v) {
     busy = v;
     page.querySelectorAll('.pc-btn, .pc-thumb:not(.empty)').forEach(b => { b.disabled = v || !loaded; });
-    if (v) setState('loading', 'A GRAVAR…');
   }
   function fail(msg, err) {
     setState('error', 'ERRO DE COMUNICAÇÃO');
@@ -187,9 +197,10 @@
   }
 
   /* ----------------------------- ações ----------------------------- */
-  async function apply(newMode, nr) {
+  async function apply(newMode, nr, el) {
     if (busy || !loaded) return;
     if (newMode === mode && nr === selectedPanel) return;
+    el?.classList.add('saving');
     setBusy(true);
     try {
       await saveState(newMode, nr);
@@ -200,14 +211,15 @@
     } catch (e) {
       fail(newMode === 'fixed' ? `Não foi possível selecionar o painel ${pad(nr)}.` : 'Não foi possível retomar a rotação.', e);
     } finally {
+      el?.classList.remove('saving');
       setBusy(false);
     }
   }
   grid.addEventListener('click', e => {
     const b = e.target.closest('.pc-thumb[data-panel]');
-    if (b) apply('fixed', Number(b.dataset.panel));
+    if (b) apply('fixed', Number(b.dataset.panel), b);
   });
-  rotationBtn.addEventListener('click', () => apply('rotation', null));
+  rotationBtn.addEventListener('click', () => apply('rotation', null, rotationBtn));
 
   /* ----------------------------- arranque (ao abrir a página) ----------------------------- */
   async function refresh() {

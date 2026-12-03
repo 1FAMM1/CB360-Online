@@ -1,4 +1,4 @@
-        /* =======================================
+     /* =======================================
     MEMÓRIA PARTILHADA (2 min) PARA DADOS QUE QUASE NUNCA MUDAM
     - Leituras (GET) aos dados da corporação, aos emails configurados e aos elementos ficam guardadas 2 minutos:
       abrir 10 páginas/escalas seguidas faz 1 pedido de cada (antes: 1 por página, ou 1 por pessoa).
@@ -140,7 +140,11 @@
         ["fa-phone-volume", "SALOC 360", "Sala de Operações: PPI, recusas e inoperacionalidades, documentação, ocorrências e alarmes.", "page-saloc", "SALOC"],
         ["fa-comment-dots", "Comunicações WSMS", "Mensagens operacionais com formato único, enviadas automaticamente às entidades.", "page-wsms", "Comunicação WSMS"],
         ["fa-gears", "Utilitários", "Níveis EPE e PPI, FNI, relatórios de ocorrência e notificações às equipas.", "page-utilities", "Utilitários"],
-        ["fa-database", "Data Center", "Dados da corporação, elementos, veículos, acessos e configuração de emails.", "page-data", "Data Center"]
+        ["fa-database", "Data Center", "Dados da corporação, elementos, veículos, acessos e configuração de emails.", "page-data", "Data Center"],
+        /* 'page-main': o cartão abre aqui as duas opções (o botão do menu é só um abre/fecha submenu) */
+        ["fa-tv", "Painel Digital", "Informação operacional em ecrã: lançamento do painel e controlo remoto do que é apresentado.", "page-main", "Painel Digital", [
+          ["fa-display", "Lançar Painel Digital", "Abre o painel numa janela própria, pronta a arrastar para o ecrã/TV (F11 para ecrã inteiro).", "page-panel-launch", "Painel Digital"],
+          ["fa-sliders", "Controlo do Painel Digital", "Fixa um painel no ecrã ou mantém a rotação automática, à distância.", "page-panel-control", "Controlo Painel Digital"]]]
       ];
       const HOME_PILLARS = [
         ["fa-bolt", "Tempo real", "Ocorrências, indisponibilidades e notificações atualizam sozinhas em todos os postos."],
@@ -175,6 +179,11 @@
               <div class="cbw-grid">${HOME_MODS.map(card).join('')}</div>
               <div class="cbh-pillars">${HOME_PILLARS.map(([i, t, d]) => `<div class="cbh-pillar"><i class="fa-solid ${i}"></i><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>
             </div>
+            ${HOME_MODS.map(([, t, d, , , sub], k) => sub ? `<div class="cbw-view" data-v="${k}" hidden>
+              <div class="cbw-subhead"><button type="button" class="cbw-back"><i class="fa-solid fa-arrow-left"></i>Voltar</button><div class="cbw-title">${t}</div></div>
+              <p class="cbh-intro">${d}</p>
+              <div class="cbw-grid">${sub.map(x => card(x)).join('')}</div>
+            </div>` : '').join('')}
           </div>
           <div class="major-card-footer"></div>
         </div>`;

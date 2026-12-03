@@ -7,7 +7,7 @@ PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
   page.dataset.panelControlInitialized = 'true';
   const $ = id => page.querySelector('#' + id);
   const PANELS = ['Força Mínima de Intervenção', 'Disponibilidade de Elementos', 'Grupos de Reforço Especializado', 'Situação Operacional de Veículos', 'Informações Relevantes',
-                  'Interrompimento de Arruamentos/Vias', 'Constrangimentos Hospitalares', 'Centros de Meios Aéreos', 'Análise de Risco Nacional', 'Análise de Risco Concelho de Faro',
+                  'Interrompimento de Arruamentos/Vias', 'Constrangimentos Hospitalares', 'Centros de Meios Aéreos', 'Análise de Risco Nacional', 'Análise de Risco Concelho',
                   'Ocorrências Ativas', 'Informações de Utilidade Pública', 'Tarefas do Dia'];
   const COLS = 7;
   /* miniaturas: bucket público cb_logos, pasta <corp>/Painel/ → painel_01.png … painel_13.png */
@@ -21,6 +21,7 @@ PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
   const ICON_ROT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v3.8h-3.8M5.5 22v-3.8h3.8"/></svg>';
   const ICON_LOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   let selectedPanel = null, mode = 'rotation', light = 0, busy = false, loaded = false;
+  let panelsOff = new Set();   /* painéis desligados para a corporação (system_admin -> corporation_data.painel_off) */
   /* ----------------------------- estilos ----------------------------- */
   if (!document.getElementById('panel-control-css')) {
     const st = document.createElement('style');
@@ -174,13 +175,30 @@ PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
     if (!resp.ok) throw new Error(data?.message || data?.hint || data?.details || text || `Erro HTTP ${resp.status}`);
     return data;
   }
+  /* painéis desligados no system_admin: não aparecem na consola nem no ecrã */
+  async function loadPanelsOff() {
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/corporation_data?select=painel_off&corp_oper_nr=eq.${encodeURIComponent(corp())}&limit=1`, {headers: headers()});
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const rows = await resp.json();
+      const txt = Array.isArray(rows) && rows[0] ? String(rows[0].painel_off || '') : '';
+      panelsOff = new Set(txt.split(',').map(x => Number(x.trim())).filter(n => Number.isInteger(n) && n >= 1 && n <= PANELS.length));
+      if (panelsOff.size >= PANELS.length) panelsOff.clear();
+    } catch (e) {
+      console.warn('[CB360 Painel Digital] Não foi possível ler os painéis desligados:', e);
+      panelsOff = new Set();
+    }
+  }
   async function loadState() {
+    await loadPanelsOff();
     const data = await request(`?select=mode,panel_nr,light_level&corp_oper_nr=eq.${encodeURIComponent(corp())}&limit=1`, {method: 'GET'});
     if (!Array.isArray(data) || !data.length) return saveState('rotation', null);
     const nr = Number(data[0].panel_nr);
     const fixed = data[0].mode === 'fixed' && Number.isInteger(nr) && nr >= 1 && nr <= PANELS.length;
     mode = fixed ? 'fixed' : 'rotation';
     selectedPanel = fixed ? nr : null;
+    /* o painel fixo foi desligado no system_admin: o ecrã já está em rotação, a consola acompanha */
+    if (fixed && panelsOff.has(nr)) await saveState('rotation', null);
     light = LIGHTS.includes(Number(data[0].light_level)) ? Number(data[0].light_level) : 0;
   }
   async function saveLight(v) {
@@ -202,11 +220,20 @@ PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
     setState(fixed ? 'fixed' : 'rotation', fixed ? `PAINEL ${pad(selectedPanel)} FIXO` : 'ROTAÇÃO AUTOMÁTICA');
     info.innerHTML = fixed
       ? `O ecrã mantém <b>${pad(selectedPanel)} · ${PANELS[selectedPanel - 1]}</b> até nova instrução. Clique em <b>Rotação Automática</b> para libertar o painel.`
-      : 'O ecrã percorre automaticamente todos os painéis. Selecione um painel abaixo para o fixar no ecrã.';
+      : 'O ecrã percorre automaticamente todos os painéis ligados. Selecione um painel abaixo para o fixar no ecrã.';
     rotationBtn.classList.toggle('on', !fixed);
     fixedBtn.classList.toggle('on', fixed);
     $('pc-fixed-txt').textContent = fixed ? `PAINEL ${pad(selectedPanel)} FIXO` : 'PAINEL FIXO';
     lightGrid.querySelectorAll('.pc-lt[data-light]').forEach(b => b.classList.toggle('on', Number(b.dataset.light) === light));
+    /* só os painéis ligados; os espaços vazios completam a última linha */
+    let visible = 0;
+    grid.querySelectorAll('.pc-thumb[data-panel]').forEach(b => {
+      const off = panelsOff.has(Number(b.dataset.panel));
+      b.style.display = off ? 'none' : '';
+      if (!off) visible++;
+    });
+    grid.querySelectorAll('.pc-thumb.empty').forEach(e => e.remove());
+    grid.insertAdjacentHTML('beforeend', '<span class="pc-thumb empty"></span>'.repeat((COLS - visible % COLS) % COLS));
     grid.querySelectorAll('.pc-thumb[data-panel]').forEach(b => {
       const on = fixed && Number(b.dataset.panel) === selectedPanel;
       b.classList.toggle('on', on);

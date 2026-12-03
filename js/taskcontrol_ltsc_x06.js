@@ -40,6 +40,8 @@
     const st = document.createElement('style');
     st.id = 'task-control-css';
     st.textContent = `
+      #page-task-control .ufx-kpis {grid-template-columns: repeat(5, minmax(0, 1fr));}
+      @media (max-width: 1100px) { #page-task-control .ufx-kpis {grid-template-columns: repeat(3, minmax(0, 1fr));} }
       #page-task-control .tc-filters {display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff; border: 1px solid #e9ecef; border-radius: 12px; padding: 10px 14px;
                       box-shadow: 0 1px 3px rgba(0,0,0,.05);}
       #page-task-control .tc-year {display: inline-flex; align-items: center; gap: 4px; border: 1px solid #d5dbe1; border-radius: 999px; padding: 0 4px; height: 32px;}
@@ -133,6 +135,13 @@
       .tc-check input {width: 16px; height: 16px; accent-color: #c62828; margin: 0;}
       .tc-hint {font-size: 11px; color: #8a949e; font-weight: 500;}
       .tc-err {grid-column: span 6; font-size: 12px; font-weight: 700; color: #b71c1c; background: #fdecea; border-radius: 8px; padding: 8px 10px;}
+      /* scroll fino, como nos outros módulos */
+      #page-task-control .table-responsive-event, #tcPlan .tc-plan-list, .tc-form, .tc-body, .tc-foot textarea, .tc-form textarea {scrollbar-width: thin; scrollbar-color: #cfd4da transparent;}
+      #page-task-control .table-responsive-event::-webkit-scrollbar, #tcPlan .tc-plan-list::-webkit-scrollbar, .tc-form::-webkit-scrollbar, .tc-body::-webkit-scrollbar,
+      .tc-foot textarea::-webkit-scrollbar, .tc-form textarea::-webkit-scrollbar {width: 6px; height: 6px;}
+      #page-task-control .table-responsive-event::-webkit-scrollbar-thumb, #tcPlan .tc-plan-list::-webkit-scrollbar-thumb, .tc-form::-webkit-scrollbar-thumb, .tc-body::-webkit-scrollbar-thumb,
+      .tc-foot textarea::-webkit-scrollbar-thumb, .tc-form textarea::-webkit-scrollbar-thumb {background: #cfd4da; border-radius: 10px;}
+      #page-task-control .table-responsive-event::-webkit-scrollbar-track, #tcPlan .tc-plan-list::-webkit-scrollbar-track, .tc-form::-webkit-scrollbar-track, .tc-body::-webkit-scrollbar-track {background: transparent;}
       @media (max-width: 720px) { .tc-form .c4, .tc-form .c3, .tc-form .c2 {grid-column: span 6;} }
     `;
     document.head.appendChild(st);
@@ -159,12 +168,13 @@
           <button type="button" class="ufx-kpi" style="--c:#1565c0" data-tf="todas"><i><i class="fa-solid fa-list-check"></i></i><div><b id="tcKAll">0</b><small>Tarefas no período</small></div></button>
           <button type="button" class="ufx-kpi" style="--c:#2e7d32" data-tf="realizadas"><i><i class="fa-solid fa-circle-check"></i></i><div><b id="tcKDone">0</b><small>Realizadas</small></div></button>
           <button type="button" class="ufx-kpi" style="--c:#c62828" data-tf="nao"><i><i class="fa-solid fa-xmark"></i></i><div><b id="tcKNo">0</b><small>Não realizadas</small></div></button>
+          <button type="button" class="ufx-kpi" style="--c:#d39e00" data-tf="atraso"><i><i class="fa-solid fa-clock"></i></i><div><b id="tcKLate">0</b><small>Em atraso</small></div></button>
           <button type="button" class="ufx-kpi" style="--c:#ef6c00" data-tk="abertos"><i><i class="fa-solid fa-ticket"></i></i><div><b id="tcKTk">0</b><small>Tickets por tratar</small></div></button>
         </div>
         <section class="ufx-box">
           <div class="ufx-bh"><span class="ufx-n">1</span>Tarefas <span class="ufx-count" id="tcTaskCount"></span>
             <div class="ufx-tools">
-              <div class="ufx-pills" id="tcTaskPills">${[['todas', 'Todas'], ['realizadas', 'Realizadas'], ['nao', 'Não realizadas']]
+              <div class="ufx-pills" id="tcTaskPills">${[['todas', 'Todas'], ['realizadas', 'Realizadas'], ['atraso', 'Em atraso'], ['nao', 'Não realizadas']]
                 .map(([v, t]) => `<button type="button" class="ufx-pill" data-tf="${v}">${t}</button>`).join('')}</div>
               <input type="search" id="tcSearch" class="ufx-search" placeholder="Procurar tarefa ou elemento...">
               <button type="button" class="tc-act" id="tcPlanBtn"><i class="fa-solid fa-sliders"></i>Gerir Tarefas</button>
@@ -226,7 +236,7 @@
         <div id="tcPForm" style="display:none; flex-direction:column; min-height:0; flex:1;">
           <div class="tc-form" id="tcFGrid">
             <label class="c4"><span>Tarefa <em>*</em></span><input type="text" id="tcFTitle" maxlength="150" placeholder="Ex.: Limpeza e Manutenção (ABSC 01)"></label>
-            <label class="c2"><span>Categoria</span><input type="text" id="tcFCat" maxlength="60" list="tcFCats" placeholder="Ex.: Manutenção"><datalist id="tcFCats"></datalist></label>
+            <label class="c2"><span>Categoria</span><select id="tcFCat"></select></label>
             <label class="c2"><span>Início</span><input type="time" id="tcFStart"></label>
             <label class="c2"><span>Fim</span><input type="time" id="tcFEnd"></label>
             <label class="c2"><span>Prioridade</span><select id="tcFPr"><option>Normal</option><option>Média</option><option>Alta</option></select></label>
@@ -288,16 +298,18 @@
     const [a, b] = range();
     const c = encodeURIComponent(corp());
     try {
-      const [tasks, tkPeriod, tkOpen] = await Promise.all([
+      const [tasks, tkPeriod, tkOpen, tkClosed] = await Promise.all([
         rest(`daily_tasks?select=id,task_date,title,detail,category,start_time,end_time,status,completed_at,completed_by,link&corp_oper_nr=eq.${c}` +
              `&task_date=gte.${a}&task_date=lt.${b}&order=task_date.desc,start_time.asc.nullsfirst,title.asc`),
         /* tickets criados no período (hora de Lisboa ~ UTC: margem de 1h nas pontas chega) */
         rest(`tickets?select=*&corp_oper_nr=eq.${c}&created_at=gte.${a}T00:00:00%2B01:00&created_at=lt.${b}T00:00:00%2B00:00&order=created_at.desc`),
-        rest(`tickets?select=*&corp_oper_nr=eq.${c}&closed_at=is.null&order=created_at.desc&limit=500`)
+        rest(`tickets?select=*&corp_oper_nr=eq.${c}&closed_at=is.null&order=created_at.desc&limit=500`),
+        /* fechados: todos, de qualquer dia (os 500 mais recentes) */
+        rest(`tickets?select=*&corp_oper_nr=eq.${c}&closed_at=not.is.null&order=closed_at.desc&limit=500`)
       ]);
       S.tasks = Array.isArray(tasks) ? tasks : [];
       const map = new Map();
-      [...(tkPeriod || []), ...(tkOpen || [])].forEach(t => map.set(t.id, t));
+      [...(tkPeriod || []), ...(tkOpen || []), ...(tkClosed || [])].forEach(t => map.set(t.id, t));
       S.tickets = [...map.values()].sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
       /* títulos das tarefas dos tickets (podem ser de outros dias) */
       const ids = [...new Set(S.tickets.map(t => t.task_id).filter(Number.isFinite))].filter(id => !S.taskTitles[id]);
@@ -326,7 +338,9 @@
   function taskState(t) {
     if (DONE_RE.test(norm(t.status)) || t.completed_at) return {k: 'ok', label: 'Realizada', done: true};
     if (t.task_date < today.iso) return {k: 'no', label: 'Não realizada', done: false};
-    if (t.task_date === today.iso && t.end_time && String(t.end_time).slice(0, 5) < today.hm) return {k: 'late', label: 'Em atraso', done: false};
+    /* em atraso: já passou a hora de fim (ou, sem fim, a de início) e ainda não foi feita */
+    const lim = t.end_time || t.start_time;
+    if (t.task_date === today.iso && lim && String(lim).slice(0, 5) < lisbonParts().hm) return {k: 'late', label: 'Em atraso', done: false};
     return {k: 'todo', label: 'Por realizar', done: false};
   }
   const group = link => {
@@ -356,11 +370,12 @@
     const nDone = st.filter(x => x.s.done).length;
     $('tcKDone').textContent = st.length ? `${nDone} · ${Math.round(nDone / st.length * 100)}%` : '0';
     $('tcKNo').textContent = st.filter(x => x.s.k === 'no').length;
+    $('tcKLate').textContent = st.filter(x => x.s.k === 'late').length;
     $('tcKTk').textContent = S.tickets.filter(t => !closed(t)).length;
 
     /* tarefas */
     const q = norm(S.q);
-    const rows = st.filter(({t, s}) => (S.taskFilter === 'todas' || (S.taskFilter === 'realizadas' ? s.done : !s.done))
+    const rows = st.filter(({t, s}) => (S.taskFilter === 'todas' || (S.taskFilter === 'realizadas' ? s.done : S.taskFilter === 'atraso' ? s.k === 'late' : !s.done))
       && (!q || norm(t.title).includes(q) || norm(t.completed_by).includes(q) || norm(t.category).includes(q)));
     $('tcTaskCount').textContent = `(${rows.length})`;
     $('tcTaskBody').innerHTML = rows.length ? rows.map(({t, s}) => {
@@ -374,7 +389,9 @@
     /* tickets */
     const [a, b] = range();
     const inPeriod = t => { const d = lisbonParts(new Date(t.created_at)).iso; return d >= a && d < b; };
-    const tks = S.tickets.filter(t => S.ticketFilter === 'abertos' ? !closed(t) : S.ticketFilter === 'fechados' ? closed(t) && inPeriod(t) : inPeriod(t));
+    const tks = S.tickets.filter(t => S.ticketFilter === 'abertos' ? !closed(t) : S.ticketFilter === 'fechados' ? closed(t) : inPeriod(t));
+    /* fechados: os mais recentes primeiro (pela data em que foram fechados) */
+    if (S.ticketFilter === 'fechados') tks.sort((x, y) => String(y.closed_at || '').localeCompare(String(x.closed_at || '')));
     $('tcTkCount').textContent = `(${tks.length})`;
     $('tcTkBody').innerHTML = tks.length ? tks.map(t => {
       const task = S.taskTitles[t.task_id];
@@ -390,7 +407,7 @@
       return `<tr><td>${fmtStamp(t.created_at)}</td><td>${taskTxt}</td>
         <td>${esc(t.created_by || '—')}${t.created_nint ? `<span class="tc-sub">Nº ${esc(t.created_nint)}</span>` : ''}</td>
         <td><div class="tc-desc">${esc(t.description || '')}</div></td><td>${state}</td><td><div class="tc-acts">${acts}</div></td></tr>`;
-    }).join('') : `<tr><td class="ufx-empty" colspan="6">${S.ticketFilter === 'abertos' ? 'Não há tickets por tratar. 👍' : 'Sem tickets neste período.'}</td></tr>`;
+    }).join('') : `<tr><td class="ufx-empty" colspan="6">${S.ticketFilter === 'abertos' ? 'Não há tickets por tratar. 👍' : S.ticketFilter === 'fechados' ? 'Ainda não há tickets fechados.' : 'Sem tickets neste período.'}</td></tr>`;
   }
 
   /* ----------------------------- ações ----------------------------- */
@@ -460,6 +477,7 @@
 
   /* ======================= GERIR TAREFAS (tarefas-modelo) ======================= */
   const WD = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+  const CATS = ['Checklist', 'Formatura', 'Instrução', 'Limpeza', 'Manutenção', 'Treino'];
   const WD_FULL = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
   const P = {list: [], filter: 'todas', q: '', edit: null, days: new Set(), grp: 'EIP,Profissional', busy: false, confirm: null, dirty: false};
   const todayIsoDow = () => { const [y, m, d] = today.iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay() || 7; };
@@ -509,7 +527,6 @@
     P.edit = t || null;
     $('tcPTitle').textContent = t ? `Editar tarefa · ${t.title}` : 'Nova tarefa · Plano de Atividades Diárias';
     $('tcFTitle').value = t?.title || '';
-    $('tcFCat').value = t?.category || '';
     $('tcFStart').value = hm(t?.start_time);
     $('tcFEnd').value = hm(t?.end_time);
     const pr = t?.priority || 'Normal';
@@ -521,7 +538,10 @@
     $('tcFDet').value = t?.detail || '';
     $('tcFActive').checked = t ? !!t.active : true;
     $('tcFToday').checked = true;
-    $('tcFCats').innerHTML = [...new Set(P.list.map(x => x.category).filter(Boolean))].sort().map(c => `<option value="${esc(c)}">`).join('');
+    /* categorias: as base + as que já existem no plano (para não perder nenhuma) */
+    const cats = [...new Set([...CATS, ...P.list.map(x => x.category).filter(Boolean)])].sort((x, y) => x.localeCompare(y, 'pt'));
+    $('tcFCat').innerHTML = '<option value="">— Sem categoria —</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    $('tcFCat').value = t?.category || '';
     $('tcFErr').hidden = true;
     $('tcFInfo').textContent = t ? `Criada em ${fmtStamp(t.created_at)}` : '';
     drawForm();

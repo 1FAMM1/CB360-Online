@@ -611,13 +611,13 @@
       try {renderAlerts(await sb('epe_status', 'select=*&order=id.asc'));}
       catch (e) {console.error('[EPE] ERRO:', e);}
     }
-    let epeRealtimeClient = null;
-    let epeRealtimeChannel = null;
-    let epeRealtimeToken = null;
-    let epeRealtimeTokenExpiry = 0;
-    let epeRealtimeRefreshTimer = null;
+    let realtimeClient = null;
+    let epeChannel = null;
+    let realtimeToken = null;
+    let realtimeTokenExpiry = 0;
+    let realtimeRefreshTimer = null;
     async function obterTokenRealtime() {
-      const resposta = await fetch(CONFIG.supabaseUrl.replace(/\/$/, '') + '/functions/v1/epe-realtime-token', {
+      const resposta = await fetch(CONFIG.supabaseUrl.replace(/\/$/, '') + '/functions/v1/realtime-token', {
         method: 'POST',
         headers: {'Content-Type': 'application/json', 'apikey': CONFIG.supabaseKey, 'Authorization': 'Bearer ' + CONFIG.supabaseKey},
         body: JSON.stringify({panelKey: CONFIG.painelKey})   /* a corporação vem da chave (SQL 66) */
@@ -630,9 +630,9 @@
       if (!dados.token) {
         throw new Error('A Edge Function não devolveu um token.');
       }
-      epeRealtimeToken = dados.token;
-      epeRealtimeTokenExpiry = Date.now() + (dados.expires_in * 1000);
-      return epeRealtimeToken;
+      realtimeToken = dados.token;
+      realtimeTokenExpiry = Date.now() + (dados.expires_in * 1000);
+      return realtimeToken;
     }
     async function iniciarEPERealtime() {
       try {
@@ -640,17 +640,17 @@
           throw new Error('Biblioteca Supabase não carregada.');
         }
         await obterTokenRealtime();
-        if (!epeRealtimeClient) {
-          epeRealtimeClient = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
+        if (!realtimeClient) {
+          realtimeClient = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
             auth: {persistSession: false, autoRefreshToken: false, detectSessionInUrl: false},
-            accessToken: async () => {if (!epeRealtimeToken || Date.now() >= epeRealtimeTokenExpiry - 60000) {await obterTokenRealtime();} return epeRealtimeToken;}
+            accessToken: async () => {if (!realtimeToken || Date.now() >= realtimeTokenExpiry - 60000) {await obterTokenRealtime();} return realtimeToken;}
           });
         }
-        await epeRealtimeClient.realtime.setAuth(epeRealtimeToken);
-        if (epeRealtimeChannel) {
-          await epeRealtimeClient.removeChannel(epeRealtimeChannel);
+        await realtimeClient.realtime.setAuth(realtimeToken);
+        if (epeChannel) {
+          await realtimeClient.removeChannel(epeChannel);
         }
-        epeRealtimeChannel = epeRealtimeClient
+        epeChannel = realtimeClient
           .channel('epe-status-' + CONFIG.corp)
           .on('postgres_changes', {
           event: '*',
@@ -670,11 +670,11 @@
             console.warn('[EPE REALTIME] A ligação será restabelecida.');
           }
         });
-        clearInterval(epeRealtimeRefreshTimer);
-        epeRealtimeRefreshTimer = setInterval(async () => {
+        clearInterval(realtimeRefreshTimer);
+        realtimeRefreshTimer = setInterval(async () => {
           try {
             await obterTokenRealtime();
-            await epeRealtimeClient.realtime.setAuth(epeRealtimeToken);
+            await realtimeClient.realtime.setAuth(realtimeToken);
           } catch (erro) {
             console.error('[EPE REALTIME] Erro ao renovar token:', erro);
           }
@@ -841,9 +841,9 @@
     async function iniciarPanelControlRealtime() {
       /* SQL 66: canal 'panel-control:<corp>' (sem a chave no nome), autorizado pelo token do painel (o mesmo do EPE) */
       try {
-        if (!epeRealtimeClient) {setTimeout(iniciarPanelControlRealtime, 1500); return;}
+        if (!realtimeClient) {setTimeout(iniciarPanelControlRealtime, 1500); return;}
         const topic = 'panel-control:' + CONFIG.corp;
-        panelControlRealtimeChannel = epeRealtimeClient.channel(topic, {config: {private: true}});
+        panelControlRealtimeChannel = realtimeClient.channel(topic, {config: {private: true}});
         const refreshControl = () => {loadPanelControlState();};
         panelControlRealtimeChannel
           .on('broadcast', {event: 'INSERT'}, refreshControl)
@@ -961,11 +961,11 @@
     loadAlarm();
     setInterval(loadAlarm, CONFIG.alarmPollMs);
     function iniciarAlarmRealtime() {
-      if (!epeRealtimeClient) {
+      if (!realtimeClient) {
         setTimeout(iniciarAlarmRealtime, 1500);
         return;
       }
-      epeRealtimeClient
+      realtimeClient
         .channel('panel-alarm-' + CONFIG.corp)
         .on('postgres_changes',{event: '*', schema: 'public', table: 'panel_alarm', filter: 'corp_oper_nr=eq.' + CONFIG.corp}, payload => {
         if (payload.new && Object.keys(payload.new).length) {
@@ -2221,9 +2221,9 @@
     let tasksReloadT;
     const loadTasksSoon = () => {clearTimeout(tasksReloadT); tasksReloadT = setTimeout(loadTasks, 400);};   // junta rajadas de alterações
     function iniciarTasksRealtime() {
-      if (!epeRealtimeClient) {setTimeout(iniciarTasksRealtime, 1500); return;}
+      if (!realtimeClient) {setTimeout(iniciarTasksRealtime, 1500); return;}
       const f = 'corp_oper_nr=eq.' + CONFIG.corp;
-      epeRealtimeClient
+      realtimeClient
         .channel('tasks-' + CONFIG.corp)
         .on('postgres_changes', {event: '*', schema: 'public', table: TASKS.table, filter: f}, loadTasksSoon)
         .on('postgres_changes', {event: '*', schema: 'public', table: TASKS.ticketsTable, filter: f}, loadTasksSoon)

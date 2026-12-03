@@ -11,6 +11,8 @@
     html, body {width: 100%; height: 100%; background: #000; overflow: hidden; font-family: "Segoe UI", Inter, Roboto, Arial, Helvetica, sans-serif; color: var(--txt);}
     body.idle {cursor: none;}
     #stage {position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; background: var(--bg); overflow: hidden;}
+    /* luz do ecrã (consola): camada em 'screen' que clareia sobretudo os tons escuros; brancos e cores dos estados quase não mudam */
+    #luz {position: absolute; inset: 0; z-index: 9999; pointer-events: none; background: rgb(70, 110, 170); mix-blend-mode: screen; opacity: 0; transition: opacity .6s;}
     html, body, body * {cursor: default !important;}
     #painel {-webkit-user-select: none; user-select: none;}
     #painel, #painel * {cursor: default !important;}
@@ -317,6 +319,7 @@
 </head>
 <body>
   <div id="stage">
+    <div id="luz"></div>
     <!-- barra lateral -->
     <div id="side">
       <div id="logo">LOGO</div>
@@ -790,14 +793,19 @@
     ##################################################################### */
     async function loadPanelControlState() {
       try {
-        const rows = await sb('panel_control', 'select=mode,panel_nr,updated_at&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&limit=1');
+        const rows = await sb('panel_control', 'select=mode,panel_nr,light_level,updated_at&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&limit=1');
         const state = rows && rows.length ? rows[0] : null;
         applyPanelControl(state);
       } catch (e) {
         console.error('[PAINEL CONTROL]', e);
       }
     }
+    function applyPanelLight(state) {
+      const v = Math.max(0, Math.min(60, Number(state && state.light_level) || 0));
+      document.getElementById('luz').style.opacity = v / 100;
+    }
     function applyPanelControl(state) {
+      applyPanelLight(state);
       if (state && state.mode === 'fixed' && Number.isInteger(Number(state.panel_nr)) && Number(state.panel_nr) >= 1 && Number(state.panel_nr) <= allPanels.length) {
         const nr = Number(state.panel_nr);
         remoteFixed = true;
@@ -2514,3 +2522,4 @@
   </script>
 </body>
 </html>
+

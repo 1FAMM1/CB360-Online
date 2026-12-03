@@ -592,7 +592,8 @@
         const state = reg ? String(reg.epe || '').trim() : 'SEM REGISTO';
         const n = norm(state);
         let bgColor = '', textColor = '#fff';
-        if (n.includes('epe normal')) bgColor = 'linear-gradient(#19ad5d, #0f8a46)';
+        if (n === 'epn' || n.includes('epe normal')) bgColor = 'linear-gradient(#19ad5d, #0f8a46)';
+        else if (n === 'inativo' || n.includes('monitoriz')) bgColor = '';   /* PPI sem alarme (antes MONITORIZAÇÃO); não confundir com 'ativo' */
         else if (n.includes('epe iv')) bgColor = '#c62828';
         else if (n.includes('epe iii')) bgColor = '#ef6c00';
         else if (n.includes('epe ii')) {bgColor = '#fdd835'; textColor = '#000';}

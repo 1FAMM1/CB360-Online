@@ -1,4 +1,4 @@
-        /* =======================================
+    /* =======================================
     SALOC PROGRAMATICS (CB360)
     ======================================= */
     (() => {
@@ -2178,6 +2178,25 @@
           if (!res.ok) console.warn("[PAINEL] Alarme não gravado:", res.status, await res.text().catch(() => ""));
         } catch (err) {console.warn("[PAINEL] Alarme não gravado:", err);}
       }
+      /* ─── ESTADO DA PPI (epe_status), como a MOA faz com o EPE ───
+         Aeroporto: ALERTA AMARELO/VERMELHO -> AMARELO/VERMELHO · A22/Linha Férrea: 1º ALARME / 2º ALARME / ALARME ESPECIAL
+         Fica até alguém voltar a pôr MONITORIZAÇÃO nos Utilitários. */
+      const PPI_STATE_TYPES = {A22: "ppi-a22", Aeroporto: "ppi-aero", LinhaFerrea: "ppi-linfer"};
+      async function ppiStateUpdate(type, level) {
+        const corpNr = getCorpNr(), epeType = PPI_STATE_TYPES[type];
+        const state = String(level || "").replace(/^ALERTA\s+/i, "").trim().toUpperCase();
+        if (!corpNr || !epeType || !state) return;
+        const url = `${SUPABASE_URL}/rest/v1/epe_status?corp_oper_nr=eq.${encodeURIComponent(corpNr)}&epe_type=eq.${epeType}`;
+        const headers = {...getSupabaseHeaders(), "Content-Type": "application/json", Prefer: "return=representation"};
+        const body = {epe: state, start_date: null, end_date: null};
+        try {
+          let res = await fetch(url, {method: "PATCH", headers, body: JSON.stringify(body)});
+          const rows = res.ok ? await res.json().catch(() => []) : [];
+          if (res.ok && !rows.length)
+            res = await fetch(`${SUPABASE_URL}/rest/v1/epe_status`, {method: "POST", headers, body: JSON.stringify({corp_oper_nr: corpNr, epe_type: epeType, ...body})});
+          if (!res.ok) console.warn("[PPI] Estado não gravado:", res.status, await res.text().catch(() => ""));
+        } catch (err) {console.warn("[PPI] Estado não gravado:", err);}
+      }
       /* meios do próprio corpo nos níveis indicados (por ordem dos níveis e depois display_order, sem repetidos) */
       function ownCorpMeans(references, means, levels) {
         const corpNr = getCorpNr(); if (!corpNr) return [];
@@ -2189,7 +2208,7 @@
       function createAudioButton(type, gridId, level, occurrenceType = null, customTitle = null, ownMeans = []) {
         const btn = document.createElement("button");
         btn.innerHTML = "<i class='fa-solid fa-volume-high'></i>"; btn.title = customTitle || `Toque rápido ${level}`; btn.style.cursor = "pointer";
-        btn.onclick = e => {e.stopPropagation(); playGenericSirene(type, gridId, level, occurrenceType); panelAlarmActivate(type, gridId, level, occurrenceType, ownMeans);};
+        btn.onclick = e => {e.stopPropagation(); playGenericSirene(type, gridId, level, occurrenceType); panelAlarmActivate(type, gridId, level, occurrenceType, ownMeans); ppiStateUpdate(type, level);};
         return btn;
       }
       /* ─── ALARM HEADER ROW (shared by A22 + LinFer) ─────────── */

@@ -609,7 +609,8 @@
       } catch (error) {console.error('[LOCALIZAÇÃO] Erro na leitura:', error);}
     }
     /* ---------- estados de alerta especial (barra lateral) - tabela epe_status ---------- */
-    const EPE_TYPES = [{type: 'epe-decir', name: 'DECIR'}, {type: 'epe-diops', name: 'DIOPS'}, {type: 'epe-nrbq', name: 'NRBQ'}, {type: 'epe-diracaero', name: 'DIRACAERO'}, {type: 'ppi-a22', name: 'A22'},
+    /* ordem e nomes como no BTO da ANEPC: DIOPS, DECIR, DIONRBQ, DIRACAERO */
+    const EPE_TYPES = [{type: 'epe-diops', name: 'DIOPS'}, {type: 'epe-decir', name: 'DECIR'}, {type: 'epe-nrbq', name: 'DIONRBQ'}, {type: 'epe-diracaero', name: 'DIRACAERO'}, {type: 'ppi-a22', name: 'A22'},
                        {type: 'ppi-aero', name: 'Aeroporto Gago Coutinho'}, {type: 'ppi-linfer', name: 'Linha Férrea do Algarve'}];
     function renderAlerts(rows = []) {
       const byType = {};
@@ -620,12 +621,14 @@
         const state = reg ? String(reg.epe || '').trim() : 'SEM REGISTO';
         const n = norm(state);
         let bgColor = '', textColor = '#fff';
-        /* EPN (EPE) e INATIVO (PPI sem alarme) = mesmo verde; o INATIVO vem antes do 'ativo' para não o confundir */
-        if (n === 'epn' || n.includes('epe normal') || n === 'inativo' || n.includes('monitoriz')) bgColor = 'linear-gradient(#19ad5d, #0f8a46)';
-        else if (n.includes('epe iv')) bgColor = '#c62828';
-        else if (n.includes('epe iii')) bgColor = '#ef6c00';
-        else if (n.includes('epe ii')) {bgColor = '#fdd835'; textColor = '#000';}
-        else if (n.includes('epe i')) bgColor = '#1976d2';
+        /* níveis EPE com as cores do BTO da ANEPC: EPN branco · I cinzento claro · II cinzento · III cinzento escuro · IV preto.
+           INATIVO (PPI sem alarme) fica verde; vem antes do 'ativo' para não o confundir */
+        if (n === 'epn' || n.includes('epe normal')) {bgColor = '#ffffff'; textColor = '#000';}
+        else if (n === 'inativo' || n.includes('monitoriz')) bgColor = 'linear-gradient(#19ad5d, #0f8a46)';
+        else if (n.includes('epe iv')) bgColor = '#000000; border: 1px solid rgba(255,255,255,.35)';
+        else if (n.includes('epe iii')) bgColor = '#4d4d4d';
+        else if (n.includes('epe ii')) bgColor = '#7f7f7f';
+        else if (n.includes('epe i')) {bgColor = '#bfbfbf'; textColor = '#000';}
         else if (n.includes('1º alarme')) {bgColor = '#fdd835'; textColor = '#000';}
         else if (n.includes('2º alarme')) bgColor = '#ef6c00';
         else if (n.includes('amarelo')) {bgColor = '#fdd835'; textColor = '#000';}

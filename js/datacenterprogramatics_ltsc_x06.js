@@ -10,68 +10,125 @@
         const st = document.createElement('style');
         st.id = 'dc-css';
         st.textContent = `
-          /* ===================== layout da página ===================== */
+          /* regras vindas dos ficheiros CSS gerais (só usadas neste módulo) */
+          /* - de cards_ltsc_x04.css */
+          .transparent-card {border: 2px solid #888; border-radius: 8px; background-color: transparent; padding: 15px; margin: 0 0 0 0;}
+          .transparent-card .card-header {font-weight: bold; font-size: 16px; margin-bottom: 10px;}
+          /* - de tables_ltsc_x04.css */
+          .tab-btn {flex: 1; font-size: 10px; padding: 10px 5px; background: #f1f5f9; border: none; border-right: 1px solid #ddd; cursor: pointer; color: #64748b; font-weight: 600; text-transform: uppercase; transition: all 0.2s;}
+          .tab-btn.active {background: #fff; border-bottom: 2px solid #1e40af; color: #1e40af; font-weight: bold;}
+          .tab-content {display: none; padding: 10px; height: 250px; overflow-y: auto;}
+          .tab-content.active {display: block;}
+          /* - regras próprias do módulo */
           #page-data .major-card-header svg {opacity: .9;}
+          #page-data .dc-r {display: flex; align-items: center; gap: 10px; margin-bottom: 3px;}
+          #page-data .dc-r > label.f0 {flex-shrink: 0;}
+          #page-data input.c {text-align: center;}
+          /* corporação */
+          #page-data .dc-corp {display: flex; align-items: flex-start; flex-wrap: wrap;}
+          #page-data .dc-logo {flex: 0 0 auto; border: 2px solid #ccc; border-radius: 8px; background-color: transparent;}
+          #page-data .dc-logo .card-content {text-align: center;}
+          #page-data .dc-logo .img {margin: 10px 0;}
+          #page-data .data-logo {width: 140px; height: 140px; object-fit: cover;}
+          #page-data .dc-logo .btns {display: flex; gap: 5px; margin-top: 5px;}
+          #page-data .dc-logo .btns.first {margin-top: 15px;}
+          #page-data .dc-logo .btns .btn {flex: 1;}
+          #page-data #corp-logo-input, #page-data #win_photo_input {display: none;}
+          #page-data .dc-corp-form {flex: 1; max-width: 100%; height: 275px; overflow-y: auto; overflow-x: hidden;}
+          #page-data .dc-corp-form .dc-r {margin-bottom: 4px;}
+          #page-data .dc-corp-form .dc-r.last {margin-bottom: -5px;}
+          #page-data .dc-corp-form input, #page-data .dc-corp-form select {padding: 4px; border: 1px solid #ccc; border-radius: 3px;}
+          #page-data .dc-corp-save {text-align: right;}
+          #page-data .dc-corp-save .btn {padding: 6px 20px; cursor: pointer;}
+          /* elementos */
+          #page-data .dc-search {position: relative; display: flex; align-items: center;}
+          #page-data #win_search_element {padding-right: 30px;}
+          #page-data .dc-search svg {position: absolute; right: 8px; pointer-events: none; color: #aaa;}
+          #page-data #elements-list, #page-data #elements-edit {padding: 0px;}
+          #page-data #elements-list .table-container {height: 500px; margin: 0;}
+          #page-data #elements-container thead tr, #page-data #veícs-container thead tr {height: 40px;}
+          #page-data .dc-edit-title h3 {margin: 0;}
+          #page-data #elements-tabs {border-bottom: 1px solid #ddd;}
+          #page-data .dc-main {display: flex; gap: 20px; align-items: flex-start;}
+          #page-data .dc-photo {display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;}
+          #page-data #win_photo_preview {width: 130px; height: 130px; display: flex; align-items: center; justify-content: center; overflow: hidden;}
+          #page-data .dc-photo .btn {width: 130px; padding: 6px 0;}
+          #page-data .dc-col {flex: 1; display: flex; flex-direction: column; gap: 0;}          
+          #page-data .dc-cols {display: flex; gap: 25px; align-items: flex-start; margin-bottom: 25px;}
+          #page-data .dc-boxes {display: flex; gap: 15px; flex-wrap: wrap;}
+          #page-data .dc-box {flex: 1; min-width: 240px;}
+          #page-data .dc-box > div:first-child {margin-bottom: 10px;}
+          #page-data .dc-box input {flex: 1; min-width: 0;}
+          #page-data .dc-cred-title {margin-bottom: 15px;}
+          #page-data .dc-cred-title.mob {margin: 15px 0;}
+          #page-data .dc-acc {display: flex; gap: 60px; flex-wrap: wrap; align-items: flex-start;}
+          #page-data .dc-acc .dc-r {align-items: flex-start;}
+          #page-data .dc-acc .dc-r > label {margin-right: 20px; font-size: 14px; white-space: nowrap;}
+          #page-data .dc-acc .dc-r.ml50 {margin-left: 50px;}
+          #page-data .dc-save {display: flex; justify-content: flex-end; align-items: center; gap: 10px;}
+          /* veículos */
+          #page-data #veic_photo_preview {width: 130px; height: 130px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 2px dashed #d3d8dd; border-radius: 12px; background: #f8f9fa;}
+          #page-data #veic_photo_input {display: none;}
+          #page-data #panel-veícs .major-card-body {padding: 10px;}
+          #page-data .dc-veic {display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 3px; gap: 5px;}
+          #page-data .dc-veic label {font-size: 12px; color: #555;}
+          #page-data .dc-veic input, #page-data .dc-veic select {padding: 5px; border: 1px solid #ccc; border-radius: 4px;}
+          #page-data .dc-veic input[type=date] {padding: 4px;}
+          #page-data .dc-veic select {background: white;}
+          #page-data #panel-veícs .table-container {height: 403px;}
+          /* emails */
+          #page-data .dc-mail-note {font-weight: bold;}
+          #page-data .emails-config-container {max-height: 450px; overflow-y: auto; border-radius: 8px;}
+          #page-data .emails-config-container .major-card {margin-bottom: 10px;}
+          #page-data .emails-config-container .major-card.mb0 {margin-bottom: 0;}
+          #page-data .dc-mail {display: flex; align-items: center; margin-bottom: 3px; white-space: nowrap; gap: 5px;}
+          #page-data .dc-mail input {width: 100%;}
+          /* ===== layout novo (só estilo; ids e funções iguais) ===== */
           #page-data .options-panel-container {background: #efefef; padding: 12px; gap: 12px; align-items: stretch;}
-          #page-data .panel-sidebar {width: 230px; flex: 0 0 230px; box-sizing: border-box; align-self: stretch; padding: 8px; background: #fff; backdrop-filter: none;
-                                     border: 1px solid #e9ecef; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05);}
-          #page-data .panel-sidebar-menu-button {height: 34px; margin: 0 0 2px; padding: 0 12px; gap: 0; border: 0; border-radius: 8px; background: transparent; box-shadow: none;
-                                                 color: #2c3e50; font-size: 12px; font-weight: 600; transition: background .15s, color .15s;}
+          #page-data .panel-sidebar {width: 230px; flex: 0 0 230px; background: #fff; backdrop-filter: none; border: 1px solid #e9ecef; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05); padding: 8px; align-self: stretch; box-sizing: border-box;}
+          #page-data .panel-sidebar-menu-button {height: 34px; margin: 0 0 2px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #2c3e50; font-size: 12px; font-weight: 600; gap: 0; box-shadow: none; transition: background .15s, color .15s;}
           #page-data .panel-sidebar-menu-button::before, #page-data .panel-sidebar-menu-button::after {display: none;}
           #page-data .panel-sidebar-menu-button:hover {background: #f4f6f8; color: #b71c1c; transform: none; border: 0;}
           #page-data .panel-sidebar-menu-button.active {background: #fdecea; color: #b71c1c; font-weight: 800; border: 0; box-shadow: inset 3px 0 0 #c62828; padding-left: 12px;}
           #page-data .panel-content {background: transparent; overflow: visible; min-width: 0;}
           #page-data .panel-card {background: transparent; padding: 0; min-height: 0; animation: none;}
           #page-data .panel-card.active {display: flex; flex-direction: column; gap: 10px;}
-          /* título de cada painel + descrição por baixo */
-          #page-data .panel-card > h3 {display: flex; align-items: center; gap: 9px; margin: 0; padding: 12px 14px 2px; background: #fff; border: 1px solid #e9ecef; border-bottom: 0;
-                                       border-radius: 12px 12px 0 0; font-size: 13px; font-weight: 800; color: #2c3e50; letter-spacing: .4px;}
-          #page-data .panel-card > h3 + p {margin: -10px 0 0; padding: 0 14px 11px 27px; background: #fff; border: 1px solid #e9ecef; border-top: 0; border-radius: 0 0 12px 12px;
-                                           font-size: 12px; color: #6c757d; line-height: 1.4; box-shadow: 0 1px 3px rgba(0,0,0,.05);}
-          /* cartões brancos */
-          #page-data .options-main-card, #page-data .dc-logo, #page-data .dc-box, #page-data .panel-card .major-card {background: #fff; border: 1px solid #e9ecef; border-radius: 12px;
-                                           box-shadow: 0 1px 3px rgba(0,0,0,.05);}
-          #page-data .options-main-footer {background: transparent;}
-          #page-data .panel-card .major-card {overflow: hidden; margin: 0;}
-          #page-data .panel-card .major-card-header.header-black {display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #fff; color: #2c3e50; border-bottom: 1px solid #eef0f2;
-                                                                  text-shadow: none; box-shadow: none; font-size: 12px; font-weight: 800; letter-spacing: .4px;}
-          #page-data .panel-card .major-card-header.header-black svg {display: none;}
-          #page-data .panel-card .major-card-body {background: #fff; padding: 12px 14px;}
-          #page-data .panel-card .major-card-footer {background: #fff; border-top: 1px solid #eef0f2; box-shadow: none; padding: 10px 14px;}
-          #page-data .panel-card .major-card-footer::before {display: none;}
-          /* barrinha vermelha antes dos títulos */
-          #page-data .panel-card > h3::before, #page-data .dc-edit-title h3::before, #page-data .dc-logo .card-header::before, #page-data .dc-box > div:first-child::before,
-          #page-data .dc-cred-title::before, #page-data .panel-card .major-card-header.header-black::before {content: ''; width: 4px; height: 14px; border-radius: 3px; background: #c62828;}
-          #page-data .panel-card > h3::before, #page-data .dc-edit-title h3::before {height: 16px;}
-          #page-data .panel-card > h3::before, #page-data .panel-card .major-card-header.header-black::before {flex-shrink: 0;}
-          #page-data .panel-card .major-card-header.header-black::before {position: static;}
-
-          /* ===================== campos ===================== */
+          #page-data .panel-card > h3 {display: flex; align-items: center; gap: 9px; margin: 0; padding: 12px 14px 2px; background: #fff; border: 1px solid #e9ecef; border-bottom: 0; border-radius: 12px 12px 0 0; font-size: 13px; font-weight: 800; color: #2c3e50; letter-spacing: .4px;}
+          #page-data .panel-card > h3::before {content: ''; width: 4px; height: 16px; border-radius: 3px; background: #c62828; flex-shrink: 0;}
+          #page-data .panel-card > h3 + p {margin: -10px 0 0; padding: 0 14px 11px 27px; background: #fff; border: 1px solid #e9ecef; border-top: 0; border-radius: 0 0 12px 12px; font-size: 12px; color: #6c757d; line-height: 1.4; box-shadow: 0 1px 3px rgba(0,0,0,.05);}
+          #page-data .dc-mail-note {margin: 0; padding: 8px 12px; background: #fdecea; border: 1px solid #f3c1bc; border-radius: 10px; color: #b71c1c; font-size: 11.5px; font-style: normal;}
+          #page-data .options-main-card, #page-data .transparent-card.dc-logo {background: #fff; border: 1px solid #e9ecef; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05);}
+          /* campos */
           #page-data label {font-size: 10.5px; font-weight: 800; color: #6c757d; text-transform: uppercase; letter-spacing: .3px;}
-          #page-data input:not([type=checkbox]):not([type=radio]):not([type=file]), #page-data select {height: 30px; box-sizing: border-box; padding: 0 9px; border: 1px solid #c8c8c8;
-                                           border-radius: 6px; font-size: 12.5px; background-color: #fff;}
+          #page-data input:not([type=checkbox]):not([type=radio]):not([type=file]), #page-data select {height: 30px; box-sizing: border-box; padding: 0 9px; border: 1px solid #c8c8c8; border-radius: 6px; font-size: 12.5px; background-color: #fff;}
           #page-data input:not([type=checkbox]):not([type=radio]):focus, #page-data select:focus {border-color: #c62828; box-shadow: 0 0 0 2px rgba(198,40,40,.12); outline: none;}
           #page-data input[readonly], #page-data input:disabled {background: #f4f6f8; color: #6c757d;}
-          #page-data input.c {text-align: center;}
-          #page-data .dc-r, #page-data .dc-mail {display: flex; align-items: center; gap: 8px; margin-bottom: 6px;}
-          #page-data .dc-r > label.f0 {flex-shrink: 0;}
-          #page-data .dc-mail {white-space: nowrap;}
-          #page-data .dc-mail input {width: 100%;}
-
-          /* ===================== botões ===================== */
+          #page-data .dc-r, #page-data .dc-veic, #page-data .dc-mail {gap: 8px; margin-bottom: 6px;}
+          /* botões */
           #page-data .btn {transform: none !important; box-shadow: none; border-radius: 8px !important; font-weight: 800 !important; letter-spacing: .4px; border-bottom-width: 0;}
-          .btn:has(> i.fa-solid) {gap: 6px;}   /* ícone + texto nos botões (regra geral: fica aqui até à limpeza do CSS comum) */
-          #page-data .btn-success, #page-data .btn-add, #page-data .btn-analyze, #page-data .btn-danger {color: #fff !important; border: 0 !important; box-shadow: 0 1px 3px rgba(0,0,0,.15) !important;}
-          #page-data .btn-success {background: #28a745 !important;}
-          #page-data .btn-add {background: #3354a1 !important;}
-          #page-data .btn-analyze {background: #5b2d8e !important;}
-          #page-data .btn-danger {background: #dc3545 !important;}
+          .btn:has(> i.fa-solid) {gap: 6px;}   /* ícone + texto nos botões */
+          /* botões: forma nova, cores de origem */
+          #page-data .btn-success {background: #28a745 !important; color: #fff !important; border: 0 !important; box-shadow: 0 1px 3px rgba(0,0,0,.15) !important;}
+          #page-data .btn-add {background: #3354a1 !important; color: #fff !important; border: 0 !important; box-shadow: 0 1px 3px rgba(0,0,0,.15) !important;}
+          #page-data .btn-analyze {background: #5b2d8e !important; color: #fff !important; border: 0 !important; box-shadow: 0 1px 3px rgba(0,0,0,.15) !important;}
+          #page-data .btn-danger {background: #dc3545 !important; color: #fff !important; border: 0 !important; box-shadow: 0 1px 3px rgba(0,0,0,.15) !important;}
           #page-data .dc-photo .btn.rm {background: #eee !important; color: #555 !important; border: 0 !important; box-shadow: none !important;}
           #page-data .btn-success:hover, #page-data .btn-add:hover, #page-data .btn-analyze:hover, #page-data .btn-danger:hover, #page-data .dc-photo .btn.rm:hover {filter: brightness(1.08);}
           #page-data .dc-corp-save .btn, #page-data .dc-save .btn, #page-data .action-buttons .btn, #page-data [data-act="elem-add"] {height: 34px; padding: 0 22px; font-size: 11.5px;}
-          #page-data .dc-corp-save .btn {cursor: pointer;}
-
-          /* ===================== tabelas ===================== */
+          /* corporação */
+          #page-data .dc-corp {gap: 10px;}
+          #page-data .dc-logo {width: 230px; padding: 12px 14px;}
+          #page-data .dc-logo .card-header {font-size: 12px; font-weight: 800; color: #2c3e50; letter-spacing: .4px; text-align: left; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #eef0f2; padding-bottom: 8px; margin-bottom: 10px;}
+          #page-data .dc-logo .card-header::before {content: ''; width: 4px; height: 14px; border-radius: 3px; background: #c62828;}
+          #page-data .data-logo {border-radius: 12px; border: 1px solid #e3e7eb; background: #919191;}
+          #page-data .dc-logo .btns .btn {height: 30px; font-size: 10.5px; padding: 0;}
+          #page-data .dc-corp-form {padding: 14px 16px;}
+          #page-data .dc-corp-form label {font-size: 10.5px;}
+          #page-data .dc-corp-save {margin-top: 0;}
+          /* elementos */
+          #page-data #elements-list, #page-data #elements-edit {margin-top: 0;}
+          #page-data #elements-list {padding: 12px 14px;}
+          #page-data #win_search_element {width: 300px;}
           #page-data .table-container {border: 1px solid #d3d8dd; border-radius: 10px; box-shadow: none; scrollbar-width: thin; scrollbar-color: #cfd4da transparent;}
           #page-data .table-container thead, #page-data .table-container th {background: #f1f3f5 !important;}
           #page-data .table-container th {color: #5b6670 !important; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .3px; border-color: #d3d8dd !important;}
@@ -79,77 +136,43 @@
           #page-data .table-container tbody tr:nth-child(even) {background-color: transparent;}
           #page-data .table-container tbody tr:hover {background-color: #fdf6f5;}
           #page-data .table-container td[colspan] {border-left: 0 !important;}
-          #page-data .table-container tbody tr:not(:has(~ tr:not([style*="display: none"]))) > td {border-bottom: 0 !important;}   /* última linha visível sem traço */
-          #page-data #elements-container thead tr, #page-data #veícs-container thead tr {height: 40px;}
-
-          /* ===================== separadores (ficha do elemento e do veículo) ===================== */
-          #page-data #elements-tabs, #page-data #veics-tabs {display: inline-flex; align-self: flex-start; gap: 2px; margin: 12px 16px 0; padding: 3px; background: #f1f3f5; border: 0; border-radius: 999px;}
-          #page-data .tab-btn {flex: none; height: 28px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: #2c3e50; font-size: 11px; font-weight: 800;
-                               letter-spacing: .3px; text-transform: uppercase; cursor: pointer; transition: all .2s;}
-          #page-data .tab-btn:hover {background: #e4e7ea;}
-          #page-data .tab-btn.active {background: #2c3e50; color: #fff;}
-          #page-data .tab-content {display: none; padding: 10px; overflow-y: auto;}
-          #page-data .tab-content.active {display: block;}
-          #page-data .dc-tabs-body {padding: 14px 16px;}
+          #page-data .table-container tbody tr:not(:has(~ tr:not([style*="display: none"]))) > td {border-bottom: 0 !important;}
+          #page-data #elements-edit {padding: 0; overflow: hidden;}
           #page-data .dc-edit-title {padding: 12px 16px; border-bottom: 1px solid #eef0f2;}
-          #page-data .dc-edit-title h3 {display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; font-size: 13px; font-weight: 800; color: #2c3e50; text-transform: uppercase; letter-spacing: .4px;}
-          #page-data .dc-save {display: flex; justify-content: flex-end; align-items: center; gap: 10px; border-top: 1px solid #eef0f2; padding: 12px 16px;}
-
-          /* ===================== corporação ===================== */
-          #page-data .dc-corp {display: flex; align-items: flex-start; flex-wrap: wrap; gap: 10px;}
-          #page-data .dc-logo {flex: 0 0 auto; width: 230px; padding: 12px 14px; margin: 0;}
-          #page-data .dc-logo .card-header {display: flex; align-items: center; gap: 8px; text-align: left; font-size: 12px; font-weight: 800; color: #2c3e50; letter-spacing: .4px;
-                                            border-bottom: 1px solid #eef0f2; padding-bottom: 8px; margin-bottom: 10px;}
-          #page-data .dc-logo .card-content {text-align: center;}
-          #page-data .dc-logo .img {margin: 10px 0;}
-          #page-data .data-logo {width: 140px; height: 140px; object-fit: cover; border-radius: 12px; border: 1px solid #e3e7eb; background: #919191;}
-          #page-data .dc-logo .btns {display: flex; gap: 5px; margin-top: 5px;}
-          #page-data .dc-logo .btns.first {margin-top: 15px;}
-          #page-data .dc-logo .btns .btn {flex: 1; height: 30px; font-size: 10.5px; padding: 0;}
-          #page-data #corp-logo-input, #page-data #win_photo_input, #page-data #veic_photo_input {display: none;}
-          #page-data .dc-corp-form {flex: 1; max-width: 100%; height: 275px; overflow-y: auto; overflow-x: hidden; padding: 14px 16px;}
-          #page-data .dc-corp-form .dc-r {margin-bottom: 4px;}
-          #page-data .dc-corp-form .dc-r.last {margin-bottom: -5px;}
-          #page-data .dc-corp-form select {padding: 4px; border: 1px solid #ccc; border-radius: 3px;}   /* as listas deste formulário mantêm o aspeto antigo */
-          #page-data .dc-corp-save {text-align: right; margin-top: 0;}
-
-          /* ===================== elementos ===================== */
-          #page-data .dc-search {position: relative; display: flex; align-items: center;}
-          #page-data #win_search_element {padding-right: 30px; width: 300px;}
-          #page-data .dc-search svg {position: absolute; right: 8px; pointer-events: none; color: #aaa;}
-          #page-data #elements-list {padding: 12px 14px; margin-top: 0;}
-          #page-data #elements-list .table-container {height: 500px; margin: 0;}
-          #page-data #elements-edit, #page-data #veics-edit {padding: 0; margin-top: 0; overflow: hidden;}
-          #page-data #veics-list {padding: 0; margin-top: 0;}
-          #page-data .dc-main {display: flex; gap: 20px; align-items: flex-start;}
-          #page-data .dc-photo {display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;}
-          #page-data #win_photo_preview, #page-data #veic_photo_preview {width: 130px; height: 130px; display: flex; align-items: center; justify-content: center; overflow: hidden;
-                                           border: 2px dashed #d3d8dd; border-radius: 12px; background: #f8f9fa;}
-          #page-data .dc-photo .btn {width: 130px; height: 30px; padding: 6px 0; font-size: 11px;}
-          #page-data .dc-col {flex: 1; display: flex; flex-direction: column; gap: 0;}
-          #page-data .dc-cols {display: flex; gap: 25px; align-items: flex-start; margin-bottom: 25px;}
-          #page-data .dc-boxes {display: flex; gap: 15px; flex-wrap: wrap;}
-          #page-data .dc-box {flex: 1; min-width: 240px; padding: 12px 14px;}
-          #page-data .dc-box > div:first-child {display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #eef0f2;
-                                                font-size: 12px; font-weight: 800; color: #2c3e50; text-transform: uppercase; letter-spacing: .4px;}
-          #page-data .dc-box input {flex: 1; min-width: 0;}
-          #page-data .dc-cred-title {display: flex; align-items: center; gap: 8px; margin-bottom: 15px; font-size: 12px; font-weight: 800; color: #2c3e50; text-transform: uppercase; letter-spacing: .4px;}
-          #page-data .dc-cred-title.mob {margin: 15px 0;}
-          #page-data .dc-acc {display: flex; gap: 60px; flex-wrap: wrap; align-items: flex-start;}
-          #page-data .dc-acc .dc-r {align-items: flex-start;}
-          #page-data .dc-acc .dc-r > label {margin-right: 20px; font-size: 14px; white-space: nowrap;}
-          #page-data .dc-acc .dc-r.ml50 {margin-left: 50px;}
-
-          /* ===================== veículos ===================== */
-          #page-data #panel-veícs .major-card-body {padding: 10px;}
-          #page-data #panel-veícs .table-container {height: 403px; margin-top: 0;}
-
-          /* ===================== emails ===================== */
-          #page-data .dc-mail-note {margin: 0; padding: 8px 12px; background: #fdecea; border: 1px solid #f3c1bc; border-radius: 10px; color: #b71c1c; font-size: 11.5px; font-weight: bold; font-style: normal;}
-          #page-data .emails-config-container {display: flex; flex-direction: column; gap: 10px; max-height: 450px; overflow-y: auto; padding: 0; background: transparent; border: 0; border-radius: 8px;
-                                               scrollbar-width: thin; scrollbar-color: #cfd4da transparent;}
-          #page-data .emails-config-container .major-card {margin: 0; flex-shrink: 0;}
-          /* a lista ocupa o espaço até ao fundo do menu lateral (scroll lá dentro) */
+          #page-data .dc-edit-title h3 {display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #2c3e50; text-transform: uppercase; letter-spacing: .4px; border: 0; padding: 0;}
+          #page-data .dc-edit-title h3::before {content: ''; width: 4px; height: 16px; border-radius: 3px; background: #c62828;}
+          #page-data #elements-tabs {display: inline-flex; align-self: flex-start; gap: 2px; margin: 12px 16px 0; padding: 3px; background: #f1f3f5; border: 0; border-radius: 999px;}
+          #page-data #elements-tabs .tab-btn {flex: none; height: 28px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: #2c3e50; font-size: 11px; font-weight: 800; letter-spacing: .3px;}
+          #page-data #elements-tabs .tab-btn:hover {background: #e4e7ea;}
+          #page-data #elements-tabs .tab-btn.active {background: #2c3e50; color: #fff; border: 0;}
+          #page-data #veics-list, #page-data #veics-edit {padding: 0; margin-top: 0;}
+          #page-data #veics-edit {overflow: hidden;}
+          #page-data #veics-tabs {display: inline-flex; align-self: flex-start; gap: 2px; margin: 12px 16px 0; padding: 3px; background: #f1f3f5; border: 0; border-radius: 999px;}
+          #page-data #veics-tabs .tab-btn {flex: none; height: 28px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: #2c3e50; font-size: 11px; font-weight: 800; letter-spacing: .3px;}
+          #page-data #veics-tabs .tab-btn:hover {background: #e4e7ea;}
+          #page-data #veics-tabs .tab-btn.active {background: #2c3e50; color: #fff; border: 0;}
+          #page-data .dc-tabs-body {padding: 14px 16px;}
+          #page-data #win_photo_preview {border: 2px dashed #d3d8dd; border-radius: 12px; background: #f8f9fa;}
+          #page-data .dc-photo .btn {height: 30px; font-size: 11px;}
+          #page-data .dc-box {background: #fff; border: 1px solid #e9ecef; border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.05);}
+          #page-data .dc-box > div:first-child {display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: #2c3e50; text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid #eef0f2; padding-bottom: 8px;}
+          #page-data .dc-box > div:first-child::before {content: ''; width: 4px; height: 14px; border-radius: 3px; background: #c62828;}
+          #page-data .dc-cred-title {display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: #2c3e50; text-transform: uppercase; letter-spacing: .4px;}
+          #page-data .dc-cred-title::before {content: ''; width: 4px; height: 14px; border-radius: 3px; background: #c62828;}
+          #page-data .dc-save {border-top: 1px solid #eef0f2; padding: 12px 16px;}
+          #page-data .options-main-footer {background: transparent;}
+          /* cartões dentro dos painéis (Novo Veículo, Emails) */
+          #page-data .panel-card .major-card {background: #fff; border: 1px solid #e9ecef; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05); overflow: hidden; margin: 0;}
+          #page-data .panel-card .major-card-header.header-black {text-shadow: none; box-shadow: none; background: #fff; color: #2c3e50; border-bottom: 1px solid #eef0f2; padding: 10px 14px; font-size: 12px; font-weight: 800; letter-spacing: .4px; display: flex; align-items: center; gap: 8px;}
+          #page-data .panel-card .major-card-header.header-black::before {content: ''; position: static; width: 4px; height: 14px; border-radius: 3px; background: #c62828; flex-shrink: 0;}
+          #page-data .panel-card .major-card-header.header-black svg {display: none;}
+          #page-data .panel-card .major-card-body {background: #fff; padding: 12px 14px;}
+          #page-data .panel-card .major-card-footer {background: #fff; border-top: 1px solid #eef0f2; box-shadow: none; padding: 10px 14px;}
+          #page-data .panel-card .major-card-footer::before {display: none;}
+          #page-data #panel-veícs .table-container {margin-top: 0;}
+          #page-data .emails-config-container {background: transparent; border: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; scrollbar-color: #cfd4da transparent;}
+          #page-data .emails-config-container .major-card, #page-data .emails-config-container .major-card.mb0 {margin: 0; flex-shrink: 0;}
+          /* emails: a lista ocupa o espaço até ao fundo do menu lateral (scroll lá dentro) */
           #page-data .panel-content:has(> #panel-mails.active) {position: relative;}
           #page-data #panel-mails.active {position: absolute; inset: 0;}
           #page-data #panel-mails .emails-config-container {flex: 1 1 0; min-height: 0; max-height: none;}

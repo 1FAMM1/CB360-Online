@@ -114,7 +114,7 @@
               <h3>CONTROLO DO PAINEL DIGITAL</h3>
               <p>Escolha o painel a apresentar no ecrã ou mantenha a rotação automática.</p>
             </div>
-            <span class="pc-state loading" id="pc-state">A LIGAR…</span>
+            <span class="pc-state" id="pc-state" style="visibility: hidden;"></span>
           </div>
           <div class="pc-card">
             <div class="pc-label">MODO DE APRESENTAÇÃO</div>
@@ -170,7 +170,7 @@
 
   /* ----------------------------- interface ----------------------------- */
   function popup(id, msg) { if (typeof showPopup === 'function') showPopup(id, msg); }
-  function setState(cls, text) { state.className = 'pc-state ' + cls; state.textContent = text; }
+  function setState(cls, text) { state.className = 'pc-state ' + cls; state.textContent = text; state.style.visibility = ''; }
   function render() {
     const fixed = mode === 'fixed';
     setState(fixed ? 'fixed' : 'rotation', fixed ? `PAINEL ${pad(selectedPanel)} FIXO` : 'ROTAÇÃO AUTOMÁTICA');
@@ -225,7 +225,6 @@
   async function refresh() {
     if (busy) return;
     setBusy(true);
-    setState('loading', 'A LIGAR…');
     try {
       await loadState();
       loaded = true;

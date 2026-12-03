@@ -1,4 +1,4 @@
-     /* =======================================
+/* =======================================
     MEMÓRIA PARTILHADA (2 min) PARA DADOS QUE QUASE NUNCA MUDAM
     - Leituras (GET) aos dados da corporação, aos emails configurados e aos elementos ficam guardadas 2 minutos:
       abrir 10 páginas/escalas seguidas faz 1 pedido de cada (antes: 1 por página, ou 1 por pessoa).
@@ -180,7 +180,7 @@
               <div class="cbh-pillars">${HOME_PILLARS.map(([i, t, d]) => `<div class="cbh-pillar"><i class="fa-solid ${i}"></i><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>
             </div>
             ${HOME_MODS.map(([, t, d, , , sub], k) => sub ? `<div class="cbw-view" data-v="${k}" hidden>
-              <div class="cbw-subhead"><button type="button" class="cbw-back"><i class="fa-solid fa-arrow-left"></i>Voltar</button><div class="cbw-title">${t}</div></div>
+              <div class="cbw-title">${t}</div>
               <p class="cbh-intro">${d}</p>
               <div class="cbw-grid">${sub.map(x => card(x)).join('')}</div>
             </div>` : '').join('')}

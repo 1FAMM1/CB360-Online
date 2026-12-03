@@ -1,4 +1,4 @@
-    /* =======================================
+        /* =======================================
     DECIR PROGRAMATICS (CB360)
     ======================================= */
     (() => {
@@ -5827,7 +5827,7 @@
       try {
         const formattedCorpId = String(corpOperNr).padStart(4, '0');
         const epeData = await supabaseFetch(`epe_status?corp_oper_nr=eq.${formattedCorpId}&epe_type=eq.epe-decir&limit=1`);        
-        const EPE_MAP = {"MONITORIZAÇÃO": "Monitorização", "NÍVEL I": "Nível I - Moderado", "NÍVEL II": "Nível II - Elevado", "NÍVEL III": "Nível III - Muito Elevado", "NÍVEL IV": "Nível IV - Extremo"};        
+        const EPE_MAP = {"EPE NORMAL": "Monitorização", "EPE I": "Nível I - Moderado", "EPE II": "Nível II - Elevado", "EPE III": "Nível III - Muito Elevado", "EPE IV": "Nível IV - Extremo", "MONITORIZAÇÃO": "Monitorização", "NÍVEL I": "Nível I - Moderado", "NÍVEL II": "Nível II - Elevado", "NÍVEL III": "Nível III - Muito Elevado", "NÍVEL IV": "Nível IV - Extremo"};        
         if (epeData && epeData.length > 0) {
           currentEpe = EPE_MAP[epeData[0].epe?.toUpperCase().trim()] || null;
         }

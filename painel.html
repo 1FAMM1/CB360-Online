@@ -716,6 +716,9 @@
     const urlEnabledPanel = wantedPanel >= 1 && wantedPanel <= allPanels.length
       ? allPanels[wantedPanel - 1]
       : null;
+    /* painéis desligados para esta corporação (system_admin -> corporation_data.painel_off); os números não mudam */
+    let corpOff = new Set();
+    let lastControlState = null;
     let panels = [];
     let idx = 0, timer = null, paused = false;
     let alarmOn = false, alarmKey = '';
@@ -730,7 +733,7 @@
     function rebuildPanels(forcePanelNr = null) {
       const activePanel = panels[idx] || null;
       allPanels.forEach((p, k) => {
-        const shouldBeOff = initiallyOff.has(p) && p !== urlEnabledPanel && k + 1 !== forcePanelNr;
+        const shouldBeOff = (initiallyOff.has(p) || corpOff.has(k + 1)) && p !== urlEnabledPanel && k + 1 !== forcePanelNr;
         if (shouldBeOff) p.setAttribute('data-off', '');
         else p.removeAttribute('data-off');
       });
@@ -761,8 +764,8 @@
       [...dotsEl.children].forEach((d, k) => {
         d.classList.toggle('on', k === idx);
       });
-      const originalNr = allPanels.indexOf(panels[idx]) + 1;
-      rbName.innerHTML = 'Painel <b>' + p2(originalNr) + ' / ' + panels.length + '</b>';
+      /* posição na rotação (só conta os painéis ligados) */
+      rbName.innerHTML = 'Painel <b>' + p2(idx + 1) + ' / ' + p2(panels.length) + '</b>';
       if (
         typeof tkRestartScroll === 'function' && panels[idx].dataset.name === 'Tarefas do Dia') {
         tkRestartScroll();
@@ -829,8 +832,11 @@
       document.getElementById('luz').style.opacity = v / 100;
     }
     function applyPanelControl(state) {
+      lastControlState = state || null;
       applyPanelLight(state);
-      if (state && state.mode === 'fixed' && Number.isInteger(Number(state.panel_nr)) && Number(state.panel_nr) >= 1 && Number(state.panel_nr) <= allPanels.length) {
+      /* um painel fixo que foi desligado no system_admin não conta: volta à rotação */
+      if (state && state.mode === 'fixed' && Number.isInteger(Number(state.panel_nr)) && Number(state.panel_nr) >= 1 && Number(state.panel_nr) <= allPanels.length &&
+          !corpOff.has(Number(state.panel_nr))) {
         const nr = Number(state.panel_nr);
         remoteFixed = true;
         remotePanelNr = nr;
@@ -860,6 +866,20 @@
         }
       }
     }
+    /* lê os painéis desligados da corporação; aplica-se sem recarregar o ecrã */
+    async function loadPanelsOff() {
+      try {
+        const rows = await sb('corporation_data', 'select=painel_off&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&limit=1');
+        const txt = Array.isArray(rows) && rows[0] ? String(rows[0].painel_off || '') : '';
+        const next = new Set(txt.split(',').map(x => Number(x.trim())).filter(n => Number.isInteger(n) && n >= 1 && n <= allPanels.length));
+        if (next.size >= allPanels.length) next.clear();            /* nunca desligar todos */
+        if ([...next].sort().join(',') === [...corpOff].sort().join(',')) return;
+        corpOff = next;
+        console.log('[PAINÉIS] Desligados:', [...corpOff].join(', ') || 'nenhum');
+        if (lastControlState) applyPanelControl(lastControlState);
+        else {rebuildPanels(null); if (!alarmOn) {show(idx); if (!paused) start();}}
+      } catch (error) {console.error('[PAINÉIS] Erro ao ler os painéis desligados:', error);}
+    }
     let panelControlRealtimeClient = null;
     let panelControlRealtimeChannel = null;
     async function iniciarPanelControlRealtime() {
@@ -882,6 +902,7 @@
     }
     loadPanelControlState();
     iniciarPanelControlRealtime();
+    poll(loadPanelsOff);
     /* #####################################################################
     B. PAINÉIS
     ##################################################################### */

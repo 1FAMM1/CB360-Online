@@ -291,7 +291,7 @@
       <!-- ===================== GESTÃO DE ACESSOS ===================== -->
       <section id="access-management" class="content-section">
         <h2>Gestão de Acessos por Corporação</h2>
-        <p class="muted">Módulos de cada corporação. Altere os módulos em "Módulos" (Online) e "Mobile" (botões da app) e depois carregue em "Guardar".</p>
+        <p class="muted">Módulos de cada corporação. Altere os módulos em "Módulos" (Online), "Mobile" (botões da app) e "Painel" (painéis do Painel Digital) e depois carregue em "Guardar".</p>
         <table id="corpTable" class="adm-table">
           <thead>
             <tr>
@@ -303,6 +303,7 @@
               <th>OPAT</th>
               <th>Módulos permitidos</th>
               <th>Mobile</th>
+              <th>Painel</th>
               <th>Ações</th>
             </tr>
           </thead>
@@ -894,9 +895,41 @@
       });
     }
 
+    /* ---------- painéis do Painel Digital por corporação ----------
+       os números são os do painel.html (não mudam); grava-se a lista dos DESLIGADOS em corporation_data.painel_off */
+    const PAINEL_PANELS = ['Força Mínima de Intervenção', 'Disponibilidade de Elementos', 'Grupos de Reforço Especializado', 'Situação Operacional de Veículos',
+                           'Informações Relevantes', 'Interrompimento de Arruamentos/Vias', 'Constrangimentos Hospitalares', 'Centros de Meios Aéreos',
+                           'Análise de Risco Nacional', 'Análise de Risco Concelho', 'Ocorrências Ativas', 'Informações de Utilidade Pública', 'Tarefas do Dia'];
+    /* checkbox marcada = painel ligado; devolve a nova lista de desligados (array de números) ou null se cancelar */
+    function painelDialog(corpLabel, off) {
+      return new Promise((resolve) => {
+        const d = $('admDialog');
+        $('admDialogTitle').textContent = `Painel Digital — ${corpLabel}`;
+        $('admDialogOk').textContent = 'Aplicar';
+        const body = $('admDialogBody');
+        body.replaceChildren();
+        const offSet = new Set(off);
+        const boxes = PAINEL_PANELS.map((name, i) => { const cb = el('input', { type: 'checkbox', checked: !offSet.has(i + 1) }); cb._nr = i + 1; return cb; });
+        const tree = el('div', { className: 'mod-tree' },
+          ...PAINEL_PANELS.map((name, i) => el('div', { className: 'mod-node' }, el('label', {}, boxes[i], `${String(i + 1).padStart(2, '0')} · ${name}`))));
+        const tools = el('div', { className: 'mod-tools' },
+          el('button', { type: 'button', className: 'btn-sm btn-plain', onclick: () => boxes.forEach(b => b.checked = true) }, 'Marcar todos'));
+        body.append(el('p', { className: 'muted', style: 'margin-bottom:8px;' }, 'Desmarcado = o painel não aparece no Painel Digital desta corporação (nem na consola). Os números dos painéis não mudam.'), tools, tree);
+        d.onclose = () => {
+          if (d.returnValue !== 'ok') return resolve(null);
+          const offNow = boxes.filter(b => !b.checked).map(b => b._nr);
+          if (offNow.length >= PAINEL_PANELS.length) { toast('O Painel Digital tem de mostrar pelo menos um painel.', 'error'); return resolve(null); }
+          resolve(offNow);
+        };
+        d.returnValue = '';
+        d.showModal();
+      });
+    }
+    const parseNrs = (txt) => String(txt || '').split(',').map(x => Number(x.trim())).filter(n => Number.isInteger(n) && n >= 1 && n <= PAINEL_PANELS.length);
+
     async function loadCorps(force) {
       const tb = $('corpTable').querySelector('tbody');
-      tb.replaceChildren(el('tr', {}, el('td', { colSpan: 9, className: 'muted' }, 'A carregar…')));
+      tb.replaceChildren(el('tr', {}, el('td', { colSpan: 10, className: 'muted' }, 'A carregar…')));
       await run(null, async () => {
         const corps = await getCorps(force);
         tb.replaceChildren();
@@ -922,8 +955,16 @@
             const r = await mobileDialog(`${c.corp_oper_nr} ${c.corporation || ''}`, mobOff);
             if (r) { mobOff = r; mobInfo(); toast('Módulos da Mobile alterados — carregue em "Guardar".', 'warn'); }
           });
+          let pnOff = parseNrs(c.painel_off);
+          const pnBtn = el('button', { className: 'btn-sm btn-plain', type: 'button' });
+          const pnInfo = () => { pnBtn.textContent = pnOff.length ? `Painel (${pnOff.length} desl.)` : 'Painel (todos)'; pnBtn.title = pnOff.length ? `Desligados: ${pnOff.map(n => String(n).padStart(2, '0') + ' ' + PAINEL_PANELS[n - 1]).join(', ')}` : 'Todos os painéis ligados'; };
+          pnInfo();
+          pnBtn.addEventListener('click', async () => {
+            const r = await painelDialog(`${c.corp_oper_nr} ${c.corporation || ''}`, pnOff);
+            if (r) { pnOff = r; pnInfo(); toast('Painéis alterados — carregue em "Guardar".', 'warn'); }
+          });
           const save = el('button', { className: 'btn btn-success btn-sm', type: 'button', onclick: (ev) => run(ev.currentTarget, async () => {
-            await api('update_access', { corp_oper_nr: c.corp_oper_nr, has_decir: decir.checked, has_sba: sba.checked, has_opat: opat.checked, allowed_modules: joinMods(mods), mobile_modules_off: joinMods(mobOff) });
+            await api('update_access', { corp_oper_nr: c.corp_oper_nr, has_decir: decir.checked, has_sba: sba.checked, has_opat: opat.checked, allowed_modules: joinMods(mods), mobile_modules_off: joinMods(mobOff), painel_off: pnOff.join(',') });
             toast(`Acessos da corporação ${c.corp_oper_nr} guardados.`);
             corpsCache = null;
           }) }, 'Guardar');
@@ -936,10 +977,11 @@
             el('td', {}, decir), el('td', {}, sba), el('td', {}, opat),
             el('td', {}, modsBtn),
             el('td', {}, mobBtn),
+            el('td', {}, pnBtn),
             el('td', { style: 'white-space:nowrap;' }, save, editBtn, logoBtn)
           ));
         }
-        if (!tb.children.length) tb.append(el('tr', {}, el('td', { colSpan: 9, className: 'muted' }, 'Sem corporações.')));
+        if (!tb.children.length) tb.append(el('tr', {}, el('td', { colSpan: 10, className: 'muted' }, 'Sem corporações.')));
       });
     }
 

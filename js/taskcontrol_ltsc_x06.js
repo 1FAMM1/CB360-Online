@@ -32,7 +32,8 @@
   const fmtDate = iso => { const [y, m, d] = String(iso || '').slice(0, 10).split('-'); return d ? `${d}/${m}/${y}` : ''; };
   const fmtStamp = ts => { if (!ts) return ''; const p = lisbonParts(new Date(ts)); return `${pad(p.d)}/${pad(p.m)}/${p.y} ${p.hm}`; };
 
-  const today = lisbonParts();
+  /* "hoje" é sempre lido na hora (a página pode ficar aberta de um dia para o outro) */
+  const today = new Proxy({}, {get: (_, k) => lisbonParts()[k]});
   const S = {year: today.y, month: today.m, day: today.d, taskFilter: 'todas', ticketFilter: 'abertos', q: '',
              tasks: [], tickets: [], comments: {}, taskTitles: {}, loaded: false, busy: false, open: null};
 
@@ -353,9 +354,17 @@
   };
   const hm = v => v ? String(v).slice(0, 5) : '';
   const closed = t => !!t.closed_at || CLOSED_RE.test(norm(t.status));
+  /* de minuto a minuto: se alguma tarefa mudou de estado (em atraso, 20:00, mudança de dia), volta a desenhar */
+  setInterval(() => {
+    if (!S.loaded || !page || !page.offsetParent || S.open) return;
+    if (stateSig() !== lastStateSig) render();
+  }, 60000);
 
   /* ----------------------------- desenhar ----------------------------- */
+  let lastStateSig = '';
+  const stateSig = () => S.tasks.map(t => taskState(t).k).join('');
   function render() {
+    lastStateSig = stateSig();
     $('tcYear').textContent = S.year;
     page.querySelectorAll('#tcMonths .ufx-pill').forEach(b => b.classList.toggle('on', Number(b.dataset.m) === S.month));
     const nDays = new Date(S.year, S.month, 0).getDate();
@@ -595,7 +604,6 @@
 
   async function saveForm() {
     if (P.busy) return;
-    Object.assign(today, lisbonParts());
     const title = $('tcFTitle').value.trim().replace(/\s+/g, ' ');
     const start = $('tcFStart').value, end = $('tcFEnd').value, from = $('tcFFrom').value, to = $('tcFTo').value;
     const days = [...P.days].sort((a, b) => a - b);
@@ -635,7 +643,6 @@
     const t = P.list.find(x => x.id === id);
     if (!t || P.busy) return;
     P.busy = true; btn.disabled = true;
-    Object.assign(today, lisbonParts());
     try {
       const saved = (await rest(`daily_task_templates?id=eq.${id}&corp_oper_nr=eq.${encodeURIComponent(corp())}`,
                                 {method: 'PATCH', headers: {'Prefer': 'return=representation'}, body: JSON.stringify({active: !t.active})}) || [])[0];
@@ -652,7 +659,6 @@
     const t = P.list.find(x => x.id === id);
     if (!t || P.busy) return;
     P.busy = true;
-    Object.assign(today, lisbonParts());
     try {
       let extra = '';
       try { extra = TODAY_MSG[await syncToday(t, true)] || ''; } catch (e) { console.warn('[GERIR TAREFAS] hoje:', e); }

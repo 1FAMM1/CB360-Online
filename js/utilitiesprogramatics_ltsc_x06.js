@@ -229,14 +229,31 @@
       #page-utilities .cma-fields input:disabled, #page-utilities .cma-fields select:disabled {background: #f4f6f8; color: #9aa3ad; border-color: #e3e7eb;}
       /* disponibilidade de elementos */
       #page-utilities #elems-container.list {gap: 6px; padding: 0;}
-      #page-utilities .btn-elem {min-width: 54px; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid transparent; font-size: 12.5px; font-weight: 800;}
-      #page-utilities .btn-elem[style*="rgb(158, 158, 158)"] {background: #f1f3f5 !important; color: #5b6670 !important; border-color: #dfe3e7;}
-      #page-utilities .btn-elem[style*="background-color: green"] {background: #2e7d32 !important; color: #fff !important;}
-      #page-utilities .btn-elem[style*="background-color: red"] {background: #fdecea !important; color: #b71c1c !important; border-color: #f3c1bc; cursor: not-allowed;}
+      #page-utilities .btn-elem {min-width: 54px; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid transparent; font-size: 12.5px; font-weight: 800; cursor: pointer;}
       #page-utilities .btn-elem:hover {transform: none; box-shadow: 0 2px 6px rgba(0,0,0,.12);}
-      #page-utilities .btn-elem[style*="rgb(158, 158, 158)"]:hover {background: #fdf0ee !important; color: #b71c1c !important; border-color: #e6b3ad;}
-      #page-utilities .btn-elem[style*="background-color: green"]:hover {background: #27692b !important; color: #fff !important;}
-      #page-utilities .btn-elem[style*="background-color: red"]:hover {background: #fdecea !important; color: #b71c1c !important; box-shadow: none;}
+      #page-utilities .btn-elem.is-av {background: #2e7d32; color: #fff;}
+      #page-utilities .btn-elem.is-av:hover {background: #27692b;}
+      #page-utilities .btn-elem.is-un {background: #fdecea; color: #b71c1c; border-color: #f3c1bc;}
+      #page-utilities .btn-elem.is-un:hover {background: #fbdcd8;}
+      #page-utilities .btn-elem.is-ni {background: #f1f3f5; color: #5b6670; border-color: #dfe3e7;}
+      #page-utilities .btn-elem.is-ni:hover {background: #e9ecef;}
+      /* janela de escolha da disponibilidade */
+      #elemDispModal {position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,.45); align-items: center; justify-content: center;}
+      #elemDispModal .ed-card {width: 320px; max-width: calc(100vw - 32px); background: #fff; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.25); overflow: hidden;}
+      #elemDispModal .ed-head {padding: 14px 16px 10px; border-bottom: 1px solid #eef0f2;}
+      #elemDispModal .ed-head b {display: block; font-size: 15px; color: #2c3e50;}
+      #elemDispModal .ed-head small {font-size: 12px; color: #6c757d;}
+      #elemDispModal .ed-opts {display: flex; flex-direction: column; gap: 8px; padding: 14px 16px;}
+      #elemDispModal .ed-opt {height: 40px; border-radius: 10px; border: 1px solid #dfe3e7; background: #fff; font-size: 13px; font-weight: 800; letter-spacing: .3px; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 0 14px; color: #2c3e50;}
+      #elemDispModal .ed-opt i.dot {width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;}
+      #elemDispModal .ed-opt[data-v="available"] i.dot {background: #2e7d32;}
+      #elemDispModal .ed-opt[data-v="unavailable"] i.dot {background: #c62828;}
+      #elemDispModal .ed-opt[data-v=""] i.dot {background: #adb5bd;}
+      #elemDispModal .ed-opt:hover {background: #f8f9fa;}
+      #elemDispModal .ed-opt.on {border-color: #2c3e50; box-shadow: inset 0 0 0 1px #2c3e50;}
+      #elemDispModal .ed-opt:disabled {opacity: .6; cursor: wait;}
+      #elemDispModal .ed-foot {display: flex; justify-content: flex-end; padding: 0 16px 14px;}
+      #elemDispModal .ed-cancel {height: 32px; padding: 0 16px; border-radius: 8px; border: 0; background: #eef0f2; color: #5b6670; font-weight: 800; font-size: 12px; cursor: pointer;}
       /* notificações e emails */
       #page-utilities .nt-to > label, #page-utilities .nt-msg > label {font-size: 10.5px; font-weight: 800; color: #6c757d; letter-spacing: .3px;}
       #page-utilities #notification-to {height: 30px; border: 1px solid #c8c8c8; border-radius: 6px;}
@@ -634,51 +651,99 @@
   /* =======================================================================
      DISPONIBILIDADE DE ELEMENTOS
      ======================================================================= */
+  /* entram só os elementos ativos dos quadros de Comando, Ativo, Estagiários e Especialistas/Auxiliares */
+  const DISP_QUADS = ['QCOM', 'QATIV', 'QEST', 'QEA'];
+  /* situation: 'available' = Disponível · 'unavailable' = Indisponível · vazio (null) = Sem informação */
+  const DISP_OPTS = [['available', 'Disponível'], ['unavailable', 'Indisponível'], ['', 'Sem informação']];
+  const dispKey = s => s === 'available' ? 'available' : s === 'unavailable' ? 'unavailable' : '';
   const elemStyle = (btn, row) => {
-    const [bg, fg] = row.elem_state === false ? ['red', 'white'] : row.situation === 'available' ? ['green', 'white'] : ['rgb(158, 158, 158)', 'black'];
-    btn.style.backgroundColor = bg;
-    btn.style.color = fg;
+    const k = dispKey(row.situation);
+    btn.classList.toggle('is-av', k === 'available');
+    btn.classList.toggle('is-un', k === 'unavailable');
+    btn.classList.toggle('is-ni', k === '');
+    btn.title = (row.abv_name || '') + ' · ' + DISP_OPTS.find(o => o[0] === k)[1];
   };
   async function loadElemsButtons() {
     const box = $('elems-container');
     const msg = t => { box.classList.remove('list'); box.style.display = 'block'; box.innerHTML = `<div class="msg">${t}</div>`; };
     try {
       if (!corp()) return msg('<i class="fa-solid fa-triangle-exclamation"></i> Nenhuma corporação selecionada. Selecione uma corporação para visualizar os elementos.');
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?select=*&corp_oper_nr=eq.${corp() || '0805'}`, {method: 'GET', headers: getSupabaseHeaders()});
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?select=id,n_int,abv_name,situation,elem_state,type_quad&corp_oper_nr=eq.${encodeURIComponent(corp())}&elem_state=is.true&type_quad=in.(${DISP_QUADS.join(',')})`,
+                              {method: 'GET', headers: getSupabaseHeaders()});
       if (!res.ok) throw new Error(`Erro Supabase: ${res.status}`);
-      const elems = (await res.json()).filter(e => { const v = parseInt(e.n_int, 10); return !((v >= 900 && v <= 999) || (v >= 9000 && v <= 9999)); })
+      const elems = (await res.json())
         .sort((a, b) => { const x = a.n_int ?? '', y = b.n_int ?? ''; return !isNaN(x) && !isNaN(y) ? Number(x) - Number(y) : x.toString().localeCompare(y.toString(), 'pt', {numeric: true}); });
-      if (!elems.length) return msg('<i class="fa-solid fa-ban"></i> Não existem elementos registados para esta corporação.');
+      if (!elems.length) return msg('<i class="fa-solid fa-ban"></i> Não existem elementos ativos nos quadros de Comando, Ativo, Estagiários ou Especialistas e Auxiliares.');
       box.innerHTML = '';
       box.style.display = '';
       box.classList.add('list');
       elems.forEach(row => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'btn-elem';
         btn.textContent = row.n_int || row.id;
-        btn.dataset.tooltip = row.elem_state === false ? '' : row.abv_name || '';
-        btn.disabled = row.elem_state === false;
         elemStyle(btn, row);
-        btn.addEventListener('click', () => toggleElem(row, btn));
+        btn.addEventListener('click', () => openElemDisp(row, btn));
         box.appendChild(btn);
       });
     } catch (error) {
       console.error('❌ Erro ao carregar elementos:', error);
     }
   }
-  async function toggleElem(row, btn) {
-    if (row.elem_state === false) return;
-    const situation = row.situation === 'available' ? 'unavailable' : 'available';
+  /* janela: escolher Disponível / Indisponível / Sem informação */
+  function elemDispModal() {
+    let m = $('elemDispModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'elemDispModal';
+    m.style.display = 'none';
+    m.innerHTML = `<div class="ed-card" role="dialog" aria-modal="true">
+      <div class="ed-head"><b id="edTitle"></b><small>Disponibilidade para situações de exceção</small></div>
+      <div class="ed-opts">${DISP_OPTS.map(([v, t]) => `<button type="button" class="ed-opt" data-v="${v}"><i class="dot"></i>${t}</button>`).join('')}</div>
+      <div class="ed-foot"><button type="button" class="ed-cancel">Cancelar</button></div></div>`;
+    document.body.appendChild(m);
+    m.addEventListener('click', e => { if (e.target === m || e.target.closest('.ed-cancel')) closeElemDisp(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.style.display !== 'none') closeElemDisp(); });
+    return m;
+  }
+  let elemDispCurrent = null;
+  function openElemDisp(row, btn) {
+    const m = elemDispModal();
+    elemDispCurrent = {row, btn};
+    $('edTitle').textContent = `${row.n_int ?? ''} · ${row.abv_name || ''}`;
+    const k = dispKey(row.situation);
+    m.querySelectorAll('.ed-opt').forEach(o => {
+      o.disabled = false;
+      o.classList.toggle('on', o.dataset.v === k);
+      o.onclick = () => setElemDisp(o.dataset.v || null);
+    });
+    m.style.display = 'flex';
+  }
+  function closeElemDisp() {
+    const m = $('elemDispModal');
+    if (m) m.style.display = 'none';
+    elemDispCurrent = null;
+  }
+  async function setElemDisp(situation) {
+    if (!elemDispCurrent) return;
+    const {row, btn} = elemDispCurrent;
+    if (dispKey(situation) === dispKey(row.situation)) return closeElemDisp();
+    const opts = $('elemDispModal').querySelectorAll('.ed-opt');
+    opts.forEach(o => o.disabled = true);
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?n_int=eq.${encodeURIComponent(row.n_int)}&corp_oper_nr=eq.${corp()}`, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?id=eq.${encodeURIComponent(row.id)}&corp_oper_nr=eq.${encodeURIComponent(corp())}`, {
         method: 'PATCH', headers: getSupabaseHeaders({returnRepresentation: true}), body: JSON.stringify({situation})
       });
       if (!res.ok) throw new Error(`Erro Supabase: ${res.status}`);
+      const saved = await res.json().catch(() => []);
+      if (!Array.isArray(saved) || !saved.length) throw new Error('Sem permissão para alterar este elemento.');
       row.situation = situation;
       elemStyle(btn, row);
+      closeElemDisp();
     } catch (err) {
       console.error('❌ Erro ao atualizar situação:', err);
-      showPopup('popup-danger', 'Erro ao atualizar situação.');
+      opts.forEach(o => o.disabled = false);
+      showPopup('popup-danger', 'Erro ao atualizar a disponibilidade.');
     }
   }
 

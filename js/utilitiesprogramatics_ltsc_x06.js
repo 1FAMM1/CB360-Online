@@ -1,6 +1,6 @@
 /* =======================================================================
-UTILITÁRIOS · CONSOLA DE UTILITÁRIOS (CB360)
-======================================================================= */
+    UTILITÁRIOS · CONSOLA DE UTILITÁRIOS (CB360)
+    ======================================================================= */
 (function () {
   const page = document.getElementById('page-utilities');
   if (!page) return;
@@ -19,6 +19,7 @@ UTILITÁRIOS · CONSOLA DE UTILITÁRIOS (CB360)
     }
     return res;
   }
+
   /* ----------------------------- estilos ----------------------------- */
   (function css() {
     if ($('util-css')) return;
@@ -238,21 +239,33 @@ UTILITÁRIOS · CONSOLA DE UTILITÁRIOS (CB360)
       #page-utilities .btn-elem.is-ni:hover {background: #e9ecef !important; color: #5b6670 !important;}
       /* janela de escolha da disponibilidade */
       #elemDispModal {position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,.45); align-items: center; justify-content: center;}
-      #elemDispModal .ed-card {width: 320px; max-width: calc(100vw - 32px); background: #fff; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.25); overflow: hidden;}
-      #elemDispModal .ed-head {padding: 14px 16px 10px; border-bottom: 1px solid #eef0f2;}
+      #elemDispModal .ed-card {width: 360px; max-width: calc(100vw - 32px); background: #fff; border-radius: 14px; border-top: 4px solid #c62828; box-shadow: 0 12px 40px rgba(0,0,0,.25); overflow: hidden;}
+      #elemDispModal .ed-head {padding: 18px 18px 14px; text-align: center; border-bottom: 1px solid #eef0f2;}
+      #elemDispModal .ed-av {width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 8px; background: #2c3e50; color: #fff; display: flex; align-items: center; justify-content: center;
+                             font-weight: 800; font-size: 17px; transition: box-shadow .15s;}
+      #elemDispModal .ed-av[data-k="available"] {box-shadow: 0 0 0 4px #e8f5e9, 0 0 0 6px #2e7d32;}
+      #elemDispModal .ed-av[data-k="unavailable"] {box-shadow: 0 0 0 4px #fdecea, 0 0 0 6px #c62828;}
+      #elemDispModal .ed-av[data-k=""] {box-shadow: 0 0 0 4px #f1f3f5, 0 0 0 6px #adb5bd;}
       #elemDispModal .ed-head b {display: block; font-size: 15px; color: #2c3e50;}
       #elemDispModal .ed-head small {font-size: 12px; color: #6c757d;}
-      #elemDispModal .ed-opts {display: flex; flex-direction: column; gap: 8px; padding: 14px 16px;}
-      #elemDispModal .ed-opt {height: 40px; border-radius: 10px; border: 1px solid #dfe3e7; background: #fff; font-size: 13px; font-weight: 800; letter-spacing: .3px; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 0 14px; color: #2c3e50;}
-      #elemDispModal .ed-opt i.dot {width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;}
-      #elemDispModal .ed-opt[data-v="available"] i.dot {background: #2e7d32;}
-      #elemDispModal .ed-opt[data-v="unavailable"] i.dot {background: #c62828;}
-      #elemDispModal .ed-opt[data-v=""] i.dot {background: #adb5bd;}
-      #elemDispModal .ed-opt:hover {background: #f8f9fa;}
-      #elemDispModal .ed-opt.on {border-color: #2c3e50; box-shadow: inset 0 0 0 1px #2c3e50;}
-      #elemDispModal .ed-opt:disabled {opacity: .6; cursor: wait;}
-      #elemDispModal .ed-foot {display: flex; justify-content: flex-end; padding: 0 16px 14px;}
-      #elemDispModal .ed-cancel {height: 32px; padding: 0 16px; border-radius: 8px; border: 0; background: #eef0f2; color: #5b6670; font-weight: 800; font-size: 12px; cursor: pointer;}
+      #elemDispModal .ed-seg {margin: 16px 18px; display: flex; background: #f1f3f5; border-radius: 999px; padding: 4px; gap: 4px;}
+      #elemDispModal .ed-opt {flex: 1; height: 36px; border: 0; border-radius: 999px; background: transparent; display: flex; align-items: center; justify-content: center; gap: 6px;
+                              font-size: 12px; font-weight: 800; color: #5b6670; cursor: pointer; padding: 0 6px; white-space: nowrap;}
+      #elemDispModal .ed-opt i {width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;}
+      #elemDispModal .ed-opt[data-v="available"] i {background: #2e7d32;}
+      #elemDispModal .ed-opt[data-v="unavailable"] i {background: #c62828;}
+      #elemDispModal .ed-opt[data-v=""] i {background: #adb5bd;}
+      #elemDispModal .ed-opt:hover {background: rgba(255,255,255,.6);}
+      #elemDispModal .ed-opt.on {background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12);}
+      #elemDispModal .ed-opt.on[data-v="available"] {color: #2e7d32;}
+      #elemDispModal .ed-opt.on[data-v="unavailable"] {color: #c62828;}
+      #elemDispModal .ed-info {margin: 0 18px 14px; font-size: 11.5px; color: #6c757d; text-align: center;}
+      #elemDispModal .ed-foot {display: flex; gap: 8px; padding: 0 18px 16px;}
+      #elemDispModal .ed-foot button {flex: 1; height: 34px; border-radius: 9px; border: 0; font-weight: 800; font-size: 12px; cursor: pointer;}
+      #elemDispModal .ed-cancel {background: #eef0f2; color: #5b6670;}
+      #elemDispModal .ed-save {background: #c62828; color: #fff;}
+      #elemDispModal .ed-save:hover {background: #b71c1c;}
+      #elemDispModal .ed-foot button:disabled {opacity: .6; cursor: wait;}
       /* notificações e emails */
       #page-utilities .nt-to > label, #page-utilities .nt-msg > label {font-size: 10.5px; font-weight: 800; color: #6c757d; letter-spacing: .3px;}
       #page-utilities #notification-to {height: 30px; border: 1px solid #c8c8c8; border-radius: 6px;}
@@ -667,7 +680,7 @@ UTILITÁRIOS · CONSOLA DE UTILITÁRIOS (CB360)
     const msg = t => { box.classList.remove('list'); box.style.display = 'block'; box.innerHTML = `<div class="msg">${t}</div>`; };
     try {
       if (!corp()) return msg('<i class="fa-solid fa-triangle-exclamation"></i> Nenhuma corporação selecionada. Selecione uma corporação para visualizar os elementos.');
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?select=id,n_int,abv_name,situation,elem_state,type_quad&corp_oper_nr=eq.${encodeURIComponent(corp())}&elem_state=is.true&type_quad=in.(${DISP_QUADS.join(',')})`,
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?select=id,n_int,abv_name,patent,situation,situation_by,situation_at,elem_state,type_quad&corp_oper_nr=eq.${encodeURIComponent(corp())}&elem_state=is.true&type_quad=in.(${DISP_QUADS.join(',')})`,
                               {method: 'GET', headers: getSupabaseHeaders()});
       if (!res.ok) throw new Error(`Erro Supabase: ${res.status}`);
       const elems = (await res.json())
@@ -689,7 +702,19 @@ UTILITÁRIOS · CONSOLA DE UTILITÁRIOS (CB360)
       console.error('❌ Erro ao carregar elementos:', error);
     }
   }
-  /* janela: escolher Disponível / Indisponível / Sem informação */
+  /* janela: abre com o estado atual marcado; escolher só marca; Guardar grava (quem e quando ficam registados) */
+  const QUAD_NAMES = {QCOM: 'Quadro de Comando', QATIV: 'Quadro Ativo', QEST: 'Quadro de Estagiários', QEA: 'Quadro de Especialistas e Auxiliares'};
+  const shortName = full => { const w = String(full || '').trim().split(/\s+/).filter(Boolean); return w.length > 1 ? `${w[0]} ${w[w.length - 1]}` : (w[0] || ''); };
+  function dispInfo(row) {
+    if (!row.situation_at) return 'Sem alterações registadas';
+    const d = new Date(row.situation_at);
+    if (isNaN(d)) return 'Sem alterações registadas';
+    const day = x => x.toLocaleDateString('pt-PT', {timeZone: 'Europe/Lisbon'});
+    const hm = d.toLocaleTimeString('pt-PT', {timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit'});
+    const now = new Date(), yest = new Date(now.getTime() - 86400000);
+    const when = day(d) === day(now) ? `hoje ${hm}` : day(d) === day(yest) ? `ontem ${hm}` : `${day(d)} ${hm}`;
+    return `Alterado${row.situation_by ? ' por ' + row.situation_by : ''} · ${when}`;
+  }
   function elemDispModal() {
     let m = $('elemDispModal');
     if (m) return m;
@@ -697,25 +722,37 @@ UTILITÁRIOS · CONSOLA DE UTILITÁRIOS (CB360)
     m.id = 'elemDispModal';
     m.style.display = 'none';
     m.innerHTML = `<div class="ed-card" role="dialog" aria-modal="true">
-      <div class="ed-head"><b id="edTitle"></b><small>Disponibilidade para situações de exceção</small></div>
-      <div class="ed-opts">${DISP_OPTS.map(([v, t]) => `<button type="button" class="ed-opt" data-v="${v}"><i class="dot"></i>${t}</button>`).join('')}</div>
-      <div class="ed-foot"><button type="button" class="ed-cancel">Cancelar</button></div></div>`;
+      <div class="ed-head"><div class="ed-av" id="edNr"></div><b id="edName"></b><small id="edSub"></small></div>
+      <div class="ed-seg">${DISP_OPTS.map(([v, t]) => `<button type="button" class="ed-opt" data-v="${v}"><i></i>${v ? t : 'Sem info.'}</button>`).join('')}</div>
+      <div class="ed-info" id="edInfo"></div>
+      <div class="ed-foot"><button type="button" class="ed-cancel">Cancelar</button><button type="button" class="ed-save">Guardar</button></div></div>`;
     document.body.appendChild(m);
-    m.addEventListener('click', e => { if (e.target === m || e.target.closest('.ed-cancel')) closeElemDisp(); });
+    m.addEventListener('click', e => {
+      if (e.target === m || e.target.closest('.ed-cancel')) return closeElemDisp();
+      const o = e.target.closest('.ed-opt');
+      if (o) return markElemDisp(o.dataset.v);
+      if (e.target.closest('.ed-save')) saveElemDisp();
+    });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.style.display !== 'none') closeElemDisp(); });
     return m;
   }
   let elemDispCurrent = null;
+  function markElemDisp(k) {
+    if (!elemDispCurrent) return;
+    elemDispCurrent.pick = k;
+    const m = $('elemDispModal');
+    m.querySelectorAll('.ed-opt').forEach(o => o.classList.toggle('on', o.dataset.v === k));
+    $('edNr').dataset.k = k;
+  }
   function openElemDisp(row, btn) {
     const m = elemDispModal();
-    elemDispCurrent = {row, btn};
-    $('edTitle').textContent = `${row.n_int ?? ''} · ${row.abv_name || ''}`;
-    const k = dispKey(row.situation);
-    m.querySelectorAll('.ed-opt').forEach(o => {
-      o.disabled = false;
-      o.classList.toggle('on', o.dataset.v === k);
-      o.onclick = () => setElemDisp(o.dataset.v || null);
-    });
+    elemDispCurrent = {row, btn, pick: dispKey(row.situation)};
+    $('edNr').textContent = row.n_int ?? '';
+    $('edName').textContent = row.abv_name || '';
+    $('edSub').textContent = [row.patent, QUAD_NAMES[row.type_quad]].filter(Boolean).join(' · ');
+    $('edInfo').textContent = dispInfo(row);
+    m.querySelectorAll('.ed-foot button').forEach(b => b.disabled = false);
+    markElemDisp(elemDispCurrent.pick);
     m.style.display = 'flex';
   }
   function closeElemDisp() {
@@ -723,25 +760,26 @@ UTILITÁRIOS · CONSOLA DE UTILITÁRIOS (CB360)
     if (m) m.style.display = 'none';
     elemDispCurrent = null;
   }
-  async function setElemDisp(situation) {
+  async function saveElemDisp() {
     if (!elemDispCurrent) return;
-    const {row, btn} = elemDispCurrent;
-    if (dispKey(situation) === dispKey(row.situation)) return closeElemDisp();
-    const opts = $('elemDispModal').querySelectorAll('.ed-opt');
-    opts.forEach(o => o.disabled = true);
+    const {row, btn, pick} = elemDispCurrent;
+    if (pick === dispKey(row.situation)) return closeElemDisp();   /* nada mudou */
+    const btns = $('elemDispModal').querySelectorAll('.ed-foot button');
+    btns.forEach(b => b.disabled = true);
+    const body = {situation: pick || null, situation_by: shortName(sessionStorage.getItem('currentUserDisplay')) || null, situation_at: new Date().toISOString()};
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?id=eq.${encodeURIComponent(row.id)}&corp_oper_nr=eq.${encodeURIComponent(corp())}`, {
-        method: 'PATCH', headers: getSupabaseHeaders({returnRepresentation: true}), body: JSON.stringify({situation})
+        method: 'PATCH', headers: getSupabaseHeaders({returnRepresentation: true}), body: JSON.stringify(body)
       });
       if (!res.ok) throw new Error(`Erro Supabase: ${res.status}`);
       const saved = await res.json().catch(() => []);
       if (!Array.isArray(saved) || !saved.length) throw new Error('Sem permissão para alterar este elemento.');
-      row.situation = situation;
+      Object.assign(row, body);
       elemStyle(btn, row);
       closeElemDisp();
     } catch (err) {
       console.error('❌ Erro ao atualizar situação:', err);
-      opts.forEach(o => o.disabled = false);
+      btns.forEach(b => b.disabled = false);
       showPopup('popup-danger', 'Erro ao atualizar a disponibilidade.');
     }
   }

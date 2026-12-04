@@ -61,6 +61,9 @@ PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
       #page-panel-control .pc-seg .pc-btn.on {background: #4CAF50; color: #fff;}
       #page-panel-control .pc-seg #pc-fixed {pointer-events: none;}
       #page-panel-control .pc-seg #pc-fixed.on {background: #b71c1c;}
+      /* "PAINEL FIXO" e, por baixo, o nome do painel fixo (cortado com … se não couber) */
+      #page-panel-control #pc-fixed-txt {display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.25;}
+      #page-panel-control #pc-fixed-txt small {max-width: 190px; font-size: 10.5px; font-weight: 600; letter-spacing: 0; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
       #page-panel-control .pc-seg .pc-btn:disabled {cursor: default;}
       #page-panel-control .pc-seg .pc-btn.saving svg {animation: pcSpin .8s linear infinite;}
       /* luz do ecrã: amostra da cor que a TV fica + barras de intensidade (A+D) */
@@ -217,13 +220,14 @@ PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
   function setState(cls, text) { state.className = 'pc-state ' + cls; state.textContent = text; state.style.visibility = ''; }
   function render() {
     const fixed = mode === 'fixed';
-    setState(fixed ? 'fixed' : 'rotation', fixed ? `PAINEL ${pad(selectedPanel)} FIXO` : 'ROTAÇÃO AUTOMÁTICA');
+    const fixedName = fixed ? PANELS[selectedPanel - 1] : '';
+    setState(fixed ? 'fixed' : 'rotation', fixed ? `PAINEL FIXO · ${fixedName.toUpperCase()}` : 'ROTAÇÃO AUTOMÁTICA');
     info.innerHTML = fixed
-      ? `O ecrã mantém <b>${pad(selectedPanel)} · ${PANELS[selectedPanel - 1]}</b> até nova instrução. Clique em <b>Rotação Automática</b> para libertar o painel.`
-      : 'O ecrã percorre automaticamente todos os painéis ligados. Selecione um painel abaixo para o fixar no ecrã.';
+      ? `O ecrã mantém <b>${pad(selectedPanel)} · ${PANELS[selectedPanel - 1]}</b> até nova instrução. Clique em <b>Rotação Automática</b> ou novamente no painel para libertar o ecrã.`
+      : 'O ecrã percorre automaticamente todos os painéis ligados. Selecione um painel abaixo para o fixar no ecrã (clique outra vez no mesmo para voltar à rotação).';
     rotationBtn.classList.toggle('on', !fixed);
     fixedBtn.classList.toggle('on', fixed);
-    $('pc-fixed-txt').textContent = fixed ? `PAINEL ${pad(selectedPanel)} FIXO` : 'PAINEL FIXO';
+    $('pc-fixed-txt').innerHTML = fixed ? `PAINEL FIXO<small title="${fixedName}">${fixedName}</small>` : 'PAINEL FIXO';
     lightGrid.querySelectorAll('.pc-lt[data-light]').forEach(b => b.classList.toggle('on', Number(b.dataset.light) === light));
     /* só os painéis ligados; os espaços vazios completam a última linha */
     let visible = 0;
@@ -271,7 +275,11 @@ PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
   }
   grid.addEventListener('click', e => {
     const b = e.target.closest('.pc-thumb[data-panel]');
-    if (b) apply('fixed', Number(b.dataset.panel), b);
+    if (!b) return;
+    const nr = Number(b.dataset.panel);
+    /* clicar no painel que já está fixo volta à rotação automática */
+    if (mode === 'fixed' && nr === selectedPanel) apply('rotation', null, b);
+    else apply('fixed', nr, b);
   });
   rotationBtn.addEventListener('click', () => apply('rotation', null, rotationBtn));
   lightGrid.addEventListener('click', async e => {

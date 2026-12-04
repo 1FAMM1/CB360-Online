@@ -65,7 +65,6 @@
         .cbw-ico {flex: 0 0 34px; height: 34px; border-radius: 9px; background: #eef1f4; color: #2c3e50; display: flex; align-items: center; justify-content: center; font-size: 15px;}
         .cbw-item b {display: block; font-size: 13px; color: #2c3e50; margin-bottom: 2px;}
         .cbw-item span {display: block; font-size: 12px; color: #6c757d; line-height: 1.4;}
-        .cbw-item b .fa-angle-right {margin-left: 6px; font-size: 11px; color: #9aa3ab;}
         .cbw-subhead {display: flex; align-items: center; gap: 12px; margin: 0 0 10px;}
         .cbw-subhead .cbw-title {margin: 0;}
         .cbw-back {height: 30px; padding: 0 12px; border: 1px solid #d0d5da; border-radius: 8px; background: #fff; color: #2c3e50; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -76,7 +75,7 @@
       const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
       const link = (page, access) => page != null ? ` data-page="${esc(page)}" data-access="${esc(access || '')}"` : '';
       const card = ([ico, t, d, page, access, sub], k) => `<div class="cbw-item"${link(page, access)}${sub ? ` data-sub="${k}"` : ''}>
-              <div class="cbw-ico"><i class="fa-solid ${ico}"></i></div><div><b>${t}${sub ? '<i class="fa-solid fa-angle-right"></i>' : ''}</b><span>${d}</span></div></div>`;
+              <div class="cbw-ico"><i class="fa-solid ${ico}"></i></div><div><b>${t}</b><span>${d}</span></div></div>`;
       window.cb360Welcome = ({title, intro, items, label = 'Funcionalidades'}) => `<div class="major-card major-last-card">
           <div class="major-card-header">${title}</div>
           <div class="major-card-body cbw-root">

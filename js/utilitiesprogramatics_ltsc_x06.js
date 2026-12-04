@@ -333,9 +333,13 @@
   /* ordem e nomes como no BTO da ANEPC */
   const EPE_CARDS = [{id: 'epe-diops', label: 'EPE SIOPS DIOPS', buttons: EPE_LEVELS}, {id: 'epe-decir', label: 'EPE SIOPS DECIR', buttons: EPE_LEVELS}, {id: 'epe-nrbq', label: 'EPE SIOPS DIONRBQ', buttons: EPE_LEVELS},
                      {id: 'epe-diracaero', label: 'EPE DIRACAERO', buttons: EPE_LEVELS}];
-  const PPI_CARDS = [{id: 'ppi-aero', label: 'PPI AEROPORTO', buttons: ['INATIVO', 'AMARELO', 'VERMELHO', '', '', '']},
-                     {id: 'ppi-a22', label: 'PPI A22', buttons: ['INATIVO', '1º ALARME', '2º ALARME', 'ALARME ESPECIAL', '', '']},
-                     {id: 'ppi-linfer', label: 'PPI LINHA FÉRREA', buttons: ['INATIVO', '1º ALARME', '2º ALARME', 'ALARME ESPECIAL', '', '']}];
+  /* PPI: só aparecem os que a corporação tem nos Módulos do system_admin (allowed_modules), pela mesma ordem do painel */
+  const PPI_ALARMS = ['INATIVO', '1º ALARME', '2º ALARME', 'ALARME ESPECIAL', '', ''], PPI_ALERTS = ['INATIVO', 'AMARELO', 'VERMELHO', '', '', ''];
+  const PPI_CARDS = [{id: 'ppi-a22', label: 'PPI A22', module: 'PPI A22', buttons: PPI_ALARMS},
+                     {id: 'ppi-a2', label: 'PPI A2', module: 'PPI A2', buttons: PPI_ALARMS},
+                     {id: 'ppi-aero', label: 'PPI AEROPORTO', module: 'PPI Aeroporto de Faro', buttons: PPI_ALERTS},
+                     {id: 'ppi-linfer', label: 'PPI LINHA FÉRREA', module: 'PPI Linha Férrea', buttons: PPI_ALARMS},
+                     {id: 'ppi-aerodromo', label: 'PPI AERÓDROMO', module: 'PPI Aeródromo de Portimão', buttons: PPI_ALERTS}];
   const STATE_CLASS = {'EPN': 's-monitor', 'EPE I': 's-yellow', 'EPE II': 's-orange', 'EPE III': 's-red', 'EPE IV': 's-critical',
                        'AMARELO': 's-yellow', 'VERMELHO': 's-red', '1º ALARME': 's-yellow', '2º ALARME': 's-orange', 'ALARME ESPECIAL': 's-critical'};
   /* cores dos níveis como no BTO da ANEPC: EPN branco · I cinzento claro · II cinzento · III cinzento escuro · IV preto */
@@ -345,15 +349,32 @@
                   'ppi-aero': [{bg: '#4CAF50', text: 'white'}, {bg: '#FFD966', text: 'black'}, {bg: '#E57373', text: 'white'}, GREY, GREY, GREY],
                   'ppi-a22': [{bg: '#4CAF50', text: 'white'}, {bg: '#FFD966', text: 'black'}, {bg: '#F4A460', text: 'black'}, {bg: '#E57373', text: 'white'}, GREY, GREY]};
   COLORS['ppi-linfer'] = COLORS['ppi-a22'];
+  COLORS['ppi-a2'] = COLORS['ppi-a22'];
+  COLORS['ppi-aerodromo'] = COLORS['ppi-aero'];
   const paint = (btn, c, on) => { btn.style.backgroundColor = c ? c.bg : 'lightgrey'; btn.style.color = c ? c.text : 'black'; btn.dataset.active = on ? 'true' : 'false'; };
   $('epe-container').innerHTML = EPE_CARDS.map(epeCard).join('');
-  $('ppi-container').innerHTML = PPI_CARDS.map(epeCard).join('');
+  /* módulos da corporação: os do menu (mainloader); se ainda não estiverem lidos, lê-os da corporation_data. Vazio = todos */
+  async function corpModules() {
+    if (Array.isArray(window.cb360CorpModules)) return window.cb360CorpModules;
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/corporation_data?corp_oper_nr=eq.${corp()}&select=allowed_modules`, {method: 'GET', headers: hdrCorp()});
+      const rows = resp.ok ? await resp.json() : [];
+      return String(rows[0]?.allowed_modules || '').split(',').map(x => x.trim()).filter(Boolean);
+    } catch (e) { return []; }
+  }
+  async function renderPpiCards() {
+    const mods = await corpModules();
+    const cards = PPI_CARDS.filter(c => !mods.length || mods.includes(c.module));
+    const html = cards.map(epeCard).join('');
+    if ($('ppi-container').dataset.html !== html) { $('ppi-container').innerHTML = html; $('ppi-container').dataset.html = html; }
+  }
   function epeCard(c) {
     return `<div class="options-main-card epe-card"><span class="data-value">${c.label}</span>
       <div class="button-container" id="${c.id}">${c.buttons.map((t, i) => `<button class="epeppi-panel-btn" data-i="${i}">${t}</button>`).join('')}</div></div>`;
   }
   async function epeLoad() {
     try {
+      await renderPpiCards();
       const resp = await fetch(`${SUPABASE_URL}/rest/v1/epe_status?corp_oper_nr=eq.${corp()}`, {method: 'GET', headers: hdrCorp()});
       if (!resp.ok) throw new Error(`Erro ao ler EPE: ${resp.status}`);
       (await resp.json()).forEach(row => {

@@ -288,12 +288,15 @@
     .tk-c p {margin-top: 4px; font-size: 17px; line-height: 1.3; color: var(--mut); display: block; white-space: normal; overflow: visible; overflow-wrap: anywhere;}
     .tk-f {margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase;}
     .tk-tag {padding: 2px 10px; border-radius: 6px; background: rgba(255,255,255,.1); color: #cfdcf7;}
+    .tk-tags {display: flex; align-items: center; gap: 8px; min-width: 0;}
+    .tk-time {padding: 1px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); color: #cfdcf7; letter-spacing: .5px; font-variant-numeric: tabular-nums; white-space: nowrap;}
     .tk-pr {font-weight: 700; color: var(--pc, var(--mut));}
     .tk-by {color: #7fe3a8; text-transform: none; letter-spacing: .3px; font-size: 15px;}
     .tc.done .tk-c {opacity: .82;}
     .tc.done .tk-c h4 {color: #b9c9e8; text-decoration: line-through; text-decoration-color: rgba(255,255,255,.4);}
-    .tk-c.p-alta {--pc: #e5484d;} .tk-c.p-media {--pc: #f5b800;} .tk-c.p-baixa {--pc: #3ddc84;}
-    .tc:not(.done) .tk-c {--pc: #e5484d;}
+    /* prioridade: Normal = verde, Média = laranja, Alta = vermelho (a barra da esquerda e o texto da prioridade) */
+    .tk-c.p-alta {--pc: #e5484d;} .tk-c.p-media {--pc: #ff8c1a;} .tk-c.p-baixa {--pc: #3ddc84;}
+    .tc.done .tk-c {--pc: #3ddc84;}
     .tc-more {flex: none; text-align: center; font-size: 16px; letter-spacing: 2px; color: var(--mut); text-transform: uppercase;}
     .tc-empty {flex: 1; display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,.18); border-radius: 12px; color: var(--mut); font-size: 22px;}
     .tk-off {display: none;}
@@ -2384,8 +2387,8 @@
     const TASKS = {table: 'daily_tasks', ticketsTable: 'tickets', scrollSpeed: 24, scrollPauseMs: 4000, padTop: 5, bottomGap: 20, fallbackMs: 600000};
     const TASK_DEMO = {
       tasks: [
-        {title: 'Verificar se há garrafas de ARICA por encher', description: 'Garantir que não estão garrafas no espaço devido para encher, ou garrafas cheias que já estão cheias e não estão arrumadas no sítio certo.', category: 'Manutenção', priority: 'Prioritária', status: 'pending'},
-        {title: 'Lavar VDTD12', description: 'Lavar o veículo por fora. Garantir que o habitáculo é aspirado e a limpo e tablier.', category: 'Limpeza', priority: 'Pendente', status: 'pending'},
+        {title: 'Verificar se há garrafas de ARICA por encher', description: 'Garantir que não estão garrafas no espaço devido para encher, ou garrafas cheias que já estão cheias e não estão arrumadas no sítio certo.', category: 'Manutenção', priority: 'Alta', start_time: '10:00:00', end_time: '11:00:00', status: 'pending'},
+        {title: 'Lavar VDTD12', description: 'Lavar o veículo por fora. Garantir que o habitáculo é aspirado e a limpo e tablier.', category: 'Limpeza', priority: 'Média', start_time: '14:00:00', status: 'pending'},
         {title: 'Conferência de Todas as Ambulâncias', description: 'Recolher a checklist na Central e a Caneta e verificar todas as células se possuem todo o material necessário.', category: 'Checklist', priority: 'Normal', status: 'done', completed_at: '2026-11-21T11:17:00', completed_by: 'Central'},
         {title: 'Verificar DAE de todos os veículos', description: 'Preenchendo o checklist para o efeito na Central.', category: 'Saúde', priority: 'Normal', status: 'done', completed_at: '2026-11-21T11:37:00', completed_by: 'Central'},
         {title: 'Preparação Física', description: 'Uma hora de preparação física de acordo com o programa de treino.', category: 'Treino', priority: 'Normal', status: 'done', completed_at: '2026-11-21T11:38:00', completed_by: 'Central'}],
@@ -2398,7 +2401,8 @@
       const pr = norm(tkPick(r, ['priority', 'prioridade']));
       return {title: String(tkPick(r, ['title', 'titulo', 'name', 'nome'])), desc: String(tkPick(r, ['detail', 'description', 'descricao'])), cat: String(tkPick(r, ['category', 'categoria'])), pr: String(tkPick(r, ['priority', 'prioridade'])),
         prc: /alta|urgent|priorit|high/.test(pr) ? 'p-alta' : /media|medium|pend/.test(pr) ? 'p-media' : 'p-baixa', done: done,
-        at: tkPick(r, ['completed_at', 'concluida_em']), by: String(tkPick(r, ['completed_by', 'concluida_por']))};
+        at: tkPick(r, ['completed_at', 'concluida_em']), by: String(tkPick(r, ['completed_by', 'concluida_por'])),
+        time: [tkPick(r, ['start_time']), tkPick(r, ['end_time'])].map(t => String(t).slice(0, 5)).filter(Boolean).join(' – ')};
     }
     /* lista com rotação: se houver mais cards do que cabem, sobe/desce devagar (ida e volta) */
     var TK_SCROLL = {};
@@ -2407,7 +2411,7 @@
       const html = n ? '<div class="tc-s">' + list.map(x => {
         const hh = x.at ? new Date(x.at).toLocaleTimeString('pt-PT', {hour: '2-digit', minute: '2-digit'}) : '';
         return '<div class="tk-c ' + x.prc + '"><h4>' + esc(x.title) + '</h4>' + (x.desc ? '<p>' + esc(x.desc) + '</p>' : '') +
-          '<div class="tk-f"><span class="tk-tag">' + esc(x.cat || 'Tarefa') + '</span>' +
+          '<div class="tk-f"><span class="tk-tags"><span class="tk-tag">' + esc(x.cat || 'Tarefa') + '</span>' + (x.time ? '<span class="tk-time">' + esc(x.time) + '</span>' : '') + '</span>' +
           (done ? '<span class="tk-by">✓ Concluída' + (hh ? ' às ' + hh : '') + (x.by ? ' por ' + esc(x.by) : '') + '</span>' : '<span class="tk-pr">' + esc(x.pr) + '</span>') + '</div></div>';
       }).join('') + '</div>' : '<div class="ph-box">' + (done ? 'Sem tarefas concluídas' : 'Sem tarefas por realizar') + '</div>';
       if (el.dataset.html === html) return;      // dados iguais: não mexe (mantém a posição do scroll)

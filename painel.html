@@ -22,15 +22,18 @@
     #clock {position: absolute; left: 0; width: 386px; top: 184px; height: 50px; line-height: 50px; text-align: center; font-size: 46px; font-weight: 600; letter-spacing: 2px; font-variant-numeric: tabular-nums;}
     #date {position: absolute; left: 0; width: 386px; top: 236px; height: 26px; line-height: 26px; text-align: center; font-size: 21px; color: var(--mut);}
     #alerts-title {position: absolute; left: 20px; top: 280px; width: 346px; height: 30px; line-height: 30px; font-size: 16px; font-weight: 600; letter-spacing: 3px; text-align: center; text-transform: uppercase; color: var(--mut); border-bottom: 1px solid var(--line);}
-    #alerts {position: absolute; left: 20px; top: 322px; width: 346px; height: 690px;}
+    #alerts {position: absolute; left: 20px; top: 322px; width: 346px; height: 690px; overflow: hidden;}
+    /* mais cartões do que cabem: a lista sobe e desce devagar (como as tarefas do painel 13) */
+    .al-s {will-change: transform;}
+    #alerts.is-scrolling {-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%);}
     .al {margin-bottom: 9px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid var(--line); padding: 0 8px 8px; overflow: hidden;}
     .al .h {height: 34px; display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 600; color: #fff; white-space: nowrap; margin: 0 -8px 8px; padding: 0 14px; background: linear-gradient(90deg, #22498c, #17356a); border-bottom: 1px solid var(--line);}
     .al .h::before {content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); flex: none;}
     /* 7 ou mais cartões: versão compacta (mesmo desenho, um pouco mais baixa) para caber até ao rodapé */
     #alerts.compact .al {margin-bottom: 7px; padding: 0 7px 6px;}
     #alerts.compact .al .h {height: 30px; font-size: 17px; margin: 0 -7px 6px;}
-    #alerts.compact .al .s {height: 42px; font-size: 19px;}
-    .al .s {height: 50px; border-radius: 10px; background: linear-gradient(#19ad5d, #0f8a46); font-size: 21px; font-weight: 700; letter-spacing: 1.5px; display: flex; align-items: center; justify-content: center; text-transform: uppercase; box-shadow: inset 0 1px 0 rgba(255,255,255,.25);}
+    #alerts.compact .al .s {height: 44px; font-size: 19px;}
+    .al .s {height: 52px; border-radius: 10px; background: linear-gradient(#19ad5d, #0f8a46); font-size: 21px; font-weight: 700; letter-spacing: 1.5px; display: flex; align-items: center; justify-content: center; text-transform: uppercase; box-shadow: inset 0 1px 0 rgba(255,255,255,.25);}
     #foot {position: absolute; left: 20px; top: 1026px; font-size: 11px; line-height: 14px; color: var(--mut);}
     /* ---------- cabeçalho ---------- */
     #head {position: absolute; left: 386px; top: 0; width: 1534px; height: 185px; background: linear-gradient(90deg, #123566, #0d2447 60%, #0b1d3a); border-bottom: 4px solid var(--red); text-align: center; z-index: 2;}
@@ -610,13 +613,27 @@
     }
     /* ---------- estados de alerta especial (barra lateral) - tabela epe_status ---------- */
     /* ordem e nomes como no BTO da ANEPC: DIOPS, DECIR, DIONRBQ, DIRACAERO */
-    const EPE_TYPES = [{type: 'epe-diops', name: 'DIOPS'}, {type: 'epe-decir', name: 'DECIR'}, {type: 'epe-nrbq', name: 'DIONRBQ'}, {type: 'epe-diracaero', name: 'DIRACAERO'}, {type: 'ppi-a22', name: 'A22'},
-                       {type: 'ppi-aero', name: 'Aeroporto Gago Coutinho'}, {type: 'ppi-linfer', name: 'Linha Férrea do Algarve'}];
-    function renderAlerts(rows = []) {
-      const byType = {};
+    const EPE_TYPES = [{type: 'epe-diops', name: 'DIOPS'}, {type: 'epe-decir', name: 'DECIR'}, {type: 'epe-nrbq', name: 'DIONRBQ'}, {type: 'epe-diracaero', name: 'DIRACAERO'}];
+    /* PPI: só os que a corporação tem nos Módulos do system_admin (corporation_data.allowed_modules) */
+    const PPI_TYPES = [{type: 'ppi-a22', name: 'A22', module: 'PPI A22'}, {type: 'ppi-a2', name: 'A2', module: 'PPI A2'},
+                       {type: 'ppi-aero', name: 'Aeroporto Gago Coutinho', module: 'PPI Aeroporto de Faro'},
+                       {type: 'ppi-linfer', name: 'Linha Férrea do Algarve', module: 'PPI Linha Férrea'},
+                       {type: 'ppi-aerodromo', name: 'Aeródromo de Portimão', module: 'PPI Aeródromo de Portimão'}];
+    let corpModules = null;                      /* null = ainda não lido; vazio = todos (como no menu do CB360 Online) */
+    let lastEpeRows = [];
+    const alertTypes = () => corpModules === null ? EPE_TYPES : EPE_TYPES.concat(PPI_TYPES.filter(t => !corpModules.length || corpModules.includes(t.module)));
+    /* a barra só aparece depois de saber os PPI da corporação (evita ver um PPI que não tem); 4 s de segurança */
+    const alertsEl = document.getElementById('alerts');
+    let ppiLoaded = false;
+    const revealAlerts = () => {if (!ppiLoaded) {ppiLoaded = true; alertsEl.style.visibility = '';}};
+    alertsEl.style.visibility = 'hidden';
+    setTimeout(() => {if (corpModules === null) corpModules = []; renderAlerts(); revealAlerts();}, 4000);
+    function renderAlerts(rows = lastEpeRows) {
+      lastEpeRows = rows;
+      const byType = {}, types = alertTypes(), box = document.getElementById('alerts');
       rows.forEach(r => {byType[r.epe_type] = r;});
-      document.getElementById('alerts').classList.toggle('compact', EPE_TYPES.length > 6);
-      document.getElementById('alerts').innerHTML = EPE_TYPES.map(type => {
+      box.classList.toggle('compact', types.length > 6);
+      const html = '<div class="al-s">' + types.map(type => {
         const reg = byType[type.type];
         const state = reg ? String(reg.epe || '').trim() : 'SEM REGISTO';
         const n = norm(state);
@@ -637,7 +654,51 @@
         else if (n.includes('alerta')) bgColor = '#c62828';
         return '<div class="al"><div class="h">' + esc(type.name) + '</div>' +
                '<div class="s" style="background:' + bgColor + ' !important; color:' + textColor + ' !important;">' + esc(state) + '</div></div>';
-      }).join('');
+      }).join('') + '</div>';
+      if (box.dataset.html === html) return;     /* nada mudou: não mexe (mantém a posição do rolar) */
+      const sameList = box.dataset.types === types.map(t => t.type).join(',');
+      box.dataset.html = html;
+      box.dataset.types = types.map(t => t.type).join(',');
+      box.innerHTML = html;
+      if (!sameList) {AL_SCROLL.y = 0; AL_SCROLL.dir = 1; AL_SCROLL.wait = AL_SCROLL.pauseMs;}
+      else {const inner = box.querySelector('.al-s'); if (inner && AL_SCROLL.y) inner.style.transform = 'translateY(' + (-AL_SCROLL.y).toFixed(1) + 'px)';}
+    }
+    /* rolar da barra lateral: só quando os cartões não cabem; sobe, pára, desce, pára */
+    const AL_SCROLL = {y: 0, dir: 1, speed: 24, pauseMs: 4000, wait: 4000, bottomGap: 6};
+    (function alScrollLoop() {
+      let last = 0;
+      function tick(ts) {
+        const dt = Math.min(ts - (last || ts), 100); last = ts;
+        const box = document.getElementById('alerts'), inner = box && box.querySelector('.al-s'), st = AL_SCROLL;
+        if (inner && box.clientHeight) {
+          const over = inner.offsetHeight + st.bottomGap - box.clientHeight;
+          box.classList.toggle('is-scrolling', over > 1);
+          if (over <= 1) {st.y = 0; inner.style.transform = '';}
+          else {
+            if (st.wait > 0) st.wait -= dt;
+            else {
+              st.y += st.dir * st.speed * dt / 1000;
+              if (st.y >= over) {st.y = over; st.dir = -1; st.wait = st.pauseMs;}
+              else if (st.y <= 0) {st.y = 0; st.dir = 1; st.wait = st.pauseMs;}
+            }
+            st.y = Math.min(st.y, over);
+            inner.style.transform = 'translateY(' + (-st.y).toFixed(1) + 'px)';
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+    /* PPI que a corporação tem (Módulos no system_admin); lido como os painéis desligados (a cada 30 s) */
+    async function loadPpiModules() {
+      try {
+        const rows = await sb('corporation_data', 'select=allowed_modules&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&limit=1');
+        const next = Array.isArray(rows) && rows[0] ? String(rows[0].allowed_modules || '').split(',').map(x => x.trim()).filter(Boolean) : [];
+        if (corpModules && next.join(',') === corpModules.join(',')) {revealAlerts(); return;}
+        corpModules = next;
+        renderAlerts();
+        revealAlerts();
+      } catch (error) {console.error('[PPI] Erro ao ler os módulos da corporação:', error);}
     }
     async function loadEPE() {
       try {renderAlerts(await sb('epe_status', 'select=*&order=id.asc'));}
@@ -717,6 +778,7 @@
     }
     iniciarEPERealtime();
     poll(loadEPE);
+    poll(loadPpiModules);
     /* ---------- rotação dos painéis + faixa de navegação + teclado ---------- */
     const allPanels = [...document.querySelectorAll('.panel')];
     const wantedPanel = parseInt(Q.get('panel'), 10);

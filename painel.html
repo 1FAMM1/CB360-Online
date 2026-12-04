@@ -2746,7 +2746,7 @@
         const forced = Q.get('theme');
         if (forced) return THEMES[forced] ? forced : null;
         const today = Date.UTC(date.year, date.month - 1, date.day), E = easterUTC(date.year);
-        if (date.month === 12 || (date.month === 1 && date.day <= 8)) return 'natal';
+        if (date.month === 12 || (date.month === 1 && date.day <= 6)) return 'natal';             // 1 de dezembro até ao Dia de Reis, 6 de janeiro (acaba às 00h de 7)
         if (today >= E - 51 * DAY && today <= E - 47 * DAY) return 'carnaval';   // sexta antes até terça de Carnaval (acaba às 00h de quarta)
         if (today >= E - 4 * DAY && today <= E) return 'pascoa';                  // quarta antes até domingo de Páscoa (acaba às 00h de segunda)
         return null;

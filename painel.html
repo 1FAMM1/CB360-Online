@@ -850,6 +850,8 @@
         typeof tkRestartScroll === 'function' && panels[idx].dataset.name === 'Tarefas do Dia') {
         tkRestartScroll();
       }
+      /* painel 10: o sol e a lua entram a deslizar no arco */
+      if (panels[idx].querySelector('#faro')) setTimeout(() => { try { astroIntro(); } catch (e) { console.warn('[ASTRO]', e); } }, 0);   /* o ponto atual é logo posto a 0; a subida começa com o painel ainda a aparecer */
     }
     function start() {
       clearTimeout(timer);
@@ -1748,6 +1750,36 @@
       const y = 62 - 57 * Math.sin(angle);
       return {x, y, fraction};
     }
+    /* ---- sol e lua no arco: posição + entrada animada quando o painel 10 aparece ---- */
+    const ASTRO_INTRO_MS = 3000;
+    const astroState = {sol: null, lua: null};
+    let astroIntroUntil = 0;
+    function setArcPosition(kind, fraction) {
+      const path = document.getElementById('astro-' + kind + '-path');
+      const el = document.getElementById('astro-' + kind + '-pos');
+      const clip = document.getElementById('astro-' + kind + '-clip-rect');
+      if (!path || !el || !clip) return;
+      const point = path.getPointAtLength(path.getTotalLength() * fraction);
+      el.setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ')');
+      clip.setAttribute('width', String(114 * fraction));
+    }
+    /* sol e lua já nascidos deslizam do início do arco até à posição atual (3 s); os que estão postos ficam onde estão */
+    function astroIntro() {
+      applySunPosition();
+      applyMoonPosition();
+      const runs = ['sol', 'lua'].map(kind => ({kind, st: astroState[kind]})).filter(r => r.st && r.st.up && r.st.fraction > 0.01);
+      if (!runs.length) return;
+      const t0 = performance.now();
+      astroIntroUntil = t0 + ASTRO_INTRO_MS + 50;
+      const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      runs.forEach(r => setArcPosition(r.kind, 0));
+      (function step(ts) {
+        const k = Math.min(1, (ts - t0) / ASTRO_INTRO_MS);
+        runs.forEach(r => setArcPosition(r.kind, r.st.fraction * ease(k)));
+        if (k < 1) requestAnimationFrame(step);
+        else { astroIntroUntil = 0; applySunPosition(); applyMoonPosition(); }
+      })(t0);
+    }
     function applySunPosition() {
       if (!weatherData || !faroPanel) return;
       const daily = weatherData.daily || {};
@@ -1758,20 +1790,10 @@
       const now = astroNowMinutes();
       if (begin === null || end === null || end <= begin) return;
       const fraction = Math.max(0, Math.min(1, (now - begin) / (end - begin)));
-      const path = document.getElementById('astro-sol-path');
       const el = document.getElementById('astro-sol-pos');
-      const clip = document.getElementById('astro-sol-clip-rect');
-      if (!path || !el || !clip) return;
-      const pathLength = path.getTotalLength();
-      const point = path.getPointAtLength(pathLength * fraction);
-      el.setAttribute(
-        'transform',
-        'translate(' + point.x + ' ' + point.y + ')'
-      );
-      clip.setAttribute(
-        'width',
-        String(114 * fraction)
-      );
+      if (!el) return;
+      astroState.sol = {fraction, up: now >= begin && now <= end};
+      if (performance.now() >= astroIntroUntil) setArcPosition('sol', fraction);   /* durante a entrada animada, quem mexe é a animação */
       /* sol posto (antes do nascer ou depois do pôr): ícone a 50% */
       el.style.opacity = (now < begin || now > end) ? '.5' : '1';
     }
@@ -1891,10 +1913,8 @@
       const end = period.moonset.getTime();
       if (end <= begin) return;
       const fraction = Math.max(0, Math.min(1, (now - begin) / (end - begin)));
-      const pathLength = path.getTotalLength();
-      const point = path.getPointAtLength(pathLength * fraction);
-      moon.setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ')');
-      clip.setAttribute('width', String(114 * fraction));
+      astroState.lua = {fraction, up: now >= begin && now <= end};
+      if (performance.now() >= astroIntroUntil) setArcPosition('lua', fraction);
       /* lua posta (antes do nascer ou depois do pôr): ícone a 50% */
       moon.style.opacity = (now < begin || now > end) ? '.5' : '1';
     }

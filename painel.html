@@ -1399,6 +1399,28 @@
     }
     poll(loadAirCenters);
     /* =====================================================================
+    TEMPO REAL DO QUE A SALOC E OS UTILITÁRIOS MEXEM (SQL 80)
+    canal privado 'painel-dados:<corp>', autorizado pelo token do painel (o mesmo do EPE).
+    O aviso vem sem dados, só com o nome do painel que mudou: relê só esse. A leitura de 30 s continua como segurança.
+    ===================================================================== */
+    const PAINEL_DADOS = {fmi: loadTeams, disp: loadDisp, infos: loadInfos, cortes: loadCuts, hosp: loadHospital, cma: loadAirCenters};
+    const painelDadosTimers = {};
+    let painelDadosRealtimeChannel = null;
+    function iniciarPainelDadosRealtime() {
+      try {
+        if (!realtimeClient) {setTimeout(iniciarPainelDadosRealtime, 1500); return;}
+        painelDadosRealtimeChannel = realtimeClient.channel('painel-dados:' + CONFIG.corp, {config: {private: true}});
+        Object.entries(PAINEL_DADOS).forEach(([event, load]) => {
+          painelDadosRealtimeChannel.on('broadcast', {event}, () => {clearTimeout(painelDadosTimers[event]); painelDadosTimers[event] = setTimeout(load, 300);});
+        });
+        painelDadosRealtimeChannel.subscribe((status, err) => {
+          if (err) console.error('[PAINEL DADOS REALTIME]', err);
+          if (status === 'SUBSCRIBED') Object.values(PAINEL_DADOS).forEach(load => load());
+        });
+      } catch (e) {console.error('[PAINEL DADOS REALTIME]', e);}
+    }
+    iniciarPainelDadosRealtime();
+    /* =====================================================================
     9 - ANÁLISE DE RISCO NACIONAL
     ===================================================================== */
     /* =====================================================================

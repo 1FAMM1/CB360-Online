@@ -293,6 +293,8 @@
     .tk-grp svg {width: 16px; height: 16px; flex: none; opacity: .85;}
     .tk-time {padding: 1px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); color: #cfdcf7; letter-spacing: .5px; font-variant-numeric: tabular-nums; white-space: nowrap;}
     .tk-pr {font-weight: 700; color: var(--pc, var(--mut));}
+    /* concluídas: sem descrição e com "✓ Concluída às … por …" numa linha própria (não se sobrepõe às etiquetas) */
+    .tk-by-line {display: block; margin-top: 8px;}
     .tk-by {color: #7fe3a8; text-transform: none; letter-spacing: .3px; font-size: 15px;}
     .tc.done .tk-c {opacity: .82;}
     .tc.done .tk-c h4 {color: #b9c9e8; text-decoration: line-through; text-decoration-color: rgba(255,255,255,.4);}
@@ -2415,9 +2417,10 @@
       const el = document.getElementById(elId), n = list.length;
       const html = n ? '<div class="tc-s">' + list.map(x => {
         const hh = x.at ? new Date(x.at).toLocaleTimeString('pt-PT', {hour: '2-digit', minute: '2-digit'}) : '';
-        return '<div class="tk-c ' + x.prc + '"><h4>' + esc(x.title) + '</h4>' + (x.desc ? '<p>' + esc(x.desc) + '</p>' : '') +
+        return '<div class="tk-c ' + x.prc + '"><h4>' + esc(x.title) + '</h4>' + (x.desc && !done ? '<p>' + esc(x.desc) + '</p>' : '') +
           '<div class="tk-f"><span class="tk-tags"><span class="tk-tag">' + esc(x.cat || 'Tarefa') + '</span>' + (x.time ? '<span class="tk-time">' + esc(x.time) + '</span>' : '') + '<span class="tk-grp">' + TK_ICON_GRP + esc(x.grp) + '</span></span>' +
-          (done ? '<span class="tk-by">✓ Concluída' + (hh ? ' às ' + hh : '') + (x.by ? ' por ' + esc(x.by) : '') + '</span>' : '<span class="tk-pr">' + esc(x.pr) + '</span>') + '</div></div>';
+          (done ? '' : '<span class="tk-pr">' + esc(x.pr) + '</span>') + '</div>' +
+          (done ? '<div class="tk-by tk-by-line">✓ Concluída' + (hh ? ' às ' + hh : '') + (x.by ? ' por ' + esc(x.by) : '') + '</div>' : '') + '</div>';
       }).join('') + '</div>' : '<div class="ph-box">' + (done ? 'Sem tarefas concluídas' : 'Sem tarefas por realizar') + '</div>';
       if (el.dataset.html === html) return;      // dados iguais: não mexe (mantém a posição do scroll)
       el.dataset.html = html;

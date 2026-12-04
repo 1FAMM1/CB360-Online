@@ -1266,6 +1266,22 @@
       } catch (error) {console.error('[VEÍCULOS] Erro na leitura:', error);}
     }
     poll(loadVehicles);
+    /* tempo real (SQL 79): canal privado 'painel-veiculos:<corp>', autorizado pelo token do painel (o mesmo do EPE).
+       O aviso vem sem dados: volta a ler os veículos. A leitura de 30 s continua como segurança. */
+    let veiculosRealtimeChannel = null, veiculosRealtimeTimer = null;
+    function iniciarVeiculosRealtime() {
+      try {
+        if (!realtimeClient) {setTimeout(iniciarVeiculosRealtime, 1500); return;}
+        veiculosRealtimeChannel = realtimeClient.channel('painel-veiculos:' + CONFIG.corp, {config: {private: true}});
+        veiculosRealtimeChannel
+          .on('broadcast', {event: 'mudou'}, () => {clearTimeout(veiculosRealtimeTimer); veiculosRealtimeTimer = setTimeout(loadVehicles, 300);})
+          .subscribe((status, err) => {
+            if (err) console.error('[VEÍCULOS REALTIME]', err);
+            if (status === 'SUBSCRIBED') loadVehicles();
+          });
+      } catch (e) {console.error('[VEÍCULOS REALTIME]', e);}
+    }
+    iniciarVeiculosRealtime();
     /* =====================================================================
     5 - INFORMAÇÕES RELEVANTES
     ===================================================================== */

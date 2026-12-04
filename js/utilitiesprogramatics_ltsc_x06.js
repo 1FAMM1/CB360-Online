@@ -1,6 +1,6 @@
 /* =======================================================================
-    UTILITÁRIOS · CONSOLA DE UTILITÁRIOS (CB360)
-    ======================================================================= */
+UTILITÁRIOS · CONSOLA DE UTILITÁRIOS (CB360)
+======================================================================= */
 (function () {
   const page = document.getElementById('page-utilities');
   if (!page) return;
@@ -19,7 +19,6 @@
     }
     return res;
   }
-
   /* ----------------------------- estilos ----------------------------- */
   (function css() {
     if ($('util-css')) return;
@@ -232,11 +231,11 @@
       #page-utilities .btn-elem {min-width: 54px; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid transparent; font-size: 12.5px; font-weight: 800; cursor: pointer;}
       #page-utilities .btn-elem:hover {transform: none; box-shadow: 0 2px 6px rgba(0,0,0,.12);}
       #page-utilities .btn-elem.is-av {background: #2e7d32; color: #fff;}
-      #page-utilities .btn-elem.is-av:hover {background: #27692b;}
+      #page-utilities .btn-elem.is-av:hover {background: #27692b !important; color: #fff !important;}
       #page-utilities .btn-elem.is-un {background: #fdecea; color: #b71c1c; border-color: #f3c1bc;}
-      #page-utilities .btn-elem.is-un:hover {background: #fbdcd8;}
+      #page-utilities .btn-elem.is-un:hover {background: #fbdcd8 !important; color: #b71c1c !important;}
       #page-utilities .btn-elem.is-ni {background: #f1f3f5; color: #5b6670; border-color: #dfe3e7;}
-      #page-utilities .btn-elem.is-ni:hover {background: #e9ecef;}
+      #page-utilities .btn-elem.is-ni:hover {background: #e9ecef !important; color: #5b6670 !important;}
       /* janela de escolha da disponibilidade */
       #elemDispModal {position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,.45); align-items: center; justify-content: center;}
       #elemDispModal .ed-card {width: 320px; max-width: calc(100vw - 32px); background: #fff; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.25); overflow: hidden;}
@@ -661,7 +660,7 @@
     btn.classList.toggle('is-av', k === 'available');
     btn.classList.toggle('is-un', k === 'unavailable');
     btn.classList.toggle('is-ni', k === '');
-    btn.title = (row.abv_name || '') + ' · ' + DISP_OPTS.find(o => o[0] === k)[1];
+    btn.dataset.tooltip = row.abv_name || '';   /* nome ao passar o rato (.btn-elem::after) */
   };
   async function loadElemsButtons() {
     const box = $('elems-container');

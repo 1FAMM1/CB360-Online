@@ -3,7 +3,7 @@
    Plano de Atividades Diárias: tarefas realizadas / por realizar e quem as fez,
    e os tickets dos elementos (Tomei Conhecimento · Comentar, com push à Mobile).
    Layout igual aos Pedidos de Fardamento (classes ufx-* do FOMIO).
-   Precisa do SQL 71 (colunas novas dos tickets + ticket_comments).
+   Precisa do SQL 71 (colunas novas dos tickets + ticket_comments) e do SQL 83 (Enviar ticket a quem estava de serviço).
    Gerir Tarefas: edita o plano (daily_task_templates) e acerta o plano de hoje. Precisa do SQL 72.
    ======================================================================= */
 (function () {
@@ -95,6 +95,25 @@
       .tc-foot textarea:focus {border-color: #c62828; box-shadow: 0 0 0 2px rgba(198,40,40,.12);}
       .tc-foot .row {display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; color: #8a949e;}
       .tc-closed-note {font-size: 12px; color: #5b6670; text-align: center;}
+      /* enviar ticket a quem estava de serviço */
+      .tc-act.send {border-color: #c62828; color: #c62828;}
+      .tc-act.send:hover {background: #fdecea;}
+      .tc-act em {font-style: normal; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #c62828; color: #fff; font-size: 10px; display: inline-flex; align-items: center; justify-content: center;}
+      .tc-sinfo {background: #fff; border: 1px solid #e3e7eb; border-left: 4px solid #c62828; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: #2c3e50;}
+      .tc-sinfo b {display: block; font-size: 13.5px; margin-bottom: 3px;}
+      .tc-sinfo span {color: #6c757d; font-size: 12px;}
+      .tc-slabel {font-size: 10.5px; font-weight: 800; letter-spacing: .5px; color: #6c757d; text-transform: uppercase;}
+      .tc-chips {display: flex; flex-wrap: wrap; gap: 6px;}
+      .tc-chip {display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: #fff; border: 1px solid #d5dbe1; font-size: 12px; color: #2c3e50;}
+      .tc-chip b {font-variant-numeric: tabular-nums; color: #c62828;}
+      .tc-to {color: #c62828; font-weight: 700;}
+      .tc-dlist {display: flex; flex-direction: column; gap: 6px;}
+      .tc-dtask {display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e3e7eb; border-radius: 10px; padding: 8px 12px; font-size: 12.5px; color: #2c3e50; cursor: pointer;}
+      .tc-dtask input {width: 16px; height: 16px; accent-color: #c62828; flex: none; margin: 0;}
+      .tc-dtask .tm {font-variant-numeric: tabular-nums; color: #6c757d; min-width: 92px;}
+      .tc-dtask .gr {margin-left: auto; font-size: 11px; color: #6c757d; white-space: nowrap;}
+      .tc-dtask.off {opacity: .5;}
+      .tc-chip small {color: #6c757d; font-size: 11px;}
       /* ---- Gerir Plano (tarefas-modelo) ---- */
       .tc-box.wide {width: min(980px, 100%);}
       .tc-plan-bar {display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid #eef0f2; background: #fff;}
@@ -179,10 +198,11 @@
               <div class="ufx-pills" id="tcTaskPills">${[['todas', 'Todas'], ['realizadas', 'Realizadas'], ['atraso', 'Em atraso'], ['nao', 'Não realizadas']]
                 .map(([v, t]) => `<button type="button" class="ufx-pill" data-tf="${v}">${t}</button>`).join('')}</div>
               <input type="search" id="tcSearch" class="ufx-search" placeholder="Procurar tarefa ou elemento...">
+              <button type="button" class="tc-act send" id="tcDayBtn" title="Escolha um dia para enviar os tickets das tarefas por realizar desse dia"><i class="fa-solid fa-paper-plane"></i>Enviar tickets do dia</button>
               <button type="button" class="tc-act" id="tcPlanBtn"><i class="fa-solid fa-sliders"></i>Gerir Tarefas</button>
             </div>
           </div>
-          ${table('tcTaskBody', [['Data', 100], ['Hora', 110], ['Tarefa'], ['Grupo', 110], ['Estado', 140], ['Realizada por', 220]])}
+          ${table('tcTaskBody', [['Data', 100], ['Hora', 110], ['Tarefa'], ['Grupo', 110], ['Estado', 140], ['Realizada por', 200], ['Ações', 150]])}
         </section>
         <section class="ufx-box">
           <div class="ufx-bh"><span class="ufx-n">2</span>Tickets <span class="ufx-count" id="tcTkCount"></span>
@@ -191,10 +211,10 @@
                 .map(([v, t]) => `<button type="button" class="ufx-pill" data-tk="${v}">${t}</button>`).join('')}</div>
             </div>
           </div>
-          ${table('tcTkBody', [['Data', 130], ['Tarefa', 230], ['Aberto por', 160], ['Descrição'], ['Estado', 190], ['Ações', 250]])}
+          ${table('tcTkBody', [['Data', 130], ['Tarefa', 230], ['Aberto por', 190], ['Descrição'], ['Estado', 190], ['Ações', 250]])}
         </section>
       </div>
-      <div class="major-card-footer"><span class="fo-note">* Tomei Conhecimento fecha o ticket · Comentar abre a conversa. O elemento recebe uma notificação na Mobile e pode responder.</span></div>
+      <div class="major-card-footer"><span class="fo-note">* Enviar ticket / Enviar tickets do dia: um ticket a cada elemento de serviço (turno D) nesse dia, do grupo da tarefa · Tomei Conhecimento fecha o ticket · Comentar abre a conversa. O elemento recebe uma notificação na Mobile e pode responder.</span></div>
     </div>`;
 
   /* janela da conversa (fica no body para ficar por cima de tudo) */
@@ -213,6 +233,23 @@
         </div>
       </div>`;
     document.body.appendChild(modal);
+  }
+  /* janela "Enviar ticket" (a quem estava de serviço nesse dia) */
+  let sendBox = $('tcSendModal');
+  if (!sendBox) {
+    sendBox = document.createElement('div');
+    sendBox.id = 'tcSendModal'; sendBox.className = 'tc-modal'; sendBox.hidden = true;
+    sendBox.innerHTML = `<div class="tc-box" role="dialog" aria-modal="true">
+        <div class="tc-head"><i class="fa-solid fa-paper-plane"></i><span id="tcSTitle">Enviar ticket</span><button type="button" id="tcSClose" aria-label="Fechar">✕</button></div>
+        <div class="tc-body" id="tcSBody"></div>
+        <div class="tc-foot">
+          <textarea id="tcSText" maxlength="2000" placeholder="Mensagem para os elementos..."></textarea>
+          <div class="row"><span id="tcSCount">0 / 2000</span>
+            <div class="tc-acts"><button type="button" class="tc-act" id="tcSCancel">Cancelar</button>
+              <button type="button" class="tc-act ok" id="tcSSend" disabled><i class="fa-solid fa-paper-plane"></i>Enviar ticket</button></div></div>
+        </div>
+      </div>`;
+    document.body.appendChild(sendBox);
   }
   /* janela Gerir Tarefas (o plano: tarefas-modelo que o sistema copia para cada dia às 00:05) */
   let plan = $('tcPlan');
@@ -396,8 +433,17 @@
       const by = s.done ? `${esc(t.completed_by || '—')}${t.completed_at ? `<span class="tc-sub">às ${esc(lisbonParts(new Date(t.completed_at)).hm)}</span>` : ''}` : '<span class="tc-sub">—</span>';
       return `<tr><td>${fmtDate(t.task_date)}</td><td>${esc(time)}</td>
         <td><b>${esc(t.title)}</b>${t.category ? `<span class="tc-sub">${esc(t.category)}</span>` : ''}</td>
-        <td><span class="tc-grp">${group(t.link)}</span></td><td><span class="tc-tag ${s.k}">${s.label}</span></td><td>${by}</td></tr>`;
-    }).join('') : `<tr><td class="ufx-empty" colspan="6">Sem tarefas ${S.taskFilter === 'todas' ? 'neste período' : 'com este filtro'}.</td></tr>`;
+        <td><span class="tc-grp">${group(t.link)}</span></td><td><span class="tc-tag ${s.k}">${s.label}</span></td><td>${by}</td>
+        <td>${s.k === 'no' || s.k === 'late' ? (() => { const n = S.tickets.filter(k => k.recipient_nint && (k.task_id === t.id || (k.task_ids || []).map(Number).includes(t.id))).length;
+              return `<button type="button" class="tc-act send" data-send="${t.id}" title="${n ? n + ' ticket(s) já enviado(s) sobre esta tarefa' : 'Enviar ticket a quem estava de serviço'}"><i class="fa-solid fa-paper-plane"></i>Enviar ticket${n ? `<em>${n}</em>` : ''}</button>`; })()
+            : '<span class="tc-sub">—</span>'}</td></tr>`;
+    }).join('') : `<tr><td class="ufx-empty" colspan="7">Sem tarefas ${S.taskFilter === 'todas' ? 'neste período' : 'com este filtro'}.</td></tr>`;
+
+    /* "Enviar tickets do dia": só com um dia escolhido e tarefas por realizar nesse dia */
+    const dayOpen = S.day ? st.filter(x => x.s.k === 'no' || x.s.k === 'late').length : 0;
+    $('tcDayBtn').disabled = !dayOpen;
+    $('tcDayBtn').title = !S.day ? 'Escolha um dia para enviar os tickets das tarefas por realizar desse dia'
+                        : dayOpen ? `Enviar tickets das ${dayOpen} tarefa(s) por realizar deste dia` : 'Não há tarefas por realizar neste dia';
 
     /* tickets */
     const [a, b] = range();
@@ -418,7 +464,8 @@
         : `<button type="button" class="tc-act ok" data-ack="${t.id}"><i class="fa-solid fa-check-double"></i>Tomei Conhecimento</button>
            <button type="button" class="tc-act" data-chat="${t.id}"><i class="fa-solid fa-comment"></i>Comentar${nc ? `<em>${nc}</em>` : ''}</button>`;
       return `<tr><td>${fmtStamp(t.created_at)}</td><td>${taskTxt}</td>
-        <td>${esc(t.created_by || '—')}${t.created_nint ? `<span class="tc-sub">Nº ${esc(t.created_nint)}</span>` : ''}</td>
+        <td>${esc(t.created_by || '—')}${t.recipient_nint ? `<span class="tc-sub"><span class="tc-to">→</span> Para ${esc(t.recipient_name || '')} · Nº ${esc(t.recipient_nint)}</span>`
+                                                         : t.created_nint ? `<span class="tc-sub">Nº ${esc(t.created_nint)}</span>` : ''}</td>
         <td><div class="tc-desc">${esc(t.description || '')}</div></td><td>${state}</td><td><div class="tc-acts">${acts}</div></td></tr>`;
     }).join('') : `<tr><td class="ufx-empty" colspan="6">${S.ticketFilter === 'abertos' ? 'Não há tickets por tratar. 👍' : S.ticketFilter === 'fechados' ? 'Ainda não há tickets fechados.' : 'Sem tickets neste período.'}</td></tr>`;
   }
@@ -431,7 +478,7 @@
     try {
       await rest(`tickets?id=eq.${id}`, {method: 'PATCH', headers: {'Prefer': 'return=minimal'}, body: JSON.stringify({status: 'closed'})});
       const me = sessionStorage.getItem('currentUserDisplay') || sessionStorage.getItem('currentUserName') || 'O Comando';
-      push(t.created_nint, `O teu ticket "${String(t.title || '').replace(/^Tarefa:\s*/, '')}" foi visto: Tomei conhecimento · ${me}.`);
+      push(t.recipient_nint || t.created_nint, `O ticket "${String(t.title || '').replace(/^Tarefa:\s*/, '')}" foi fechado: Tomei conhecimento · ${me}.`);
       popup('popup-success', 'Ticket fechado. O elemento foi avisado.');
       await load();
     } catch (e) {
@@ -458,7 +505,7 @@
     let list = [];
     try { list = await rest(`ticket_comments?select=*&ticket_id=eq.${t.id}&order=created_at.asc`) || []; } catch (e) { console.warn(e); }
     $('tcMBody').innerHTML =
-      `<div class="tc-orig"><small>${esc(t.created_by || 'Elemento')} · ${fmtStamp(t.created_at)}</small>${esc(t.description || '')}</div>` +
+      `<div class="tc-orig"><small>${esc(t.created_by || 'Elemento')}${t.recipient_nint ? ` → ${esc(t.recipient_name || 'Nº ' + t.recipient_nint)}` : ''} · ${fmtStamp(t.created_at)}</small>${esc(t.description || '')}</div>` +
       (list.length ? list.map(c => `<div class="tc-msg ${c.origin === 'mobile' ? 'mobile' : 'online'}"><small>${esc(c.author_name || '')} · ${fmtStamp(c.created_at)}</small>${esc(c.body)}</div>`).join('')
                    : '<div class="tc-none">Ainda sem comentários.</div>') +
       (closed(t) ? `<div class="tc-closed-note">Ticket fechado${t.closed_by ? ' por ' + esc(t.closed_by) : ''}${t.closed_at ? ' · ' + fmtStamp(t.closed_at) : ''}.</div>` : '');
@@ -477,7 +524,7 @@
       await rest('ticket_comments', {method: 'POST', headers: {'Prefer': 'return=minimal'},
                                      body: JSON.stringify({ticket_id: t.id, corp_oper_nr: corp(), body: text})});
       const me = sessionStorage.getItem('currentUserDisplay') || sessionStorage.getItem('currentUserName') || 'Comando';
-      push(t.created_nint, `${me}: ${text.length > 160 ? text.slice(0, 157) + '…' : text}`);
+      push(t.recipient_nint || t.created_nint, `${me}: ${text.length > 160 ? text.slice(0, 157) + '…' : text}`);
       $('tcMText').value = '';
       S.comments[t.id] = (S.comments[t.id] || 0) + 1;
       await drawChat();
@@ -487,6 +534,126 @@
     } finally { S.busy = false; syncCount(); }
   }
   const closeChat = () => { modal.hidden = true; S.open = null; };
+
+  /* --------- enviar ticket a quem estava de serviço (turno D) no dia da tarefa (SQL 83) --------- */
+  const SEND = {task: null, to: [], busy: false, day: null, ids: new Set(), tasks: [], seq: 0};
+  async function rpc(fn, body) {
+    return rest(`rpc/${fn}`, {method: 'POST', body: JSON.stringify(body)});
+  }
+  async function openSend(id) {
+    const t = S.tasks.find(x => x.id === id);
+    if (!t) return;
+    SEND.day = null;
+    SEND.task = t; SEND.to = [];
+    const time = t.start_time && t.end_time ? `${hm(t.start_time)} – ${hm(t.end_time)}` : hm(t.start_time) || '';
+    const s = taskState(t);
+    $('tcSTitle').textContent = `Enviar ticket · ${t.title}`;
+    $('tcSText').value = `A tarefa "${t.title}" de ${fmtDate(t.task_date)}${time ? ' (' + time + ')' : ''} ficou como "${s.label}". Indica o motivo, por favor.`;
+    const draw = chips => {
+      $('tcSBody').innerHTML = `<div class="tc-sinfo"><b>${esc(t.title)}</b><span>${fmtDate(t.task_date)}${time ? ' · ' + esc(time) : ''} · ${esc(group(t.link))} · ${esc(s.label)}</span></div>
+        <div class="tc-slabel">Recebem (turno D a ${fmtDate(t.task_date)} · ${esc(group(t.link))})</div>${chips}`;
+    };
+    draw('<div class="tc-none">A procurar quem estava de serviço…</div>');
+    sendBox.hidden = false;
+    syncSend();
+    try {
+      SEND.to = await rpc('cb360_task_ticket_recipients', {p_task_id: t.id}) || [];
+      draw(SEND.to.length ? `<div class="tc-chips">${SEND.to.map(r => `<span class="tc-chip"><b>${esc(r.n_int)}</b>${esc(r.name)}</span>`).join('')}</div>`
+                          : '<div class="tc-none">Não há ninguém com turno D nesse dia neste grupo. Confirme as escalas.</div>');
+    } catch (e) {
+      draw(`<div class="tc-none">Não foi possível ver quem estava de serviço.<br><small>${esc(e.message)}</small></div>`);
+    }
+    syncSend();
+    setTimeout(() => $('tcSText').focus(), 60);
+  }
+  function syncSend() {
+    const v = $('tcSText').value, max = SEND.day ? 1000 : 2000;
+    $('tcSCount').textContent = `${v.length} / ${max}`;
+    $('tcSSend').disabled = SEND.busy || !SEND.to.length || (SEND.day ? v.length > max : v.trim().length < 2);
+    $('tcSSend').innerHTML = `<i class="fa-solid fa-paper-plane"></i>${SEND.day ? 'Enviar tickets' : 'Enviar ticket'}${SEND.to.length > 1 ? ` a ${SEND.to.length} elementos` : ''}`;
+  }
+  async function doSend() {
+    if (SEND.day) return doSendDay();
+    const t = SEND.task, text = $('tcSText').value.trim();
+    if (!t || SEND.busy || !SEND.to.length || text.length < 2) return;
+    SEND.busy = true; syncSend();
+    try {
+      const sent = await rpc('cb360_task_ticket_send', {p_task_id: t.id, p_message: text}) || [];
+      const st = taskState(t).label;
+      sent.forEach(r => push(r.recipient_nint, `${meShort()} enviou um ticket: "${t.title}" de ${ddmm(t.task_date)} ficou como "${st}". Abre "Os meus tickets" para responder.`));
+      closeSend();
+      popup('popup-success', sent.length ? `Ticket enviado a ${sent.length} elemento${sent.length === 1 ? '' : 's'}.` : 'Não havia ninguém de serviço para receber.');
+      await load();
+    } catch (e) {
+      popup('popup-danger', `Não foi possível enviar o ticket.<br><small>${esc(e.message)}</small>`);
+    } finally { SEND.busy = false; syncSend(); }
+  }
+  /* nome curto de quem envia (primeiro e último nome) e data curta, para as push */
+  const meShort = () => { const w = String(sessionStorage.getItem('currentUserDisplay') || sessionStorage.getItem('currentUserName') || '').trim().split(/\s+/).filter(Boolean);
+                          return w.length > 1 ? `${w[0]} ${w[w.length - 1]}` : (w[0] || 'O Comando'); };
+  const ddmm = iso => fmtDate(iso).slice(0, 5);
+  const closeSend = () => { sendBox.hidden = true; SEND.task = null; SEND.to = []; SEND.day = null; $('tcSText').maxLength = 2000; };
+
+  /* ---- o dia todo: um ticket por elemento com as tarefas dele ---- */
+  function openSendDay() {
+    if (!S.day) return;
+    const iso = `${S.year}-${pad(S.month)}-${pad(S.day)}`;
+    SEND.task = null; SEND.day = iso; SEND.to = [];
+    SEND.tasks = S.tasks.filter(t => String(t.task_date).slice(0, 10) === iso && ['no', 'late'].includes(taskState(t).k))
+                        .sort((x, y) => String(x.start_time || '').localeCompare(String(y.start_time || '')));
+    SEND.ids = new Set(SEND.tasks.map(t => t.id));
+    $('tcSTitle').textContent = `Enviar tickets do dia · ${fmtDate(iso)}`;
+    $('tcSText').maxLength = 1000;
+    $('tcSText').value = 'Indica o motivo, por favor.';
+    sendBox.hidden = false;
+    drawDay();
+    previewDay();
+  }
+  function drawDay(chips) {
+    const tasks = SEND.tasks.map(t => {
+      const time = t.start_time && t.end_time ? `${hm(t.start_time)} – ${hm(t.end_time)}` : hm(t.start_time) || '—';
+      const on = SEND.ids.has(t.id);
+      return `<label class="tc-dtask${on ? '' : ' off'}"><input type="checkbox" data-dt="${t.id}"${on ? ' checked' : ''}><span class="tm">${esc(time)}</span><b>${esc(t.title)}</b><span class="gr">${esc(group(t.link))} · ${esc(taskState(t).label)}</span></label>`;
+    }).join('');
+    $('tcSBody').innerHTML = `<div class="tc-slabel">Tarefas por realizar (${SEND.ids.size} de ${SEND.tasks.length} escolhidas)</div><div class="tc-dlist">${tasks}</div>
+      <div class="tc-slabel">Recebem (turno D a ${fmtDate(SEND.day)}) · um ticket cada um, só com as tarefas do seu grupo</div>
+      <div id="tcSTo">${chips || '<div class="tc-none">A procurar quem estava de serviço…</div>'}</div>
+      <div class="tc-slabel">Mensagem no fim do ticket (opcional)</div>`;
+    syncSend();
+  }
+  async function previewDay() {
+    const seq = ++SEND.seq;
+    SEND.to = [];
+    syncSend();
+    if (!SEND.ids.size) { $('tcSTo').innerHTML = '<div class="tc-none">Escolha pelo menos uma tarefa.</div>'; return; }
+    $('tcSTo').innerHTML = '<div class="tc-none">A procurar quem estava de serviço…</div>';
+    try {
+      const to = await rpc('cb360_day_tickets_preview', {p_date: SEND.day, p_task_ids: [...SEND.ids]}) || [];
+      if (seq !== SEND.seq) return;
+      SEND.to = to;
+      $('tcSTo').innerHTML = to.length
+        ? `<div class="tc-chips">${to.map(r => { const n = (r.task_ids || []).length; return `<span class="tc-chip" title="${esc(r.tasks || '')}"><b>${esc(r.n_int)}</b>${esc(r.name)}<small>· ${n} tarefa${n === 1 ? '' : 's'}</small></span>`; }).join('')}</div>`
+        : '<div class="tc-none">Não há ninguém com turno D nesse dia nestes grupos. Confirme as escalas.</div>';
+    } catch (e) {
+      if (seq !== SEND.seq) return;
+      $('tcSTo').innerHTML = `<div class="tc-none">Não foi possível ver quem estava de serviço.<br><small>${esc(e.message)}</small></div>`;
+    }
+    syncSend();
+  }
+  async function doSendDay() {
+    const note = $('tcSText').value.trim();
+    if (SEND.busy || !SEND.to.length || !SEND.ids.size) return;
+    SEND.busy = true; syncSend();
+    try {
+      const sent = await rpc('cb360_day_tickets_send', {p_date: SEND.day, p_task_ids: [...SEND.ids], p_note: note}) || [];
+      sent.forEach(r => push(r.recipient_nint, `${meShort()} enviou um ticket com ${r.n_tasks} tarefa${r.n_tasks === 1 ? '' : 's'} de ${ddmm(SEND.day)} por realizar. Abre "Os meus tickets" para responder.`));
+      closeSend();
+      popup('popup-success', sent.length ? `Enviados ${sent.length} ticket${sent.length === 1 ? '' : 's'} (um por elemento).` : 'Não havia ninguém de serviço para receber.');
+      await load();
+    } catch (e) {
+      popup('popup-danger', `Não foi possível enviar os tickets.<br><small>${esc(e.message)}</small>`);
+    } finally { SEND.busy = false; syncSend(); }
+  }
 
   /* ======================= GERIR TAREFAS (tarefas-modelo) ======================= */
   const WD = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
@@ -685,6 +852,7 @@
     if (b.dataset.tk) { S.ticketFilter = b.dataset.tk; render(); return; }
     if (b.dataset.ack) { acknowledge(Number(b.dataset.ack), b); return; }
     if (b.dataset.chat) { openChat(Number(b.dataset.chat)); return; }
+    if (b.dataset.send) { openSend(Number(b.dataset.send)); return; }
   });
   $('tcDay').addEventListener('change', e => { S.day = Number(e.target.value) || 0; load(); render(); });
   $('tcSearch').addEventListener('input', e => { S.q = e.target.value; render(); });
@@ -694,6 +862,7 @@
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (!modal.hidden) closeChat();
+    else if (!sendBox.hidden) closeSend();
     else if (!plan.hidden) closePlan();
   });
   /* Gerir Tarefas */
@@ -718,6 +887,22 @@
   });
   $('tcPSearch').addEventListener('input', e => { P.q = e.target.value; drawPlan(); });
   $('tcMText').addEventListener('input', syncCount);
+  /* Enviar ticket */
+  $('tcSText').addEventListener('input', syncSend);
+  $('tcSClose').addEventListener('click', closeSend);
+  $('tcSCancel').addEventListener('click', closeSend);
+  $('tcSSend').addEventListener('click', doSend);
+  sendBox.addEventListener('click', e => { if (e.target === sendBox) closeSend(); });
+  sendBox.addEventListener('change', e => {
+    const c = e.target.closest('input[data-dt]');
+    if (!c) return;
+    const id = Number(c.dataset.dt);
+    c.checked ? SEND.ids.add(id) : SEND.ids.delete(id);
+    const keep = $('tcSTo') ? $('tcSTo').innerHTML : '';
+    drawDay(keep);
+    previewDay();
+  });
+  $('tcDayBtn').addEventListener('click', openSendDay);
   $('tcMSend').addEventListener('click', sendComment);
 
   /* carrega ao abrir a página (e de cada vez que se volta a ela) */

@@ -24,7 +24,7 @@
     #alerts-title {position: absolute; left: 20px; top: 280px; width: 346px; height: 30px; line-height: 30px; font-size: 16px; font-weight: 600; letter-spacing: 3px; text-align: center; text-transform: uppercase; color: var(--mut); border-bottom: 1px solid var(--line);}
     #alerts {position: absolute; left: 20px; top: 322px; width: 346px; height: 690px; overflow: hidden;}
     /* mais cartões do que cabem: a lista sobe e desce devagar (como as tarefas do painel 13) */
-    .al-s {will-change: transform;}
+    .al-s {will-change: transform; padding-top: 12px;}   /* folga em cima: o primeiro cartão não fica por baixo do esbatido */
     #alerts.is-scrolling {-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%);}
     .al {margin-bottom: 9px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid var(--line); padding: 0 8px 8px; overflow: hidden;}
     .al .h {height: 34px; display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 600; color: #fff; white-space: nowrap; margin: 0 -8px 8px; padding: 0 14px; background: linear-gradient(90deg, #22498c, #17356a); border-bottom: 1px solid var(--line);}
@@ -664,7 +664,7 @@
       else {const inner = box.querySelector('.al-s'); if (inner && AL_SCROLL.y) inner.style.transform = 'translateY(' + (-AL_SCROLL.y).toFixed(1) + 'px)';}
     }
     /* rolar da barra lateral: só quando os cartões não cabem; sobe, pára, desce, pára */
-    const AL_SCROLL = {y: 0, dir: 1, speed: 24, pauseMs: 4000, wait: 4000, bottomGap: 6};
+    const AL_SCROLL = {y: 0, dir: 1, speed: 24, pauseMs: 4000, wait: 4000, bottomGap: 18};   /* no fim do rolar o último cartão fica acima do esbatido de baixo */
     (function alScrollLoop() {
       let last = 0;
       function tick(ts) {

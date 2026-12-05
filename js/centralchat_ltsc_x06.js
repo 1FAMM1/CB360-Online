@@ -73,6 +73,7 @@
       #page-central-chat .cc-it-s {font-size: 11.5px; color: #6c757d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; gap: 6px; align-items: center;}
       #page-central-chat .cc-it-s span {flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;}
       #page-central-chat .cc-badge {background: #c62828; color: #fff; border-radius: 999px; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; flex: none;}
+      #page-central-chat .cc-sep {padding: 8px 12px 4px; font-size: 10.5px; font-weight: 700; color: #8a949c; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid #eef0f2; background: #f4f6f8;}
       #page-central-chat .cc-new {color: #1565c0; font-size: 11.5px;}
       #page-central-chat .cc-reads {font-size: 11px; font-weight: 600;}
       #page-central-chat .cc-reads.all {color: #2e7d32;} #page-central-chat .cc-reads.part {color: #b26a00;} #page-central-chat .cc-reads.none {color: #c62828;}
@@ -256,7 +257,8 @@
       const hit = x => !q || norm(`${x.n_int} ${x.name}`).includes(q);
       const convs = S.convs.filter(hit);
       const have = new Set(S.convs.map(c => short(c.n_int)));
-      const extra = q ? S.elems.filter(e => !have.has(short(e.n_int)) && hit(e)).slice(0, 8) : [];
+      /* todos os elementos ativos (como os contactos da Mobile): primeiro as conversas, depois os restantes */
+      const extra = S.elems.filter(e => !have.has(short(e.n_int)) && hit(e));
       if (!convs.length && !extra.length) {
         list.innerHTML = `<div class="cc-empty">${q ? 'Nenhum elemento encontrado.' : 'Ainda não há conversas com a Central.<br>Procure um elemento para começar.'}</div>`;
         return;
@@ -266,7 +268,7 @@
           <div class="cc-av">${esc(short(c.n_int))}</div>
           <div class="cc-it-b"><div class="cc-it-t"><b>${esc(c.name)}</b><small>${esc(when(c.last_at))}</small></div>
             <div class="cc-it-s"><span>${c.last_from_central ? 'Central: ' : ''}${esc(lastText(c))}</span>${c.unread ? `<em class="cc-badge">${c.unread}</em>` : ''}</div></div>
-        </div>`).join('') + extra.map(e => `
+        </div>`).join('') + (extra.length ? `<div class="cc-sep">${convs.length ? 'Outros elementos' : 'Elementos'}</div>` : '') + extra.map(e => `
         <div class="cc-it${S.open === short(e.n_int) ? ' on' : ''}" data-n="${esc(short(e.n_int))}">
           <div class="cc-av">${esc(short(e.n_int))}</div>
           <div class="cc-it-b"><div class="cc-it-t"><b>${esc(e.name)}</b></div><div class="cc-it-s cc-new"><span>Nova conversa</span></div></div>
@@ -752,7 +754,7 @@
   function showTop(n) {
     if (!topBtn) return;
     topBtn.style.display = '';
-    topBadge.style.display = n ? '' : 'none';
+    topBadge.style.display = '';   /* o contador fica sempre, como o do sino (0 quando não há nada por ler) */
     topBadge.textContent = n > 99 ? '99+' : n;
     topBtn.classList.toggle('has-notif', n > 0);
     topBtn.title = n ? `Chat Central · ${n} por ler` : 'Chat Central';

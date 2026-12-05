@@ -251,7 +251,9 @@
     // == 1. EVENTOS GLOBAIS                                                      ==
     // ==============================================================================
     document.addEventListener('keydown', function(event) {
-      if (event.key === 'Enter') {
+      /* só na página das Ocorrências (Redundância) e nunca numa caixa de texto de várias linhas (o Enter tem de mudar de linha nas outras páginas) */
+      const redund = document.getElementById('page-cb360-redund');
+      if (event.key === 'Enter' && redund && redund.classList.contains('active') && !event.target.closest('textarea, [contenteditable="true"]')) {
         event.preventDefault();
         searchCb360Incidents();
       }

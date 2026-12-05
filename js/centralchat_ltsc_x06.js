@@ -200,7 +200,7 @@ CHAT INTERNO (CB360)
         </aside>
         <section class="cc-main" id="ccMain"><div class="cc-empty" style="margin:auto">Escolha uma conversa à esquerda.</div></section>
       </div>
-      <div class="wsms-card-footer"><span class="cc-foot">Atualiza em tempo real · conversas dos últimos 30 dias · saídas INEM pelo período escolhido</span>
+      <div class="wsms-card-footer"><span class="cc-foot">
         <button class="btn wsms-btn-green" id="ccReload" type="button"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>ATUALIZAR</button></div>
     </div>`;
 

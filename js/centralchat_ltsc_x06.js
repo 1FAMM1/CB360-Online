@@ -38,6 +38,11 @@
   };
 
   /* ----------------------------- estilos ----------------------------- */
+  if (!document.getElementById('cc-material-icons')) {   /* ícones Material (como na Mobile) */
+    const l = document.createElement('link');
+    l.id = 'cc-material-icons'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/icon?family=Material+Icons';
+    document.head.appendChild(l);
+  }
   if (!document.getElementById('cc-style')) {
     const st = document.createElement('style');
     st.id = 'cc-style';
@@ -137,6 +142,19 @@
       #page-central-chat .cc-rec-dot {width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: ccPulse 1s infinite;}
       @keyframes ccPulse {50% {opacity: .3;}}
       #page-central-chat [hidden] {display: none !important;}
+      #page-central-chat .cc-search:focus, #page-central-chat .cc-comp textarea:focus, #page-central-chat .cc-period input:focus {outline: none; border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192,57,43,.12);}
+      #page-central-chat .material-icons {font-size: 20px; line-height: 1; vertical-align: middle;}
+      #page-central-chat .cc-ico .material-icons {font-size: 21px; color: #5b6670;}
+      #page-central-chat .cc-ico {display: inline-flex; align-items: center; justify-content: center;}
+      #page-central-chat .cc-btn .material-icons {font-size: 17px;}
+      #page-central-chat .cc-acts > button {display: inline-flex; align-items: center; justify-content: center;}
+      #page-central-chat .cc-acts .material-icons {font-size: 16px;}
+      #page-central-chat .cc-replybar .material-icons, #page-central-chat .cc-chip .material-icons {font-size: 16px;}
+      #page-central-chat .cc-period {border-top: 1px solid #e3e6ea; padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #fafbfc;}
+      #page-central-chat .cc-period label {display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; font-weight: 700; color: #5b6670; text-transform: uppercase; letter-spacing: .04em;}
+      #page-central-chat .cc-period input {height: 32px; border: 1px solid #d5dbe1; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 12.5px; text-transform: none; letter-spacing: 0; font-weight: 400; color: #2c3e50;}
+      #page-central-chat .cc-period small {grid-column: 1 / -1; font-size: 11px; color: #8a949c;}
+      #page-central-chat .cc-anon {margin-top: 6px; font-size: 11px; color: #8a949c; font-style: italic;}
       #page-central-chat .cc-comp {display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #e3e6ea; align-items: flex-end;}
       #page-central-chat .cc-comp textarea {flex: 1; resize: none; height: 40px; max-height: 120px; border: 1px solid #d5dbe1; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 12.5px;}
       #page-central-chat .cc-btn {height: 34px; border: 0; border-radius: 8px; padding: 0 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; background: #c62828; color: #fff;}
@@ -170,10 +188,14 @@
           </div>
           <input type="search" class="cc-search" id="ccSearch" placeholder="Procurar nº ou nome" autocomplete="off">
           <div class="cc-list" id="ccList"><div class="cc-empty">A carregar…</div></div>
+          <div class="cc-period" id="ccPeriod" hidden>
+            <label>De<input type="date" id="ccFrom"></label><label>Até<input type="date" id="ccTo"></label>
+            <small>Com mais de 30 dias, as saídas aparecem anonimizadas. Máximo 1 ano.</small>
+          </div>
         </aside>
         <section class="cc-main" id="ccMain"><div class="cc-empty" style="margin:auto">Escolha uma conversa à esquerda.</div></section>
       </div>
-      <div class="wsms-card-footer"><span class="cc-foot">Atualiza sozinho de 10 em 10 segundos · conversas e saídas INEM dos últimos 30 dias</span>
+      <div class="wsms-card-footer"><span class="cc-foot">Atualiza sozinho de 10 em 10 segundos · conversas dos últimos 30 dias · saídas INEM pelo período escolhido</span>
         <button class="btn wsms-btn-green" id="ccReload" type="button"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>ATUALIZAR</button></div>
     </div>`;
 
@@ -251,9 +273,9 @@
         </div>`).join('');
       return;
     }
-    const groups = groupInem(S.inem).filter(g => !q || norm(`${g.payload.codu} ${g.payload.local} ${g.to.map(t => t.recipient_name + ' ' + t.recipient_nint).join(' ')}`).includes(q));
+    const groups = groupInem(S.inem).filter(g => !q || norm(`${g.payload.codu} ${g.payload.local || ''} ${g.payload.localidade || ''} ${g.payload.situacao || ''} ${g.to.map(t => t.recipient_name + ' ' + t.recipient_nint).join(' ')}`).includes(q));
     if (!groups.length) {
-      list.innerHTML = `<div class="cc-empty">${q ? 'Nenhuma saída encontrada.' : 'Sem saídas INEM nos últimos 30 dias.'}</div>`;
+      list.innerHTML = `<div class="cc-empty">${q ? 'Nenhuma saída encontrada.' : 'Sem saídas INEM neste período.'}</div>`;
       return;
     }
     list.innerHTML = groups.map(g => {
@@ -264,7 +286,7 @@
         <div class="cc-it${S.openInem === g.key ? ' on' : ''}" data-g="${esc(g.key)}">
           <div class="cc-av" style="background:#fdecea;color:#c62828">🚨</div>
           <div class="cc-it-b"><div class="cc-it-t"><b>${esc(p.tipo || 'INEM')}${p.codu ? ' · ' + esc(p.codu) : ''}${p.teste ? ' · TESTE' : ''}</b><small>${esc(when(g.created_at))}</small></div>
-            <div class="cc-it-s"><span>${esc([String(p.local || '').split(' - ').pop(), p.prioridade ? 'P' + String(p.prioridade).replace(/^P/, '') : ''].filter(Boolean).join(' · '))}</span>
+            <div class="cc-it-s"><span>${esc([p.localidade || String(p.local || '').split(' - ').pop(), p.prioridade ? 'P' + String(p.prioridade).replace(/^P/, '') : ''].filter(Boolean).join(' · '))}</span>
               <em class="cc-reads ${cls}">${read === n ? '✓✓' : '✓'} ${read} de ${n}</em></div></div>
         </div>`;
     }).join('');
@@ -274,13 +296,14 @@
   function inemCard(m) {
     const p = m.payload || {};
     const tri = String(p.prioridade || '').toUpperCase();
-    const rows = [['Nr. CODU', p.codu], ['Hora Alerta', p.hora], ['Local', p.local], ['Ponto Ref.', p.ref], ['Vítima', p.vitima], ['Situação', p.situacao]]
+    const rows = [['Nr. CODU', p.codu], ['Hora Alerta', p.hora], ['Local', p.local || p.localidade], ['Ponto Ref.', p.ref], ['Vítima', p.vitima], ['Situação', p.situacao]]
       .filter(([, v]) => v).map(([l, v]) => `<div class="cc-inem-r"><span>${l}</span><div>${esc(v)}</div></div>`).join('');
     const triRow = tri ? `<div class="cc-inem-r"><span>Triagem</span><div><b style="color:${TRIAGE_TXT[tri] || '#2c3e50'}">PRIORIDADE ${esc(tri.replace(/^P/, ''))}</b><span class="cc-dots">${(TRIAGE[tri] || []).map(c => `<i style="background:${c}"></i>`).join('')}</span></div></div>` : '';
     const obs = p.obs ? `<div class="cc-inem-r"><span>Observações</span><div>${esc(p.obs)}</div></div>` : '';
     const gps = safeUrl(p.gps) ? `<div class="cc-inem-r"><span>GPS</span><div><a href="${esc(safeUrl(p.gps))}" target="_blank" rel="noopener">Abrir no mapa</a></div></div>` : '';
     if (!rows && !triRow) return esc(m.message || '');
-    return `<div class="cc-inem-h">🚨 ${p.tipo === 'INEM-Reserva' ? 'SERVIÇO INEM-RESERVA' : 'SERVIÇO INEM'}${p.teste ? '<i class="t">TESTE</i>' : ''}</div>${rows}${triRow}${obs}${gps}`;
+    const anon = p.anonimizado ? '<div class="cc-anon">Saída anonimizada ao fim de 30 dias (RGPD): sem morada, vítima nem situação.</div>' : '';
+    return `<div class="cc-inem-h">🚨 ${p.tipo === 'INEM-Reserva' ? 'SERVIÇO INEM-RESERVA' : 'SERVIÇO INEM'}${p.teste ? '<i class="t">TESTE</i>' : ''}</div>${rows}${triRow}${obs}${gps}${anon}`;
   }
   /* ---------- anexos: o bucket cb_files é privado → abre-se com o login (como na Mobile) ---------- */
   const PUB = '/storage/v1/object/public/cb_files/';
@@ -311,6 +334,8 @@
     });
   }
   const REACTS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+  const MI = n => `<span class="material-icons">${n}</span>`;
+  const SEND_ICO = MI('send');
   const MAX_FILE = 20 * 1024 * 1024;
 
   function body(m) {
@@ -349,11 +374,11 @@
         <div class="cc-replybar" id="ccReplyBar" hidden></div>
         <div class="cc-files" id="ccFiles" hidden></div>
         <div class="cc-comp" id="ccComp">
-          <button type="button" class="cc-ico" id="ccAttach" title="Anexar fotos ou ficheiros">📎</button>
-          <input type="file" id="ccFileIn" multiple hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv">
           <textarea id="ccText" maxlength="4000" placeholder="Escrever como Central…"></textarea>
-          <button type="button" class="cc-ico" id="ccMic" title="Gravar áudio">🎤</button>
-          <button type="button" class="cc-btn" id="ccSend"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Enviar</button>
+          <input type="file" id="ccFileIn" multiple hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv">
+          <button type="button" class="cc-ico" id="ccAttach" title="Anexar fotos ou ficheiros"><span class="material-icons">attach_file</span></button>
+          <button type="button" class="cc-ico" id="ccMic" title="Gravar áudio"><span class="material-icons">mic</span></button>
+          <button type="button" class="cc-btn" id="ccSend">${SEND_ICO}Enviar</button>
         </div>
         <div class="cc-rec" id="ccRec" hidden><span class="cc-rec-dot"></span><b id="ccRecT">0:00</b> a gravar…
           <button type="button" class="cc-btn sec" id="ccRecX">Cancelar</button><button type="button" class="cc-btn" id="ccRecOk">Enviar áudio</button></div>
@@ -392,9 +417,9 @@
       const quote = m.reply_to_id ? `<div class="cc-quote" data-goto="${m.reply_to_id}"><b>${esc(m.reply_from_central ? 'Central' : (m.reply_name || 'Elemento'))}</b><span>${esc(m.reply_text || '')}</span></div>` : '';
       const canDel = me && !m.deleted && m.message_type !== 'inem' && String(m.sent_by_nint || '').replace(/^0+/, '') === me205;
       const acts = m.deleted || String(m.id).startsWith('tmp') ? '' : `<div class="cc-acts">
-          <button type="button" data-act="reply" data-id="${m.id}" title="Responder">↩</button>
-          <button type="button" data-act="react" data-id="${m.id}" title="Reagir">☺</button>
-          ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">🗑</button>` : ''}</div>`;
+          <button type="button" data-act="reply" data-id="${m.id}" title="Responder">${MI('reply')}</button>
+          <button type="button" data-act="react" data-id="${m.id}" title="Reagir">${MI('add_reaction')}</button>
+          ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">${MI('delete')}</button>` : ''}</div>`;
       return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
     }).join('') : '<div class="cc-empty" style="margin:auto">Sem mensagens. Escreva a primeira em baixo.</div>';
     hydrate(box);
@@ -410,7 +435,7 @@
     if (m) {
       const who = m.from_central ? 'Central' : (S.convs.find(x => short(x.n_int) === S.open)?.name || 'Elemento');
       const txt = m.deleted ? 'Mensagem apagada' : m.message_type === 'image' ? '📷 Foto' : m.message_type === 'audio' ? '🎤 Áudio' : m.message_type === 'file' ? '📎 ' + (m.file_name || 'Ficheiro') : m.message_type === 'inem' ? '🚨 Saída INEM' : (m.message || '');
-      bar.innerHTML = `<div><b>A responder a ${esc(who)}</b><span>${esc(txt.slice(0, 140))}</span></div><button type="button" title="Cancelar">✕</button>`;
+      bar.innerHTML = `<div><b>A responder a ${esc(who)}</b><span>${esc(txt.slice(0, 140))}</span></div><button type="button" title="Cancelar">${MI('close')}</button>`;
       bar.querySelector('button').onclick = () => setReply(null);
       $('ccText')?.focus();
     }
@@ -474,7 +499,7 @@
       const img = /^image\//.test(f.type);
       const u = img ? URL.createObjectURL(f) : '';
       if (u) S.fileUrls.push(u);
-      return `<div class="cc-chip">${img ? `<img src="${u}" alt="">` : '<span>📎</span>'}<em>${esc(f.name || 'imagem colada')}</em><button type="button" data-rm="${i}" title="Tirar">✕</button></div>`;
+      return `<div class="cc-chip">${img ? `<img src="${u}" alt="">` : MI('description')}<em>${esc(f.name || 'imagem colada')}</em><button type="button" data-rm="${i}" title="Tirar">${MI('close')}</button></div>`;
     }).join('');
     box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.files.splice(+b.dataset.rm, 1); drawFiles(); });
   }
@@ -602,7 +627,7 @@
       popup('popup-danger', 'Não foi possível enviar a mensagem.');
     } finally {
       S.busy = false; btn.disabled = false;
-      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Enviar';
+      btn.innerHTML = SEND_ICO + 'Enviar';
       ta?.focus();
     }
   }
@@ -626,7 +651,7 @@
             <div class="cc-who"><div class="cc-av ${t.read_at ? 'ok' : 'wait'}">${esc(short(t.recipient_nint))}</div><span>${esc(t.recipient_name || t.recipient_nint)}</span>
               <div class="st ${t.read_at ? 'ok' : 'wait'}">${t.read_at ? `✓✓ lida ${esc(when(t.read_at))}` : '✓ por ler'}
                 <small>${t.push_sent_at ? 'push enviada ' + esc(when(t.push_sent_at)) : 'push não enviada'}</small></div></div>`).join('')}
-          ${missing.length ? `<div style="margin-top:10px"><button type="button" class="cc-btn sec" id="ccRepush">🔔 Reenviar push a quem não leu (${missing.length})</button></div>` : ''}
+          ${missing.length ? `<div style="margin-top:10px"><button type="button" class="cc-btn sec" id="ccRepush">${MI('notifications_active')}Reenviar push a quem não leu (${missing.length})</button></div>` : ''}
         </div>
       </div>`;
     $('ccRepush')?.addEventListener('click', () => repush(g));
@@ -636,7 +661,7 @@
     if (!btn || S.busy) return;
     S.busy = true; btn.disabled = true;
     const p = g.payload;
-    const txt = `🚨 Lembrete: ${p.tipo === 'INEM-Reserva' ? 'Serviço INEM-Reserva' : 'Serviço INEM'}${p.prioridade ? ' · Prioridade ' + String(p.prioridade).replace(/^P/, '') : ''}${p.local ? ' · ' + String(p.local).split(' - ').pop() : ''}. Abre o chat da Central para ver os detalhes.`;
+    const txt = `🚨 Lembrete: ${p.tipo === 'INEM-Reserva' ? 'Serviço INEM-Reserva' : 'Serviço INEM'}${p.prioridade ? ' · Prioridade ' + String(p.prioridade).replace(/^P/, '') : ''}${(p.localidade || p.local) ? ' · ' + (p.localidade || String(p.local).split(' - ').pop()) : ''}. Abre o chat da Central para ver os detalhes.`;
     const missing = g.to.filter(t => !t.read_at);
     const ok = [];
     await Promise.all(missing.map(async t => { if (await push(t.recipient_nint, (p.teste ? '[TESTE] ' : '') + txt)) ok.push(t.message_id); }));
@@ -651,8 +676,19 @@
   async function loadConvs() {
     S.convs = await rpc('cb360_chat_central_conversations') || [];
   }
+  /* período das saídas INEM (por defeito, os últimos 30 dias) */
+  const isoDay = d => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Lisbon'}).format(d);
+  $('ccTo').value = isoDay(new Date());
+  $('ccFrom').value = isoDay(new Date(Date.now() - 29 * 864e5));
   async function loadInem() {
-    S.inem = await rpc('cb360_chat_central_inem', {p_days: 30}) || [];
+    S.inem = await rpc('cb360_chat_central_inem', {p_from: $('ccFrom').value || null, p_to: $('ccTo').value || null}) || [];
+  }
+  async function changePeriod() {
+    const a = $('ccFrom').value, b = $('ccTo').value;
+    if (a && b && a > b) return popup('popup-danger', 'A data "De" tem de ser antes da data "Até".');
+    if (a && b && (new Date(b) - new Date(a)) / 864e5 > 366) return popup('popup-danger', 'O período máximo é de 1 ano.');
+    try { await loadInem(); S.openInem = null; renderList(); renderInem(); }
+    catch (e) { console.error('[CHAT CENTRAL] período:', e); popup('popup-danger', 'Não foi possível carregar as saídas desse período.'); }
   }
   async function load(quiet) {
     if (!corp() || typeof getSupabaseHeaders !== 'function') return;
@@ -674,13 +710,16 @@
     if (!b || b.dataset.tab === S.tab) return;
     S.tab = b.dataset.tab;
     page.querySelectorAll('.cc-tab').forEach(x => x.classList.toggle('on', x === b));
-    $('ccSearch').placeholder = S.tab === 'chat' ? 'Procurar nº ou nome' : 'Procurar CODU, local ou elemento';
+    $('ccSearch').placeholder = S.tab === 'chat' ? 'Procurar nº ou nome' : 'Procurar CODU, local, situação ou elemento';
+    $('ccPeriod').hidden = S.tab !== 'inem';
     $('ccMain').dataset.view = '';
     $('ccMain').innerHTML = `<div class="cc-empty" style="margin:auto">${S.tab === 'chat' ? 'Escolha uma conversa à esquerda.' : 'Escolha uma saída à esquerda.'}</div>`;
     S.open = null; S.openInem = null;
     renderList();
   });
   $('ccReload').addEventListener('click', () => load(false));
+  $('ccFrom').addEventListener('change', changePeriod);
+  $('ccTo').addEventListener('change', changePeriod);
   $('ccSearch').addEventListener('input', e => { S.q = e.target.value; renderList(); });
   $('ccList').addEventListener('click', e => {
     const it = e.target.closest('.cc-it');

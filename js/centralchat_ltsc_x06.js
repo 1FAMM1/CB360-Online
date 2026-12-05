@@ -417,7 +417,7 @@
   function showTop(n) {
     if (!topBtn) return;
     topBtn.style.display = '';
-    topBadge.style.display = n ? '' : 'none';
+    topBadge.style.display = '';   /* o contador fica sempre, como o do sino (0 quando não há nada por ler) */
     topBadge.textContent = n > 99 ? '99+' : n;
     topBtn.classList.toggle('has-notif', n > 0);
     topBtn.title = n ? `Chat Central · ${n} por ler` : 'Chat Central';

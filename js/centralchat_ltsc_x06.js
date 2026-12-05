@@ -144,10 +144,10 @@
       @keyframes ccPulse {50% {opacity: .3;}}
       #page-central-chat [hidden] {display: none !important;}
       #page-central-chat .cc-typ {color: #1fa855; font-style: italic;}
-      #page-central-chat .cc-m.cc-typing {display: inline-flex; align-items: center; gap: 4px; padding: 12px 14px;}
-      #page-central-chat .cc-m.cc-typing i {width: 7px; height: 7px; border-radius: 50%; background: #8a949c; opacity: .45; animation: ccTypingDot 1.2s infinite ease-in-out;}
+      #page-central-chat .cc-m.cc-typing {display: inline-flex; align-items: center; gap: 3px; padding: 7px 10px; line-height: 1;}
+      #page-central-chat .cc-m.cc-typing i {width: 5px; height: 5px; flex: none; border-radius: 50%; background: #8a949c; opacity: .45; animation: ccTypingDot 1.2s infinite ease-in-out;}
       #page-central-chat .cc-m.cc-typing i:nth-child(2) {animation-delay: .2s;} #page-central-chat .cc-m.cc-typing i:nth-child(3) {animation-delay: .4s;}
-      @keyframes ccTypingDot {0%, 60%, 100% {transform: translateY(0); opacity: .45;} 30% {transform: translateY(-4px); opacity: 1;}}
+      @keyframes ccTypingDot {0%, 60%, 100% {transform: translateY(0); opacity: .45;} 30% {transform: translateY(-3px); opacity: 1;}}
       #page-central-chat .cc-search:focus, #page-central-chat .cc-comp textarea:focus, #page-central-chat .cc-period input:focus {outline: none; border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192,57,43,.12);}
       #page-central-chat .material-icons {font-size: 20px; line-height: 1; vertical-align: middle;}
       #page-central-chat .cc-ico .material-icons {font-size: 21px; color: #5b6670;}

@@ -138,6 +138,22 @@ CHAT INTERNO (CB360)
       #page-central-chat .cc-rec-dot {width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: ccPulse 1s infinite;}
       @keyframes ccPulse {50% {opacity: .3;}}
       #page-central-chat [hidden] {display: none !important;}
+      #page-central-chat .cc-est {margin: auto; width: 100%; max-width: 500px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;}
+      #page-central-chat .cc-est-ic {width: 64px; height: 64px; border-radius: 50%; background: #fdecea; color: #c62828; display: flex; align-items: center; justify-content: center; margin-bottom: 8px;}
+      #page-central-chat .cc-est-ic .material-icons {font-size: 30px;}
+      #page-central-chat .cc-est-t {font-size: 15px; font-weight: 600; color: #2c3e50; margin: 0;}
+      #page-central-chat .cc-est-s {font-size: 12.5px; color: #6c757d; margin: 0 0 10px; line-height: 1.5; max-width: 360px;}
+      #page-central-chat .cc-est-m {display: flex; gap: 8px; width: 100%;}
+      #page-central-chat .cc-est-k {flex: 1; min-width: 0; background: #f4f6f8; border-radius: 8px; padding: 10px 14px; text-align: left;}
+      #page-central-chat .cc-est-k[data-go] {cursor: pointer;}
+      #page-central-chat .cc-est-k[data-go]:hover {background: #e9ecef;}
+      #page-central-chat .cc-est-k b {display: block; font-size: 22px; font-weight: 600; color: #2c3e50; line-height: 1.2;}
+      #page-central-chat .cc-est-k span {font-size: 12px; color: #6c757d;}
+      #page-central-chat .cc-est-k.hot {background: #fdecea;}
+      #page-central-chat .cc-est-k.hot[data-go]:hover {background: #fbdcd8;}
+      #page-central-chat .cc-est-k.hot b, #page-central-chat .cc-est-k.hot span {color: #c62828;}
+      #page-central-chat .cc-est-h {font-size: 11px; color: #8a949c; margin: 14px 0 0;}
+      #page-central-chat .cc-est-h kbd {font: inherit; font-size: 10.5px; border: 1px solid #d5dbe1; border-radius: 4px; padding: 0 5px; background: #fff;}
       #page-central-chat .cc-typ {color: #1fa855; font-style: italic;}
       #page-central-chat .cc-m.cc-typing {display: inline-flex; align-items: center; gap: 3px; padding: 7px 10px; line-height: 1;}
       #page-central-chat .cc-m.cc-typing i {width: 5px; height: 5px; flex: none; border-radius: 50%; background: #8a949c; opacity: .45; animation: ccTypingDot 1.2s infinite ease-in-out;}
@@ -198,7 +214,7 @@ CHAT INTERNO (CB360)
             <small>Com mais de 30 dias, as saídas aparecem anonimizadas. Máximo 1 ano.</small>
           </div>
         </aside>
-        <section class="cc-main" id="ccMain"><div class="cc-empty" style="margin:auto">Escolha uma conversa à esquerda.</div></section>
+        <section class="cc-main" id="ccMain"></section>
       </div>
       <div class="wsms-card-footer"><span class="cc-foot">
         <button class="btn wsms-btn-green" id="ccReload" type="button"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>ATUALIZAR</button></span></div>
@@ -276,6 +292,38 @@ CHAT INTERNO (CB360)
     }
     return [...map.values()];
   }
+    /* ----- ecrã inicial da conversa: saudação e números do dia ----- */
+  function firstName() {
+    const n = (sessionStorage.getItem('currentUserName') || '').trim().split(/\s+/)[0] || '';
+    return n ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : '';
+  }
+  function greeting() {
+    const h = Number(lisbon(new Date()).hm.slice(0, 2));
+    return h < 12 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite';
+  }
+  function showEmpty() {
+    const main = $('ccMain');
+    const today = lisbon(new Date()).iso;
+    const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0);
+    const convsToday = S.convs.filter(c => c.last_at && lisbon(new Date(c.last_at)).iso === today).length;
+    const inemToday = S.inemToday == null ? '–' : groupInem(S.inemToday).length;
+    const name = firstName();
+    const sig = 'empty:' + [greeting(), name, unread, convsToday, inemToday].join('|');
+    if (main.dataset.view === sig) return;   /* nada mudou: não redesenha */
+    main.dataset.view = sig;
+    main.innerHTML = `
+      <div class="cc-est">
+        <div class="cc-est-ic">${MI('forum')}</div>
+        <p class="cc-est-t">${greeting()}${name ? ', ' + esc(name) : ''}</p>
+        <p class="cc-est-s">Escolha uma conversa na lista ou procure um elemento para começar uma nova.</p>
+        <div class="cc-est-m">
+          <div class="cc-est-k${unread ? ' hot' : ''}"${unread ? ' data-go="unread" title="Abrir a primeira conversa por ler"' : ''}><b>${unread}</b><span>por ler</span></div>
+          <div class="cc-est-k"><b>${convsToday}</b><span>conversa${convsToday === 1 ? '' : 's'} hoje</span></div>
+          <div class="cc-est-k" data-go="inem" title="Ver as saídas INEM"><b>${inemToday}</b><span>saída${inemToday === 1 ? '' : 's'} INEM hoje</span></div>
+        </div>
+        <p class="cc-est-h"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> envia a mensagem</p>
+      </div>`;
+  }
   function renderList() {
     setTimeout(() => hydratePhotos($('ccList')), 0);
     const list = $('ccList');
@@ -283,6 +331,7 @@ CHAT INTERNO (CB360)
     const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0);
     const u = $('ccUnread');
     u.hidden = !unread; u.textContent = unread;
+    if (S.tab === 'chat' && !S.open) showEmpty();
     if (S.tab === 'chat') {
       const hit = x => !q || norm(`${x.n_int} ${x.name}`).includes(q);
       const convs = S.convs.filter(hit);
@@ -599,7 +648,6 @@ CHAT INTERNO (CB360)
       afterSend(n, [row?.id], '🎤 Áudio');
     } catch (e) { console.error('[CHAT INTERNO] áudio:', e); popup('popup-danger', 'Não foi possível enviar o áudio.'); }
   }
-
   async function openChat(n, quiet) {
     S.open = n; S.openInem = null;
     if (!quiet) { S.msgs = []; S.lastSig = ''; }
@@ -607,7 +655,7 @@ CHAT INTERNO (CB360)
     try {
       const rows = await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: 200}) || [];
       if (S.open !== n) return;
-      const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.deleted ? 1 : 0}:${JSON.stringify(r.reactions || {})}`).join(',');
+      const sig = rows.map(r => ${r.id}:${r.read_at ? 1 : 0}:${r.deleted ? 1 : 0}:${JSON.stringify(r.reactions || {})}).join(',');
       const changed = sig !== S.lastSig;
       S.msgs = rows; S.lastSig = sig;
       if ((changed || !quiet) && !document.querySelector('#page-central-chat .cc-picker, #page-central-chat .cc-confirm')) renderChat(quiet);
@@ -795,6 +843,11 @@ CHAT INTERNO (CB360)
   async function loadInem() {
     S.inem = await rpc('cb360_chat_central_inem', {p_from: $('ccFrom').value || null, p_to: $('ccTo').value || null}) || [];
   }
+  async function loadInemToday() {
+    const d = isoDay(new Date());
+    try { S.inemToday = await rpc('cb360_chat_central_inem', {p_from: d, p_to: d}) || []; }
+    catch (e) { S.inemToday = null; }
+  }
   async function changePeriod() {
     const a = $('ccFrom').value, b = $('ccTo').value;
     if (a && b && a > b) return popup('popup-danger', 'A data "De" tem de ser antes da data "Até".');
@@ -806,7 +859,7 @@ CHAT INTERNO (CB360)
     if (!corp() || typeof getSupabaseHeaders !== 'function') return;
     S.lastLoad = Date.now();
     try {
-      await Promise.all([loadConvs(), loadInem(), loadElems()]);
+      await Promise.all([loadConvs(), loadInem(), loadElems(), loadInemToday()]);
       renderList();
       if (S.tab === 'chat' && S.open) await openChat(S.open, true);
       if (S.tab === 'inem' && S.openInem && !S.busy) renderInem();
@@ -834,6 +887,12 @@ CHAT INTERNO (CB360)
   $('ccFrom').addEventListener('change', changePeriod);
   $('ccTo').addEventListener('change', changePeriod);
   $('ccSearch').addEventListener('input', e => { S.q = e.target.value; renderList(); });
+  $('ccMain').addEventListener('click', e => {
+    const k = e.target.closest('[data-go]');
+    if (!k) return;
+    if (k.dataset.go === 'unread') { const c = S.convs.find(x => x.unread > 0); if (c) openChat(short(c.n_int)); }
+    else if (k.dataset.go === 'inem') page.querySelector('.cc-tab[data-tab="inem"]')?.click();
+  });
   $('ccList').addEventListener('click', e => {
     const it = e.target.closest('.cc-it');
     if (!it) return;
@@ -897,6 +956,7 @@ CHAT INTERNO (CB360)
       if (page.classList.contains('active') && !document.hidden) {
         S.lastLoad = Date.now();
         if (S.tab === 'chat' && S.open) openChat(S.open, true);
+        else if (S.tab === 'chat') loadInemToday().then(() => renderList()).catch(() => {});
         if (S.tab === 'inem' && !S.busy) loadInem().then(() => { renderList(); if (S.openInem) renderInem(); }).catch(() => {});
       }
     });

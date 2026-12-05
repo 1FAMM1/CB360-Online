@@ -307,14 +307,13 @@ CHAT INTERNO (CB360)
     const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0);
     const convsToday = S.convs.filter(c => c.last_at && lisbon(new Date(c.last_at)).iso === today).length;
     const inemToday = S.inemToday == null ? '–' : groupInem(S.inemToday).length;
-    const name = firstName();
-    const sig = 'empty:' + [greeting(), name, unread, convsToday, inemToday].join('|');
+    const sig = 'empty:' + [greeting(), corp(), unread, convsToday, inemToday].join('|');
     if (main.dataset.view === sig) return;   /* nada mudou: não redesenha */
     main.dataset.view = sig;
     main.innerHTML = `
       <div class="cc-est">
         <div class="cc-est-ic">${MI('forum')}</div>
-        <p class="cc-est-t">${greeting()}${name ? ', ' + esc(name) : ''}</p>
+        <p class="cc-est-t">${greeting()}, SALOC ${esc(corp())}</p>
         <p class="cc-est-s">Escolha uma conversa na lista ou procure um elemento para começar uma nova.</p>
         <div class="cc-est-m">
           <div class="cc-est-k${unread ? ' hot' : ''}"${unread ? ' data-go="unread" title="Abrir a primeira conversa por ler"' : ''}><b>${unread}</b><span>por ler</span></div>

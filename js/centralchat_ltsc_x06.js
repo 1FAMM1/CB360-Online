@@ -1,10 +1,10 @@
 /* =======================================================================
-   COMUNICAÇÃO WSMS · CHAT CENTRAL (CB360)
-   Os OPTEL com o acesso "Chat Central" leem e respondem às conversas da Central (9999).
+   CHAT INTERNO (CB360) · conversas da Central
+   Os OPTEL com o acesso "Chat Interno" leem e respondem às conversas da Central (9999).
    O elemento vê sempre só "Central"; aqui aparece quem escreveu cada mensagem.
    Saídas INEM: cada saída enviada pelo WSMS, quem leu, quem não leu, e reenviar a push a quem não leu.
    Ícone no topo (ao lado do sino) com as mensagens por ler; só aparece a quem tem o acesso.
-   Precisa do SQL 84 (Central 9999 e saídas INEM), do SQL 85 (funções do Chat Central) e do SQL 87 (anexos, áudio, responder, reagir, apagar).
+   Precisa do SQL 84 (Central 9999 e saídas INEM), do SQL 85 (funções do Chat Central) e do SQL 87 (anexos, áudio, responder, reagir, apagar) e do SQL 92 (acesso "Chat Interno").
    ======================================================================= */
 (function () {
   const page = document.getElementById('page-central-chat');
@@ -189,7 +189,7 @@
   page.classList.add('wsms-pg');   /* mesmos estilos das páginas do WSMS (footer padrão, ícones dos botões) */
   page.innerHTML = `
     <div class="wsms-card">
-      <div class="wsms-card-header"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>CHAT CENTRAL</span></div>
+      <div class="wsms-card-header"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>CHAT INTERNO</span></div>
       <div class="cc-wrap">
         <aside class="cc-side">
           <div class="cc-tabs">
@@ -230,7 +230,7 @@
       S.elems = rows.filter(e => e.type_quad && String(e.n_int).replace(/^0+/, '') !== '9999')
                     .map(e => ({n_int: String(e.n_int), name: (e.abv_name || '').trim() || e.full_name || String(e.n_int), photo: e.photo_url || ''}));
       S.photos = new Map(rows.map(e => [short(e.n_int), e.photo_url || '']));
-    } catch (e) { console.warn('[CHAT CENTRAL] elementos:', e); }
+    } catch (e) { console.warn('[CHAT INTERNO] elementos:', e); }
   }
   /* push à Mobile como "Central": ao tocar abre a conversa com a Central */
   async function push(nint, text) {
@@ -241,7 +241,7 @@
       if (!r.ok) return false;
       const j = await r.json().catch(() => ({}));
       return Number(j.total_enviados || 0) > 0;
-    } catch (e) { console.warn('[CHAT CENTRAL] push:', e); return false; }
+    } catch (e) { console.warn('[CHAT INTERNO] push:', e); return false; }
   }
   const popup = (id, msg) => { if (typeof showPopup === 'function') showPopup(id, msg); };
 
@@ -367,7 +367,7 @@
       blobOf(path).then(u => {
         if (el.tagName === 'A') el.href = u;
         else { el.src = u; if (el.tagName === 'AUDIO') { try { el.load(); } catch (_) {} } }
-      }).catch(e => { console.warn('[CHAT CENTRAL] anexo:', path, e); el.classList.add('cc-broken'); });
+      }).catch(e => { console.warn('[CHAT INTERNO] anexo:', path, e); el.classList.add('cc-broken'); });
     });
   }
   const REACTS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
@@ -494,7 +494,7 @@
       const r = await rpc('cb360_chat_central_react', {p_id: Number(id), p_emoji: emoji});
       const m = S.msgs.find(x => String(x.id) === String(id));
       if (m) { m.reactions = r || {}; S.lastSig = ''; renderChat(true); }
-    } catch (e) { console.error('[CHAT CENTRAL] reagir:', e); popup('popup-danger', 'Não foi possível reagir.'); }
+    } catch (e) { console.error('[CHAT INTERNO] reagir:', e); popup('popup-danger', 'Não foi possível reagir.'); }
   }
   async function onMsgClick(e) {
     const q = e.target.closest('[data-goto]');
@@ -523,7 +523,7 @@
       p.querySelector('.y').onclick = async ev => {
         ev.stopPropagation(); p.remove();
         try { await rpc('cb360_chat_central_delete', {p_id: Number(m.id)}); m.deleted = true; S.lastSig = ''; renderChat(true); }
-        catch (err) { console.error('[CHAT CENTRAL] apagar:', err); popup('popup-danger', 'Não foi possível apagar a mensagem.'); }
+        catch (err) { console.error('[CHAT INTERNO] apagar:', err); popup('popup-danger', 'Não foi possível apagar a mensagem.'); }
       };
     }
   }
@@ -587,7 +587,7 @@
       rec.start(250);
       $('ccRecT').textContent = '0:00';
       $('ccComp').hidden = true; $('ccRec').hidden = false;
-    }).catch(e => { console.warn('[CHAT CENTRAL] microfone:', e); popup('popup-danger', 'Sem acesso ao microfone. Autorize o microfone no browser.'); });
+    }).catch(e => { console.warn('[CHAT INTERNO] microfone:', e); popup('popup-danger', 'Sem acesso ao microfone. Autorize o microfone no browser.'); });
   }
   function stopRec(cancel) {
     if (!S.rec) return;
@@ -602,7 +602,7 @@
       const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: '', p_type: 'audio', p_file_url: url, p_file_name: file.name, p_reply_to: S.reply ? Number(S.reply.id) : null}) || [])[0];
       setReply(null);
       afterSend(n, [row?.id], '🎤 Áudio');
-    } catch (e) { console.error('[CHAT CENTRAL] áudio:', e); popup('popup-danger', 'Não foi possível enviar o áudio.'); }
+    } catch (e) { console.error('[CHAT INTERNO] áudio:', e); popup('popup-danger', 'Não foi possível enviar o áudio.'); }
   }
 
   async function openChat(n, quiet) {
@@ -624,7 +624,7 @@
         refreshBadge();
       }
     } catch (e) {
-      console.error('[CHAT CENTRAL] mensagens:', e);
+      console.error('[CHAT INTERNO] mensagens:', e);
       if (!quiet) $('ccMain').innerHTML = '<div class="cc-empty" style="margin:auto">Não foi possível abrir a conversa.</div>';
     }
   }
@@ -672,7 +672,7 @@
         afterSend(n, ids, text || (files.length === 1 ? (imgs ? '📷 Foto' : '📎 ' + files[0].name) : `📎 ${files.length} anexos`));
       }
     } catch (e) {
-      console.error('[CHAT CENTRAL] enviar:', e);
+      console.error('[CHAT INTERNO] enviar:', e);
       popup('popup-danger', 'Não foi possível enviar a mensagem.');
     } finally {
       S.busy = false; btn.disabled = false;
@@ -735,7 +735,7 @@
             if (String(d.to || '') === '9999') showTyping(short(d.nint), !!d.isTyping);   /* só quem escreve à Central */
           })
           .subscribe();
-      } catch (e) { console.warn('[CHAT CENTRAL] a escrever:', e); }
+      } catch (e) { console.warn('[CHAT INTERNO] a escrever:', e); }
     };
     if (window.supabase?.createClient) return go();
     if (typeof SUPABASE_ANON_KEY === 'undefined') return;
@@ -805,7 +805,7 @@
     if (a && b && a > b) return popup('popup-danger', 'A data "De" tem de ser antes da data "Até".');
     if (a && b && (new Date(b) - new Date(a)) / 864e5 > 366) return popup('popup-danger', 'O período máximo é de 1 ano.');
     try { await loadInem(); S.openInem = null; renderList(); renderInem(); }
-    catch (e) { console.error('[CHAT CENTRAL] período:', e); popup('popup-danger', 'Não foi possível carregar as saídas desse período.'); }
+    catch (e) { console.error('[CHAT INTERNO] período:', e); popup('popup-danger', 'Não foi possível carregar as saídas desse período.'); }
   }
   async function load(quiet) {
     if (!corp() || typeof getSupabaseHeaders !== 'function') return;
@@ -817,8 +817,8 @@
       if (S.tab === 'inem' && S.openInem && !S.busy) renderInem();
       refreshBadge();
     } catch (e) {
-      console.error('[CHAT CENTRAL]', e);
-      if (!quiet) $('ccList').innerHTML = `<div class="cc-empty">${/acesso/i.test(e.message) ? 'Sem acesso ao Chat Central.' : 'Não foi possível carregar o Chat Central.'}</div>`;
+      console.error('[CHAT INTERNO]', e);
+      if (!quiet) $('ccList').innerHTML = `<div class="cc-empty">${/acesso/i.test(e.message) ? 'Sem acesso ao Chat Interno.' : 'Não foi possível carregar o Chat Interno.'}</div>`;
     }
   }
 
@@ -867,7 +867,7 @@
     topBadge.style.display = '';   /* o contador fica sempre, como o do sino (0 quando não há nada por ler) */
     topBadge.textContent = n > 99 ? '99+' : n;
     topBtn.classList.toggle('has-notif', n > 0);
-    topBtn.title = n ? `Chat Central · ${n} por ler` : 'Chat Central';
+    topBtn.title = n ? `Chat Interno · ${n} por ler` : 'Chat Interno';
   }
   try { const c = sessionStorage.getItem('cbCentralChat'); if (c != null && c !== 'no') showTop(Number(c) || 0); } catch {}
   async function refreshBadge() {
@@ -970,9 +970,9 @@
     const MS = 10000, n = short(c.n_int);
     const t = document.createElement('div');
     t.className = 'cc-toast';
-    t.title = 'Abrir a conversa no Chat Central';
+    t.title = 'Abrir a conversa no Chat Interno';
     t.innerHTML = `<div class="cc-t-av">${esc(n)}</div>
-      <div class="cc-t-txt"><b>💬 ${esc(c.name || 'Nº ' + n)} → Central</b><span>${esc(lastText(c))}</span><small>Chat Central · ${esc(when(c.last_at))}</small></div>
+      <div class="cc-t-txt"><b>💬 ${esc(c.name || 'Nº ' + n)} → Central</b><span>${esc(lastText(c))}</span><small>Chat Interno · ${esc(when(c.last_at))}</small></div>
       <div class="cc-t-x" title="Fechar">✕</div><div class="cc-t-bar" style="animation-duration:${MS}ms"></div>`;
     const ph = S.photos && S.photos.get(n);
     if (ph) photoBlob(ph).then(u => { t.querySelector('.cc-t-av').innerHTML = `<img src="${u}" alt="">`; }).catch(() => {});

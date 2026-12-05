@@ -42,8 +42,18 @@
     const st = document.createElement('style');
     st.id = 'cc-style';
     st.textContent = `
-      #page-central-chat .cc-wrap {display: grid; grid-template-columns: 310px minmax(0, 1fr); height: calc(100vh - 250px); min-height: 520px;}
+      #page-central-chat .cc-wrap {display: grid; grid-template-columns: 310px minmax(0, 1fr); height: calc(100vh - 300px); min-height: 480px;}
       #page-central-chat .cc-side {border-right: 1px solid #e3e6ea; display: flex; flex-direction: column; min-height: 0; background: #fafbfc;}
+      #page-central-chat .cc-list, #page-central-chat .cc-msgs, #page-central-chat .cc-pane, #page-central-chat .cc-comp textarea {scrollbar-width: thin; scrollbar-color: #C82333 #f0f0f0;}
+      #page-central-chat .cc-list::-webkit-scrollbar, #page-central-chat .cc-msgs::-webkit-scrollbar, #page-central-chat .cc-pane::-webkit-scrollbar, #page-central-chat .cc-comp textarea::-webkit-scrollbar {width: 6px;}
+      #page-central-chat .cc-list::-webkit-scrollbar-thumb, #page-central-chat .cc-msgs::-webkit-scrollbar-thumb, #page-central-chat .cc-pane::-webkit-scrollbar-thumb, #page-central-chat .cc-comp textarea::-webkit-scrollbar-thumb {background: #C82333; border-radius: 3px;}
+      #page-central-chat .cc-list::-webkit-scrollbar-track, #page-central-chat .cc-msgs::-webkit-scrollbar-track, #page-central-chat .cc-pane::-webkit-scrollbar-track, #page-central-chat .cc-comp textarea::-webkit-scrollbar-track {background: #f0f0f0;}
+      /* igual aos outros cards do WSMS (Ocorrências em Curso, Indisponibilidades, SMS Pré-Hospitalar…): card #efefef e footer #ddd */
+      #page-central-chat > .wsms-card {background: #efefef;}
+      #page-central-chat > .wsms-card > .wsms-card-footer {background: #ddd; justify-content: space-between; align-items: center; gap: 12px;}
+      #page-central-chat .cc-wrap {background: #fff;}
+      #page-central-chat .cc-foot {font-size: 11.5px; color: #6c757d;}
+      #page-central-chat svg.bi {margin-right: 6px; vertical-align: middle;}
       #page-central-chat .cc-tabs {display: flex; gap: 6px; padding: 10px 10px 6px;}
       #page-central-chat .cc-tab {flex: 1; border: 1px solid #d5dbe1; background: #fff; border-radius: 999px; height: 30px; font-size: 12px; font-weight: 600; color: #5b6670; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;}
       #page-central-chat .cc-tab.on {background: #c62828; border-color: #c62828; color: #fff;}
@@ -122,6 +132,8 @@
         </aside>
         <section class="cc-main" id="ccMain"><div class="cc-empty" style="margin:auto">Escolha uma conversa à esquerda.</div></section>
       </div>
+      <div class="wsms-card-footer"><span class="cc-foot">Atualiza sozinho de 10 em 10 segundos · conversas e saídas INEM dos últimos 30 dias</span>
+        <button class="btn wsms-btn-green" id="ccReload" type="button"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>ATUALIZAR</button></div>
     </div>`;
 
   const S = {tab: 'chat', convs: [], elems: [], open: null, msgs: [], inem: [], openInem: null, q: '', busy: false, allowed: null, lastSig: ''};
@@ -393,6 +405,7 @@
     S.open = null; S.openInem = null;
     renderList();
   });
+  $('ccReload').addEventListener('click', () => load(false));
   $('ccSearch').addEventListener('input', e => { S.q = e.target.value; renderList(); });
   $('ccList').addEventListener('click', e => {
     const it = e.target.closest('.cc-it');
@@ -417,7 +430,7 @@
   function showTop(n) {
     if (!topBtn) return;
     topBtn.style.display = '';
-    topBadge.style.display = '';   /* o contador fica sempre, como o do sino (0 quando não há nada por ler) */
+    topBadge.style.display = n ? '' : 'none';
     topBadge.textContent = n > 99 ? '99+' : n;
     topBtn.classList.toggle('has-notif', n > 0);
     topBtn.title = n ? `Chat Central · ${n} por ler` : 'Chat Central';

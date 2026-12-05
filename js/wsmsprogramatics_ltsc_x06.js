@@ -1,4 +1,4 @@
-        /* =======================================================================
+    /* =======================================================================
     WSMS 360 · COMUNICAÇÃO WSMS
     ======================================================================= */
     (function () {
@@ -2348,7 +2348,7 @@
             const city = s.city || val('location-service');
             const name = nice(s.poi);
             addrEl.value = !place && city && !norm(name).includes(norm(city)) ? `${name} ${city}` : name;   /* "PSP Faro"; o jardim fica só com o nome */
-            instAuto = {name: addrEl.value, street: s.street || s.l2};
+            instAuto = {name: addrEl.value, street: s.street || s.l2, place};
           } else {
             addrEl.value = (s.streetNumber && s.streetName) ? s.streetName : (s.street || s.l2 || addrEl.value);
             if (s.poi) { refEl.value = s.poi; refAuto = s.poi; }
@@ -2576,7 +2576,7 @@
           const door = g('door-service');
           const streetFull = door && !/\d+\s?[A-Za-z]?$/.test(address) ? `${address}, ${door}` : address;
           const fullAddress = [streetFull, floor].filter(Boolean).join(', ');
-          const realAddr = instAuto && address === instAuto.name ? instAuto.street : streetFull;
+          const realAddr = instAuto && !instAuto.place && address === instAuto.name ? instAuto.street : streetFull;   /* instituições: a rua; jardins, praias…: o nome, igual à mensagem */
           const gender = $('victim-gender-service').value || '', age = g('victim-age-service'), ageType = $('victim-age-type-service').value || '';
           const situation = g('situation-service'), nrCODU = g('nr-codu-service'), tasName = g('resp-tas-name'), obs = g('observations-service');
           const triage = g('triage-service');

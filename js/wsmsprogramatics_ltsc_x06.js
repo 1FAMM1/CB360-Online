@@ -1,4 +1,4 @@
-        /* =======================================================================
+    /* =======================================================================
     WSMS 360 · COMUNICAÇÃO WSMS
     ======================================================================= */
     (function () {
@@ -384,7 +384,7 @@
           #page-inem-services .wsms-card {margin: 0 0 25px 0;}
           #page-inem-services .ems-ticker {background: #fff5f5; overflow: hidden; width: 100%; padding: 6px 0; border-bottom: 1px solid #f5d0d0;}
           #page-inem-services .ems-ticker div {display: inline-block; white-space: nowrap; animation: ticker-scroll 45s linear infinite; color: #7b0000; font-size: 12px; font-weight: 600; font-family: 'Segoe UI', sans-serif; letter-spacing: .3px;}
-          #ems-sug {position: absolute; top: 100%; left: 0; right: 0; z-index: 1000; margin-top: 2px; background: #fff; border: 1px solid #d0d5da; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.15); overflow: hidden;}
+          #ems-sug {position: absolute; top: 100%; left: 0; right: 0; z-index: 1000; margin-top: 2px; background: #fff; border: 1px solid #d0d5da; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.15); max-height: 300px; overflow-x: hidden; overflow-y: auto;}
           #ems-sug .ems-sug-i {padding: 7px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 1px; border-bottom: 1px solid #f0f2f4;}
           #ems-sug .ems-sug-i:last-child {border-bottom: 0;}
           #ems-sug .ems-sug-i b {font-size: 12.5px; color: #2c3e50;}
@@ -1669,7 +1669,7 @@
         let instAuto = null;
         const sugCache = new Map();
         const hideSug = () => { sug.hidden = true; sugIdx = -1; };
-        const markSug = () => [...sug.children].forEach((el, i) => el.classList.toggle('on', i === sugIdx));
+        const markSug = () => [...sug.children].forEach((el, i) => { el.classList.toggle('on', i === sugIdx); if (i === sugIdx) el.scrollIntoView({block: 'nearest'}); });
         function renderSug() {
           sug.innerHTML = sugItems.map((s, i) => `<div class="ems-sug-i" data-i="${i}"><b>${esc(s.l1)}</b><small>${esc(s.l2)}</small></div>`).join('');
           sug.hidden = !sugItems.length; sugIdx = -1;
@@ -2237,7 +2237,7 @@
               seen.add(dk);
               out.push(it);
             }
-            return out.slice(0, 15);
+            return out.slice(0, 8);   /* só as 8 mais parecidas: lista curta, a melhor em cima */
           };
           /* CAOP para todas as sugestões num só pedido (caop_locate_many); corrige também a freguesia que o TomTom deu */
           const caopFill = async items => {

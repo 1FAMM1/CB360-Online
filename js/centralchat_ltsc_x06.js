@@ -47,7 +47,7 @@
     const st = document.createElement('style');
     st.id = 'cc-style';
     st.textContent = `
-      #page-central-chat .cc-wrap {display: grid; grid-template-columns: 310px minmax(0, 1fr); height: calc(100vh - 300px); min-height: 480px;}
+      #page-central-chat .cc-wrap {display: grid; grid-template-columns: 310px minmax(0, 1fr); height: calc(100vh - 300px); min-height: 580px;}
       #page-central-chat .cc-side {border-right: 1px solid #e3e6ea; display: flex; flex-direction: column; min-height: 0; background: #fafbfc;}
       #page-central-chat .cc-list, #page-central-chat .cc-msgs, #page-central-chat .cc-pane, #page-central-chat .cc-comp textarea {scrollbar-width: thin; scrollbar-color: #C82333 #f0f0f0;}
       #page-central-chat .cc-list::-webkit-scrollbar, #page-central-chat .cc-msgs::-webkit-scrollbar, #page-central-chat .cc-pane::-webkit-scrollbar, #page-central-chat .cc-comp textarea::-webkit-scrollbar {width: 6px;}

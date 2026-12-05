@@ -414,6 +414,7 @@
           ["fa-triangle-exclamation", "Indisponibilidade de Veículos", "Indisponibilidades e fim de indisponibilidade, com mensagem pronta a enviar.", "page-indisp", "Indisponibilidade Veículos"],
           ["fa-table-cells", "Grelha do Município", "Estado da grelha intermunicipal de meios.", "page-municipality-grid", "Info. Grelha Município"],
           ["fa-truck-medical", "SMS Pré-Hospitalar", "Serviços INEM com morada, mapa, freguesia oficial e mensagem formatada.", "page-inem-services", "Serviços EMS"],
+          ["fa-comments", "Chat Central", "Conversas da Central com os elementos e quem leu cada saída INEM.", "page-central-chat", "Chat Central"],
           ["fa-cloud-showers-heavy", "Avisos METEO", "Avisos do IPMA e mobilização de elementos para fenómenos extremos.", "page-weather-warnings", "Avisos METEO"]
         ]}));
       /* =======================================================================
@@ -2517,9 +2518,12 @@
           if (!team || !chatTo.length) return {sent: 0};
           const rows = await rpcChat('cb360_inem_chat_send', {p_team: team, p_payload: payload, p_text: text}) || [];
           const tk = sessionStorage.getItem('authToken') || localStorage.getItem('authToken');
+          const pushed = [];
           await Promise.all(rows.map(r => fetch(PUSH_API, {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${tk}`},
             body: JSON.stringify({recipient_nint: Number(r.recipient_nint), sender_name: 'Central', chat_as: 'central', message_text: (r.test ? '[TESTE] ' : '') + pushText})})
+            .then(async res => { const j = res.ok ? await res.json().catch(() => ({})) : {}; if (Number(j.total_enviados || 0) > 0) pushed.push(r.message_id); })
             .catch(e => console.warn('[WSMS INEM] push:', e))));
+          if (pushed.length) rpcChat('cb360_chat_central_push_sent', {p_ids: pushed}).catch(e => console.warn('[WSMS INEM] push enviada:', e));   /* SQL 85: para o Chat Central */
           return {sent: rows.length, test: rows.some(r => r.test)};
         }
         inem.addEventListener('change', () => { if (inem.checked) { reserv.checked = false; selectedType = ''; openTypePopup(); } updateTypeSelection(); });

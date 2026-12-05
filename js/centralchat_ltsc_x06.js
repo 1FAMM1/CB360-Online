@@ -655,7 +655,7 @@ CHAT INTERNO (CB360)
     try {
       const rows = await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: 200}) || [];
       if (S.open !== n) return;
-      const sig = rows.map(r => ${r.id}:${r.read_at ? 1 : 0}:${r.deleted ? 1 : 0}:${JSON.stringify(r.reactions || {})}).join(',');
+      const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.deleted ? 1 : 0}:${JSON.stringify(r.reactions || {})}`).join(',');
       const changed = sig !== S.lastSig;
       S.msgs = rows; S.lastSig = sig;
       if ((changed || !quiet) && !document.querySelector('#page-central-chat .cc-picker, #page-central-chat .cc-confirm')) renderChat(quiet);

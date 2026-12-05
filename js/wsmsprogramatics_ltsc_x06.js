@@ -1,4 +1,4 @@
-    /* =======================================================================
+        /* =======================================================================
     WSMS 360 · COMUNICAÇÃO WSMS
     ======================================================================= */
     (function () {
@@ -2038,8 +2038,12 @@
           await ensureBase();
           await ensureBaseMunicipality();
           await getMunicipalityParishes().catch(() => {});   /* lista oficial (2025) antes de mostrar freguesias */
-          const city = (val('location-service') || '').trim();
+          /* localidade escrita na própria morada ("Rua Augusta, Lisboa") vale como Localidade: procura lá e não só no concelho da corporação */
+          const qHint = q.split(',').slice(1).join(' ').trim();
+          const hintArea = qHint.length >= 3 && !/^\d/.test(qHint) ? qHint : '';
+          const city = (val('location-service') || '').trim() || hintArea;
           const area = city || baseMunicipality || '';
+          const qWithArea = area && !(hintArea && city === hintArea) ? `${q}, ${area}` : q;
           const key = `${area}|${norm(q)}`;
           if (sugCache.has(key)) {
             sugItems = sugCache.get(key);
@@ -2275,7 +2279,7 @@
             if (sugItems.length && !failures) sugCache.set(key, sugItems);
           };
           try {
-            const calls = [fetchTomTom(area ? `${q}, ${area}` : q, '50', city ? null : '40000')];
+            const calls = [fetchTomTom(qWithArea, '50', city ? null : '40000')];
             if (!city) calls.push(fetchStreets(queryStreet, '25000'));
             const settled = await Promise.allSettled(calls);
             if (my !== sugSeq) return;
@@ -2316,7 +2320,7 @@
               renderSug();
             }
             if (!sugItems.length) {   /* TomTom sem resultados ou sem quota → Geoapify */
-              const ga = await geoapify('autocomplete', area ? `${q}, ${area}` : q, 10);
+              const ga = await geoapify('autocomplete', qWithArea, 10);
               if (my !== sugSeq) return;
               if (ga.length) { allResults.push(...ga); sugItems = formatResults(allResults); renderSug(); }
             }
@@ -2595,15 +2599,15 @@
           const team = chatTeam();
           try {
             await navigator.clipboard.writeText(message);
-            let chatInfo = '';
-            try {
-              const res = await sendToChat(team, chatPayload, chatText, pushText);
-              if (res.sent) chatInfo = `<br>Enviada no chat a ${res.sent} elemento${res.sent === 1 ? '' : 's'}${res.test ? ' (MODO TESTE)' : ''}.`;
-            } catch (e) {
+            /* 1º o WhatsApp: avisa logo que está copiada; o chat e as push seguem por trás, sem fazer esperar */
+            const chatOn = !!team && chatTo.length > 0;
+            showPopup('popup-success', 'Mensagem criada e copiada! Pode colar no WhatsApp.' + (chatOn ? '<br>A enviar para o chat do CB360 Mobile…' : ''));
+            if (chatOn) sendToChat(team, chatPayload, chatText, pushText).then(res => {
+              if (res.sent) showPopup('popup-success', `Saída INEM enviada no chat a ${res.sent} elemento${res.sent === 1 ? '' : 's'}${res.test ? ' (MODO TESTE)' : ''}.`);
+            }).catch(e => {
               console.error('[WSMS INEM] chat:', e);
-              chatInfo = '<br><b>Atenção:</b> não foi enviada para o chat do CB360 Mobile.';
-            }
-            showPopup(chatInfo.includes('Atenção') ? 'popup-danger' : 'popup-success', 'Mensagem criada e copiada!' + chatInfo);
+              showPopup('popup-danger', '<b>Atenção:</b> a saída INEM não foi enviada para o chat do CB360 Mobile.');
+            });
             const record = {corp_oper_nr: corp(), nr_codu: nrCODU || null, alert_date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, alert_hour: hourAlert || null,
                             victim_type: ({'Masc.': 'Masculino', 'Fem.': 'Feminino', 'Desc.': 'Desconhecido'})[gender] || gender || null, victim_age_type: age || null, victim_age_unit: ageType || null,
                             victim_address: realAddr || null, victim_location: locality || null, service_type: selectedType || (inem.checked ? 'ITeams' : 'Verbete'), tas: tasName || null};

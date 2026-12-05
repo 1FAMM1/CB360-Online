@@ -1,4 +1,4 @@
-    /* =======================================================================
+        /* =======================================================================
     WSMS 360 · COMUNICAÇÃO WSMS
     ======================================================================= */
     (function () {
@@ -1666,6 +1666,8 @@
         addrEl.setAttribute('autocomplete', 'off');
         let sugT = 0, sugAbort = null, sugItems = [], sugIdx = -1, pickedKey = '', sugSeq = 0, refAuto = '', locAuto = '', doorAuto = '';
         const INST = /\b(psp|gnr|policia|camara municipal|junta de freguesia|bombeiros|capitania|tribunal|financas|seguranca social|esquadra|posto territorial|hospital|centro de saude|cruz vermelha|protecao civil|aima)\b/;
+        /* locais que são o próprio sítio (jardim, praia, estádio…): o nome vai para a Morada; só quando o nome COMEÇA pela palavra */
+        const PLACE = /^(jardim|parque|mata|praca|largo|rotunda|miradouro|praia|marina|doca|cais|estadio|pavilhao|piscinas?|mercado|cemiterio|escola|estacao)\b/;
         let instAuto = null;
         const sugCache = new Map();
         const hideSug = () => { sug.hidden = true; sugIdx = -1; };
@@ -2336,7 +2338,8 @@
         function pickSug(s) {
           mapInit();
           const refEl = $('reference-address-service');
-          const inst = !!s.poi && INST.test(norm(s.poi));
+          const place = !!s.poi && PLACE.test(norm(s.poi));
+          const inst = !!s.poi && (place || INST.test(norm(s.poi)));
           const nice = t => t.replace(/\b(psp|gnr|aima|cm|ctt)\b/gi, m => m.toUpperCase());
           if (refAuto && refEl.value.trim() === refAuto) refEl.value = '';
           refAuto = '';
@@ -2344,7 +2347,7 @@
           if (inst) {
             const city = s.city || val('location-service');
             const name = nice(s.poi);
-            addrEl.value = city && !norm(name).includes(norm(city)) ? `${name} ${city}` : name;
+            addrEl.value = !place && city && !norm(name).includes(norm(city)) ? `${name} ${city}` : name;   /* "PSP Faro"; o jardim fica só com o nome */
             instAuto = {name: addrEl.value, street: s.street || s.l2};
           } else {
             addrEl.value = (s.streetNumber && s.streetName) ? s.streetName : (s.street || s.l2 || addrEl.value);
@@ -2357,7 +2360,7 @@
           if (s.city) $('location-service').value = s.city;
           pickedKey = `${val('address-service')}|${val('location-service')}`;
           /* escolheu antes de a freguesia chegar (ficou só o concelho): procura-a e troca a Localidade, se o operador ainda não a mudou */
-          if (!s.parish && !inst) {
+          if (!s.parish && (!inst || place)) {
             const was = val('location-service');
             getParishAt(s.lat, s.lng).then(p => {
               if (!p || val('location-service') !== was) return;

@@ -143,6 +143,11 @@
       #page-central-chat .cc-rec-dot {width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: ccPulse 1s infinite;}
       @keyframes ccPulse {50% {opacity: .3;}}
       #page-central-chat [hidden] {display: none !important;}
+      #page-central-chat .cc-typ {color: #1fa855; font-style: italic;}
+      #page-central-chat .cc-m.cc-typing {display: inline-flex; align-items: center; gap: 4px; padding: 12px 14px;}
+      #page-central-chat .cc-m.cc-typing i {width: 7px; height: 7px; border-radius: 50%; background: #8a949c; opacity: .45; animation: ccTypingDot 1.2s infinite ease-in-out;}
+      #page-central-chat .cc-m.cc-typing i:nth-child(2) {animation-delay: .2s;} #page-central-chat .cc-m.cc-typing i:nth-child(3) {animation-delay: .4s;}
+      @keyframes ccTypingDot {0%, 60%, 100% {transform: translateY(0); opacity: .45;} 30% {transform: translateY(-4px); opacity: 1;}}
       #page-central-chat .cc-search:focus, #page-central-chat .cc-comp textarea:focus, #page-central-chat .cc-period input:focus {outline: none; border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192,57,43,.12);}
       #page-central-chat .material-icons {font-size: 20px; line-height: 1; vertical-align: middle;}
       #page-central-chat .cc-ico .material-icons {font-size: 21px; color: #5b6670;}
@@ -297,7 +302,7 @@
         <div class="cc-it${S.open === short(c.n_int) ? ' on' : ''}" data-n="${esc(short(c.n_int))}">
           ${av(c.n_int)}
           <div class="cc-it-b"><div class="cc-it-t"><b>${esc(c.name)}</b><small>${esc(when(c.last_at))}</small></div>
-            <div class="cc-it-s"><span>${c.last_from_central ? 'Central: ' : ''}${esc(lastText(c))}</span>${c.unread ? `<em class="cc-badge">${c.unread}</em>` : ''}</div></div>
+            <div class="cc-it-s">${TY.who.has(short(c.n_int)) ? '<span class="cc-typ">a escrever…</span>' : `<span>${c.last_from_central ? 'Central: ' : ''}${esc(lastText(c))}</span>`}${c.unread ? `<em class="cc-badge">${c.unread}</em>` : ''}</div></div>
         </div>`).join('') + (extra.length ? `<div class="cc-sep">${convs.length ? 'Outros elementos' : 'Elementos'}</div>` : '') + extra.map(e => `
         <div class="cc-it${S.open === short(e.n_int) ? ' on' : ''}" data-n="${esc(short(e.n_int))}">
           ${av(e.n_int)}
@@ -420,7 +425,7 @@
       const ta = $('ccText');
       /* Enter muda de linha (parágrafos); Ctrl+Enter envia; a caixa cresce com o texto */
       ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } if (e.key === 'Escape') setReply(null); });
-      ta.addEventListener('input', growText);
+      ta.addEventListener('input', () => { growText(); typingInput(); });
       ta.addEventListener('paste', e => {
         const fs = [...(e.clipboardData?.files || [])];
         if (fs.length) { e.preventDefault(); addFiles(fs); }
@@ -458,6 +463,7 @@
       return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
     }).join('') : '<div class="cc-empty" style="margin:auto">Sem mensagens. Escreva a primeira em baixo.</div>';
     hydrate(box);
+    typingBubble();
     if (!keepScroll || atBottom) box.scrollTop = box.scrollHeight;
   }
 
@@ -630,6 +636,7 @@
     loadConvs().then(() => { renderList(); if (S.open === n) openChat(n, true); }).catch(() => {});
   }
   async function send() {
+    typingSend(false);
     const ta = $('ccText'), btn = $('ccSend');
     const text = (ta?.value || '').trim();
     const files = (S.files || []).slice();
@@ -715,6 +722,73 @@
     renderInem();
   }
 
+  /* ----------------------------- "a escrever…" (o mesmo canal da Mobile: typing-status-<corporação>) ----------------------------- */
+  const TY = {client: null, ch: null, who: new Set(), timers: new Map(), sentAt: 0, to: '', idle: 0};
+  function typingStart() {
+    if (TY.ch || S.allowed === false) return;
+    const go = () => {
+      try {
+        TY.client = TY.client || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {accessToken: async () => sessionStorage.getItem('authToken')});
+        TY.ch = TY.client.channel(`typing-status-${corp()}`, {config: {broadcast: {self: false}}})
+          .on('broadcast', {event: 'typing'}, ({payload}) => {
+            const d = payload || {};
+            if (String(d.to || '') === '9999') showTyping(short(d.nint), !!d.isTyping);   /* só quem escreve à Central */
+          })
+          .subscribe();
+      } catch (e) { console.warn('[CHAT CENTRAL] a escrever:', e); }
+    };
+    if (window.supabase?.createClient) return go();
+    if (typeof SUPABASE_ANON_KEY === 'undefined') return;
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
+    sc.onload = go;
+    document.head.appendChild(sc);
+  }
+  function typingStopListening() {
+    typingSend(false);
+    if (TY.ch && TY.client) { try { TY.client.removeChannel(TY.ch); } catch (_) {} }
+    TY.ch = null;
+    TY.who.clear();
+  }
+  function showTyping(n, on) {
+    clearTimeout(TY.timers.get(n));
+    TY.timers.delete(n);
+    if (on) { TY.who.add(n); TY.timers.set(n, setTimeout(() => showTyping(n, false), 6000)); }   /* sem sinal 6 s: deixa de escrever */
+    else TY.who.delete(n);
+    if (S.tab === 'chat') renderList();
+    typingBubble();
+  }
+  function typingBubble() {
+    const box = $('ccMsgs');
+    let b = $('ccTyping');
+    if (box && S.open && TY.who.has(S.open)) {
+      if (!b) { b = document.createElement('div'); b.id = 'ccTyping'; b.className = 'cc-row'; b.innerHTML = '<div class="cc-m cc-typing"><i></i><i></i><i></i></div>'; }
+      const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+      box.appendChild(b);
+      if (atBottom) box.scrollTop = box.scrollHeight;
+    } else if (b) b.remove();
+  }
+  /* a Central também mostra ao elemento que está a escrever (no máximo um sinal a cada 2,5 s) */
+  function typingSend(on) {
+    if (!TY.ch) return;
+    clearTimeout(TY.idle);
+    if (!on) {
+      if (TY.to) { TY.ch.send({type: 'broadcast', event: 'typing', payload: {nint: '9999', to: TY.to, isTyping: false}}); TY.to = ''; TY.sentAt = 0; }
+      return;
+    }
+    if (TY.to && TY.to !== S.open) typingSend(false);
+    if (Date.now() - TY.sentAt > 2500) {
+      TY.ch.send({type: 'broadcast', event: 'typing', payload: {nint: '9999', to: S.open, isTyping: true}});
+      TY.sentAt = Date.now(); TY.to = S.open;
+    }
+    TY.idle = setTimeout(() => typingSend(false), 3000);
+  }
+  function typingInput() {
+    const v = ($('ccText')?.value || '').trim();
+    if (!S.open) return;
+    typingSend(!!v);
+  }
+
   /* ----------------------------- carregar ----------------------------- */
   async function loadConvs() {
     S.convs = await rpc('cb360_chat_central_conversations') || [];
@@ -778,8 +852,8 @@
   const rtOk = () => !!(S.rt && S.rt.ok());
   const check = () => {
     const active = page.classList.contains('active');
-    if (active && !wasActive) { load(false); clearInterval(timer); timer = setInterval(() => { if (!document.hidden && (!rtOk() || Date.now() - (S.lastLoad || 0) > 60000)) load(true); }, 10000); }
-    if (!active && wasActive) clearInterval(timer);
+    if (active && !wasActive) { typingStart(); load(false); clearInterval(timer); timer = setInterval(() => { if (!document.hidden && (!rtOk() || Date.now() - (S.lastLoad || 0) > 60000)) load(true); }, 10000); }
+    if (!active && wasActive) { clearInterval(timer); typingStopListening(); }
     wasActive = active;
   };
   new MutationObserver(check).observe(page, {attributes: true, attributeFilter: ['class']});

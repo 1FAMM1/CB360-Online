@@ -66,6 +66,10 @@
       </div>
       <div class="header-actions">
         <div class="header-badge-360">GRUPO CB360</div>
+        <button id="centralChatBtn" class="header-notif-btn" title="Chat Central" hidden>
+          <i class="fa fa-comments"></i>
+          <span id="centralChatBadge" class="header-notif-badge" hidden>0</span>
+        </button>
         <button id="notifBtn" class="header-notif-btn" title="Notificações">
           <i class="fa fa-bell"></i>
           <span id="notifBadge" class="header-notif-badge">0</span>
@@ -236,6 +240,7 @@
         <button class="sidebar-submenu-button" data-page="page-indisp" data-access="Indisponibilidade Veículos">⚠️ Indisponibilidade Veículos</button>
         <!-- <button class="sidebar-submenu-button" data-page="page-municipality-grid" data-access="Info. Grelha Município">🗂️ Info. Grelha Município</button> -->
         <button class="sidebar-submenu-button" data-page="page-inem-services" data-access="Serviços EMS">🚑 SMS Pré-Hospitalar</button>
+        <button class="sidebar-submenu-button" data-page="page-central-chat" data-access="Chat Central">💬 Chat Central</button>
         <button class="sidebar-submenu-button" data-page="page-weather-warnings" data-access="Avisos METEO">🚨 Avisos METEO</button>
       </div>
       <!-- ======================= UTILITÁRIOS ======================= -->
@@ -501,6 +506,7 @@
     <div id="page-inem-services" class="page"></div>
     <!-- WEATHER WARNINGS SUB-MODULE -->
     <div id="page-weather-warnings" class="page"></div>
+    <div id="page-central-chat" class="page" style="display:none;"></div>
     <!-- UTILITIES MODULE -->
     <div id="page-utilities" class="page"></div>
     <!-- DATA MANAGEMENT MODULE -->
@@ -531,6 +537,7 @@
     <script src="js/ocr_terreno.js"></script>
     <script src="js/control_panel_ltsc_x06.js"></script>
     <script src="js/taskcontrol_ltsc_x06.js"></script>
+    <script src="js/centralchat_ltsc_x06.js"></script>
   <script></script>
 </div>
 <script>

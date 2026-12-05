@@ -49,7 +49,7 @@ CHAT INTERNO (CB360)
       #page-central-chat .cc-list::-webkit-scrollbar-thumb, #page-central-chat .cc-msgs::-webkit-scrollbar-thumb, #page-central-chat .cc-pane::-webkit-scrollbar-thumb, #page-central-chat .cc-comp textarea::-webkit-scrollbar-thumb {background: #C82333; border-radius: 3px;}
       #page-central-chat .cc-list::-webkit-scrollbar-track, #page-central-chat .cc-msgs::-webkit-scrollbar-track, #page-central-chat .cc-pane::-webkit-scrollbar-track, #page-central-chat .cc-comp textarea::-webkit-scrollbar-track {background: #f0f0f0;}
       #page-central-chat > .wsms-card > .wsms-card-footer {justify-content: space-between; align-items: center; gap: 12px;}   /* o resto é o footer padrão do WSMS */
-      #page-central-chat .cc-foot {font-size: 11px; color: #222;}
+      #page-central-chat .cc-foot {font-size: 11px; color: #222; margin-left: auto;}
       #page-central-chat .cc-tabs {display: flex; gap: 6px; padding: 10px 10px 6px;}
       #page-central-chat .cc-tab {flex: 1; border: 1px solid #d5dbe1; background: #fff; border-radius: 999px; height: 30px; font-size: 12px; font-weight: 600; color: #5b6670; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;}
       #page-central-chat .cc-tab.on {background: #c62828; border-color: #c62828; color: #fff;}

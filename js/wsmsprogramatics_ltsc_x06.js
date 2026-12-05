@@ -1,4 +1,4 @@
-    /* =======================================================================
+        /* =======================================================================
     WSMS 360 · COMUNICAÇÃO WSMS
     ======================================================================= */
     (function () {
@@ -190,6 +190,14 @@
           .wsms-pg .ins-card > .wsms-card-body {padding: 12px 16px; flex: 1;}
           #page-solicitation .sol-card {min-height: 401px;}
           #page-inem-services .ems-card {min-height: 585px;}   /* mesmo tamanho do layout antigo */
+          /* quem recebe a saída no chat do CB360 Mobile (Força Mínima: equipa INEM ou Reserva) */
+          #page-inem-services .ems-card > .wsms-card-footer {justify-content: space-between; gap: 14px;}
+          #page-inem-services .ems-chat-to {flex: 1; min-width: 0; font-size: 12px; color: #5b6670; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;}
+          #page-inem-services .ems-chat-to b {color: #2c3e50;}
+          #page-inem-services .ems-chat-to .to {display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 12px; background: #fff; border: 1px solid #dfe3e7; color: #2c3e50;}
+          #page-inem-services .ems-chat-to .to em {font-style: normal; font-weight: 800; color: #c0392b;}
+          #page-inem-services .ems-chat-to.test {background: #fff3cd; border: 1px solid #f0c36d; border-radius: 8px; padding: 6px 10px; color: #7a5200; font-weight: 700;}
+          #page-inem-services .ems-chat-to.none {color: #b71c1c; font-weight: 700;}
           #page-inem-services .ems-card > .wsms-card-body {padding: 12px 16px;}
           #page-inem-services .ems-types {display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: -15px;}   /* o corpo do card tem gap de 20px: fica a 5px dos blocos, igual ao espaço entre blocos */
           #page-inem-services .ems-types .wsms-type-opt {padding: 12px 16px; border-width: 2px; border-color: #e9ecef; border-radius: 12px; background: #fff; position: relative; gap: 12px;}
@@ -1370,7 +1378,7 @@
                     ${box(4, 'Georreferenciação', `<div id="ems-map"></div><div class="ins-map-st" id="ems-map-st"></div><div class="ems-map-freg" id="ems-map-freg"></div>`, '', ' id="ems-b4"')}
                 </div>
             </div>
-            <div class="wsms-card-footer">${button('wsms-btn-send', 'send', 'ENVIAR SERVIÇO', 'send')}</div>
+            <div class="wsms-card-footer"><div class="ems-chat-to" id="ems-chat-to"></div>${button('wsms-btn-send', 'send', 'ENVIAR SERVIÇO', 'send')}</div>
           </div>
         `,
         {send: () => send()});
@@ -2463,6 +2471,49 @@
           const c = inem.closest('.wsms-card');
           c.classList.toggle('theme-inem', inem.checked);
           c.querySelector('.wsms-card-header-ems span').textContent = reserv.checked ? 'SERVIÇOS DE EMERGÊNCIA PRÉ-HOSPITALAR · RESERVA' : inem.checked ? 'SERVIÇOS DE EMERGÊNCIA PRÉ-HOSPITALAR · INEM' : 'SERVIÇOS DE EMERGÊNCIA PRÉ-HOSPITALAR';
+          loadChatTo();
+        }
+        /* ---- chat do CB360 Mobile: a saída vai também, em nome da Central, para a equipa INEM/Reserva da Força Mínima (SQL 84) ---- */
+        let chatTo = [], chatSeq = 0;
+        const chatTeam = () => reserv.checked ? 'inem_reserva' : inem.checked ? 'inem' : '';
+        async function rpcChat(fn, body) {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {method: 'POST', headers: {...getSupabaseHeaders(), 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+          if (!r.ok) throw new Error((await r.text()).slice(0, 200));
+          return r.json();
+        }
+        async function loadChatTo() {
+          const box = $('ems-chat-to'), team = chatTeam(), seq = ++chatSeq;
+          chatTo = [];
+          if (!box) return;
+          box.className = 'ems-chat-to';
+          if (!team) { box.innerHTML = ''; return; }
+          box.innerHTML = 'A procurar a equipa na Força Mínima…';
+          try {
+            const rows = await rpcChat('cb360_inem_chat_recipients', {p_team: team}) || [];
+            if (seq !== chatSeq) return;
+            chatTo = rows;
+            if (!rows.length) { box.classList.add('none'); box.innerHTML = `Sem elementos ${team === 'inem' ? 'INEM' : 'da Reserva INEM'} na Força Mínima: a saída não vai para o chat.`; return; }
+            if (rows.some(r => r.test)) {
+              box.classList.add('test');
+              box.innerHTML = `⚠️ MODO TESTE: no chat, a saída vai só para o ${esc(rows[0].n_int)} ${esc(rows[0].name)}.`;
+              return;
+            }
+            box.innerHTML = `<b>Chat CB360:</b>${rows.map(r => `<span class="to"><em>${esc(r.n_int)}</em>${esc(r.name)}</span>`).join('')}`;
+          } catch (e) {
+            if (seq !== chatSeq) return;
+            box.classList.add('none');
+            box.textContent = 'Não foi possível ver a equipa INEM da Força Mínima.';
+          }
+        }
+        /* grava a saída no chat de cada elemento (como Central) e manda a push só com o aviso, sem dados da vítima */
+        async function sendToChat(team, payload, text, pushText) {
+          if (!team || !chatTo.length) return {sent: 0};
+          const rows = await rpcChat('cb360_inem_chat_send', {p_team: team, p_payload: payload, p_text: text}) || [];
+          const tk = sessionStorage.getItem('authToken') || localStorage.getItem('authToken');
+          await Promise.all(rows.map(r => fetch(PUSH_API, {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${tk}`},
+            body: JSON.stringify({recipient_nint: Number(r.recipient_nint), sender_name: 'Central', chat_as: 'central', message_text: (r.test ? '[TESTE] ' : '') + pushText})})
+            .catch(e => console.warn('[WSMS INEM] push:', e))));
+          return {sent: rows.length, test: rows.some(r => r.test)};
         }
         inem.addEventListener('change', () => { if (inem.checked) { reserv.checked = false; selectedType = ''; openTypePopup(); } updateTypeSelection(); });
         reserv.addEventListener('change', () => { if (reserv.checked) { inem.checked = false; selectedType = ''; setNow(); } updateTypeSelection(); });
@@ -2536,9 +2587,23 @@
           const gps = gpsLink();
           if (gps) message += `*Localização GPS:* ${gps}`;
           const now = new Date();
+          /* para o chat: os mesmos dados, arrumados (o cartão da Mobile desenha-os) */
+          const chatPayload = {tipo: reserv.checked ? 'INEM-Reserva' : 'INEM', codu: nrCODU, hora: hourAlert, local: [fullAddress, locality].filter(Boolean).join(' - '), ref,
+                               vitima: [gender, age ? `${age} ${ageType}` : ''].filter(Boolean).join(', '), situacao: situation, prioridade: triage, obs: obsFull, gps: gps || ''};
+          const chatText = message.replace(/\*/g, '').trim();
+          const pushText = `🚨 ${reserv.checked ? 'Serviço INEM-Reserva' : 'Serviço INEM'}${triage ? ' · Prioridade ' + triage.slice(1) : ''}${locality ? ' · ' + locality : ''}${hourAlert ? ' · Alerta ' + hourAlert : ''}. Abre o chat da Central para ver os detalhes.`;
+          const team = chatTeam();
           try {
             await navigator.clipboard.writeText(message);
-            showPopup('popup-success', 'Mensagem criada e copiada!');
+            let chatInfo = '';
+            try {
+              const res = await sendToChat(team, chatPayload, chatText, pushText);
+              if (res.sent) chatInfo = `<br>Enviada no chat a ${res.sent} elemento${res.sent === 1 ? '' : 's'}${res.test ? ' (MODO TESTE)' : ''}.`;
+            } catch (e) {
+              console.error('[WSMS INEM] chat:', e);
+              chatInfo = '<br><b>Atenção:</b> não foi enviada para o chat do CB360 Mobile.';
+            }
+            showPopup(chatInfo.includes('Atenção') ? 'popup-danger' : 'popup-success', 'Mensagem criada e copiada!' + chatInfo);
             const record = {corp_oper_nr: corp(), nr_codu: nrCODU || null, alert_date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, alert_hour: hourAlert || null,
                             victim_type: ({'Masc.': 'Masculino', 'Fem.': 'Feminino', 'Desc.': 'Desconhecido'})[gender] || gender || null, victim_age_type: age || null, victim_age_unit: ageType || null,
                             victim_address: realAddr || null, victim_location: locality || null, service_type: selectedType || (inem.checked ? 'ITeams' : 'Verbete'), tas: tasName || null};

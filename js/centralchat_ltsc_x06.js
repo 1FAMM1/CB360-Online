@@ -419,7 +419,7 @@
         </div>
         <div class="cc-rec" id="ccRec" hidden><span class="cc-rec-dot"></span><b id="ccRecT">0:00</b> a gravar…
           <button type="button" class="cc-btn sec" id="ccRecX">Cancelar</button><button type="button" class="cc-btn" id="ccRecOk">Enviar áudio</button></div>
-        <div class="cc-note">Enter muda de linha · Ctrl+Enter envia · Ctrl+V cola imagens · arraste ficheiros para a conversa. O elemento recebe uma push "Central".</div>`;
+       
       box = $('ccMsgs');
       hydratePhotos(main);
       const ta = $('ccText');

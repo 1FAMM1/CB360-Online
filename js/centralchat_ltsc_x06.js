@@ -88,7 +88,7 @@
       #page-central-chat .cc-m.me {align-self: flex-end; background: #fdecea; border-color: #f5c6c2;}
       #page-central-chat .cc-m .cc-meta {display: flex; justify-content: flex-end; gap: 6px; align-items: center; font-size: 10.5px; color: #8a949c; margin-top: 3px; white-space: nowrap;}
       #page-central-chat .cc-m .cc-by {color: #a33; font-weight: 600;}
-      #page-central-chat .cc-tick {font-size: 11px; letter-spacing: -3px; color: #8a949c;} #page-central-chat .cc-tick.read {color: #1e88e5;}
+      #page-central-chat .cc-tick {font-size: 16px !important; line-height: 1; color: #9aa3ab; display: inline-flex;} #page-central-chat .cc-tick.read {color: #0aa5e8;}
       #page-central-chat .cc-m img {max-width: 240px; max-height: 240px; border-radius: 8px; display: block;}
       #page-central-chat .cc-m audio {max-width: 260px; display: block;}
       #page-central-chat .cc-m.del {color: #8a949c; font-style: italic;}
@@ -200,7 +200,7 @@
         </aside>
         <section class="cc-main" id="ccMain"><div class="cc-empty" style="margin:auto">Escolha uma conversa à esquerda.</div></section>
       </div>
-      <div class="wsms-card-footer"><span class="cc-foot">Atualiza sozinho de 10 em 10 segundos · conversas dos últimos 30 dias · saídas INEM pelo período escolhido</span>
+      <div class="wsms-card-footer"><span class="cc-foot">Atualiza em tempo real · conversas dos últimos 30 dias · saídas INEM pelo período escolhido</span>
         <button class="btn wsms-btn-green" id="ccReload" type="button"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>ATUALIZAR</button></div>
     </div>`;
 
@@ -447,7 +447,7 @@
       lastDay = d;
       const me = m.from_central;
       const meta = me
-        ? `<span class="cc-by">${esc(m.sent_by_name || (m.sent_by_nint ? 'Nº ' + m.sent_by_nint : 'Central'))}</span><span>${esc(lisbon(new Date(m.created_at)).hm)}</span><span class="cc-tick${m.read_at ? ' read' : ''}" title="${m.read_at ? 'Lida às ' + esc(when(m.read_at)) : 'Enviada'}">${m.read_at ? '✓✓' : '✓'}</span>`
+        ? `<span class="cc-by">${esc(m.sent_by_name || (m.sent_by_nint ? 'Nº ' + m.sent_by_nint : 'Central'))}</span><span>${esc(lisbon(new Date(m.created_at)).hm)}</span><span class="material-icons cc-tick${m.read_at ? ' read' : ''}" title="${m.read_at ? 'Lida às ' + esc(when(m.read_at)) : 'Enviada'}">${m.read_at ? 'done_all' : 'done'}</span>`
         : `<span>${esc(lisbon(new Date(m.created_at)).hm)}</span>`;
       const quote = m.reply_to_id ? `<div class="cc-quote" data-goto="${m.reply_to_id}"><b>${esc(m.reply_from_central ? 'Central' : (m.reply_name || 'Elemento'))}</b><span>${esc(m.reply_text || '')}</span></div>` : '';
       const canDel = me && !m.deleted && m.message_type !== 'inem' && String(m.sent_by_nint || '').replace(/^0+/, '') === me205;
@@ -735,6 +735,7 @@
   }
   async function load(quiet) {
     if (!corp() || typeof getSupabaseHeaders !== 'function') return;
+    S.lastLoad = Date.now();
     try {
       await Promise.all([loadConvs(), loadInem(), loadElems()]);
       renderList();
@@ -773,9 +774,11 @@
 
   /* carrega ao abrir a página e atualiza de 10 em 10 s enquanto está aberta */
   let wasActive = false, timer = 0;
+  /* com o tempo real ligado, a leitura periódica só corre de 60 em 60 s (reserva); sem ele, de 10 em 10 s */
+  const rtOk = () => !!(S.rt && S.rt.ok());
   const check = () => {
     const active = page.classList.contains('active');
-    if (active && !wasActive) { load(false); clearInterval(timer); timer = setInterval(() => { if (!document.hidden) load(true); }, 10000); }
+    if (active && !wasActive) { load(false); clearInterval(timer); timer = setInterval(() => { if (!document.hidden && (!rtOk() || Date.now() - (S.lastLoad || 0) > 60000)) load(true); }, 10000); }
     if (!active && wasActive) clearInterval(timer);
     wasActive = active;
   };
@@ -812,8 +815,107 @@
       const b = document.querySelector('.sidebar [data-page="page-central-chat"]');
       if (b && !b.disabled) b.click();
     });
-    setTimeout(refreshBadge, 300);
-    setInterval(() => { if (!document.hidden) refreshBadge(); }, 30000);
+    setTimeout(() => { refreshBadge().then(() => { if (S.allowed) { watchNew(); startRT(); } }); }, 300);
+    setInterval(() => { if (!document.hidden && !rtOk()) { refreshBadge(); watchNew(); } }, 30000);
+  }
+
+  /* ----------------------------- tempo real (SQL 89) ----------------------------- */
+  function startRT() {
+    if (S.rt || !window.cb360RT) return;
+    S.rt = window.cb360RT.on('central', () => {
+      if (S.allowed === false) return;
+      watchNew();
+      if (page.classList.contains('active') && !document.hidden) {
+        S.lastLoad = Date.now();
+        if (S.tab === 'chat' && S.open) openChat(S.open, true);
+        if (S.tab === 'inem' && !S.busy) loadInem().then(() => { renderList(); if (S.openInem) renderInem(); }).catch(() => {});
+      }
+    });
+  }
+
+  /* ----------------------------- aviso aos OPTEL (canto superior direito + som) ----------------------------- */
+  const seen = {ready: false, unread: new Map()};
+  async function watchNew() {
+    if (S.allowed === false || !corp()) return;
+    try {
+      const before = new Map(seen.unread);
+      await loadConvs();
+      const pageOn = page.classList.contains('active') && !document.hidden;
+      S.convs.forEach(c => {
+        const n = short(c.n_int), u = c.unread || 0;
+        if (seen.ready && u > (before.get(n) || 0) && !c.last_from_central && !(pageOn && S.tab === 'chat' && S.open === n)) toast(c);
+        seen.unread.set(n, u);
+      });
+      seen.ready = true;
+      if (page.classList.contains('active')) renderList();
+      refreshBadge();
+    } catch (e) { /* sem acesso ou sem rede: fica para a próxima */ }
+  }
+  function beep() {
+    try {
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!A) return;
+      const ctx = beep.ctx || (beep.ctx = new A());
+      if (ctx.state === 'suspended') ctx.resume();
+      [[880, 0], [1320, 0.16]].forEach(([f, t]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.22);
+        o.connect(g).connect(ctx.destination);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.25);
+      });
+    } catch (_) {}
+  }
+  function toast(c) {
+    if (!document.getElementById('cc-toast-css')) {
+      const st = document.createElement('style');
+      st.id = 'cc-toast-css';
+      st.textContent = `
+        #pa-toasts {position: fixed; top: 84px; right: 18px; z-index: 99990; display: flex; flex-direction: column; gap: 8px; pointer-events: none;}
+        .cc-toast {pointer-events: auto; width: 320px; display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px 11px 12px; border-radius: 10px; cursor: pointer;
+          background: #fff; color: #2c3e50; border: 1px solid #f3c7c3; border-left: 5px solid #c62828; box-shadow: 0 10px 28px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.12);
+          font-family: 'Segoe UI', sans-serif; animation: ccTIn .25s ease-out; position: relative; overflow: hidden;}
+        .cc-toast.out {animation: ccTOut .3s ease-in forwards;}
+        .cc-toast .cc-t-av {width: 34px; height: 34px; border-radius: 50%; background: #fdecea; color: #c62828; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none; overflow: hidden;}
+        .cc-toast .cc-t-av img {width: 100%; height: 100%; object-fit: cover;}
+        .cc-toast .cc-t-txt {flex: 1; min-width: 0;}
+        .cc-toast .cc-t-txt b {display: block; font-size: 13px; color: #c62828; margin-bottom: 2px;}
+        .cc-toast .cc-t-txt span {display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; line-height: 1.35;}
+        .cc-toast .cc-t-txt small {display: block; font-size: 11px; color: #8a949c; margin-top: 3px;}
+        .cc-toast .cc-t-x {font-size: 15px; color: #9aa3ab; line-height: 1; padding: 0 2px;}
+        .cc-toast .cc-t-bar {position: absolute; left: 0; bottom: 0; height: 3px; background: #c62828; opacity: .55; animation: ccTBar linear forwards;}
+        @keyframes ccTIn {from {opacity: 0; transform: translateX(30px);} to {opacity: 1; transform: none;}}
+        @keyframes ccTOut {to {opacity: 0; transform: translateX(30px);}}
+        @keyframes ccTBar {from {width: 100%;} to {width: 0;}}`;
+      document.head.appendChild(st);
+    }
+    let box = document.getElementById('pa-toasts');
+    if (!box) { box = document.createElement('div'); box.id = 'pa-toasts'; document.body.appendChild(box); }
+    const MS = 10000, n = short(c.n_int);
+    const t = document.createElement('div');
+    t.className = 'cc-toast';
+    t.title = 'Abrir a conversa no Chat Central';
+    t.innerHTML = `<div class="cc-t-av">${esc(n)}</div>
+      <div class="cc-t-txt"><b>💬 ${esc(c.name || 'Nº ' + n)} → Central</b><span>${esc(lastText(c))}</span><small>Chat Central · ${esc(when(c.last_at))}</small></div>
+      <div class="cc-t-x" title="Fechar">✕</div><div class="cc-t-bar" style="animation-duration:${MS}ms"></div>`;
+    const ph = S.photos && S.photos.get(n);
+    if (ph) photoBlob(ph).then(u => { t.querySelector('.cc-t-av').innerHTML = `<img src="${u}" alt="">`; }).catch(() => {});
+    const close = () => { if (t.classList.contains('out')) return; t.classList.add('out'); setTimeout(() => t.remove(), 300); };
+    t.addEventListener('click', e => {
+      if (!e.target.closest('.cc-t-x')) {
+        const b = document.querySelector('.sidebar [data-page="page-central-chat"]');
+        if (b && !b.disabled) b.click();
+        if (S.tab !== 'chat') page.querySelector('.cc-tab[data-tab="chat"]')?.click();
+        setTimeout(() => openChat(n), 150);
+      }
+      close();
+    });
+    box.appendChild(t);
+    while (box.children.length > 4) box.firstElementChild.remove();
+    setTimeout(close, MS);
+    beep();
   }
   check();
 })();

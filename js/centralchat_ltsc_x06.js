@@ -4,7 +4,7 @@
    O elemento vê sempre só "Central"; aqui aparece quem escreveu cada mensagem.
    Saídas INEM: cada saída enviada pelo WSMS, quem leu, quem não leu, e reenviar a push a quem não leu.
    Ícone no topo (ao lado do sino) com as mensagens por ler; só aparece a quem tem o acesso.
-   Precisa do SQL 84 (Central 9999 e saídas INEM) e do SQL 85 (funções do Chat Central).
+   Precisa do SQL 84 (Central 9999 e saídas INEM), do SQL 85 (funções do Chat Central) e do SQL 87 (anexos, áudio, responder, reagir, apagar).
    ======================================================================= */
 (function () {
   const page = document.getElementById('page-central-chat');
@@ -93,6 +93,50 @@
       #page-central-chat .cc-inem-r span {color: #8a949c;}
       #page-central-chat .cc-dots {display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle;}
       #page-central-chat .cc-dots i {width: 10px; height: 10px; border-radius: 50%; display: inline-block;}
+      #page-central-chat .cc-row {display: flex; align-items: flex-start; gap: 4px; max-width: 100%; align-self: stretch;}
+      #page-central-chat .cc-row.me {flex-direction: row-reverse;}
+      #page-central-chat .cc-row .cc-m {align-self: auto;}
+      #page-central-chat .cc-row .cc-m {max-width: 70%;}
+      #page-central-chat .cc-row.cc-flash .cc-m {box-shadow: 0 0 0 3px rgba(198,40,40,.35);}
+      #page-central-chat .cc-acts {display: flex; gap: 2px; opacity: 0; transition: opacity .15s; position: relative; align-self: center;}
+      #page-central-chat .cc-row:hover .cc-acts, #page-central-chat .cc-acts:focus-within {opacity: 1;}
+      #page-central-chat .cc-acts > button {border: 0; background: #fff; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 13px; color: #5b6670; box-shadow: 0 1px 3px rgba(0,0,0,.15);}
+      #page-central-chat .cc-acts > button:hover {background: #f1f3f5;}
+      #page-central-chat .cc-picker, #page-central-chat .cc-confirm {position: absolute; bottom: 30px; right: 0; z-index: 5; background: #fff; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.18); padding: 4px 6px; display: flex; gap: 2px; white-space: nowrap; align-items: center; font-size: 12px;}
+      #page-central-chat .cc-row:not(.me) .cc-picker, #page-central-chat .cc-row:not(.me) .cc-confirm {right: auto; left: 0;}
+      #page-central-chat .cc-picker button {border: 0; background: none; font-size: 18px; cursor: pointer; padding: 2px 4px; border-radius: 6px;}
+      #page-central-chat .cc-picker button:hover {background: #f1f3f5;}
+      #page-central-chat .cc-confirm {border-radius: 10px; padding: 6px 10px; gap: 6px;}
+      #page-central-chat .cc-confirm button {border: 0; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 11.5px; font-weight: 700;}
+      #page-central-chat .cc-confirm .y {background: #c62828; color: #fff;} #page-central-chat .cc-confirm .n {background: #e9ecef;}
+      #page-central-chat .cc-reacts {display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px;}
+      #page-central-chat .cc-react {border: 1px solid #e3e6ea; background: #fff; border-radius: 999px; padding: 0 6px; font-size: 13px; cursor: pointer; line-height: 20px;}
+      #page-central-chat .cc-react.mine {border-color: #c62828; background: #fdecea;}
+      #page-central-chat .cc-react small {font-size: 10px; margin-left: 2px; color: #5b6670;}
+      #page-central-chat .cc-quote {border-left: 3px solid #c62828; background: rgba(0,0,0,.04); border-radius: 6px; padding: 4px 8px; margin-bottom: 5px; cursor: pointer; display: flex; flex-direction: column; font-size: 11.5px; white-space: normal;}
+      #page-central-chat .cc-quote b {color: #c62828; font-size: 11px;} #page-central-chat .cc-quote span {color: #5b6670; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;}
+      #page-central-chat .cc-cap {margin-top: 4px;}
+      #page-central-chat .cc-file {display: inline-flex; gap: 6px; align-items: center; background: rgba(0,0,0,.05); padding: 6px 10px; border-radius: 8px; color: #2c3e50; text-decoration: none; font-weight: 600;}
+      #page-central-chat .cc-prev {max-height: 140px; object-fit: contain; margin-bottom: 6px;}
+      #page-central-chat img.cc-broken {display: none;}
+      #page-central-chat .cc-main {position: relative;}
+      #page-central-chat .cc-drop {position: absolute; inset: 60px 10px 10px; border: 2px dashed #c62828; border-radius: 12px; background: rgba(253,236,234,.92); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #c62828; z-index: 6; pointer-events: none;}
+      #page-central-chat .cc-replybar {display: flex; align-items: center; gap: 10px; margin: 8px 14px 0; padding: 6px 10px; border-left: 3px solid #c62828; background: #f4f6f8; border-radius: 6px; font-size: 12px;}
+      #page-central-chat .cc-replybar div {flex: 1; min-width: 0; display: flex; flex-direction: column;} #page-central-chat .cc-replybar b {color: #c62828; font-size: 11.5px;}
+      #page-central-chat .cc-replybar span {color: #5b6670; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+      #page-central-chat .cc-replybar button, #page-central-chat .cc-chip button {border: 0; background: none; cursor: pointer; color: #8a949c; font-size: 13px;}
+      #page-central-chat .cc-files {display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 14px 0;}
+      #page-central-chat .cc-chip {display: flex; align-items: center; gap: 6px; border: 1px solid #e3e6ea; border-radius: 8px; padding: 4px 6px; background: #fff; max-width: 220px; font-size: 11.5px;}
+      #page-central-chat .cc-chip img {width: 34px; height: 34px; object-fit: cover; border-radius: 6px;}
+      #page-central-chat .cc-chip em {font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;}
+      #page-central-chat .cc-ico {border: 1px solid #d5dbe1; background: #fff; width: 38px; height: 38px; border-radius: 10px; cursor: pointer; font-size: 16px; flex: none;}
+      #page-central-chat .cc-ico:hover {background: #f1f3f5;}
+      #page-central-chat .cc-rec {display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid #e3e6ea; font-size: 12.5px;}
+      #page-central-chat .cc-rec b {color: #c62828; min-width: 34px;}
+      #page-central-chat .cc-rec .cc-btn.sec {margin-left: auto;}
+      #page-central-chat .cc-rec-dot {width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: ccPulse 1s infinite;}
+      @keyframes ccPulse {50% {opacity: .3;}}
+      #page-central-chat [hidden] {display: none !important;}
       #page-central-chat .cc-comp {display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #e3e6ea; align-items: flex-end;}
       #page-central-chat .cc-comp textarea {flex: 1; resize: none; height: 40px; max-height: 120px; border: 1px solid #d5dbe1; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 12.5px;}
       #page-central-chat .cc-btn {height: 34px; border: 0; border-radius: 8px; padding: 0 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; background: #c62828; color: #fff;}
@@ -133,7 +177,8 @@
         <button class="btn wsms-btn-green" id="ccReload" type="button"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>ATUALIZAR</button></div>
     </div>`;
 
-  const S = {tab: 'chat', convs: [], elems: [], open: null, msgs: [], inem: [], openInem: null, q: '', busy: false, allowed: null, lastSig: ''};
+  const S = {tab: 'chat', convs: [], elems: [], open: null, msgs: [], inem: [], openInem: null, q: '', busy: false, allowed: null, lastSig: '',
+             reply: null, files: [], fileUrls: [], rec: null};
 
   /* ----------------------------- supabase ----------------------------- */
   async function rpc(fn, body) {
@@ -237,17 +282,57 @@
     if (!rows && !triRow) return esc(m.message || '');
     return `<div class="cc-inem-h">🚨 ${p.tipo === 'INEM-Reserva' ? 'SERVIÇO INEM-RESERVA' : 'SERVIÇO INEM'}${p.teste ? '<i class="t">TESTE</i>' : ''}</div>${rows}${triRow}${obs}${gps}`;
   }
+  /* ---------- anexos: o bucket cb_files é privado → abre-se com o login (como na Mobile) ---------- */
+  const PUB = '/storage/v1/object/public/cb_files/';
+  const fileCache = new Map();
+  const pathOf = u => { const s = String(u || ''), i = s.indexOf(PUB); return i < 0 ? null : s.slice(i + PUB.length).split('?')[0]; };
+  function blobOf(path) {
+    if (fileCache.has(path)) return fileCache.get(path);
+    const p = (async () => {
+      const r = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/cb_files/${path.split('/').map(encodeURIComponent).join('/')}`, {headers: getSupabaseHeaders()});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const b = await r.blob();
+      const ok = /^(image\/(png|jpe?g|gif|webp|bmp)|audio\/|video\/|application\/pdf)/i.test(b.type);
+      return URL.createObjectURL(ok ? b : new Blob([b], {type: 'application/octet-stream'}));
+    })();
+    fileCache.set(path, p);
+    p.catch(() => fileCache.delete(path));
+    return p;
+  }
+  /* liga as imagens/áudios/ficheiros desenhados com data-ccf ao endereço com login */
+  function hydrate(root) {
+    root.querySelectorAll('[data-ccf]').forEach(el => {
+      const path = pathOf(el.dataset.ccf);
+      if (!path) return;
+      blobOf(path).then(u => {
+        if (el.tagName === 'A') el.href = u;
+        else { el.src = u; if (el.tagName === 'AUDIO') { try { el.load(); } catch (_) {} } }
+      }).catch(e => { console.warn('[CHAT CENTRAL] anexo:', path, e); el.classList.add('cc-broken'); });
+    });
+  }
+  const REACTS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+  const MAX_FILE = 20 * 1024 * 1024;
+
   function body(m) {
     if (m.deleted) return 'Mensagem apagada';
-    const url = safeUrl(m.file_url);
+    const f = esc(m.file_url || ''), cap = m.message && !/^(Enviou uma foto|Enviou um áudio|Ficheiro: |Documento PDF: )/.test(m.message) ? `<div class="cc-cap">${esc(m.message)}</div>` : '';
     switch (m.message_type) {
       case 'inem': return inemCard(m);
-      case 'image': return url ? `<a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="Foto"></a>${m.message ? esc(m.message) : ''}` : '📷 Foto';
-      case 'audio': return url ? `<audio controls preload="none" src="${esc(url)}"></audio>` : '🎤 Áudio';
-      case 'file': return url ? `📎 <a href="${esc(url)}" target="_blank" rel="noopener">${esc(m.file_name || 'Ficheiro')}</a>` : '📎 Ficheiro';
+      case 'image': return m.file_url ? `<a data-ccf="${f}" href="#" target="_blank" rel="noopener"><img data-ccf="${f}" alt="Foto"></a>${cap}` : '📷 Foto';
+      case 'audio': return m.file_url ? `<audio controls preload="none" data-ccf="${f}"></audio>` : '🎤 Áudio';
+      case 'file': return m.file_url ? `${m.preview_url ? `<img data-ccf="${esc(m.preview_url)}" alt="" class="cc-prev">` : ''}<a class="cc-file" data-ccf="${f}" href="#" target="_blank" rel="noopener" download="${esc(m.file_name || 'ficheiro')}">📎 ${esc(m.file_name || 'Ficheiro')}</a>${cap}` : '📎 Ficheiro';
       default: return esc(m.message || '');
     }
   }
+  function reactionsHTML(m) {
+    if (m.deleted) return '';
+    const r = m.reactions || {}, g = {};
+    Object.entries(r).forEach(([who, e]) => { (g[e] = g[e] || []).push(who); });
+    const keys = Object.keys(g);
+    if (!keys.length) return '';
+    return `<div class="cc-reacts">${keys.map(e => `<button type="button" class="cc-react${g[e].includes('9999') ? ' mine' : ''}" data-react="${esc(e)}" data-id="${m.id}" title="${g[e].map(x => x === '9999' ? 'Central' : 'Nº ' + x).join(', ')}">${esc(e)}${g[e].length > 1 ? `<small>${g[e].length}</small>` : ''}</button>`).join('')}</div>`;
+  }
+  const myNint = () => String(sessionStorage.getItem('currentNInt') || '').replace(/^0+/, '');
   function renderChat(keepScroll) {
     const main = $('ccMain');
     const n = S.open;
@@ -256,17 +341,46 @@
     const atBottom = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 60 : true;
     if (!box || main.dataset.view !== `chat:${n}`) {
       main.dataset.view = `chat:${n}`;
+      S.reply = null; S.files = []; stopRec(true);
       main.innerHTML = `
         <div class="cc-head"><div class="cc-av">${esc(n)}</div><div><b>${esc(c.name)}</b><br><small>O elemento vê as mensagens como "Central".</small></div></div>
         <div class="cc-msgs" id="ccMsgs"></div>
-        <div class="cc-comp"><textarea id="ccText" maxlength="4000" placeholder="Escrever como Central…"></textarea>
-          <button type="button" class="cc-btn" id="ccSend"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Enviar</button></div>
-        <div class="cc-note">Enter envia · Shift+Enter muda de linha. O elemento recebe uma push "Central".</div>`;
+        <div class="cc-drop" id="ccDrop" hidden>Largue aqui para anexar</div>
+        <div class="cc-replybar" id="ccReplyBar" hidden></div>
+        <div class="cc-files" id="ccFiles" hidden></div>
+        <div class="cc-comp" id="ccComp">
+          <button type="button" class="cc-ico" id="ccAttach" title="Anexar fotos ou ficheiros">📎</button>
+          <input type="file" id="ccFileIn" multiple hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv">
+          <textarea id="ccText" maxlength="4000" placeholder="Escrever como Central…"></textarea>
+          <button type="button" class="cc-ico" id="ccMic" title="Gravar áudio">🎤</button>
+          <button type="button" class="cc-btn" id="ccSend"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Enviar</button>
+        </div>
+        <div class="cc-rec" id="ccRec" hidden><span class="cc-rec-dot"></span><b id="ccRecT">0:00</b> a gravar…
+          <button type="button" class="cc-btn sec" id="ccRecX">Cancelar</button><button type="button" class="cc-btn" id="ccRecOk">Enviar áudio</button></div>
+        <div class="cc-note">Enter envia · Shift+Enter muda de linha · Ctrl+V cola imagens · arraste ficheiros para a conversa. O elemento recebe uma push "Central".</div>`;
       box = $('ccMsgs');
-      $('ccText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+      const ta = $('ccText');
+      ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } if (e.key === 'Escape') setReply(null); });
+      ta.addEventListener('paste', e => {
+        const fs = [...(e.clipboardData?.files || [])];
+        if (fs.length) { e.preventDefault(); addFiles(fs); }
+      });
       $('ccSend').addEventListener('click', send);
+      $('ccAttach').addEventListener('click', () => $('ccFileIn').click());
+      $('ccFileIn').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
+      $('ccMic').addEventListener('click', startRec);
+      $('ccRecX').addEventListener('click', () => stopRec(true));
+      $('ccRecOk').addEventListener('click', () => stopRec(false));
+      const zone = main, drop = $('ccDrop');
+      let depth = 0;
+      zone.addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { depth++; drop.hidden = false; e.preventDefault(); } });
+      zone.addEventListener('dragover', e => { if (!drop.hidden) e.preventDefault(); });
+      zone.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drop.hidden = true; } });
+      zone.addEventListener('drop', e => { if (drop.hidden) return; e.preventDefault(); depth = 0; drop.hidden = true; addFiles([...(e.dataTransfer?.files || [])]); });
+      box.addEventListener('click', onMsgClick);
     }
     let lastDay = '';
+    const me205 = myNint();
     box.innerHTML = S.msgs.length ? S.msgs.map(m => {
       const d = dayLabel(m.created_at);
       const sep = d !== lastDay ? `<div class="cc-day">${esc(d)}</div>` : '';
@@ -275,10 +389,149 @@
       const meta = me
         ? `<span class="cc-by">${esc(m.sent_by_name || (m.sent_by_nint ? 'Nº ' + m.sent_by_nint : 'Central'))}</span><span>${esc(lisbon(new Date(m.created_at)).hm)}</span><span class="cc-tick${m.read_at ? ' read' : ''}" title="${m.read_at ? 'Lida às ' + esc(when(m.read_at)) : 'Enviada'}">${m.read_at ? '✓✓' : '✓'}</span>`
         : `<span>${esc(lisbon(new Date(m.created_at)).hm)}</span>`;
-      return `${sep}<div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${body(m)}<div class="cc-meta">${meta}</div></div>`;
+      const quote = m.reply_to_id ? `<div class="cc-quote" data-goto="${m.reply_to_id}"><b>${esc(m.reply_from_central ? 'Central' : (m.reply_name || 'Elemento'))}</b><span>${esc(m.reply_text || '')}</span></div>` : '';
+      const canDel = me && !m.deleted && m.message_type !== 'inem' && String(m.sent_by_nint || '').replace(/^0+/, '') === me205;
+      const acts = m.deleted || String(m.id).startsWith('tmp') ? '' : `<div class="cc-acts">
+          <button type="button" data-act="reply" data-id="${m.id}" title="Responder">↩</button>
+          <button type="button" data-act="react" data-id="${m.id}" title="Reagir">☺</button>
+          ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">🗑</button>` : ''}</div>`;
+      return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
     }).join('') : '<div class="cc-empty" style="margin:auto">Sem mensagens. Escreva a primeira em baixo.</div>';
+    hydrate(box);
     if (!keepScroll || atBottom) box.scrollTop = box.scrollHeight;
   }
+
+  /* ---------- responder, reagir, apagar ---------- */
+  function setReply(m) {
+    S.reply = m || null;
+    const bar = $('ccReplyBar');
+    if (!bar) return;
+    bar.hidden = !m;
+    if (m) {
+      const who = m.from_central ? 'Central' : (S.convs.find(x => short(x.n_int) === S.open)?.name || 'Elemento');
+      const txt = m.deleted ? 'Mensagem apagada' : m.message_type === 'image' ? '📷 Foto' : m.message_type === 'audio' ? '🎤 Áudio' : m.message_type === 'file' ? '📎 ' + (m.file_name || 'Ficheiro') : m.message_type === 'inem' ? '🚨 Saída INEM' : (m.message || '');
+      bar.innerHTML = `<div><b>A responder a ${esc(who)}</b><span>${esc(txt.slice(0, 140))}</span></div><button type="button" title="Cancelar">✕</button>`;
+      bar.querySelector('button').onclick = () => setReply(null);
+      $('ccText')?.focus();
+    }
+  }
+  function closePickers() { document.querySelectorAll('#page-central-chat .cc-picker, #page-central-chat .cc-confirm').forEach(x => x.remove()); }
+  async function react(id, emoji) {
+    try {
+      const r = await rpc('cb360_chat_central_react', {p_id: Number(id), p_emoji: emoji});
+      const m = S.msgs.find(x => String(x.id) === String(id));
+      if (m) { m.reactions = r || {}; S.lastSig = ''; renderChat(true); }
+    } catch (e) { console.error('[CHAT CENTRAL] reagir:', e); popup('popup-danger', 'Não foi possível reagir.'); }
+  }
+  async function onMsgClick(e) {
+    const q = e.target.closest('[data-goto]');
+    if (q) { const el = $('ccm-' + q.dataset.goto); if (el) { el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.add('cc-flash'); setTimeout(() => el.classList.remove('cc-flash'), 1200); } return; }
+    const rb = e.target.closest('[data-react]');
+    if (rb) { closePickers(); return react(rb.dataset.id, rb.dataset.react); }
+    const b = e.target.closest('[data-act]');
+    if (!b) { if (!e.target.closest('.cc-picker, .cc-confirm')) closePickers(); return; }
+    const m = S.msgs.find(x => String(x.id) === String(b.dataset.id));
+    if (!m) return;
+    closePickers();
+    if (b.dataset.act === 'reply') return setReply(m);
+    if (b.dataset.act === 'react') {
+      const p = document.createElement('div');
+      p.className = 'cc-picker';
+      p.innerHTML = REACTS.map(x => `<button type="button" data-react="${x}" data-id="${m.id}">${x}</button>`).join('');
+      b.parentNode.appendChild(p);
+      return;
+    }
+    if (b.dataset.act === 'del') {
+      const p = document.createElement('div');
+      p.className = 'cc-confirm';
+      p.innerHTML = `Apagar para todos? <button type="button" class="y">Apagar</button><button type="button" class="n">Não</button>`;
+      b.parentNode.appendChild(p);
+      p.querySelector('.n').onclick = ev => { ev.stopPropagation(); p.remove(); };
+      p.querySelector('.y').onclick = async ev => {
+        ev.stopPropagation(); p.remove();
+        try { await rpc('cb360_chat_central_delete', {p_id: Number(m.id)}); m.deleted = true; S.lastSig = ''; renderChat(true); }
+        catch (err) { console.error('[CHAT CENTRAL] apagar:', err); popup('popup-danger', 'Não foi possível apagar a mensagem.'); }
+      };
+    }
+  }
+
+  /* ---------- anexos (escolher, colar, arrastar) ---------- */
+  function addFiles(list) {
+    const ok = list.filter(f => f && f.size);
+    const big = ok.filter(f => f.size > MAX_FILE);
+    if (big.length) popup('popup-danger', `Ficheiro demasiado grande (máx. 20 MB): ${big.map(f => esc(f.name)).join(', ')}`);
+    S.files = (S.files || []).concat(ok.filter(f => f.size <= MAX_FILE)).slice(0, 10);
+    drawFiles();
+    $('ccText')?.focus();
+  }
+  function drawFiles() {
+    const box = $('ccFiles');
+    if (!box) return;
+    (S.fileUrls || []).forEach(u => URL.revokeObjectURL(u));
+    S.fileUrls = [];
+    box.hidden = !S.files.length;
+    box.innerHTML = S.files.map((f, i) => {
+      const img = /^image\//.test(f.type);
+      const u = img ? URL.createObjectURL(f) : '';
+      if (u) S.fileUrls.push(u);
+      return `<div class="cc-chip">${img ? `<img src="${u}" alt="">` : '<span>📎</span>'}<em>${esc(f.name || 'imagem colada')}</em><button type="button" data-rm="${i}" title="Tirar">✕</button></div>`;
+    }).join('');
+    box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.files.splice(+b.dataset.rm, 1); drawFiles(); });
+  }
+  async function upload(file, n) {
+    const ext = ((file.name || '').match(/\.([a-z0-9]{1,6})$/i) || [, (file.type.split('/')[1] || 'bin').replace(/[^a-z0-9]/gi, '')])[1].toLowerCase();
+    const base = (file.name || 'imagem').replace(/\.[^.]+$/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9_-]+/gi, '_').slice(0, 40) || 'ficheiro';
+    const path = `${corp()}/9999/${n}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${base}.${ext}`;
+    const h = getSupabaseHeaders();
+    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/cb_files/${path}`, {method: 'POST',
+      headers: {apikey: h.apikey, Authorization: h.Authorization, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false'}, body: file});
+    if (!r.ok) throw new Error('Upload: HTTP ' + r.status + ' ' + (await r.text()).slice(0, 120));
+    return `${SUPABASE_URL}${PUB}${path}`;
+  }
+
+  /* ---------- áudio (microfone do PC) ---------- */
+  function startRec() {
+    if (S.rec) return;
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return popup('popup-danger', 'Este browser não permite gravar áudio.');
+    navigator.mediaDevices.getUserMedia({audio: true}).then(stream => {
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
+      const rec = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
+      const chunks = [];
+      S.rec = {rec, stream, chunks, t0: Date.now(), cancel: false, timer: setInterval(() => {
+        const s = Math.floor((Date.now() - S.rec.t0) / 1000);
+        $('ccRecT').textContent = `${Math.floor(s / 60)}:${pad(s % 60)}`;
+        if (s >= 300) stopRec(false);   /* máximo 5 minutos */
+      }, 500)};
+      rec.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const R = S.rec; S.rec = null;
+        clearInterval(R.timer); R.stream.getTracks().forEach(t => t.stop());
+        $('ccRec') && ($('ccRec').hidden = true); $('ccComp') && ($('ccComp').hidden = false);
+        if (R.cancel || !chunks.length) return;
+        const blob = new Blob(chunks, {type: (rec.mimeType || 'audio/webm').split(';')[0]});
+        sendAudio(new File([blob], `audio_${Date.now()}.webm`, {type: blob.type}));
+      };
+      rec.start(250);
+      $('ccRecT').textContent = '0:00';
+      $('ccComp').hidden = true; $('ccRec').hidden = false;
+    }).catch(e => { console.warn('[CHAT CENTRAL] microfone:', e); popup('popup-danger', 'Sem acesso ao microfone. Autorize o microfone no browser.'); });
+  }
+  function stopRec(cancel) {
+    if (!S.rec) return;
+    S.rec.cancel = !!cancel;
+    try { S.rec.rec.stop(); } catch (_) {}
+  }
+  async function sendAudio(file) {
+    const n = S.open;
+    if (!n) return;
+    try {
+      const url = await upload(file, n);
+      const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: '', p_type: 'audio', p_file_url: url, p_file_name: file.name, p_reply_to: S.reply ? Number(S.reply.id) : null}) || [])[0];
+      setReply(null);
+      afterSend(n, [row?.id], '🎤 Áudio');
+    } catch (e) { console.error('[CHAT CENTRAL] áudio:', e); popup('popup-danger', 'Não foi possível enviar o áudio.'); }
+  }
+
   async function openChat(n, quiet) {
     S.open = n; S.openInem = null;
     if (!quiet) { S.msgs = []; S.lastSig = ''; }
@@ -286,10 +539,10 @@
     try {
       const rows = await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: 200}) || [];
       if (S.open !== n) return;
-      const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.deleted ? 1 : 0}`).join(',');
+      const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.deleted ? 1 : 0}:${JSON.stringify(r.reactions || {})}`).join(',');
       const changed = sig !== S.lastSig;
       S.msgs = rows; S.lastSig = sig;
-      if (changed || !quiet) renderChat(quiet);
+      if ((changed || !quiet) && !document.querySelector('#page-central-chat .cc-picker, #page-central-chat .cc-confirm')) renderChat(quiet);
       const conv = S.convs.find(x => short(x.n_int) === n);
       if (rows.some(r => !r.from_central && !r.read_at) || conv?.unread) {
         await rpc('cb360_chat_central_mark_read', {p_nint: n});
@@ -302,30 +555,55 @@
       if (!quiet) $('ccMain').innerHTML = '<div class="cc-empty" style="margin:auto">Não foi possível abrir a conversa.</div>';
     }
   }
+  /* push e atualização seguem por trás (a push pode levar uns segundos) */
+  function afterSend(n, ids, pushText) {
+    ids = ids.filter(Boolean);
+    if (ids.length) push(n, pushText.length > 120 ? pushText.slice(0, 117) + '…' : pushText)
+      .then(ok => ok && rpc('cb360_chat_central_push_sent', {p_ids: ids})).catch(() => {});
+    loadConvs().then(() => { renderList(); if (S.open === n) openChat(n, true); }).catch(() => {});
+  }
   async function send() {
     const ta = $('ccText'), btn = $('ccSend');
     const text = (ta?.value || '').trim();
-    if (!text || S.busy || !S.open) return;
+    const files = (S.files || []).slice();
+    if ((!text && !files.length) || S.busy || !S.open) return;
     S.busy = true; btn.disabled = true;
-    const n = S.open;
+    const n = S.open, reply = S.reply ? Number(S.reply.id) : null;
     try {
-      const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: text}) || [])[0];
-      ta.value = '';
-      /* aparece logo na conversa; a push e a atualização seguem por trás (a push pode levar uns segundos) */
-      if (row?.id && S.open === n) {
-        S.msgs.push({id: row.id, from_central: true, message: text, message_type: 'text', sent_by_nint: sessionStorage.getItem('currentNInt') || '',
-                     sent_by_name: 'Eu', read_at: null, created_at: row.created_at || new Date().toISOString(), deleted: false});
-        renderChat(false);
+      if (!files.length) {
+        const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: text, p_type: 'text', p_reply_to: reply}) || [])[0];
+        ta.value = '';
+        if (row?.id && S.open === n) {   /* aparece logo na conversa */
+          const q = S.reply;
+          S.msgs.push({id: row.id, from_central: true, message: text, message_type: 'text', sent_by_nint: sessionStorage.getItem('currentNInt') || '',
+                       sent_by_name: 'Eu', read_at: null, created_at: row.created_at || new Date().toISOString(), deleted: false, reactions: {},
+                       reply_to_id: q ? q.id : null, reply_from_central: q ? q.from_central : null, reply_name: q ? (q.from_central ? 'Central' : '') : null, reply_text: q ? (q.message || '') : null});
+          renderChat(false);
+        }
+        setReply(null);
+        afterSend(n, [row?.id], text);
+      } else {
+        btn.innerHTML = 'A enviar…';
+        const ids = [];
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const url = await upload(f, n);
+          const type = /^image\//.test(f.type) ? 'image' : 'file';
+          const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: i === 0 ? text : '', p_type: type, p_file_url: url,
+                                                             p_file_name: f.name || `imagem.${(f.type.split('/')[1] || 'png')}`, p_reply_to: i === 0 ? reply : null}) || [])[0];
+          ids.push(row?.id);
+        }
+        ta.value = ''; S.files = []; drawFiles(); setReply(null);
+        const imgs = files.filter(f => /^image\//.test(f.type)).length;
+        afterSend(n, ids, text || (files.length === 1 ? (imgs ? '📷 Foto' : '📎 ' + files[0].name) : `📎 ${files.length} anexos`));
       }
-      S.busy = false; btn.disabled = false; ta.focus();
-      if (row?.id) push(n, text.length > 120 ? text.slice(0, 117) + '…' : text)
-        .then(ok => ok && rpc('cb360_chat_central_push_sent', {p_ids: [row.id]})).catch(() => {});
-      loadConvs().then(() => { renderList(); if (S.open === n) openChat(n, true); }).catch(() => {});
     } catch (e) {
       console.error('[CHAT CENTRAL] enviar:', e);
       popup('popup-danger', 'Não foi possível enviar a mensagem.');
     } finally {
-      S.busy = false; btn.disabled = false; ta?.focus();
+      S.busy = false; btn.disabled = false;
+      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Enviar';
+      ta?.focus();
     }
   }
 

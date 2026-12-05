@@ -2429,8 +2429,11 @@
     async function loadEmployeesForGraphic() {
       try {
         const corpOperNr = sessionStorage.getItem("currentCorpOperNr");
+        /* só funcionários ativos (sem data de saída, ou que só saem depois de hoje) e sem o Comando (COM) e a Secretaria (SEC) */
+        const today = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Lisbon'}).format(new Date());
+        const filter = `and=(or(function.is.null,function.not.in.(COM,SEC)),or(exit_date.is.null,exit_date.gt.${today}))`;
         const response = await fetch(
-          `${SUPABASE_URL}/rest/v1/reg_employees?select=n_int,abv_name&corp_oper_nr=eq.${corpOperNr}&order=n_int`, {
+          `${SUPABASE_URL}/rest/v1/reg_employees?select=n_int,abv_name&corp_oper_nr=eq.${corpOperNr}&${filter}&order=n_int`, {
             headers: getSupabaseHeaders()
           }
         );

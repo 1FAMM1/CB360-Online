@@ -120,7 +120,8 @@
               <tbody id="ofu-tbody"></tbody>
             </table>
           </div></div>
-        </div>`;
+        </div>
+        <div class="wsms-card-footer"></div>`;
       if (first && first.nextSibling) first.parentNode.insertBefore(card, first.nextSibling); else page.appendChild(card);
   
       const modal = document.createElement('div');

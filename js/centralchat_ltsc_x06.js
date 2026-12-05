@@ -1,11 +1,6 @@
 /* =======================================================================
-   CHAT INTERNO (CB360) · conversas da Central
-   Os OPTEL com o acesso "Chat Interno" leem e respondem às conversas da Central (9999).
-   O elemento vê sempre só "Central"; aqui aparece quem escreveu cada mensagem.
-   Saídas INEM: cada saída enviada pelo WSMS, quem leu, quem não leu, e reenviar a push a quem não leu.
-   Ícone no topo (ao lado do sino) com as mensagens por ler; só aparece a quem tem o acesso.
-   Precisa do SQL 84 (Central 9999 e saídas INEM), do SQL 85 (funções do Chat Central) e do SQL 87 (anexos, áudio, responder, reagir, apagar) e do SQL 92 (acesso "Chat Interno").
-   ======================================================================= */
+CHAT INTERNO (CB360)
+======================================================================= */
 (function () {
   const page = document.getElementById('page-central-chat');
   if (!page || page.dataset.ccInit === 'true') return;
@@ -419,7 +414,7 @@
         </div>
         <div class="cc-rec" id="ccRec" hidden><span class="cc-rec-dot"></span><b id="ccRecT">0:00</b> a gravar…
           <button type="button" class="cc-btn sec" id="ccRecX">Cancelar</button><button type="button" class="cc-btn" id="ccRecOk">Enviar áudio</button></div>
-       
+        `;
       box = $('ccMsgs');
       hydratePhotos(main);
       const ta = $('ccText');

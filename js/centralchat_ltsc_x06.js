@@ -156,7 +156,7 @@
       #page-central-chat .cc-period small {grid-column: 1 / -1; font-size: 11px; color: #8a949c;}
       #page-central-chat .cc-anon {margin-top: 6px; font-size: 11px; color: #8a949c; font-style: italic;}
       #page-central-chat .cc-comp {display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #e3e6ea; align-items: flex-end;}
-      #page-central-chat .cc-comp textarea {flex: 1; resize: none; height: 40px; max-height: 120px; border: 1px solid #d5dbe1; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 12.5px;}
+      #page-central-chat .cc-comp textarea {flex: 1; resize: none; height: 40px; max-height: 160px; overflow-y: auto; border: 1px solid #d5dbe1; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 12.5px;}
       #page-central-chat .cc-btn {height: 34px; border: 0; border-radius: 8px; padding: 0 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; background: #c62828; color: #fff;}
       #page-central-chat .cc-btn.sec {background: #fff; color: #2c3e50; border: 1px solid #d5dbe1;}
       #page-central-chat .cc-btn:disabled {opacity: .55; cursor: default;}
@@ -382,10 +382,12 @@
         </div>
         <div class="cc-rec" id="ccRec" hidden><span class="cc-rec-dot"></span><b id="ccRecT">0:00</b> a gravar…
           <button type="button" class="cc-btn sec" id="ccRecX">Cancelar</button><button type="button" class="cc-btn" id="ccRecOk">Enviar áudio</button></div>
-        <div class="cc-note">Enter envia · Shift+Enter muda de linha · Ctrl+V cola imagens · arraste ficheiros para a conversa. O elemento recebe uma push "Central".</div>`;
+        <div class="cc-note">Enter muda de linha · Ctrl+Enter envia · Ctrl+V cola imagens · arraste ficheiros para a conversa. O elemento recebe uma push "Central".</div>`;
       box = $('ccMsgs');
       const ta = $('ccText');
-      ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } if (e.key === 'Escape') setReply(null); });
+      /* Enter muda de linha (parágrafos); Ctrl+Enter envia; a caixa cresce com o texto */
+      ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } if (e.key === 'Escape') setReply(null); });
+      ta.addEventListener('input', growText);
       ta.addEventListener('paste', e => {
         const fs = [...(e.clipboardData?.files || [])];
         if (fs.length) { e.preventDefault(); addFiles(fs); }
@@ -426,6 +428,12 @@
     if (!keepScroll || atBottom) box.scrollTop = box.scrollHeight;
   }
 
+  function growText() {
+    const ta = $('ccText');
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(Math.max(ta.scrollHeight + 2, 40), 160) + 'px';
+  }
   /* ---------- responder, reagir, apagar ---------- */
   function setReply(m) {
     S.reply = m || null;
@@ -597,7 +605,7 @@
     try {
       if (!files.length) {
         const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: text, p_type: 'text', p_reply_to: reply}) || [])[0];
-        ta.value = '';
+        ta.value = ''; growText();
         if (row?.id && S.open === n) {   /* aparece logo na conversa */
           const q = S.reply;
           S.msgs.push({id: row.id, from_central: true, message: text, message_type: 'text', sent_by_nint: sessionStorage.getItem('currentNInt') || '',
@@ -618,7 +626,7 @@
                                                              p_file_name: f.name || `imagem.${(f.type.split('/')[1] || 'png')}`, p_reply_to: i === 0 ? reply : null}) || [])[0];
           ids.push(row?.id);
         }
-        ta.value = ''; S.files = []; drawFiles(); setReply(null);
+        ta.value = ''; growText(); S.files = []; drawFiles(); setReply(null);
         const imgs = files.filter(f => /^image\//.test(f.type)).length;
         afterSend(n, ids, text || (files.length === 1 ? (imgs ? '📷 Foto' : '📎 ' + files[0].name) : `📎 ${files.length} anexos`));
       }

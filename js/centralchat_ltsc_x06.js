@@ -154,6 +154,12 @@ CHAT INTERNO (CB360)
       #page-central-chat .cc-est-k.hot b, #page-central-chat .cc-est-k.hot span {color: #c62828;}
       #page-central-chat .cc-est-h {font-size: 11px; color: #8a949c; margin: 14px 0 0;}
       #page-central-chat .cc-est-h kbd {font: inherit; font-size: 10.5px; border: 1px solid #d5dbe1; border-radius: 4px; padding: 0 5px; background: #fff;}
+      #page-central-chat .cc-est-k.ok b, #page-central-chat .cc-est-k.ok span {color: #2e7d32;}
+      #page-central-chat .cc-est-f {display: flex; gap: 16px; margin-top: 12px; font-size: 12px; color: #6c757d; flex-wrap: wrap; justify-content: center;}
+      #page-central-chat .cc-est-f span {display: inline-flex; align-items: center; gap: 4px;}
+      #page-central-chat .cc-est-f .material-icons {font-size: 16px; color: #8a949c;}
+      #page-central-chat .cc-est-f kbd {font: inherit; font-size: 10.5px; border: 1px solid #d5dbe1; border-radius: 4px; padding: 0 5px; background: #fff;}
+      #page-central-chat .cc-av.big {width: 64px; height: 64px; font-size: 18px; margin-bottom: 8px;}
       #page-central-chat .cc-typ {color: #1fa855; font-style: italic;}
       #page-central-chat .cc-m.cc-typing {display: inline-flex; align-items: center; gap: 3px; padding: 7px 10px; line-height: 1;}
       #page-central-chat .cc-m.cc-typing i {width: 5px; height: 5px; flex: none; border-radius: 50%; background: #8a949c; opacity: .45; animation: ccTypingDot 1.2s infinite ease-in-out;}
@@ -323,6 +329,30 @@ CHAT INTERNO (CB360)
         <p class="cc-est-h"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> envia a mensagem</p>
       </div>`;
   }
+    function showEmptyInem() {
+    const main = $('ccMain');
+    const gs = groupInem(S.inem);
+    const total = gs.length;
+    const allRead = gs.filter(g => g.to.every(t => t.read_at)).length;
+    const missing = total - allRead;
+    const from = $('ccFrom').value, to = $('ccTo').value;
+    const fmt = iso => iso ? iso.split('-').reverse().join('/') : '';
+    const sig = 'einem:' + [total, allRead, S.inem.length, from, to].join('|');
+    if (main.dataset.view === sig) return;   /* nada mudou: não redesenha */
+    main.dataset.view = sig;
+    main.innerHTML = `
+      <div class="cc-est">
+        <div class="cc-est-ic">${MI('local_hospital')}</div>
+        <p class="cc-est-t">${total ? `${total} saída${total === 1 ? '' : 's'} neste período` : 'Sem saídas neste período'}</p>
+        <p class="cc-est-s">${from === to ? fmt(from) : `${fmt(from)} a ${fmt(to)}`}</p>
+        ${total ? `<div class="cc-est-m">
+          <div class="cc-est-k${missing ? '' : ' ok'}"><b>${allRead}</b><span>lidas por todos</span></div>
+          <div class="cc-est-k${missing ? ' hot' : ''}"><b>${missing}</b><span>com leituras em falta</span></div>
+          <div class="cc-est-k"><b>${S.inem.length}</b><span>destinatários</span></div>
+        </div>` : ''}
+        <p class="cc-est-h">${total ? 'Escolha uma saída na lista para ver os detalhes e quem já a leu.' : 'Pode alterar o período em baixo, à esquerda.'}</p>
+      </div>`;
+  }
   function renderList() {
     setTimeout(() => hydratePhotos($('ccList')), 0);
     const list = $('ccList');
@@ -331,6 +361,7 @@ CHAT INTERNO (CB360)
     const u = $('ccUnread');
     u.hidden = !unread; u.textContent = unread;
     if (S.tab === 'chat' && !S.open) showEmpty();
+    else if (S.tab === 'inem' && !S.openInem) showEmptyInem();
     if (S.tab === 'chat') {
       const hit = x => !q || norm(`${x.n_int} ${x.name}`).includes(q);
       const convs = S.convs.filter(hit);
@@ -438,7 +469,7 @@ CHAT INTERNO (CB360)
     return `<div class="cc-reacts">${keys.map(e => `<button type="button" class="cc-react${g[e].includes('9999') ? ' mine' : ''}" data-react="${esc(e)}" data-id="${m.id}" title="${g[e].map(x => x === '9999' ? 'Central' : 'Nº ' + x).join(', ')}">${esc(e)}${g[e].length > 1 ? `<small>${g[e].length}</small>` : ''}</button>`).join('')}</div>`;
   }
   const myNint = () => String(sessionStorage.getItem('currentNInt') || '').replace(/^0+/, '');
-  function renderChat(keepScroll) {
+    function renderChat(keepScroll) {
     const main = $('ccMain');
     const n = S.open;
     const c = S.convs.find(x => short(x.n_int) === n) || S.elems.find(x => short(x.n_int) === n) || {name: n};
@@ -504,8 +535,19 @@ CHAT INTERNO (CB360)
           <button type="button" data-act="react" data-id="${m.id}" title="Reagir">${MI('add_reaction')}</button>
           ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">${MI('delete')}</button>` : ''}</div>`;
       return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
-    }).join('') : '<div class="cc-empty" style="margin:auto">Sem mensagens. Escreva a primeira em baixo.</div>';
+    }).join('') : `
+      <div class="cc-est">
+        ${av(n, 'big')}
+        <p class="cc-est-t">Ainda não há mensagens com ${esc(c.name)}</p>
+        <p class="cc-est-s">A primeira mensagem chega-lhe como «Central», com notificação no telemóvel.</p>
+        <div class="cc-est-f">
+          <span>${MI('attach_file')}Fotos e ficheiros (também arrastar)</span>
+          <span>${MI('mic')}Áudio</span>
+          <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> envia</span>
+        </div>
+      </div>`;
     hydrate(box);
+    hydratePhotos(box);
     typingBubble();
     if (!keepScroll || atBottom) box.scrollTop = box.scrollHeight;
   }
@@ -727,7 +769,7 @@ CHAT INTERNO (CB360)
   function renderInem() {
     const main = $('ccMain');
     const g = groupInem(S.inem).find(x => x.key === S.openInem);
-    if (!g) { main.dataset.view = ''; main.innerHTML = '<div class="cc-empty" style="margin:auto">Escolha uma saída à esquerda.</div>'; return; }
+    if (!g) { showEmptyInem(); return; }
     main.dataset.view = `inem:${g.key}`;
     const read = g.to.filter(t => t.read_at).length;
     const missing = g.to.filter(t => !t.read_at);

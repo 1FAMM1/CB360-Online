@@ -123,7 +123,6 @@
           #page-active_occurrences .occ-card > .wsms-card-body {padding-bottom: 35px;}   /* página com a altura de antes */
           #page-active_occurrences .occ-pills {display: flex; gap: 6px; flex-wrap: wrap;}
           #page-active_occurrences .occ-bar .btn {margin: 0 0 0 auto;}
-          #page-active_occurrences .occ-card > .wsms-card-footer {display: none;}
           #page-active_occurrences #ofu-card .table-container {margin-top: 0 !important;}
           #page-active_occurrences #ofu-card .ofu-filter {margin-bottom: 0;}
           #page-solicitation .ins-layout {grid-template-columns: minmax(0, 1fr) 300px;}
@@ -186,7 +185,6 @@
           #page_insert_occurrence .lbl-animal span {font-weight: 400; text-transform: none; letter-spacing: 0;}
           .wsms-pg .ins-card {display: flex; flex-direction: column;}
           .wsms-pg .ins-card, #page_close_occurrence > .wsms-card, #page-indisp > .wsms-card, #page-active_occurrences > .wsms-card {background: #efefef;}
-          .wsms-pg .ins-card > .wsms-card-footer, #page_close_occurrence > .wsms-card > .wsms-card-footer, #page-indisp > .wsms-card > .wsms-card-footer, #page-active_occurrences > .wsms-card > .wsms-card-footer {background: #ddd;}
           .wsms-pg .ins-card > .wsms-card-body {padding: 12px 16px; flex: 1;}
           #page-solicitation .sol-card {min-height: 401px;}
           #page-inem-services .ems-card {min-height: 585px;}   /* mesmo tamanho do layout antigo */
@@ -398,6 +396,12 @@
           #popup-inem-type-modal li input {cursor: pointer !important;}
           #popup-inem-type-modal .popup-footer {gap: 10px;}
           #popup-inem-type-cancel-btn {background-color: #6C757D;}
+          /* footer dos cards das páginas do WSMS: o padrão do CB360 (igual ao major-card-footer do Menu Principal) */
+          .wsms-pg > .wsms-card > .wsms-card-footer {border-top: 1px solid #e0e0e0; padding: 10px 20px; background: #c6c6c6; box-shadow: inset 0 5px 10px rgba(0,0,0,0.03);
+                                                     position: relative; overflow: hidden; z-index: 0;}
+          .wsms-pg > .wsms-card > .wsms-card-footer::before {content: ''; position: absolute; bottom: 0; left: -5%; width: 110%; height: 80%; border-radius: 50% 50% 0 0 / 40px 40px 0 0;
+                                                             pointer-events: none; z-index: 1; background: linear-gradient(0deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%);}
+          .wsms-pg > .wsms-card > .wsms-card-footer > * {position: relative; z-index: 2;}
         `;
         document.head.appendChild(st);
       })();
@@ -1176,6 +1180,7 @@
                      <button type="button" class="occ-pill ind-rl" data-act="reload" title="Atualizar lista">⟳</button></div>`)}
               ${box(3, 'Fim de indisponibilidade', grid('ind-g-end', END) + `<div class="ind-act">${button('wsms-btn-green', 'phone', 'ENVIAR DISPONIBILIDADE', 'end')}</div>`, '', ' id="availability-card" hidden')}
             </div></div>
+            <div class="wsms-card-footer"></div>
           </div>
         `,
         {new: () => sendNew(), end: () => sendEnd(), reload: () => loadActive(), fin: b => openEnd(rows[+b.dataset.i])});
@@ -2645,6 +2650,7 @@
                 <span class="met-upd" id="met-upd"></span></div>
               <div id="ipma-alerts"></div>
             </div>
+            <div class="wsms-card-footer"></div>
           </div>
         `);
         if (!page) return;

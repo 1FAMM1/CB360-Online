@@ -48,12 +48,8 @@
       #page-central-chat .cc-list::-webkit-scrollbar, #page-central-chat .cc-msgs::-webkit-scrollbar, #page-central-chat .cc-pane::-webkit-scrollbar, #page-central-chat .cc-comp textarea::-webkit-scrollbar {width: 6px;}
       #page-central-chat .cc-list::-webkit-scrollbar-thumb, #page-central-chat .cc-msgs::-webkit-scrollbar-thumb, #page-central-chat .cc-pane::-webkit-scrollbar-thumb, #page-central-chat .cc-comp textarea::-webkit-scrollbar-thumb {background: #C82333; border-radius: 3px;}
       #page-central-chat .cc-list::-webkit-scrollbar-track, #page-central-chat .cc-msgs::-webkit-scrollbar-track, #page-central-chat .cc-pane::-webkit-scrollbar-track, #page-central-chat .cc-comp textarea::-webkit-scrollbar-track {background: #f0f0f0;}
-      /* igual aos outros cards do WSMS (Ocorrências em Curso, Indisponibilidades, SMS Pré-Hospitalar…): card #efefef e footer #ddd */
-      #page-central-chat > .wsms-card {background: #efefef;}
-      #page-central-chat > .wsms-card > .wsms-card-footer {background: #ddd; justify-content: space-between; align-items: center; gap: 12px;}
-      #page-central-chat .cc-wrap {background: #fff;}
-      #page-central-chat .cc-foot {font-size: 11.5px; color: #6c757d;}
-      #page-central-chat svg.bi {margin-right: 6px; vertical-align: middle;}
+      #page-central-chat > .wsms-card > .wsms-card-footer {justify-content: space-between; align-items: center; gap: 12px;}   /* o resto é o footer padrão do WSMS */
+      #page-central-chat .cc-foot {font-size: 11px; color: #222;}
       #page-central-chat .cc-tabs {display: flex; gap: 6px; padding: 10px 10px 6px;}
       #page-central-chat .cc-tab {flex: 1; border: 1px solid #d5dbe1; background: #fff; border-radius: 999px; height: 30px; font-size: 12px; font-weight: 600; color: #5b6670; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;}
       #page-central-chat .cc-tab.on {background: #c62828; border-color: #c62828; color: #fff;}
@@ -118,6 +114,7 @@
   }
 
   /* ----------------------------- página ----------------------------- */
+  page.classList.add('wsms-pg');   /* mesmos estilos das páginas do WSMS (footer padrão, ícones dos botões) */
   page.innerHTML = `
     <div class="wsms-card">
       <div class="wsms-card-header"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>CHAT CENTRAL</span></div>

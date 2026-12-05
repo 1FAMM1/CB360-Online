@@ -304,12 +304,16 @@
     try {
       const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: text}) || [])[0];
       ta.value = '';
-      if (row?.id && await push(n, text.length > 120 ? text.slice(0, 117) + '…' : text)) {
-        rpc('cb360_chat_central_push_sent', {p_ids: [row.id]}).catch(() => {});
+      /* aparece logo na conversa; a push e a atualização seguem por trás (a push pode levar uns segundos) */
+      if (row?.id && S.open === n) {
+        S.msgs.push({id: row.id, from_central: true, message: text, message_type: 'text', sent_by_nint: sessionStorage.getItem('currentNInt') || '',
+                     sent_by_name: 'Eu', read_at: null, created_at: row.created_at || new Date().toISOString(), deleted: false});
+        renderChat(false);
       }
-      await loadConvs();
-      await openChat(n, true);
-      renderChat(false);
+      S.busy = false; btn.disabled = false; ta.focus();
+      if (row?.id) push(n, text.length > 120 ? text.slice(0, 117) + '…' : text)
+        .then(ok => ok && rpc('cb360_chat_central_push_sent', {p_ids: [row.id]})).catch(() => {});
+      loadConvs().then(() => { renderList(); if (S.open === n) openChat(n, true); }).catch(() => {});
     } catch (e) {
       console.error('[CHAT CENTRAL] enviar:', e);
       popup('popup-danger', 'Não foi possível enviar a mensagem.');

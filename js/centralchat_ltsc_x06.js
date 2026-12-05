@@ -156,8 +156,12 @@
       #page-central-chat .cc-period input {height: 32px; border: 1px solid #d5dbe1; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 12.5px; text-transform: none; letter-spacing: 0; font-weight: 400; color: #2c3e50;}
       #page-central-chat .cc-period small {grid-column: 1 / -1; font-size: 11px; color: #8a949c;}
       #page-central-chat .cc-anon {margin-top: 6px; font-size: 11px; color: #8a949c; font-style: italic;}
-      #page-central-chat .cc-comp {display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #e3e6ea; align-items: flex-end;}
-      #page-central-chat .cc-comp textarea {flex: 1; resize: none; height: 40px; max-height: 160px; overflow-y: auto; border: 1px solid #d5dbe1; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 12.5px;}
+      #page-central-chat .cc-comp {display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #e3e6ea; align-items: center;}
+      #page-central-chat .cc-comp .cc-ico, #page-central-chat .cc-comp .cc-btn {height: 40px; flex: none;}
+      #page-central-chat .cc-comp .cc-ico {width: 40px;}
+      #page-central-chat .cc-av.ph {background: none; overflow: hidden; padding: 0;}
+      #page-central-chat .cc-av img {width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;}
+      #page-central-chat .cc-comp textarea {flex: 1; resize: none; box-sizing: border-box; height: 40px; max-height: 160px; overflow-y: auto; border: 1px solid #d5dbe1; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 12.5px; line-height: 20px;}
       #page-central-chat .cc-btn {height: 34px; border: 0; border-radius: 8px; padding: 0 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; background: #c62828; color: #fff;}
       #page-central-chat .cc-btn.sec {background: #fff; color: #2c3e50; border: 1px solid #d5dbe1;}
       #page-central-chat .cc-btn:disabled {opacity: .55; cursor: default;}
@@ -215,11 +219,12 @@
   async function loadElems() {
     if (S.elems.length) return;
     try {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?select=n_int,abv_name,full_name,type_quad&corp_oper_nr=eq.${encodeURIComponent(corp())}&elem_state=is.true&order=n_int`,
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?select=n_int,abv_name,full_name,type_quad,photo_url&corp_oper_nr=eq.${encodeURIComponent(corp())}&elem_state=is.true&order=n_int`,
                             {headers: getSupabaseHeaders()});
       const rows = r.ok ? await r.json() : [];
       S.elems = rows.filter(e => e.type_quad && String(e.n_int).replace(/^0+/, '') !== '9999')
-                    .map(e => ({n_int: String(e.n_int), name: (e.abv_name || '').trim() || e.full_name || String(e.n_int)}));
+                    .map(e => ({n_int: String(e.n_int), name: (e.abv_name || '').trim() || e.full_name || String(e.n_int), photo: e.photo_url || ''}));
+      S.photos = new Map(rows.map(e => [short(e.n_int), e.photo_url || '']));
     } catch (e) { console.warn('[CHAT CENTRAL] elementos:', e); }
   }
   /* push à Mobile como "Central": ao tocar abre a conversa com a Central */
@@ -237,6 +242,30 @@
 
   /* ----------------------------- lista à esquerda ----------------------------- */
   const short = n => String(n || '').replace(/^0+/, '') || '0';
+  /* avatar com a foto do elemento (bucket privado elem-photos, como na Mobile); sem foto fica o nº */
+  const photoCache = new Map();
+  function photoBlob(path) {
+    if (photoCache.has(path)) return photoCache.get(path);
+    const p = /^https?:\/\//i.test(path) ? Promise.resolve(path) : (async () => {
+      const r = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/elem-photos/${path}`, {headers: getSupabaseHeaders()});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return URL.createObjectURL(await r.blob());
+    })();
+    photoCache.set(path, p);
+    p.catch(() => photoCache.delete(path));
+    return p;
+  }
+  function av(nint, cls = '') {
+    const n = short(nint), ph = (S.photos && S.photos.get(n)) || '';
+    return `<div class="cc-av${cls ? ' ' + cls : ''}"${ph ? ` data-ph="${esc(ph)}"` : ''}>${esc(n)}</div>`;
+  }
+  function hydratePhotos(root) {
+    (root || page).querySelectorAll('.cc-av[data-ph]').forEach(el => {
+      const ph = el.dataset.ph;
+      el.removeAttribute('data-ph');
+      photoBlob(ph).then(u => { el.innerHTML = `<img src="${u}" alt="">`; el.classList.add('ph'); }).catch(() => {});
+    });
+  }
   const lastText = c => c.last_type === 'inem' ? '🚨 Saída INEM' : c.last_type === 'image' ? '📷 Foto' : c.last_type === 'audio' ? '🎤 Áudio' : c.last_type === 'file' ? '📎 Ficheiro' : (c.last_text || '');
   function groupInem(rows) {
     const map = new Map();
@@ -248,6 +277,7 @@
     return [...map.values()];
   }
   function renderList() {
+    setTimeout(() => hydratePhotos($('ccList')), 0);
     const list = $('ccList');
     const q = norm(S.q);
     const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0);
@@ -265,12 +295,12 @@
       }
       list.innerHTML = convs.map(c => `
         <div class="cc-it${S.open === short(c.n_int) ? ' on' : ''}" data-n="${esc(short(c.n_int))}">
-          <div class="cc-av">${esc(short(c.n_int))}</div>
+          ${av(c.n_int)}
           <div class="cc-it-b"><div class="cc-it-t"><b>${esc(c.name)}</b><small>${esc(when(c.last_at))}</small></div>
             <div class="cc-it-s"><span>${c.last_from_central ? 'Central: ' : ''}${esc(lastText(c))}</span>${c.unread ? `<em class="cc-badge">${c.unread}</em>` : ''}</div></div>
         </div>`).join('') + (extra.length ? `<div class="cc-sep">${convs.length ? 'Outros elementos' : 'Elementos'}</div>` : '') + extra.map(e => `
         <div class="cc-it${S.open === short(e.n_int) ? ' on' : ''}" data-n="${esc(short(e.n_int))}">
-          <div class="cc-av">${esc(short(e.n_int))}</div>
+          ${av(e.n_int)}
           <div class="cc-it-b"><div class="cc-it-t"><b>${esc(e.name)}</b></div><div class="cc-it-s cc-new"><span>Nova conversa</span></div></div>
         </div>`).join('');
       return;
@@ -370,7 +400,7 @@
       main.dataset.view = `chat:${n}`;
       S.reply = null; S.files = []; stopRec(true);
       main.innerHTML = `
-        <div class="cc-head"><div class="cc-av">${esc(n)}</div><div><b>${esc(c.name)}</b><br><small>O elemento vê as mensagens como "Central".</small></div></div>
+        <div class="cc-head">${av(n)}<div><b>${esc(c.name)}</b><br><small>O elemento vê as mensagens como "Central".</small></div></div>
         <div class="cc-msgs" id="ccMsgs"></div>
         <div class="cc-drop" id="ccDrop" hidden>Largue aqui para anexar</div>
         <div class="cc-replybar" id="ccReplyBar" hidden></div>
@@ -386,6 +416,7 @@
           <button type="button" class="cc-btn sec" id="ccRecX">Cancelar</button><button type="button" class="cc-btn" id="ccRecOk">Enviar áudio</button></div>
         <div class="cc-note">Enter muda de linha · Ctrl+Enter envia · Ctrl+V cola imagens · arraste ficheiros para a conversa. O elemento recebe uma push "Central".</div>`;
       box = $('ccMsgs');
+      hydratePhotos(main);
       const ta = $('ccText');
       /* Enter muda de linha (parágrafos); Ctrl+Enter envia; a caixa cresce com o texto */
       ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } if (e.key === 'Escape') setReply(null); });
@@ -430,11 +461,12 @@
     if (!keepScroll || atBottom) box.scrollTop = box.scrollHeight;
   }
 
+  /* a caixa só cresce com o Enter (uma linha a mais por parágrafo, até 7); texto comprido numa linha faz scroll */
   function growText() {
     const ta = $('ccText');
     if (!ta) return;
-    ta.style.height = 'auto';
-    ta.style.height = Math.min(Math.max(ta.scrollHeight + 2, 40), 160) + 'px';
+    const lines = Math.min((ta.value.match(/\n/g) || []).length + 1, 7);
+    ta.style.height = (lines * 20 + 20) + 'px';
   }
   /* ---------- responder, reagir, apagar ---------- */
   function setReply(m) {
@@ -658,12 +690,13 @@
         <div class="cc-m cc-inem" style="max-width:520px;align-self:stretch">${inemCard({payload: g.payload, message: ''})}</div>
         <div class="cc-box"><h4>Quem recebeu</h4>
           ${g.to.map(t => `
-            <div class="cc-who"><div class="cc-av ${t.read_at ? 'ok' : 'wait'}">${esc(short(t.recipient_nint))}</div><span>${esc(t.recipient_name || t.recipient_nint)}</span>
+            <div class="cc-who">${av(t.recipient_nint, t.read_at ? 'ok' : 'wait')}<span>${esc(t.recipient_name || t.recipient_nint)}</span>
               <div class="st ${t.read_at ? 'ok' : 'wait'}">${t.read_at ? `✓✓ lida ${esc(when(t.read_at))}` : '✓ por ler'}
                 <small>${t.push_sent_at ? 'push enviada ' + esc(when(t.push_sent_at)) : 'push não enviada'}</small></div></div>`).join('')}
           ${missing.length ? `<div style="margin-top:10px"><button type="button" class="cc-btn sec" id="ccRepush">${MI('notifications_active')}Reenviar push a quem não leu (${missing.length})</button></div>` : ''}
         </div>
       </div>`;
+    hydratePhotos(main);
     $('ccRepush')?.addEventListener('click', () => repush(g));
   }
   async function repush(g) {

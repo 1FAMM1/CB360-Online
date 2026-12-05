@@ -103,8 +103,6 @@
       #page-central-chat .cc-who .st.ok {color: #2e7d32;} #page-central-chat .cc-who .st.wait {color: #b26a00;}
       #page-central-chat .cc-who .st small {display: block; font-weight: 400; color: #8a949c;}
       #page-central-chat .cc-av.ok {background: #e8f5e9; color: #1b5e20;} #page-central-chat .cc-av.wait {background: #fff3e0; color: #8a4b00;}
-      #centralChatBtn[hidden] {display: none !important;}
-      #centralChatBadge[hidden] {display: none !important;}
     `;
     document.head.appendChild(st);
   }
@@ -415,18 +413,28 @@
 
   /* ----------------------------- ícone no topo ----------------------------- */
   const topBtn = $('centralChatBtn'), topBadge = $('centralChatBadge');
+  /* o ícone começa escondido no HTML; mostra-se logo com o último estado conhecido (sem piscar ao fazer F5) e depois confirma-se no Supabase */
+  function showTop(n) {
+    if (!topBtn) return;
+    topBtn.style.display = '';
+    topBadge.style.display = n ? '' : 'none';
+    topBadge.textContent = n > 99 ? '99+' : n;
+    topBtn.classList.toggle('has-notif', n > 0);
+    topBtn.title = n ? `Chat Central · ${n} por ler` : 'Chat Central';
+  }
+  try { const c = sessionStorage.getItem('cbCentralChat'); if (c != null && c !== 'no') showTop(Number(c) || 0); } catch {}
   async function refreshBadge() {
     if (!topBtn || S.allowed === false || !corp() || typeof getSupabaseHeaders !== 'function') return;
     try {
       const n = Number(await rpc('cb360_chat_central_unread')) || 0;
       S.allowed = true;
-      topBtn.hidden = false;
-      topBadge.hidden = !n;
-      topBadge.textContent = n > 99 ? '99+' : n;
-      topBtn.classList.toggle('has-notif', n > 0);
-      topBtn.title = n ? `Chat Central · ${n} por ler` : 'Chat Central';
+      showTop(n);
+      try { sessionStorage.setItem('cbCentralChat', String(n)); } catch {}
     } catch (e) {
-      if (/acesso/i.test(e.message)) { S.allowed = false; topBtn.hidden = true; }   /* sem o acesso: o ícone não aparece */
+      if (/acesso/i.test(e.message)) {   /* sem o acesso: o ícone não aparece */
+        S.allowed = false; topBtn.style.display = 'none';
+        try { sessionStorage.setItem('cbCentralChat', 'no'); } catch {}
+      }
     }
   }
   if (topBtn) {
@@ -434,7 +442,7 @@
       const b = document.querySelector('.sidebar [data-page="page-central-chat"]');
       if (b && !b.disabled) b.click();
     });
-    setTimeout(refreshBadge, 2500);
+    setTimeout(refreshBadge, 300);
     setInterval(() => { if (!document.hidden) refreshBadge(); }, 30000);
   }
   check();

@@ -3,148 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <title>Login</title>
+  <title>Login — CB360 Online</title>
   <style>
-    :root {--red: #e10600; --red-dark: #a80400; --navy: #08142a;}
-    * {box-sizing: border-box;}
-    html, body {margin: 0; min-height: 100%;}
-    body {
-      font-family: 'Lato', 'Segoe UI', Tahoma, sans-serif; color: #fff; min-height: 100vh; overflow-x: hidden; position: relative;
-      background:
-        radial-gradient(ellipse 70% 55% at 22% 18%, rgba(28, 86, 156, 0.36) 0%, transparent 65%),
-        radial-gradient(ellipse 65% 50% at 78% 24%, rgba(36, 94, 162, 0.28) 0%, transparent 65%),
-        radial-gradient(ellipse 60% 45% at 15% 88%, rgba(22, 82, 158, 0.35) 0%, transparent 60%),
-        linear-gradient(168deg, #031328 0%, #061e3e 48%, #020b18 100%);
-    }
-    body, body * {user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; cursor: default;}
-
-
-    /* ===== Fotografia de fundo ===== */
-    .bg-photo {position: fixed; inset: 0; z-index: 0; pointer-events: none;
-               -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.6) 14%, #000 34%), linear-gradient(to right, transparent 0%, rgba(0,0,0,.7) 14%, #000 32%, #000 74%, rgba(0,0,0,.5) 88%, transparent 100%);
-               mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.6) 14%, #000 34%), linear-gradient(to right, transparent 0%, rgba(0,0,0,.7) 14%, #000 32%, #000 74%, rgba(0,0,0,.5) 88%, transparent 100%);
-               -webkit-mask-composite: source-in; mask-composite: intersect;
-               background: url('https://rjkbodfqsvckvnhjwmhg.supabase.co/storage/v1/object/public/cb_logos/cb360_online_background.png') center 30% / cover no-repeat;}
-    .bg-photo::after {content: ""; position: absolute; inset: 0;
-                      background: linear-gradient(90deg, rgba(3,14,32,.62) 0%, rgba(3,14,32,.28) 40%, rgba(3,14,32,0) 65%),
-                                  linear-gradient(0deg, rgba(2,10,22,.75) 0%, rgba(2,10,22,0) 28%);}
-
-    /* ===== Ondas neon da base ===== */
-    .bottom-corners {position: fixed; left: 0; bottom: 52px; width: 100%; height: 220px; pointer-events: none; z-index: 1;}
-
-    /* ===== Layout ===== */
-    .page {position: relative; z-index: 2; min-height: 100vh; display: flex; justify-content: space-between; align-items: flex-start;
-           padding: 8.5vh 9vw 100px 9vw; gap: 40px;}
-
-    /* ===== Logo (SVG + texto) ===== */
-    .logo {display: inline-flex; align-items: center; gap: .04em; line-height: 1; color: var(--logo-text, #fff);}
-    .logo svg {height: 1.5em; width: auto; flex: none; overflow: visible;}
-    .logo .txt {display: flex; flex-direction: column; align-items: flex-start; font-weight: 900; line-height: .8; letter-spacing: -.025em;}
-    .brand .logo {font-size: 92px; --wheel-bg: #051934;}
-
-    /* ===== Lado esquerdo ===== */
-    .brand {width: 440px; max-width: 100%;}
-    .brand h2 {margin: 22px 0 0 0; font-size: 28px; line-height: 1.18; font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,.55);}
-    .red-line {width: 175px; height: 5px; margin: 15px 0 15px 0; background: linear-gradient(90deg, #e10600, rgba(225,6,0,0)); border-radius: 2px;}
-    .greeting-block {display: flex; align-items: center; gap: 20px; animation: fadeIn 1.2s ease;}
-    .greeting-block svg {width: 52px; height: 52px; flex: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5));}
-    .greeting {font-size: 26px; font-weight: 400; line-height: 1.2; text-shadow: 0 2px 8px rgba(0,0,0,.55);}
-    .greeting #clock {display: inline-block; min-width: 135px; font-size: 1.35em; font-weight: 700;}
-    .prepare {margin: 22px 0 0 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.22); width: 290px;
-              font-size: 20px; font-style: italic; font-weight: 400; line-height: 1.35; text-shadow: 0 2px 6px rgba(0,0,0,.55); animation: fadeIn 1.2s ease;}
-
-    /* ===== Cartão de login ===== */
-    .login-container {position: relative; width: 370px; max-width: 100%; margin-top: 15vh; padding: 34px 30px 22px 30px;
-                      background: linear-gradient(180deg, #ffffff 0%, #f1f2f5 100%); color: #0b1a30; border-radius: 34px 30px 26px 26px; text-align: left;
-                      box-shadow: 0 25px 60px rgba(0,0,0,.5); --logo-text: #0b1a30; --wheel-bg: #f7f8fa;}
-    .swoosh {position: absolute; top: -18px; left: 0; width: 100%; height: 86px; pointer-events: none; filter: drop-shadow(0 2px 1.5px rgba(0,0,0,.40)) drop-shadow(0 5px 4px rgba(0,0,0,.22));}
-    .login-container .head {position: relative; padding-left: 17px;}
-    .login-container .logo {font-size: 56px; margin-bottom: 14px;}
-    .login-container .logo-img {display: block; height: 150px; width: auto; margin: 0 0 14px -4px; -webkit-user-drag: none;}
-    .login-container h1 {margin: 0 0 4px 0; font-size: 34px; font-weight: 900; letter-spacing: -.5px; line-height: 1.1;}
-    .login-container .subtitle {margin: 0 0 26px 0; font-size: 17.5px; color: #1b2a40;}
-    .field {position: relative; margin-bottom: 12px;}
-    .field > i.icon {position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 19px; color: #1b2a40; pointer-events: none;}
-    .login-container input {width: 100%; height: 47px; padding: 0 48px 0 58px; border-radius: 12px; border: 1px solid #c9cdd5; font-size: 18px; font-family: inherit; color: #222;
-                            background: linear-gradient(180deg, #f7f8fa 0%, #eaecf0 100%); box-shadow: inset 0 1px 2px rgba(0,0,0,.05);}
-    .login-container input::placeholder {color: #4b5260; opacity: 1;}
-    .login-container input:focus {border-color: var(--red); outline: none; box-shadow: 0 0 0 3px rgba(225,6,0,.15);}
-    #togglePassword {position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 18px; color: #2a2e35; cursor: pointer; -webkit-tap-highlight-color: transparent;}
+    :root {--red: #e10600; --red-hover: #c40500; --navy: #041022; --text-dark: #0f172a; --text-muted: #64748b; --border: #e2e8f0;}
+    *, *::before, *::after {box-sizing: border-box;}
+    html, body {margin: 0; padding: 0; min-height: 100%;}
+    body {font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif; min-height: 100vh; background: #ffffff; color: var(--text-dark); user-select: none; -webkit-user-select: none;}
+    /* ===== Layout Split-Screen Assimétrico (Esquerda mais larga, Direita mais estreita) ===== */
+    .split-layout {display: flex; min-height: 100vh; width: 100%;}
+    /* ===== Lado Esquerdo (Imagem + Identidade Operacional) ===== */
+    .left-panel {position: relative; flex: 1 1 62%; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 44px 56px 56px 56px; color: #ffffff; background-color: var(--navy); overflow: hidden;}
+    .left-panel::before {content: ""; position: absolute; inset: 0; background: url('https://rjkbodfqsvckvnhjwmhg.supabase.co/storage/v1/object/public/cb_logos/cb360_online_background.png') center 30% / cover no-repeat; z-index: 0;}
+    .left-panel::after {content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3, 14, 32, 0.72) 0%, rgba(3, 14, 32, 0.24) 42%, rgba(3, 14, 32, 0.88) 100%), linear-gradient(90deg, rgba(3, 14, 32, 0.45) 0%, rgba(3, 14, 32, 0.12) 100%); z-index: 1;}
+    .left-top, .left-bottom {position: relative; z-index: 2;}
+    /* Marca superior esquerda ("CB360 ONLINE") */
+    .top-brand {display: inline-flex; align-items: center; gap: 12px; font-size: 18px; letter-spacing: 0.04em;}
+    .top-brand strong {font-weight: 900; letter-spacing: -0.02em; font-size: 21px;} .top-brand strong span {color: var(--red);}
+    .top-brand .tag {font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.72); padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, 0.25);}
+    /* Bloco inferior esquerdo */
+    .left-bottom {max-width: 460px; animation: fadeIn 0.8s ease;}
+    .left-bottom h2 {margin: 0 0 22px 0; font-size: 40px; font-weight: 800; line-height: 1.12; letter-spacing: -0.025em; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);}
+    .greeting-row {display: flex; align-items: center; gap: 10px; font-size: 16.5px; font-weight: 400; color: rgba(255, 255, 255, 0.92);}
+    .greeting-row svg {width: 20px; height: 20px; flex: none;}
+    .greeting-row #clock {font-weight: 700; font-variant-numeric: tabular-nums;}
+    .prepare {margin-top: 8px; font-size: 14.5px; font-style: italic; font-weight: 300; color: rgba(255, 255, 255, 0.72);}
+    /* ===== Lado Direito (Painel de Login Mais Estreito) ===== */
+    .right-panel {position: relative; flex: 0 1 38%; min-width: 500px; max-width: 600px; min-height: 100vh; background: #eaeaea; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 36px 28px 24px 28px; border-left: 1px solid #f1f5f9;}
+    .login-box {width: 100%; max-width: 330px; margin: auto 0; animation: slideUp 0.6s ease;}
+    .logo-img {display: block; height: 70px; width: auto; margin: 0 0 24px -3px; -webkit-user-drag: none;}
+    .login-box h1 {margin: 0 0 6px 0; font-size: 26px; font-weight: 800; letter-spacing: -0.025em; color: var(--text-dark);}
+    .login-box .subtitle {margin: 0 0 28px 0; font-size: 14px; color: var(--text-muted); font-weight: 400;}
+    /* Campos minimalistas */
+    .field {margin-bottom: 18px;}
+    .field-label {display: block; margin-bottom: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #475569;}
+    .input-wrap {position: relative;}
+    .login-box input {width: 100%; height: 44px; padding: 0 40px 0 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-family: inherit; font-size: 14.5px; color: var(--text-dark); transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease; user-select: text; -webkit-user-select: text; cursor: text;}
+    .login-box input::placeholder {color: #94a3b8; opacity: 1;}
+    .login-box input:hover {border-color: #94a3b8;}
+    .login-box input:focus {outline: none; border-color: var(--red); background: #ffffff; box-shadow: 0 0 0 3px rgba(225, 6, 0, 0.1);}
+    /* Botão do olho dentro do campo */
+    .toggle-password {position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; padding: 0; border: none; border-radius: 6px; background: transparent; color: #64748b; font-size: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease;}
+    .toggle-password:hover {color: var(--text-dark); background: #e2e8f0;}
     #togglePassword.fa-eye::before {content: "\f070";}
     #togglePassword.fa-eye-slash::before {content: "\f06e";}
-    .login-container button {width: 100%; height: 47px; margin-top: 8px; border: none; border-radius: 11px; color: #fff; font-family: inherit; font-size: 19px; font-weight: 700; cursor: pointer;
-                             background: linear-gradient(180deg, #f21611 0%, #b50600 100%); box-shadow: 0 9px 14px -4px rgba(225,6,0,.45), inset 0 1px 0 rgba(255,255,255,.3); transition: filter .2s, transform .1s;}
-    .login-container button:hover {filter: brightness(1.1);}
-    .login-container button:active {transform: translateY(1px);}
-    .login-container button i {margin-left: 10px;}
-    .login-footer {margin-top: 30px; font-size: 12px; color: #222; text-align: center;}
-
-    /* ===== Barra inferior ===== */
-    .bottom-bar {position: fixed; left: 0; bottom: 0; width: 100%; height: 52px; z-index: 3; display: flex; align-items: center; justify-content: center;
-                 background: rgba(2, 10, 22, .96); border-top: 1px solid rgba(255,255,255,.08); font-size: 15px;}
-    .bottom-bar span {position: relative; padding: 0 28px;}
-    .bottom-bar span + span::before {content: ""; position: absolute; left: 0; top: 50%; height: 24px; transform: translateY(-50%); border-left: 1px solid rgba(255,255,255,.35);}
-    .bottom-bar i {margin-right: 10px; color: var(--red); font-size: 18px;}
-
-    /* ===== Toast ===== */
-    .toast {position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background-color: rgba(220, 53, 69, 0.92); color: #fff; padding: 8px 22px; border-radius: 10px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.15); font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            z-index: 9999; display: flex; align-items: center; gap: 10px; min-width: 400px; max-width: 750px; overflow: hidden;}
-    .toast.show {opacity: 1; transform: translateX(-50%) translateY(0);}
-    .toast.success {background-color: rgba(40, 167, 69, 0.92);}
-    .toast.success::before, .toast:not(.success)::before {font-size: 16px; background: rgba(255, 255, 255, 0.2); width: 24px; height: 24px; border-radius: 50%; display: flex;
-                                                          align-items: center; justify-content: center;}
+    /* Botão Entrar minimalista */
+    .btn-submit {width: 100%; height: 45px; margin-top: 5px; border: none; border-radius: 8px; background: var(--red); color: #ffffff; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(225, 6, 0, 0.25); transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;}
+    .btn-submit:hover {background: var(--red-hover); box-shadow: 0 6px 16px rgba(225, 6, 0, 0.32);}
+    .btn-submit:active {transform: translateY(1px);}
+    .btn-submit i {font-size: 12.5px; transition: transform 0.2s ease;}
+    .btn-submit:hover i {transform: translateX(3px);}
+    /* Rodapé discreto no painel direito */
+    .right-footer {width: 100%; max-width: 330px; text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.55;}
+    .right-footer .group {display: block; margin-top: 2px; font-weight: 500; color: #64748b;}
+    /* ===== Toast centrado no painel direito ===== */
+    .toast {position: fixed; top: 24px; right: calc(min(max(38vw, 500px), 600px) / 2); left: auto; transform: translateX(50%) translateY(-24px); background-color: rgba(185, 28, 28, 0.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #ffffff; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18), 0 4px 10px rgba(0, 0, 0, 0.08); font-size: 13.5px; font-weight: 500; line-height: 1.4; opacity: 0; pointer-events: none; transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); z-index: 9999; display: flex; align-items: center; gap: 11px; width: max-content; min-width: 260px; max-width: 340px; overflow: hidden;}
+    .toast.show {opacity: 1; transform: translateX(50%) translateY(0);}
+    .toast.success {background-color: rgba(21, 128, 61, 0.96);}
+    .toast.success::before, .toast:not(.success)::before {font-size: 13px; font-weight: 700; background: rgba(255, 255, 255, 0.2); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none;}
     .toast.success::before {content: "✓";}
     .toast:not(.success)::before {content: "✕";}
-    .toast::after {content: ""; position: absolute; bottom: 0; left: 0; height: 2px; background: rgba(255, 255, 255, 0.6); width: 100%; animation: progressBar linear forwards;
-                   animation-duration: var(--toast-duration, 2s);}
+    .toast::after {content: ""; position: absolute; bottom: 0; left: 0; height: 2.5px; background: rgba(255, 255, 255, 0.72); width: 100%; animation: progressBar linear forwards; animation-duration: var(--toast-duration, 2s);}
     @keyframes progressBar {from {width: 100%;} to {width: 0%;}}
-    @keyframes fadeIn {from {opacity: 0; transform: translateY(-15px);} to {opacity: 1; transform: translateY(0);}}
-
+    @keyframes fadeIn {from {opacity: 0; transform: translateY(10px);} to {opacity: 1; transform: translateY(0);}}
+    @keyframes slideUp {from {opacity: 0; transform: translateY(14px);} to {opacity: 1; transform: translateY(0);}}
+    /* ===== Responsividade (Mobile / Tablet) ===== */
     @media (max-width: 900px) {
-      .page {flex-direction: column; align-items: center; padding: 40px 20px 100px 20px; gap: 30px;}
-      .brand .logo {font-size: 70px;}
-      .brand h2 {font-size: 24px;}
-      .login-container {margin-top: 10px;}
-      .bg-photo {background-position: 80% center;}
-      .toast {min-width: 280px; max-width: 92vw;}
-      .bottom-bar {font-size: 12px;}
-      .bottom-bar span {padding: 0 12px;}
-    }
-    @media (min-width: 901px) {
-      .login-container {margin-right: 25vw;}
-      .brand {margin-left: -5vw; margin-top: -5vh;}
+      .split-layout {flex-direction: column;}
+      .left-panel {flex: none; min-height: auto; padding: 32px 24px 36px 24px; gap: 36px;}
+      .left-bottom h2 {font-size: 28px; margin-bottom: 14px;}
+      .right-panel {flex: 1; width: 100%; max-width: none; min-width: 0; min-height: auto; border-left: none; padding: 36px 24px 24px 24px;}
+      .login-box {max-width: 380px; margin: 0 0 32px 0;}
+      .right-footer {max-width: 380px;}
+      .toast {top: 16px; right: 50%; transform: translateX(50%) translateY(-24px); width: calc(100% - 40px); min-width: 0; max-width: 380px;}
+      .toast.show {transform: translateX(50%) translateY(0);}
     }
   </style>
 </head>
 <body>
-  <div class="bg-photo" aria-hidden="true"></div>
-  <!-- Símbolos reutilizáveis -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <linearGradient id="swooshGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#ff3a2e"/>
-        <stop offset=".55" stop-color="#e10e08"/>
-        <stop offset="1" stop-color="#b80400"/>
-      </linearGradient>
-    </defs>
-    <symbol id="truck" viewBox="0 0 110 100">
-      <g fill="none" stroke="#e10600" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M10 44 L38 10 L100 10 L100 84 L10 84 Z"/>
-        <path d="M20 44 L40 21 L74 21 L74 46 L20 46 Z"/>
-        <path d="M74 10 L74 84"/>
-        <path d="M44 4 L68 4"/>
-        <path d="M16 58 L56 58"/>
-        <path d="M16 66 L40 66"/>
-        <path d="M12 74 L22 74"/>
-        <path d="M0 36 L8 36"/>
-        <path d="M0 52 L6 52"/>
-        <circle cx="58" cy="82" r="17" fill="var(--wheel-bg, #051934)"/>
-        <circle cx="58" cy="82" r="7"/>
-      </g>
-    </symbol>
     <symbol id="clockicon" viewBox="0 0 48 48">
       <g fill="none" stroke="#e10600" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="24" cy="24" r="20"/>
@@ -152,80 +90,57 @@
       </g>
     </symbol>
   </svg>
-
-  <!-- Ondas neon -->
-<svg class="bottom-corners" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
-  <defs>
-    <linearGradient id="cornerBlueFill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d6bff" stop-opacity=".95"/><stop offset=".45" stop-color="#2563eb" stop-opacity=".7"/><stop offset="1" stop-color="#1e3a8a" stop-opacity="0"/></linearGradient>
-    <linearGradient id="cornerRedFill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e10600" stop-opacity="0"/><stop offset=".38" stop-color="#b91c1c" stop-opacity=".8"/><stop offset=".78" stop-color="#f21611" stop-opacity="1"/><stop offset="1" stop-color="#991b1b" stop-opacity="1"/></linearGradient>
-    <linearGradient id="neonBlue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#19e3ff"/><stop offset=".5" stop-color="#2f8cff"/><stop offset=".9" stop-color="#2563eb" stop-opacity=".25"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient>
-    <linearGradient id="coreBlue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6fbff"/><stop offset=".55" stop-color="#6fc3ff" stop-opacity=".9"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></linearGradient>
-    <linearGradient id="neonRed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff2a20" stop-opacity="0"/><stop offset=".4" stop-color="#ff1f1f"/><stop offset="1" stop-color="#ff5a4d"/></linearGradient>
-    <linearGradient id="coreRed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd6d1" stop-opacity="0"/><stop offset=".45" stop-color="#ff7a70" stop-opacity=".9"/><stop offset="1" stop-color="#ffd2cc"/></linearGradient>
-    <filter id="neonBig" filterUnits="userSpaceOnUse" x="-200" y="-150" width="1840" height="520"><feGaussianBlur stdDeviation="14"/></filter>
-    <filter id="neonSoft" filterUnits="userSpaceOnUse" x="-200" y="-150" width="1840" height="520"><feGaussianBlur stdDeviation="4"/></filter>
-  </defs>
-  <path d="M 0 115 C 340 120, 660 185, 1180 220 L 0 220 Z" fill="url(#cornerBlueFill)"/>
-  <path d="M 360 220 C 700 212, 990 135, 1440 78 L 1440 220 Z" fill="url(#cornerRedFill)"/>
-  <path d="M 560 220 C 860 208, 1130 160, 1440 128 L 1440 220 Z" fill="rgba(165,0,0,.85)"/>
-  <g class="neon-glow"><path d="M -20 115 C 330 120, 650 185, 1180 218" fill="none" stroke="url(#neonBlue)" stroke-width="20" opacity="0.9" filter="url(#neonBig)" vector-effect="non-scaling-stroke"/><path d="M -20 115 C 330 120, 650 185, 1180 218" fill="none" stroke="url(#neonBlue)" stroke-width="9" opacity="1" filter="url(#neonSoft)" vector-effect="non-scaling-stroke"/><path d="M -20 134 C 290 138, 590 194, 1020 220" fill="none" stroke="url(#neonBlue)" stroke-width="20" opacity="0.9" filter="url(#neonBig)" vector-effect="non-scaling-stroke"/><path d="M -20 134 C 290 138, 590 194, 1020 220" fill="none" stroke="url(#neonBlue)" stroke-width="9" opacity="1" filter="url(#neonSoft)" vector-effect="non-scaling-stroke"/></g><path d="M -20 115 C 330 120, 650 185, 1180 218" fill="none" stroke="url(#coreBlue)" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M -20 134 C 290 138, 590 194, 1020 220" fill="none" stroke="url(#coreBlue)" stroke-width="2" vector-effect="non-scaling-stroke"/>
-  <g class="neon-glow"><path d="M 350 218 C 690 210, 985 130, 1450 75" fill="none" stroke="url(#neonRed)" stroke-width="20" opacity="0.9" filter="url(#neonBig)" vector-effect="non-scaling-stroke"/><path d="M 350 218 C 690 210, 985 130, 1450 75" fill="none" stroke="url(#neonRed)" stroke-width="9" opacity="1" filter="url(#neonSoft)" vector-effect="non-scaling-stroke"/><path d="M 540 220 C 845 208, 1115 154, 1450 118" fill="none" stroke="url(#neonRed)" stroke-width="20" opacity="0.9" filter="url(#neonBig)" vector-effect="non-scaling-stroke"/><path d="M 540 220 C 845 208, 1115 154, 1450 118" fill="none" stroke="url(#neonRed)" stroke-width="9" opacity="1" filter="url(#neonSoft)" vector-effect="non-scaling-stroke"/></g><path d="M 350 218 C 690 210, 985 130, 1450 75" fill="none" stroke="url(#coreRed)" stroke-width="3" vector-effect="non-scaling-stroke"/><path d="M 540 220 C 845 208, 1115 154, 1450 118" fill="none" stroke="url(#coreRed)" stroke-width="2" vector-effect="non-scaling-stroke"/>
-</svg>
-<style>
-  .neon-glow {animation: neonPulse 4s ease-in-out infinite;}
-  @keyframes neonPulse {0%, 100% {opacity: .93;} 50% {opacity: 1;}}
-  @media (prefers-reduced-motion: reduce) {.neon-glow {animation: none;}}
-</style>
-
-
-  <div class="page">
-    <!-- Lado esquerdo -->
-    <div class="brand">      
-      <h2>Gestão Operacional do<br>Corpo de Bombeiros</h2>
-      <div class="red-line"></div>
-      <div class="greeting-block">
-        <svg viewBox="0 0 48 48"><use href="#clockicon"/></svg>
-        <div id="greeting" class="greeting">
-          <span id="greetingText"></span>,<br>são <span id="clock"></span>.
+  <div class="split-layout">
+    <!-- Painel Esquerdo: Fotografia + Identidade -->
+    <section class="left-panel">
+      <div class="left-top">
+        <div class="top-brand">
+          <strong>CB<span>360</span></strong>
+          <span class="tag">Online</span>
         </div>
       </div>
-      <div id="prepare" class="prepare">
-        <span id="prepareText">Sempre prontos.<br>Sempre ao seu lado.</span>
+      <div class="left-bottom">
+        <h2>Gestão<br>Operacional do<br>Corpo de<br>Bombeiros</h2>
+        <div id="greeting" class="greeting-row">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#clockicon"/></svg>
+          <span><span id="greetingText"></span>, são <span id="clock"></span>.</span>
+        </div>
+        <div id="prepare" class="prepare">
+          <span id="prepareText">Sempre prontos. Sempre ao seu lado.</span>
+        </div>
       </div>
-    </div>
-
-    <!-- Cartão -->
-    <div class="login-container">
-      <svg class="swoosh" viewBox="0 0 370 86" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M110 18 C190 14 285 0 340 0 Q370 0 370 28 V82 C322 46 220 22 110 18 Z" fill="url(#swooshGrad)"/>
-      </svg>
-      <div class="head">
-        <img class="logo-img" src="https://rjkbodfqsvckvnhjwmhg.supabase.co/storage/v1/object/public/cb_logos/logo_cb_360.png" alt="CB 360">
+    </section>
+    <!-- Painel Direito: Formulário Limpo e Mais Estreito -->
+    <section class="right-panel">
+      <div class="login-box">
+        <img class="logo-img" src="https://rjkbodfqsvckvnhjwmhg.supabase.co/storage/v1/object/public/cb_logos/logo_cb_360_black.png" alt="CB 360">
         <h1>Iniciar sessão</h1>
         <p class="subtitle">Introduza as suas credenciais.</p>
+        <form id="loginForm">
+          <div class="field">
+            <label class="field-label" for="username">Utilizador</label>
+            <div class="input-wrap">
+              <input type="text" id="username" placeholder="Username" autocomplete="username" required>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="password">Palavra-passe</label>
+            <div class="input-wrap">
+              <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" required>
+              <button type="button" class="toggle-password" aria-label="Mostrar ou ocultar palavra-passe" onclick="document.getElementById('togglePassword').click()">
+                <i class="fa-solid fa-eye" id="togglePassword"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn-submit">Entrar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </form>
       </div>
-      <form id="loginForm">
-        <div class="field">
-          <i class="fa-solid fa-user icon"></i>
-          <input type="text" id="username" placeholder="Username" autocomplete="username" required>
-        </div>
-        <div class="field">
-          <i class="fa-solid fa-lock icon"></i>
-          <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
-          <i class="fa-solid fa-eye" id="togglePassword"></i>
-        </div>
-        <button type="submit">Entrar <i class="fa-solid fa-arrow-right"></i></button>
-      </form>
-      <div class="login-footer">2023-<span id="login-footer-year"></span> © Fábio Martins | Sistemas de Informação</div>
-    </div>
+      <footer class="right-footer">
+        <span>2023-<span id="login-footer-year"></span> © Fábio Martins | Sistemas de Informação</span>
+        <span class="group">Grupo CB360 · CB360 Online</span>
+      </footer>
+    </section>
   </div>
-
-  <div class="bottom-bar">
-    <span>2026</span>
-    <span><i class="fa-solid fa-fire"></i>Grupo CB360</span>
-    <span>CB360 Online</span>
-  </div>
-
   <script src="js/initconfig_ltsc_x06.js"></script>
   <script src="js/login/log_ltsc_x71.js"></script>
 </body>

@@ -479,7 +479,7 @@ CHAT INTERNO (CB360)
       main.dataset.view = `chat:${n}`;
       S.reply = null; S.files = []; stopRec(true);
       main.innerHTML = `
-        <div class="cc-head">${av(n)}<div><b>${esc(c.name)}</b><br><small>O elemento vê as mensagens como "Central".</small></div></div>
+        <div class="cc-head">${av(n)}<div><b>${esc(c.name)}</b></div></div>
         <div class="cc-msgs" id="ccMsgs"></div>
         <div class="cc-drop" id="ccDrop" hidden>Largue aqui para anexar</div>
         <div class="cc-replybar" id="ccReplyBar" hidden></div>

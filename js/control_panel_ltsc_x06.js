@@ -82,7 +82,7 @@ PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
                       border-top-color: #fff; border-radius: 50%; background: none; animation: pcSpin .8s linear infinite;}
       #page-panel-control .nr {opacity: .65;}
       /* cartões com miniatura */
-      #page-panel-control .pc-grid {gap: 5px;}
+      #page-panel-control .pc-grid {gap: 10px;}
       #page-panel-control .pc-thumb {display: flex; flex-direction: column; min-width: 0; padding: 0; border: 1px solid #dfe3e7; border-radius: 10px; background: #f8f9fa; overflow: hidden;
                       cursor: pointer; font-family: inherit; text-align: left; transition: border-color .15s, box-shadow .15s;}
       #page-panel-control .pc-thumb:hover:not(:disabled) {border-color: #e6b3ad; box-shadow: 0 2px 6px rgba(0,0,0,.08);}

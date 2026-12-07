@@ -1,431 +1,388 @@
-/*=======================================
-RECURSOS HUMANOS (CB360)
-======================================= */
-(() => {
-  /* ----------------------------- estilos ----------------------------- */
-  if (!document.getElementById('rh-css')) {
-    const css = document.createElement('style');
-    css.id = 'rh-css';
-    css.textContent = `
-      /* regras vindas dos ficheiros CSS gerais (só usadas neste módulo) */
-      /* - de cards_ltsc_x04.css */
-      .major-card-header.header-orange {background: linear-gradient(135deg, #f39c12, #d35400); color: #000; border-bottom: 1px solid #bc4b00; padding: 5px 18px; font-size: 12px; font-weight: 600;
-                                        letter-spacing: 0.05em; display: flex; align-items: center; gap: 8px; text-shadow: 0 1px 2px rgba(0,0,0,0.25);}
-      /* - de buttons_ltsc_x04.css */
-      .btn-toggle {background-color: #f97316; border-bottom: 2px solid #ea580c;}
-      .btn-toggle.active {background-color: #6b7280; border-bottom: 2px solid #4b5563; transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);}
-      /* - regras próprias do módulo */
-      .major-card-header > svg.rh-ico {opacity: .9; vertical-align: middle;}
-      .rh-imr6 {margin-right: 6px;}
-      .major-card-footer > .rh-note {font-size: 11px; color: #222;}
-      #page-employees > .major-card > .major-card-body {font-family: 'Segoe UI', sans-serif;}
-
-      /* ===== Restantes páginas do RH (layout novo, só estilo) ===== */
-      #annual-eip-shift-map > .major-card > .major-card-body, #eligibility-subs-shift > .major-card > .major-card-body, #priority-scheduling-map > .major-card > .major-card-body, #vacation-scheduling-map > .major-card > .major-card-body, #salary-processing-map > .major-card > .major-card-body, #individual-records > .major-card > .major-card-body, #vacation-scheduling > .major-card > .major-card-body, #dashboard-rh > .major-card > .major-card-body, #employee-registration > .major-card > .major-card-body, #page-vacations-request-rh > .major-card > .major-card-body {background: #efefef;}
-      /* mapas anuais (EIPs, Subsídio de Turno, Prioridade, Férias, Processamento Salarial) */
-      #annual-eip-shift-map [class$="-wrapper"], #eligibility-subs-shift [class$="-wrapper"], #priority-scheduling-map [class$="-wrapper"], #vacation-scheduling-map [class$="-wrapper"], #salary-processing-map [class$="-wrapper"] {background: transparent !important; padding: 0 !important; box-shadow: none !important; border: 0 !important;}
-      #annual-eip-shift-map [class$="-title"], #eligibility-subs-shift [class$="-title"], #priority-scheduling-map [class$="-title"], #vacation-scheduling-map [class$="-title"], #salary-processing-map [class$="-title"] {display: flex; align-items: center; gap: 8px; color: #2c3e50 !important; font-size: 13px !important; font-weight: 800 !important; letter-spacing: .4px;}
-      #annual-eip-shift-map [class*="badge-rh"], #eligibility-subs-shift [class*="badge-rh"], #priority-scheduling-map [class*="badge-rh"], #vacation-scheduling-map [class*="badge-rh"], #salary-processing-map [class*="badge-rh"], #individual-records [class*="badge-rh"], #vacation-scheduling [class*="badge-rh"] {background: #c62828 !important; color: #fff !important; border-radius: 5px !important;}
-      #annual-eip-shift-map select, #eligibility-subs-shift select, #priority-scheduling-map select, #vacation-scheduling-map select, #salary-processing-map select, #individual-records select, #vacation-scheduling select {height: 30px; padding: 0 10px !important; border: 1px solid #c8c8c8 !important; border-radius: 8px !important; background: #fff !important; color: #2c3e50; font-weight: 700; box-shadow: none !important;}
-      #annual-eip-shift-map select:focus, #eligibility-subs-shift select:focus, #priority-scheduling-map select:focus, #vacation-scheduling-map select:focus, #salary-processing-map select:focus, #individual-records select:focus, #vacation-scheduling select:focus {border-color: #c0392b !important; box-shadow: 0 0 0 2px rgba(192,57,43,.12) !important; outline: none;}
-      #annual-eip-shift-map [class$="-container"], #eligibility-subs-shift [class$="-container"], #priority-scheduling-map [class$="-container"], #vacation-scheduling-map [class$="-container"], #salary-processing-map [class$="-container"] {background: #fff !important; border: 1px solid #e3e7eb !important; border-radius: 12px !important; box-shadow: 0 1px 3px rgba(0,0,0,.05);
-                   scrollbar-width: thin !important; scrollbar-color: #e57373 #fbe9e7;}
-      #annual-eip-shift-map [class$="-container"]::-webkit-scrollbar, #eligibility-subs-shift [class$="-container"]::-webkit-scrollbar, #priority-scheduling-map [class$="-container"]::-webkit-scrollbar, #vacation-scheduling-map [class$="-container"]::-webkit-scrollbar, #salary-processing-map [class$="-container"]::-webkit-scrollbar {display: block !important; width: 8px; height: 8px;}
-      #annual-eip-shift-map [class$="-container"]::-webkit-scrollbar-thumb, #eligibility-subs-shift [class$="-container"]::-webkit-scrollbar-thumb, #priority-scheduling-map [class$="-container"]::-webkit-scrollbar-thumb, #vacation-scheduling-map [class$="-container"]::-webkit-scrollbar-thumb, #salary-processing-map [class$="-container"]::-webkit-scrollbar-thumb {background: #e57373; border-radius: 8px;}
-      #annual-eip-shift-map thead th, #eligibility-subs-shift thead th, #priority-scheduling-map thead th, #vacation-scheduling-map thead th, #salary-processing-map thead th {background: #f1f3f5 !important; color: #5b6670 !important; border-color: #e3e7eb !important; font-weight: 800 !important; text-transform: uppercase; letter-spacing: .3px;}
-      #annual-eip-shift-map thead th[class*="total"], #annual-eip-shift-map thead th[class*="score"], #eligibility-subs-shift thead th[class*="total"], #eligibility-subs-shift thead th[class*="score"], #priority-scheduling-map thead th[class*="total"], #priority-scheduling-map thead th[class*="score"], #vacation-scheduling-map thead th[class*="total"], #vacation-scheduling-map thead th[class*="score"], #salary-processing-map thead th[class*="total"], #salary-processing-map thead th[class*="score"] {background: #2c3e50 !important; color: #fff !important;}
-      #annual-eip-shift-map tbody td, #eligibility-subs-shift tbody td, #priority-scheduling-map tbody td, #vacation-scheduling-map tbody td, #salary-processing-map tbody td {border-color: #eef0f2 !important;}
-      #annual-eip-shift-map tbody tr:hover > td, #eligibility-subs-shift tbody tr:hover > td, #priority-scheduling-map tbody tr:hover > td, #vacation-scheduling-map tbody tr:hover > td, #salary-processing-map tbody tr:hover > td {background-color: #fdf6f5;}
-      /* botões: o último do rodapé (Emitir Mapa) é o principal, a vermelho; os outros brancos */
-      #annual-eip-shift-map [class$="-footer"] button, #eligibility-subs-shift [class$="-footer"] button, #priority-scheduling-map [class$="-footer"] button, #vacation-scheduling-map [class$="-footer"] button, #salary-processing-map [class$="-footer"] button {height: 34px; padding: 0 16px !important; border-radius: 8px !important; font-size: 12px !important; font-weight: 800 !important; box-shadow: none !important; transform: none !important; transition: background .15s, filter .15s;}
-      #annual-eip-shift-map [class$="-footer"] button:hover, #eligibility-subs-shift [class$="-footer"] button:hover, #priority-scheduling-map [class$="-footer"] button:hover, #vacation-scheduling-map [class$="-footer"] button:hover, #salary-processing-map [class$="-footer"] button:hover {filter: brightness(1.12);}
-      #annual-eip-shift-map [class$="-footer"] button, #eligibility-subs-shift [class$="-footer"] button, #priority-scheduling-map [class$="-footer"] button, #vacation-scheduling-map [class$="-footer"] button, #salary-processing-map [class$="-footer"] button {background: #1e293b !important; color: #fff !important; border: 0 !important;}
-      #annual-eip-shift-map [class$="-footer"] button[style*="#059669"], #eligibility-subs-shift [class$="-footer"] button[style*="#059669"], #priority-scheduling-map [class$="-footer"] button[style*="#059669"], #vacation-scheduling-map [class$="-footer"] button[style*="#059669"], #salary-processing-map [class$="-footer"] button[style*="#059669"] {background: #059669 !important;}
-      #annual-eip-shift-map [class$="-footer"] button i, #eligibility-subs-shift [class$="-footer"] button i, #priority-scheduling-map [class$="-footer"] button i, #vacation-scheduling-map [class$="-footer"] button i, #salary-processing-map [class$="-footer"] button i {color: inherit !important;}
-      /* Registos Individuais e Marcação de Férias */
-      #individual-records .major-card-body > div:first-child, #vacation-scheduling .major-card-body > div:first-child {border-radius: 12px !important; border: 1px solid #e9ecef !important; box-shadow: 0 1px 3px rgba(0,0,0,.05) !important;}
-      #individual-records label, #vacation-scheduling label {color: #5b6670 !important;}
-      #individual-records input:not([type="checkbox"]):not([type="radio"]), #vacation-scheduling input:not([type="checkbox"]):not([type="radio"]) {border: 1px solid #c8c8c8 !important; border-radius: 6px !important; box-shadow: none !important;}
-      #individual-records input:focus, #vacation-scheduling input:focus {border-color: #c0392b !important; box-shadow: 0 0 0 2px rgba(192,57,43,.12) !important; outline: none;}
-      #individual-records .btn, #vacation-scheduling .btn, #employee-registration .btn, #dashboard-rh .btn {border-radius: 8px !important; font-weight: 800 !important; box-shadow: none !important; transform: none !important;}
-      /* Registos Individuais: combobox + EXCEL/PDF no rodapé do cartão, como nas Escalas */
-      #individual-records .major-card-footer .btn {height: 34px; padding: 0 16px !important; border-radius: 8px !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .2px; box-shadow: none !important;
-                   transform: none !important; color: #fff !important; border: 0 !important; transition: background .15s, filter .15s;}
-      #individual-records .major-card-footer .btn:hover {filter: brightness(1.08);}
-      #individual-records .major-card-footer .btn.btn-success {background: #28a745 !important;}
-      #individual-records .major-card-footer .btn.btn-danger {background: #dc3545 !important;}
-      #individual-records .major-card-footer select {min-width: 170px;}
-      /* botões: forma nova, cores de origem (Adicionar Período azul e PDF cinza-azulado vêm do próprio botão) */
-      #vacation-scheduling #holiday-preview-btn {background: #2c2c2c !important; color: #fff !important; border: 0 !important;}
-      #vacation-scheduling #holiday-save-btn {background: #3354a1 !important; color: #fff !important; border: 0 !important;}
-      #vacation-scheduling #holiday-add-period-btn, #vacation-scheduling #holiday-pdf-btn {border: 0 !important;}
-      #vacation-scheduling .holiday-period-card {border-radius: 12px !important; border-color: #e9ecef !important; background: #fff !important; box-shadow: 0 1px 3px rgba(0,0,0,.05) !important;}
-      #vacation-scheduling .holiday-card-title {color: #2c3e50 !important;}
-      /* DashBoard e Cadastro: emblemas "RH" e botão Guardar no padrão novo */
-      #dashboard-rh .dash-badge-rh, #employee-registration .reg-badge-rh, #employee-registration .reg-form-header-badge {background: #c62828 !important; color: #fff !important; border-radius: 5px !important;}
-      #employee-registration .reg-form-header {background: #2c3e50 !important;}
-      #employee-registration #reg-save-btn {background: #1e293b !important; color: #fff !important; border: 0 !important;}
-      #employee-registration #reg-save-btn:hover {filter: brightness(1.06);}
-      #employee-registration input:focus, #employee-registration select:focus, #dashboard-rh select:focus {border-color: #c0392b !important; box-shadow: 0 0 0 2px rgba(192,57,43,.12) !important; outline: none;}
-      /* página de entrada do RH (como a da SALOC) */
-
-      /* ===== Escalas Mensais e Horas Extra (layout novo, só estilo; ids e funções iguais) ===== */
-      #page-employee-scales > .major-card > .major-card-body, #page-employee-extra-hour > .major-card > .major-card-body {background: #efefef;}
-      /* seletor de ano + meses: container branco centrado, meses em pills */
-      #page-employee-scales [id^="months-container"] > div, #page-employee-extra-hour [id^="months-container"] > div {background: #fff; border: 1px solid #e3e7eb; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.05); padding: 12px 16px !important;
-                   width: fit-content; margin: 0 auto; gap: 10px !important;}
-      #page-employee-scales [id^="months-container"] > div > div:first-child label, #page-employee-extra-hour [id^="months-container"] > div > div:first-child label {font-size: 11px; font-weight: 800 !important; color: #6c757d; text-transform: uppercase; letter-spacing: .4px;}
-      #page-employee-scales [id^="months-container"] select, #page-employee-extra-hour [id^="months-container"] select {height: 30px; padding: 0 10px !important; border: 1px solid #c8c8c8 !important; border-radius: 8px !important; font-weight: 700; color: #2c3e50;}
-      #page-employee-scales [id^="months-container"] > div > div:last-child, #page-employee-extra-hour [id^="months-container"] > div > div:last-child {display: grid !important; grid-template-columns: repeat(6, 104px); gap: 6px !important; max-width: none !important;}
-      #page-employee-scales [id^="months-container"] .btn, #page-employee-extra-hour [id^="months-container"] .btn {width: auto !important; height: 34px !important; margin: 0 !important; border-radius: 999px !important; background: #f4f6f8 !important; color: #2c3e50 !important;
-                   border: 1px solid #dfe3e7 !important; box-shadow: none !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .3px; transform: none !important;
-                   transition: background .15s, border-color .15s, color .15s;}
-      #page-employee-scales [id^="months-container"] .btn:hover, #page-employee-extra-hour [id^="months-container"] .btn:hover {background: #fdf0ee !important; border-color: #e6b3ad !important; color: #b71c1c !important;}
-      #page-employee-scales [id^="months-container"] .btn.active, #page-employee-extra-hour [id^="months-container"] .btn.active {background: #2c3e50 !important; border-color: #2c3e50 !important; color: #fff !important;}
-      /* título da escala: barra vermelha à esquerda + linha que desvanece (como na SALOC) */
-      #page-employee-scales #table-host > h3, [id^="table-container"] > h3, [id^="table-container"] h3:first-child, #page-employee-extra-hour #table-host > h3, [id^="table-container"] > h3, [id^="table-container"] h3:first-child {display: flex; align-items: center; gap: 10px; background: none !important; color: #2c3e50 !important;
-                   height: auto !important; line-height: 1.2 !important; margin: 14px 0 8px !important; font-size: 13px !important; font-weight: 800; letter-spacing: .5px; text-align: left !important;}
-      #page-employee-scales #table-host > h3::before, [id^="table-container"] > h3::before, #page-employee-extra-hour #table-host > h3::before, [id^="table-container"] > h3::before {content: ''; width: 4px; height: 18px; border-radius: 3px; background: #c62828; flex: none;}
-      #page-employee-scales #table-host > h3::after, [id^="table-container"] > h3::after, #page-employee-extra-hour #table-host > h3::after, [id^="table-container"] > h3::after {content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #d9dde2, transparent);}
-      /* tabela: card branco, scroll fino vermelho, cabeçalho claro (os dias de fim de semana/feriado mantêm a cor) */
-      #page-employee-scales .table-container, #page-employee-extra-hour .table-container {background: #fff; border: 1px solid #e3e7eb; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05); scrollbar-width: thin; scrollbar-color: #e57373 #fbe9e7;}
-      #page-employee-scales table.employees-table, table, #page-employee-extra-hour table.employees-table, table {border-collapse: separate !important; border-spacing: 0;}
-      #page-employee-scales th[style*="rgb(240, 240, 240)"], #page-employee-extra-hour th[style*="rgb(240, 240, 240)"] {background: #f1f3f5 !important; color: #5b6670 !important; font-weight: 800 !important; font-size: 10.5px !important; text-transform: uppercase; letter-spacing: .2px;}
-      #page-employee-scales th, #page-employee-extra-hour th {border-color: #e3e7eb !important;}
-      #page-employee-scales tbody td, #page-employee-extra-hour tbody td {border-color: #e9ecef !important;}
-      #page-employee-scales tr.data-row:hover > td:nth-child(-n+4), #page-employee-extra-hour tr.data-row:hover > td:nth-child(-n+4) {background: #fdf6f5 !important;}
-      #page-employee-scales tr.team-separator-row > td, #page-employee-extra-hour tr.team-separator-row > td {font-size: 11.5px; letter-spacing: .8px !important;}
-      #page-employee-scales tr.team-separator-row button, #page-employee-extra-hour tr.team-separator-row button {border-radius: 6px !important; width: 22px !important; height: 22px !important; line-height: 1;}
-      /* caixas de informação e legenda: cards brancos */
-      #page-employee-scales #info-host, #page-employee-extra-hour #info-host {gap: 10px; margin-top: 10px;}
-      #page-employee-scales #info-host > div, #page-employee-extra-hour #info-host > div {background: #fff !important; border: 1px solid #e9ecef !important; border-radius: 12px !important; box-shadow: 0 1px 3px rgba(0,0,0,.05); margin: 0 !important; height: auto !important; min-height: 150px;}
-      #page-employee-scales #info-host strong[style*="#1e3a8a"], #page-employee-extra-hour #info-host strong[style*="#1e3a8a"] {color: #5b6670 !important; font-size: 11px; text-transform: uppercase; letter-spacing: .3px;}
-      #page-employee-scales #info-host strong[style*="#1e3a8a"] i, #page-employee-extra-hour #info-host strong[style*="#1e3a8a"] i {color: #c62828;}
-      #page-employee-scales #info-host > div > div[style*="color:#1e3a8a"]:first-child, #page-employee-extra-hour #info-host > div > div[style*="color:#1e3a8a"]:first-child {color: #2c3e50 !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .5px; text-align: left !important;
-                   border-bottom: 1px solid #eef0f2; padding-bottom: 7px;}
-      #page-employee-scales #info-host > div > div > div > div[style*="width:140px"], #page-employee-extra-hour #info-host > div > div > div > div[style*="width:140px"] {border-color: #e3e7eb !important; border-radius: 7px !important; background: #f8f9fa !important;}
-      /* botões do rodapé */
-      #page-employee-scales .major-card-footer .btn, #page-employee-extra-hour .major-card-footer .btn {height: 34px; padding: 0 16px !important; border-radius: 8px !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .2px; box-shadow: none !important;
-                   transform: none !important; color: #fff !important; border: 0 !important; transition: background .15s, filter .15s;}
-      #page-employee-scales .major-card-footer .btn:hover, #page-employee-extra-hour .major-card-footer .btn:hover {filter: brightness(1.08);}
-      /* cores de origem */
-      #page-employee-scales .major-card-footer .btn.btn-analyze, #page-employee-extra-hour .major-card-footer .btn.btn-analyze {background: #5b2d8e !important;}
-      #page-employee-scales .major-card-footer .btn.btn-toggle, #page-employee-extra-hour .major-card-footer .btn.btn-toggle {background: #f97316 !important;}
-      #page-employee-scales .major-card-footer .btn.btn-toggle.active, #page-employee-extra-hour .major-card-footer .btn.btn-toggle.active {background: #6b7280 !important;}
-      #page-employee-scales .major-card-footer .btn.btn-clean, #page-employee-extra-hour .major-card-footer .btn.btn-clean {background: #2c2c2c !important;}
-      #page-employee-scales .major-card-footer .btn.btn-add, #page-employee-extra-hour .major-card-footer .btn.btn-add {background: #3354a1 !important;}
-      #page-employee-scales .major-card-footer .btn.btn-success, #page-employee-extra-hour .major-card-footer .btn.btn-success {background: #28a745 !important;}
-      #page-employee-scales .major-card-footer .btn.btn-danger, #page-employee-extra-hour .major-card-footer .btn.btn-danger {background: #dc3545 !important;}
-    `;
-    document.head.appendChild(css);
-  }
-  /* ----------------------------- helpers ----------------------------- */
-  const ICONS = {
-    calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
-    clock: '<circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>',
-    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>',
-    calCheck: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M9 16l2 2 4-4"></path>',
-    map: '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line>',
-    sort: '<path d="m3 16 4 4 4-4"></path><path d="M7 20V4"></path><path d="M11 8h10"></path><path d="M11 12h10"></path><path d="M11 16h10"></path><path d="M11 4h10"></path>',
-    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path>',
-    euro: '<path d="M19 7a9 9 0 1 0 0 10"></path><path d="M7 10h12"></path><path d="M7 14h12"></path>',
-    team: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>',
-    grid: '<rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect>',
-    userPlus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="16" y1="11" x2="22" y2="11"></line>'
-  };
-  const ico = name => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="rh-ico">${ICONS[name]}</svg>`;
-  const fill = (id, html) => { const p = document.getElementById(id); if (p) p.innerHTML = html; return p; };
-  /* cartão com cabeçalho laranja; o corpo e o rodapé são preenchidos pelas funções do RH */
-  const card = (cardId, icon, title, body = '', footer = '') => `<div class="major-card major-last-card" id="${cardId}">
-      <div class="major-card-header header-orange">${ico(icon)} ${title}</div>
-      <div class="major-card-body">${body}</div>
-      <div class="major-card-footer">${footer}</div>
-    </div>`;
-  /* botão de rodapé: [id, classe, ícone, texto] */
-  const btn = ([id, cls, icon, text]) => `<button id="${id}" class="btn ${cls}"><i class="fa-solid ${icon} rh-imr6"></i>${text}</button>`;
-
-  /* ----------------------------- páginas ----------------------------- */
-  fill('page-employees', cb360Welcome({title: "BEM-VINDO À GESTÃO DE RECURSOS HUMANOS",
-    intro: "A <strong>GESTÃO DE RECURSOS HUMANOS</strong> é o módulo responsável pelos profissionais das <strong>equipas de INEM, Serviço Geral, SALOC e Equipas de Intervenção Permanente</strong>: escalas, horas extra, ponto, férias e processamento salarial.",
-    items: [
-      ["fa-calendar-days", "Escalas Mensais", "Escalas dos profissionais (INEM, Serviço Geral, SALOC e EIP), com análise e emissão.", "page-employee-scales", "Escalas Mensais"],
-      ["fa-business-time", "Controlo de Horas Extra", "Registo e confirmação das horas extraordinárias.", "page-employee-extra-hour", "Controlo de Horas Extras"],
-      ["fa-id-card", "Registos Individuais", "Folhas de ponto mensais e registos de cada funcionário.", "individual-records", "Registos Individuais"],
-      ["fa-umbrella-beach", "Gestão de Férias", "Pedidos, marcação, mapa de férias e mapa de prioridade.", "page-employees", "Gestão de Férias", [["fa-envelope-open-text", "Pedidos de Férias", "Pedidos dos profissionais, para aprovar ou recusar.", "page-vacations-request-rh", "Pedidos de Férias RH"], ["fa-calendar-check", "Marcação de Férias", "Marcação das férias de cada funcionário.", "vacation-scheduling", "Marcação de Férias"], ["fa-calendar-days", "Mapa de Férias", "Mapa anual de férias.", "vacation-scheduling-map", "Mapa de Férias"], ["fa-ranking-star", "Mapa de Prioridade", "Ordem de prioridade na escolha das férias.", "priority-scheduling-map", "Mapa de Prioridade"]]],
-      ["fa-toolbox", "Utilitários", "Elegibilidade do subsídio de turno, processamento salarial, enquadramento anual das EIP e dashboard.", "page-employees", "Utilitários RH", [["fa-clock", "Elegibilidade Subs. Turno", "Quem tem direito ao subsídio de turno em cada mês.", "eligibility-subs-shift", "Subsidio de Turno"], ["fa-money-check-dollar", "Processamento Salarial", "Mapa mensal para o processamento salarial.", "salary-processing-map", "Processamento Salarial"], ["fa-people-arrows", "Enquadramento Anual EIP's", "Sequência anual das equipas EIP.", "annual-eip-shift-map", "Enquadramento EIPs"], ["fa-chart-pie", "Dashboard", "Indicadores dos recursos humanos.", "dashboard-rh", "DashBoard RH"]]],
-      ["fa-user-plus", "Cadastro de Funcionários", "Ficha de cada funcionário: função, equipa e datas de entrada e saída.", "employee-registration", "Cadastro de Funcionários"]
-    ]}));
-
-  /* Escalas mensais e horas extras: as barras de botões têm id e mantêm o estilo no elemento (o código mostra-as/esconde-as) */
-  fill('page-employee-scales', card('employee-monthly-schedules', 'calendar', 'ESCALAS MENSAIS',
-    `<div id="months-container-scales-employees"></div><div id="table-container-employees"></div>`,
-    `<div id="employee-scales-options" style="display: none; justify-content: flex-end; gap: 10px;">
-        ${[['employees-analyze', 'btn-analyze', 'fa-magnifying-glass', 'Analisar'], ['employees-toggle-bx-btn', 'btn-toggle', 'fa-eye-slash', 'Ocultar Baixas'],
-           ['employees-clean-btn', 'btn-clean', 'fa-broom', 'Limpar'], ['employees-save-btn', 'btn-add', 'fa-floppy-disk', 'Guardar'],
-           ['employees-emit-xlsx-btn', 'btn-success', 'fa-file-excel', 'EXCEL'], ['employees-emit-pdf-btn', 'btn-danger', 'fa-file-pdf', 'PDF']].map(btn).join('\n          ')}
-      </div>`));
-  /* Analisar: como o antigo onclick="analyzeINEMSchedule()" (chamada sem argumentos) */
-  document.getElementById('employees-analyze')?.addEventListener('click', () => analyzeINEMSchedule());
-  fill('page-employee-extra-hour', card('employee-monthly-extra-hour-schedules', 'clock', 'CONTROLO DE HORAS EXTAORDINÁRIAS',
-    `<div id="months-container-extra-hour-employees"></div><div id="table-container-extra-hour-employees"></div>`,
-    `<div id="employee-extra-hours-options" style="display: none; width: 100%; justify-content: flex-end; gap: 10px;">
-        ${[['employees-extra-save-btn', 'btn-add', 'fa-floppy-disk', 'Guardar'], ['employees-extra-emit-xlsx-btn', 'btn-success', 'fa-file-excel', 'EXCEL'],
-           ['employees-extra-emit-pdf-btn', 'btn-danger', 'fa-file-pdf', 'PDF']].map(btn).join('\n          ')}
-      </div>`));
-
-  /* Cartões cujo corpo é todo criado pelas funções do RH */
-  [['individual-records', 'individual-records-card', 'user', 'REGISTOS INDIVIDUAIS'],
-   ['vacation-scheduling', 'vacation-scheduling-card', 'calCheck', 'MARCAÇÃO DE FÉRIAS'],
-   ['vacation-scheduling-map', 'vacation-scheduling-map-card', 'map', 'MAPA DE FÉRIAS'],
-   ['priority-scheduling-map', 'priority-scheduling-map-card', 'sort', 'PRIORIDADE DE MARCAÇÃO DE FÉRIAS'],
-   ['eligibility-subs-shift', 'eligibility-subs-shift-card', 'shield', 'ELEGIBILIDADE PARA SUBSÍDIO DE TURNO'],
-   ['salary-processing-map', 'salary-processing-card', 'euro', 'PROCESSAMENTO SALARIAL'],
-   ['annual-eip-shift-map', 'annual-eip-shift-card', 'team', 'ENQUADRAMENTO ANUAL EIP\'s'],
-   ['dashboard-rh', 'dashboard-rh-card', 'grid', 'PAINEL DE GESTÃO RH'],
-   ['employee-registration', 'employee-registration-card', 'userPlus', 'CADASTRO DE FUNCIONÁRIOS']
-  ].forEach(([page, cardId, icon, title]) => fill(page, card(cardId, icon, title)));
-
-  /* Pedidos de férias dos profissionais */
-  fill('page-vacations-request-rh', `<div class="major-card last-card">
-      <div class="major-card-header header-red">${ico('calCheck')} PEDIDOS DE FÉRIAS PROFISSIONAIS</div>
-      <div class="major-card-body"><div id="rhvBoard"></div></div>
-      <div class="major-card-footer"><span class="rh-note">* Clique num mês para ver os pedidos. Os dias aprovados vão para a escala dos funcionários.</span></div>
-    </div>`);
-  /* popups deste módulo (antes no main.html): entram antes do #popup-maininfo, como estavam */
-  const addPopup = html => {
-    const t = document.createElement('template');
-    t.innerHTML = html.trim();
-    const ref = document.getElementById('popup-maininfo');
-    if (ref) ref.before(t.content); else document.body.appendChild(t.content);
-  };
-  addPopup(`
-  <div id="popup-analyze-inem" class="popup-modal">
-    <div class="popup-content popup-analyze">
-      <div class="popup-header">
-        <div class="header-content" style="display: flex; align-items: center; gap: 8px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle;">
-            <circle cx="11" cy="11" r="8" stroke="#ffffff" stroke-width="2"/>
-            <line x1="21" y1="21" x2="16.65" y2="16.65" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-          <h3 style="margin: 0; color: #ffffff; font-size: 13px; font-weight: 850; letter-spacing: 1px;">ANÁLISE DE FALTAS EM ESCALA</h3>
+    /*=======================================
+    RECURSOS HUMANOS (CB360)
+    ======================================= */
+    (() => {
+      /* ----------------------------- estilos ----------------------------- */
+      if (!document.getElementById('rh-css')) {
+        const css = document.createElement('style');
+        css.id = 'rh-css';
+        css.textContent = `
+          .major-card-header.header-orange {background: linear-gradient(135deg, #f39c12, #d35400); color: #000; border-bottom: 1px solid #bc4b00; padding: 5px 18px; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; display: flex; align-items: center; gap: 8px; text-shadow: 0 1px 2px rgba(0,0,0,0.25);}
+          .btn-toggle {background-color: #f97316; border-bottom: 2px solid #ea580c;}
+          .btn-toggle.active {background-color: #6b7280; border-bottom: 2px solid #4b5563; transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);}
+          .major-card-header > svg.rh-ico {opacity: .9; vertical-align: middle;}
+          .rh-imr6 {margin-right: 6px;}
+          .major-card-footer > .rh-note {font-size: 11px; color: #222;}
+          #page-employees > .major-card > .major-card-body {font-family: 'Segoe UI', sans-serif;}
+          #annual-eip-shift-map > .major-card > .major-card-body, #eligibility-subs-shift > .major-card > .major-card-body, #priority-scheduling-map > .major-card > .major-card-body, #vacation-scheduling-map > .major-card > .major-card-body, #salary-processing-map > .major-card > .major-card-body, #individual-records > .major-card > .major-card-body, #vacation-scheduling > .major-card > .major-card-body, #dashboard-rh > .major-card > .major-card-body, #employee-registration > .major-card > .major-card-body, #page-vacations-request-rh > .major-card > .major-card-body {background: #efefef;}
+          #annual-eip-shift-map [class$="-wrapper"], #eligibility-subs-shift [class$="-wrapper"], #priority-scheduling-map [class$="-wrapper"], #vacation-scheduling-map [class$="-wrapper"], #salary-processing-map [class$="-wrapper"] {background: transparent !important; padding: 0 !important; box-shadow: none !important; border: 0 !important;}
+          #annual-eip-shift-map [class$="-title"], #eligibility-subs-shift [class$="-title"], #priority-scheduling-map [class$="-title"], #vacation-scheduling-map [class$="-title"], #salary-processing-map [class$="-title"] {display: flex; align-items: center; gap: 8px; color: #2c3e50 !important; font-size: 13px !important; font-weight: 800 !important; letter-spacing: .4px;}
+          #annual-eip-shift-map [class*="badge-rh"], #eligibility-subs-shift [class*="badge-rh"], #priority-scheduling-map [class*="badge-rh"], #vacation-scheduling-map [class*="badge-rh"], #salary-processing-map [class*="badge-rh"], #individual-records [class*="badge-rh"], #vacation-scheduling [class*="badge-rh"] {background: #c62828 !important; color: #fff !important; border-radius: 5px !important;}
+          #annual-eip-shift-map select, #eligibility-subs-shift select, #priority-scheduling-map select, #vacation-scheduling-map select, #salary-processing-map select, #individual-records select, #vacation-scheduling select {height: 30px; padding: 0 10px !important; border: 1px solid #c8c8c8 !important; border-radius: 8px !important; background: #fff !important; color: #2c3e50; font-weight: 700; box-shadow: none !important;}
+          #annual-eip-shift-map select:focus, #eligibility-subs-shift select:focus, #priority-scheduling-map select:focus, #vacation-scheduling-map select:focus, #salary-processing-map select:focus, #individual-records select:focus, #vacation-scheduling select:focus {border-color: #c0392b !important; box-shadow: 0 0 0 2px rgba(192,57,43,.12) !important; outline: none;}
+          #annual-eip-shift-map [class$="-container"], #eligibility-subs-shift [class$="-container"], #priority-scheduling-map [class$="-container"], #vacation-scheduling-map [class$="-container"], #salary-processing-map [class$="-container"] {background: #fff !important; border: 1px solid #e3e7eb !important; border-radius: 12px !important; box-shadow: 0 1px 3px rgba(0,0,0,.05); scrollbar-width: thin !important; scrollbar-color: #e57373 #fbe9e7;}
+          #annual-eip-shift-map [class$="-container"]::-webkit-scrollbar, #eligibility-subs-shift [class$="-container"]::-webkit-scrollbar, #priority-scheduling-map [class$="-container"]::-webkit-scrollbar, #vacation-scheduling-map [class$="-container"]::-webkit-scrollbar, #salary-processing-map [class$="-container"]::-webkit-scrollbar {display: block !important; width: 8px; height: 8px;}
+          #annual-eip-shift-map [class$="-container"]::-webkit-scrollbar-thumb, #eligibility-subs-shift [class$="-container"]::-webkit-scrollbar-thumb, #priority-scheduling-map [class$="-container"]::-webkit-scrollbar-thumb, #vacation-scheduling-map [class$="-container"]::-webkit-scrollbar-thumb, #salary-processing-map [class$="-container"]::-webkit-scrollbar-thumb {background: #e57373; border-radius: 8px;}
+          #annual-eip-shift-map thead th, #eligibility-subs-shift thead th, #priority-scheduling-map thead th, #vacation-scheduling-map thead th, #salary-processing-map thead th {background: #f1f3f5 !important; color: #5b6670 !important; border-color: #e3e7eb !important; font-weight: 800 !important; text-transform: uppercase; letter-spacing: .3px;}
+          #annual-eip-shift-map thead th[class*="total"], #annual-eip-shift-map thead th[class*="score"], #eligibility-subs-shift thead th[class*="total"], #eligibility-subs-shift thead th[class*="score"], #priority-scheduling-map thead th[class*="total"], #priority-scheduling-map thead th[class*="score"], #vacation-scheduling-map thead th[class*="total"], #vacation-scheduling-map thead th[class*="score"], #salary-processing-map thead th[class*="total"], #salary-processing-map thead th[class*="score"] {background: #2c3e50 !important; color: #fff !important;}
+          #annual-eip-shift-map tbody td, #eligibility-subs-shift tbody td, #priority-scheduling-map tbody td, #vacation-scheduling-map tbody td, #salary-processing-map tbody td {border-color: #eef0f2 !important;}
+          #annual-eip-shift-map tbody tr:hover > td, #eligibility-subs-shift tbody tr:hover > td, #priority-scheduling-map tbody tr:hover > td, #vacation-scheduling-map tbody tr:hover > td, #salary-processing-map tbody tr:hover > td {background-color: #fdf6f5;}
+          #annual-eip-shift-map [class$="-footer"] button, #eligibility-subs-shift [class$="-footer"] button, #priority-scheduling-map [class$="-footer"] button, #vacation-scheduling-map [class$="-footer"] button, #salary-processing-map [class$="-footer"] button {height: 34px; padding: 0 16px !important; border-radius: 8px !important; font-size: 12px !important; font-weight: 800 !important; box-shadow: none !important; transform: none !important; transition: background .15s, filter .15s;}
+          #annual-eip-shift-map [class$="-footer"] button:hover, #eligibility-subs-shift [class$="-footer"] button:hover, #priority-scheduling-map [class$="-footer"] button:hover, #vacation-scheduling-map [class$="-footer"] button:hover, #salary-processing-map [class$="-footer"] button:hover {filter: brightness(1.12);}
+          #annual-eip-shift-map [class$="-footer"] button, #eligibility-subs-shift [class$="-footer"] button, #priority-scheduling-map [class$="-footer"] button, #vacation-scheduling-map [class$="-footer"] button, #salary-processing-map [class$="-footer"] button {background: #1e293b !important; color: #fff !important; border: 0 !important;}
+          #annual-eip-shift-map [class$="-footer"] button[style*="#059669"], #eligibility-subs-shift [class$="-footer"] button[style*="#059669"], #priority-scheduling-map [class$="-footer"] button[style*="#059669"], #vacation-scheduling-map [class$="-footer"] button[style*="#059669"], #salary-processing-map [class$="-footer"] button[style*="#059669"] {background: #059669 !important;}
+          #annual-eip-shift-map [class$="-footer"] button i, #eligibility-subs-shift [class$="-footer"] button i, #priority-scheduling-map [class$="-footer"] button i, #vacation-scheduling-map [class$="-footer"] button i, #salary-processing-map [class$="-footer"] button i {color: inherit !important;}
+          #individual-records .major-card-body > div:first-child, #vacation-scheduling .major-card-body > div:first-child {border-radius: 12px !important; border: 1px solid #e9ecef !important; box-shadow: 0 1px 3px rgba(0,0,0,.05) !important;}
+          #individual-records label, #vacation-scheduling label {color: #5b6670 !important;}
+          #individual-records input:not([type="checkbox"]):not([type="radio"]), #vacation-scheduling input:not([type="checkbox"]):not([type="radio"]) {border: 1px solid #c8c8c8 !important; border-radius: 6px !important; box-shadow: none !important;}
+          #individual-records input:focus, #vacation-scheduling input:focus {border-color: #c0392b !important; box-shadow: 0 0 0 2px rgba(192,57,43,.12) !important; outline: none;}
+          #individual-records .btn, #vacation-scheduling .btn, #employee-registration .btn, #dashboard-rh .btn {border-radius: 8px !important; font-weight: 800 !important; box-shadow: none !important; transform: none !important;}
+          #individual-records .major-card-footer .btn {height: 34px; padding: 0 16px !important; border-radius: 8px !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .2px; box-shadow: none !important; transform: none !important; color: #fff !important; border: 0 !important; transition: background .15s, filter .15s;}
+          #individual-records .major-card-footer .btn:hover {filter: brightness(1.08);}
+          #individual-records .major-card-footer .btn.btn-success {background: #28a745 !important;}
+          #individual-records .major-card-footer .btn.btn-danger {background: #dc3545 !important;}
+          #individual-records .major-card-footer select {min-width: 170px;}
+          #vacation-scheduling #holiday-preview-btn {background: #2c2c2c !important; color: #fff !important; border: 0 !important;}
+          #vacation-scheduling #holiday-save-btn {background: #3354a1 !important; color: #fff !important; border: 0 !important;}
+          #vacation-scheduling #holiday-add-period-btn, #vacation-scheduling #holiday-pdf-btn {border: 0 !important;}
+          #vacation-scheduling .holiday-period-card {border-radius: 12px !important; border-color: #e9ecef !important; background: #fff !important; box-shadow: 0 1px 3px rgba(0,0,0,.05) !important;}
+          #vacation-scheduling .holiday-card-title {color: #2c3e50 !important;}
+          #dashboard-rh .dash-badge-rh, #employee-registration .reg-badge-rh, #employee-registration .reg-form-header-badge {background: #c62828 !important; color: #fff !important; border-radius: 5px !important;}
+          #employee-registration .reg-form-header {background: #2c3e50 !important;}
+          #employee-registration #reg-save-btn {background: #1e293b !important; color: #fff !important; border: 0 !important;}
+          #employee-registration #reg-save-btn:hover {filter: brightness(1.06);}
+          #employee-registration input:focus, #employee-registration select:focus, #dashboard-rh select:focus {border-color: #c0392b !important; box-shadow: 0 0 0 2px rgba(192,57,43,.12) !important; outline: none;}
+          #page-employee-scales > .major-card > .major-card-body, #page-employee-extra-hour > .major-card > .major-card-body {background: #efefef;}
+          #page-employee-scales [id^="months-container"] > div, #page-employee-extra-hour [id^="months-container"] > div {background: #fff; border: 1px solid #e3e7eb; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.05); padding: 12px 16px !important; width: fit-content; margin: 0 auto; gap: 10px !important;}
+          #page-employee-scales [id^="months-container"] > div > div:first-child label, #page-employee-extra-hour [id^="months-container"] > div > div:first-child label {font-size: 11px; font-weight: 800 !important; color: #6c757d; text-transform: uppercase; letter-spacing: .4px;}
+          #page-employee-scales [id^="months-container"] select, #page-employee-extra-hour [id^="months-container"] select {height: 30px; padding: 0 10px !important; border: 1px solid #c8c8c8 !important; border-radius: 8px !important; font-weight: 700; color: #2c3e50;}
+          #page-employee-scales [id^="months-container"] > div > div:last-child, #page-employee-extra-hour [id^="months-container"] > div > div:last-child {display: grid !important; grid-template-columns: repeat(6, 104px); gap: 6px !important; max-width: none !important;}
+          #page-employee-scales [id^="months-container"] .btn, #page-employee-extra-hour [id^="months-container"] .btn {width: auto !important; height: 34px !important; margin: 0 !important; border-radius: 999px !important; background: #f4f6f8 !important; color: #2c3e50 !important; border: 1px solid #dfe3e7 !important; box-shadow: none !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .3px; transform: none !important;transition: background .15s, border-color .15s, color .15s;}
+          #page-employee-scales [id^="months-container"] .btn:hover, #page-employee-extra-hour [id^="months-container"] .btn:hover {background: #fdf0ee !important; border-color: #e6b3ad !important; color: #b71c1c !important;}
+          #page-employee-scales [id^="months-container"] .btn.active, #page-employee-extra-hour [id^="months-container"] .btn.active {background: #2c3e50 !important; border-color: #2c3e50 !important; color: #fff !important;}
+          #page-employee-scales #table-host > h3, [id^="table-container"] > h3, [id^="table-container"] h3:first-child, #page-employee-extra-hour #table-host > h3, [id^="table-container"] > h3, [id^="table-container"] h3:first-child {display: flex; align-items: center; gap: 10px; background: none !important; color: #2c3e50 !important; height: auto !important; line-height: 1.2 !important; margin: 14px 0 8px !important; font-size: 13px !important; font-weight: 800; letter-spacing: .5px; text-align: left !important;}
+          #page-employee-scales #table-host > h3::before, [id^="table-container"] > h3::before, #page-employee-extra-hour #table-host > h3::before, [id^="table-container"] > h3::before {content: ''; width: 4px; height: 18px; border-radius: 3px; background: #c62828; flex: none;}
+          #page-employee-scales #table-host > h3::after, [id^="table-container"] > h3::after, #page-employee-extra-hour #table-host > h3::after, [id^="table-container"] > h3::after {content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #d9dde2, transparent);}
+          #page-employee-scales .table-container, #page-employee-extra-hour .table-container {background: #fff; border: 1px solid #e3e7eb; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05); scrollbar-width: thin; scrollbar-color: #e57373 #fbe9e7;}
+          #page-employee-scales table.employees-table, table, #page-employee-extra-hour table.employees-table, table {border-collapse: separate !important; border-spacing: 0;}
+          #page-employee-scales th[style*="rgb(240, 240, 240)"], #page-employee-extra-hour th[style*="rgb(240, 240, 240)"] {background: #f1f3f5 !important; color: #5b6670 !important; font-weight: 800 !important; font-size: 10.5px !important; text-transform: uppercase; letter-spacing: .2px;}
+          #page-employee-scales th, #page-employee-extra-hour th {border-color: #e3e7eb !important;}
+          #page-employee-scales tbody td, #page-employee-extra-hour tbody td {border-color: #e9ecef !important;}
+          #page-employee-scales tr.data-row:hover > td:nth-child(-n+4), #page-employee-extra-hour tr.data-row:hover > td:nth-child(-n+4) {background: #fdf6f5 !important;}
+          #page-employee-scales tr.team-separator-row > td, #page-employee-extra-hour tr.team-separator-row > td {font-size: 11.5px; letter-spacing: .8px !important;}
+          #page-employee-scales tr.team-separator-row button, #page-employee-extra-hour tr.team-separator-row button {border-radius: 6px !important; width: 22px !important; height: 22px !important; line-height: 1;}
+          #page-employee-scales #info-host, #page-employee-extra-hour #info-host {gap: 10px; margin-top: 10px;}
+          #page-employee-scales #info-host > div, #page-employee-extra-hour #info-host > div {background: #fff !important; border: 1px solid #e9ecef !important; border-radius: 12px !important; box-shadow: 0 1px 3px rgba(0,0,0,.05); margin: 0 !important; height: auto !important; min-height: 150px;}
+          #page-employee-scales #info-host strong[style*="#1e3a8a"], #page-employee-extra-hour #info-host strong[style*="#1e3a8a"] {color: #5b6670 !important; font-size: 11px; text-transform: uppercase; letter-spacing: .3px;}
+          #page-employee-scales #info-host strong[style*="#1e3a8a"] i, #page-employee-extra-hour #info-host strong[style*="#1e3a8a"] i {color: #c62828;}
+          #page-employee-scales #info-host > div > div[style*="color:#1e3a8a"]:first-child, #page-employee-extra-hour #info-host > div > div[style*="color:#1e3a8a"]:first-child {color: #2c3e50 !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .5px; text-align: left !important; border-bottom: 1px solid #eef0f2; padding-bottom: 7px;}
+          #page-employee-scales #info-host > div > div > div > div[style*="width:140px"], #page-employee-extra-hour #info-host > div > div > div > div[style*="width:140px"] {border-color: #e3e7eb !important; border-radius: 7px !important; background: #f8f9fa !important;}
+          #page-employee-scales .major-card-footer .btn, #page-employee-extra-hour .major-card-footer .btn {height: 34px; padding: 0 16px !important; border-radius: 8px !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .2px; box-shadow: none !important; transform: none !important; color: #fff !important; border: 0 !important; transition: background .15s, filter .15s;}
+          #page-employee-scales .major-card-footer .btn:hover, #page-employee-extra-hour .major-card-footer .btn:hover {filter: brightness(1.08);}
+          #page-employee-scales .major-card-footer .btn.btn-analyze, #page-employee-extra-hour .major-card-footer .btn.btn-analyze {background: #5b2d8e !important;}
+          #page-employee-scales .major-card-footer .btn.btn-toggle, #page-employee-extra-hour .major-card-footer .btn.btn-toggle {background: #f97316 !important;}
+          #page-employee-scales .major-card-footer .btn.btn-toggle.active, #page-employee-extra-hour .major-card-footer .btn.btn-toggle.active {background: #6b7280 !important;}
+          #page-employee-scales .major-card-footer .btn.btn-clean, #page-employee-extra-hour .major-card-footer .btn.btn-clean {background: #2c2c2c !important;}
+          #page-employee-scales .major-card-footer .btn.btn-add, #page-employee-extra-hour .major-card-footer .btn.btn-add {background: #3354a1 !important;}
+          #page-employee-scales .major-card-footer .btn.btn-success, #page-employee-extra-hour .major-card-footer .btn.btn-success {background: #28a745 !important;}
+          #page-employee-scales .major-card-footer .btn.btn-danger, #page-employee-extra-hour .major-card-footer .btn.btn-danger {background: #dc3545 !important;}
+        `;
+        document.head.appendChild(css);
+      }
+      const ICONS = {
+        calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+        clock: '<circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>',
+        user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>',
+        calCheck: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M9 16l2 2 4-4"></path>',
+        map: '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line>',
+        sort: '<path d="m3 16 4 4 4-4"></path><path d="M7 20V4"></path><path d="M11 8h10"></path><path d="M11 12h10"></path><path d="M11 16h10"></path><path d="M11 4h10"></path>',
+        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path>',
+        euro: '<path d="M19 7a9 9 0 1 0 0 10"></path><path d="M7 10h12"></path><path d="M7 14h12"></path>',
+        team: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>',
+        grid: '<rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect>',
+        userPlus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="16" y1="11" x2="22" y2="11"></line>'
+      };
+      const ico = name => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="rh-ico">${ICONS[name]}</svg>`;
+      const fill = (id, html) => { const p = document.getElementById(id); if (p) p.innerHTML = html; return p; };
+      const card = (cardId, icon, title, body = '', footer = '') => `<div class="major-card major-last-card" id="${cardId}">
+          <div class="major-card-header header-orange">${ico(icon)} ${title}</div>
+          <div class="major-card-body">${body}</div>
+          <div class="major-card-footer">${footer}</div>
+        </div>`;
+      const btn = ([id, cls, icon, text]) => `<button id="${id}" class="btn ${cls}"><i class="fa-solid ${icon} rh-imr6"></i>${text}</button>`;
+      fill('page-employees', cb360Welcome({title: "BEM-VINDO À GESTÃO DE RECURSOS HUMANOS",
+                                           intro: "A <strong>GESTÃO DE RECURSOS HUMANOS</strong> é o módulo responsável pelos profissionais das <strong>equipas de INEM, Serviço Geral, SALOC e Equipas de Intervenção Permanente</strong>: escalas, horas extra, ponto, férias e processamento salarial.",
+                                           items: [["fa-calendar-days", "Escalas Mensais", "Escalas dos profissionais (INEM, Serviço Geral, SALOC e EIP), com análise e emissão.", "page-employee-scales", "Escalas Mensais"],
+                                                   ["fa-business-time", "Controlo de Horas Extra", "Registo e confirmação das horas extraordinárias.", "page-employee-extra-hour", "Controlo de Horas Extras"],
+                                                   ["fa-id-card", "Registos Individuais", "Folhas de ponto mensais e registos de cada funcionário.", "individual-records", "Registos Individuais"],
+                                                   ["fa-umbrella-beach", "Gestão de Férias", "Pedidos, marcação, mapa de férias e mapa de prioridade.", "page-employees", "Gestão de Férias", [["fa-envelope-open-text", "Pedidos de Férias", "Pedidos dos profissionais, para aprovar ou recusar.", "page-vacations-request-rh", "Pedidos de Férias RH"], ["fa-calendar-check", "Marcação de Férias", "Marcação das férias de cada funcionário.", "vacation-scheduling", "Marcação de Férias"], ["fa-calendar-days", "Mapa de Férias", "Mapa anual de férias.", "vacation-scheduling-map", "Mapa de Férias"], ["fa-ranking-star", "Mapa de Prioridade", "Ordem de prioridade na escolha das férias.", "priority-scheduling-map", "Mapa de Prioridade"]]],
+                                                   ["fa-toolbox", "Utilitários", "Elegibilidade do subsídio de turno, processamento salarial, enquadramento anual das EIP e dashboard.", "page-employees", "Utilitários RH", [["fa-clock", "Elegibilidade Subs. Turno", "Quem tem direito ao subsídio de turno em cada mês.", "eligibility-subs-shift", "Subsidio de Turno"], ["fa-money-check-dollar", "Processamento Salarial", "Mapa mensal para o processamento salarial.", "salary-processing-map", "Processamento Salarial"], ["fa-people-arrows", "Enquadramento Anual EIP's", "Sequência anual das equipas EIP.", "annual-eip-shift-map", "Enquadramento EIPs"], ["fa-chart-pie", "Dashboard", "Indicadores dos recursos humanos.", "dashboard-rh", "DashBoard RH"]]],
+                                                   ["fa-user-plus", "Cadastro de Funcionários", "Ficha de cada funcionário: função, equipa e datas de entrada e saída.", "employee-registration", "Cadastro de Funcionários"]]}));
+      fill('page-employee-scales', card('employee-monthly-schedules', 'calendar', 'ESCALAS MENSAIS',
+        `<div id="months-container-scales-employees"></div><div id="table-container-employees"></div>`,
+        `<div id="employee-scales-options" style="display: none; justify-content: flex-end; gap: 10px;">
+            ${[['employees-analyze', 'btn-analyze', 'fa-magnifying-glass', 'Analisar'], ['employees-toggle-bx-btn', 'btn-toggle', 'fa-eye-slash', 'Ocultar Baixas'],
+               ['employees-clean-btn', 'btn-clean', 'fa-broom', 'Limpar'], ['employees-save-btn', 'btn-add', 'fa-floppy-disk', 'Guardar'],
+               ['employees-emit-xlsx-btn', 'btn-success', 'fa-file-excel', 'EXCEL'], ['employees-emit-pdf-btn', 'btn-danger', 'fa-file-pdf', 'PDF']].map(btn).join('\n          ')}
+          </div>`));
+      document.getElementById('employees-analyze')?.addEventListener('click', () => analyzeINEMSchedule());
+      fill('page-employee-extra-hour', card('employee-monthly-extra-hour-schedules', 'clock', 'CONTROLO DE HORAS EXTAORDINÁRIAS',
+        `<div id="months-container-extra-hour-employees"></div><div id="table-container-extra-hour-employees"></div>`,
+        `<div id="employee-extra-hours-options" style="display: none; width: 100%; justify-content: flex-end; gap: 10px;">
+            ${[['employees-extra-save-btn', 'btn-add', 'fa-floppy-disk', 'Guardar'], ['employees-extra-emit-xlsx-btn', 'btn-success', 'fa-file-excel', 'EXCEL'],
+               ['employees-extra-emit-pdf-btn', 'btn-danger', 'fa-file-pdf', 'PDF']].map(btn).join('\n          ')}
+          </div>`));
+      [['individual-records', 'individual-records-card', 'user', 'REGISTOS INDIVIDUAIS'],
+       ['vacation-scheduling', 'vacation-scheduling-card', 'calCheck', 'MARCAÇÃO DE FÉRIAS'],
+       ['vacation-scheduling-map', 'vacation-scheduling-map-card', 'map', 'MAPA DE FÉRIAS'],
+       ['priority-scheduling-map', 'priority-scheduling-map-card', 'sort', 'PRIORIDADE DE MARCAÇÃO DE FÉRIAS'],
+       ['eligibility-subs-shift', 'eligibility-subs-shift-card', 'shield', 'ELEGIBILIDADE PARA SUBSÍDIO DE TURNO'],
+       ['salary-processing-map', 'salary-processing-card', 'euro', 'PROCESSAMENTO SALARIAL'],
+       ['annual-eip-shift-map', 'annual-eip-shift-card', 'team', 'ENQUADRAMENTO ANUAL EIP\'s'],
+       ['dashboard-rh', 'dashboard-rh-card', 'grid', 'PAINEL DE GESTÃO RH'],
+       ['employee-registration', 'employee-registration-card', 'userPlus', 'CADASTRO DE FUNCIONÁRIOS']
+      ].forEach(([page, cardId, icon, title]) => fill(page, card(cardId, icon, title)));
+      /* Pedidos de férias dos profissionais */
+      fill('page-vacations-request-rh', `<div class="major-card last-card">
+          <div class="major-card-header header-red">${ico('calCheck')} PEDIDOS DE FÉRIAS PROFISSIONAIS</div>
+          <div class="major-card-body"><div id="rhvBoard"></div></div>
+          <div class="major-card-footer"><span class="rh-note">* Clique num mês para ver os pedidos. Os dias aprovados vão para a escala dos funcionários.</span></div>
+        </div>`);
+      const addPopup = html => {
+        const t = document.createElement('template');
+        t.innerHTML = html.trim();
+        const ref = document.getElementById('popup-maininfo');
+        if (ref) ref.before(t.content); else document.body.appendChild(t.content);
+      };
+      addPopup(`
+      <div id="popup-analyze-inem" class="popup-modal">
+        <div class="popup-content popup-analyze">
+          <div class="popup-header">
+            <div class="header-content" style="display: flex; align-items: center; gap: 8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle;">
+                <circle cx="11" cy="11" r="8" stroke="#ffffff" stroke-width="2"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <h3 style="margin: 0; color: #ffffff; font-size: 13px; font-weight: 850; letter-spacing: 1px;">ANÁLISE DE FALTAS EM ESCALA</h3>
+            </div>
+          </div>
+          <div class="popup-body" style="min-height: 100px; max-height: 400px; overflow-y: auto;">
+            <ul><li>Mensagem aqui</li></ul>
+          </div>
+          <div class="popup-footer">
+            <button class="btn btn-success" onclick="requestINEMElements()" style="margin-right: 5px;"><i class="fa-solid fa-paper-plane" style="margin-right: 10px;"></i>Solicitar</button>
+            <button class="popup-btn popup-danger-btn" onclick="closePopup('popup-analyze-inem')"><i class="fa-solid fa-xmark" style="margin-right: 10px;"></i>FECHAR</button>
+          </div>
         </div>
       </div>
-      <div class="popup-body" style="min-height: 100px; max-height: 400px; overflow-y: auto;">
-        <ul><li>Mensagem aqui</li></ul>
-      </div>
-      <div class="popup-footer">
-        <button class="btn btn-success" onclick="requestINEMElements()" style="margin-right: 5px;"><i class="fa-solid fa-paper-plane" style="margin-right: 10px;"></i>Solicitar</button>
-        <button class="popup-btn popup-danger-btn" onclick="closePopup('popup-analyze-inem')"><i class="fa-solid fa-xmark" style="margin-right: 10px;"></i>FECHAR</button>
-      </div>
-    </div>
-  </div>
-  `);
-  })();
-  /* ------------------------- fim da construção ------------------------- */
-  /* =========================
-  FASE 01 - SCALES
-  ========================= */
-  async function propagateAccumulatedForward(corpOperNr, startYear, startMonth) {
-    let curYear = startYear, curMonth = startMonth;
-    const today = new Date();
-    const limitYear = today.getFullYear(), limitMonth = today.getMonth() + 1;
-    while (true) {
-      let nextMonth = curMonth + 1, nextYear = curYear;
-      if (nextMonth > 12) { nextMonth = 1; nextYear++; }
-      if (nextYear > limitYear || (nextYear === limitYear && nextMonth > limitMonth)) break;
-      const existsRes = await fetch(`${SUPABASE_URL}/rest/v1/reg_employees_acumul?corp_oper_nr=eq.${corpOperNr}&year=eq.${nextYear}&month=eq.${nextMonth}&limit=1`, {headers: getSupabaseHeaders()});
-      const existsData = existsRes.ok ? await existsRes.json() : [];
-      if (existsData.length === 0) break;
-      const [curAcumRes, nextExtraRes, existingNextRes] = await Promise.all([
-        fetch(`${SUPABASE_URL}/rest/v1/reg_employees_acumul?corp_oper_nr=eq.${corpOperNr}&year=eq.${curYear}&month=eq.${curMonth}`, {headers: getSupabaseHeaders()}),
-        fetch(`${SUPABASE_URL}/rest/v1/reg_employees_extra_hours?corp_oper_nr=eq.${corpOperNr}&year=eq.${nextYear}&month=eq.${nextMonth}`, {headers: getSupabaseHeaders()}),
-        fetch(`${SUPABASE_URL}/rest/v1/reg_employees_acumul?corp_oper_nr=eq.${corpOperNr}&year=eq.${nextYear}&month=eq.${nextMonth}`, {headers: getSupabaseHeaders()})
-      ]);
-      const baseMap = {};
-      (curAcumRes.ok ? await curAcumRes.json() : []).forEach(r => { baseMap[r.n_int] = r.total_accumulated || 0; });
-      const extraMap = {};
-      (nextExtraRes.ok ? await nextExtraRes.json() : []).forEach(r => { extraMap[r.n_int] = (extraMap[r.n_int] || 0) + parseFloat(r.qtd_hours || 0); });
-      const existingNextData = existingNextRes.ok ? await existingNextRes.json() : [];
-      const { workingHours: nextWorkingHours } = calculateWorkingHours(nextYear, nextMonth);
-      const isJan = nextMonth === 1;
-      const newPayload = existingNextData.map(rec => {
-        const nInt = rec.n_int;
-        const totalMonthly = rec.monthly_total || 0;
-        const extraHours = extraMap[nInt] || 0;
-        const base = isJan ? 0 : (baseMap[nInt] || 0);
-        const diff = totalMonthly - nextWorkingHours + extraHours;
-        const totalAccumulated = isJan ? diff : base + diff;
-        return {n_int: nInt, abv_name: rec.abv_name, year: nextYear, month: nextMonth, monthly_total: totalMonthly, total_accumulated: totalAccumulated, corp_oper_nr: corpOperNr};
-      });
-      if (newPayload.length > 0) {
-        await fetch(`${SUPABASE_URL}/rest/v1/rpc/replace_month_rows`, {
-        method: "POST",
-        headers: {...getSupabaseHeaders(), "Content-Type": "application/json"},
-        body: JSON.stringify({p_table: "reg_employees_acumul", p_corp: String(corpOperNr), p_year: String(nextYear), p_month: String(nextMonth), p_rows: newPayload})
-      });
+      `);
+      })();
+    /* =========================
+    FASE 01 - SCALES
+    ========================= */
+    async function propagateAccumulatedForward(corpOperNr, startYear, startMonth) {
+      let curYear = startYear, curMonth = startMonth;
+      const today = new Date();
+      const limitYear = today.getFullYear(), limitMonth = today.getMonth() + 1;
+      while (true) {
+        let nextMonth = curMonth + 1, nextYear = curYear;
+        if (nextMonth > 12) {nextMonth = 1; nextYear++;}
+        if (nextYear > limitYear || (nextYear === limitYear && nextMonth > limitMonth)) break;
+        const existsRes = await fetch(`${SUPABASE_URL}/rest/v1/reg_employees_acumul?corp_oper_nr=eq.${corpOperNr}&year=eq.${nextYear}&month=eq.${nextMonth}&limit=1`, {
+          headers: getSupabaseHeaders()
+        });
+        const existsData = existsRes.ok ? await existsRes.json() : [];
+        if (existsData.length === 0) break;
+        const [curAcumRes, nextExtraRes, existingNextRes] = await Promise.all([
+          fetch(`${SUPABASE_URL}/rest/v1/reg_employees_acumul?corp_oper_nr=eq.${corpOperNr}&year=eq.${curYear}&month=eq.${curMonth}`, {headers: getSupabaseHeaders()}),
+          fetch(`${SUPABASE_URL}/rest/v1/reg_employees_extra_hours?corp_oper_nr=eq.${corpOperNr}&year=eq.${nextYear}&month=eq.${nextMonth}`, {headers: getSupabaseHeaders()}),
+          fetch(`${SUPABASE_URL}/rest/v1/reg_employees_acumul?corp_oper_nr=eq.${corpOperNr}&year=eq.${nextYear}&month=eq.${nextMonth}`, {headers: getSupabaseHeaders()})
+        ]);
+        const baseMap = {};
+        (curAcumRes.ok ? await curAcumRes.json() : []).forEach(r => {baseMap[r.n_int] = r.total_accumulated || 0;});
+        const extraMap = {};
+        (nextExtraRes.ok ? await nextExtraRes.json() : []).forEach(r => {extraMap[r.n_int] = (extraMap[r.n_int] || 0) + parseFloat(r.qtd_hours || 0);});
+        const existingNextData = existingNextRes.ok ? await existingNextRes.json() : [];
+        const { workingHours: nextWorkingHours } = calculateWorkingHours(nextYear, nextMonth);
+        const isJan = nextMonth === 1;
+        const newPayload = existingNextData.map(rec => {
+          const nInt = rec.n_int;
+          const totalMonthly = rec.monthly_total || 0;
+          const extraHours = extraMap[nInt] || 0;
+          const base = isJan ? 0 : (baseMap[nInt] || 0);
+          const diff = totalMonthly - nextWorkingHours + extraHours;
+          const totalAccumulated = isJan ? diff : base + diff;
+          return {n_int: nInt, abv_name: rec.abv_name, year: nextYear, month: nextMonth, monthly_total: totalMonthly, total_accumulated: totalAccumulated, corp_oper_nr: corpOperNr};
+        });
+        if (newPayload.length > 0) {
+          await fetch(`${SUPABASE_URL}/rest/v1/rpc/replace_month_rows`, {
+            method: "POST",
+            headers: {...getSupabaseHeaders(), "Content-Type": "application/json"},
+            body: JSON.stringify({p_table: "reg_employees_acumul", p_corp: String(corpOperNr), p_year: String(nextYear), p_month: String(nextMonth), p_rows: newPayload})
+          });
+        }
+        curYear = nextYear; curMonth = nextMonth;
       }
-      curYear = nextYear; curMonth = nextMonth;
     }
-  }
-  const SCALE_STATE = {currentYear: null, currentMonth: null, daysInMonth: null, holidayMap: null};
-  function createEmployeeMonthButtons({
-    monthsContainerId,
-    tableContainerId,
-    yearSelectId,
-    optionsContainerId,
-    loadDataFunc,
-    createTableFunc
-  }) {
-  const container = document.getElementById(monthsContainerId);
-  if (!container) return;
-  container.innerHTML = "";
-  const mainWrapper = document.createElement("div");
-  Object.assign(mainWrapper.style, {display: "flex", flexDirection: "column", alignItems: "center", gap: "10px",});
-  const yearContainer = document.createElement("div");
-  Object.assign(yearContainer.style, {display: "flex", alignItems: "center", gap: "8px"});
-  const yearLabel = document.createElement("label");
-  yearLabel.textContent = "Ano:";
-  yearLabel.style.fontWeight = "bold";
-  const yearSelect = document.createElement("select");
-  yearSelect.id = yearSelectId;
-  Object.assign(yearSelect.style, {padding: "6px 10px", borderRadius: "4px", border: "1px solid #ccc", cursor: "pointer"});
-  const targetYear = new Date().getFullYear();
-  for (let y = 2026; y <= 2036; y++) {
-    const opt = document.createElement("option");
-    opt.value = y;
-    opt.textContent = y;
-    if (y === targetYear) opt.selected = true;
-    yearSelect.appendChild(opt);
-  }
-  yearSelect.value = targetYear;
-  yearContainer.append(yearLabel, yearSelect);
-  const monthsWrapper = document.createElement("div");
-  Object.assign(monthsWrapper.style, {display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px", maxWidth: "800px"});
-  const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho", "Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-  monthNames.forEach((month, idx) => {
-    const btn = document.createElement("button");
-    btn.textContent = month;
-    btn.className = "btn btn-add";
-    Object.assign(btn.style, {fontSize: "14px", fontWeight: "bold", width: "110px", height: "40px", borderRadius: "4px", margin: "2px"});
-    btn.addEventListener("click", async () => {
-      const tableContainer = document.getElementById(tableContainerId);
-      const optionsContainer = document.getElementById(optionsContainerId);
-      const isActive = btn.classList.contains("active");
-      if (isActive) {
+    const SCALE_STATE = {currentYear: null, currentMonth: null, daysInMonth: null, holidayMap: null};
+    function createEmployeeMonthButtons({
+      monthsContainerId,
+      tableContainerId,
+      yearSelectId,
+      optionsContainerId,
+      loadDataFunc,
+      createTableFunc
+    }) {
+      const container = document.getElementById(monthsContainerId);
+      if (!container) return;
+      container.innerHTML = "";
+      const mainWrapper = document.createElement("div");
+      Object.assign(mainWrapper.style, {display: "flex", flexDirection: "column", alignItems: "center", gap: "10px",});
+      const yearContainer = document.createElement("div");
+      Object.assign(yearContainer.style, {display: "flex", alignItems: "center", gap: "8px"});
+      const yearLabel = document.createElement("label");
+      yearLabel.textContent = "Ano:";
+      yearLabel.style.fontWeight = "bold";
+      const yearSelect = document.createElement("select");
+      yearSelect.id = yearSelectId;
+      Object.assign(yearSelect.style, {padding: "6px 10px", borderRadius: "4px", border: "1px solid #ccc", cursor: "pointer"});
+      const targetYear = new Date().getFullYear();
+      for (let y = 2026; y <= 2036; y++) {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        if (y === targetYear) opt.selected = true;
+        yearSelect.appendChild(opt);
+      }
+      yearSelect.value = targetYear;
+      yearContainer.append(yearLabel, yearSelect);
+      const monthsWrapper = document.createElement("div");
+      Object.assign(monthsWrapper.style, {display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px", maxWidth: "800px"});
+      const monthNames = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho", "Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+      monthNames.forEach((month, idx) => {
+        const btn = document.createElement("button");
+        btn.textContent = month;
+        btn.className = "btn btn-add";
+        Object.assign(btn.style, {fontSize: "14px", fontWeight: "bold", width: "110px", height: "40px", borderRadius: "4px", margin: "2px"});
+        btn.addEventListener("click", async () => {
+          const tableContainer = document.getElementById(tableContainerId);
+          const optionsContainer = document.getElementById(optionsContainerId);
+          const isActive = btn.classList.contains("active");
+          if (isActive) {
+            if (tableContainer) tableContainer.innerHTML = "";
+            if (optionsContainer) optionsContainer.style.display = "none";
+            btn.classList.remove("active");
+            return;
+          }
+          monthsWrapper
+            .querySelectorAll(".btn")
+            .forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const yearVal = parseInt(yearSelect.value, 10);
+          const monthNum = idx + 1;
+          const data = await loadDataFunc(yearVal, monthNum);
+          await createTableFunc(tableContainerId, yearVal, monthNum, data);
+          if (optionsContainer) optionsContainer.style.display = "flex";
+        });
+        monthsWrapper.appendChild(btn);
+      });
+      yearSelect.addEventListener("change", async () => {
+        const activeBtn = monthsWrapper.querySelector(".btn.active");
+        if (!activeBtn) return;
+        const monthNum = Array.from(monthsWrapper.querySelectorAll(".btn")).indexOf(activeBtn) + 1;
+        const yearVal = parseInt(yearSelect.value, 10);
+        const data = await loadDataFunc(yearVal, monthNum);
+        await createTableFunc(tableContainerId, yearVal, monthNum, data);
+      });
+      mainWrapper.append(yearContainer, monthsWrapper);
+      container.appendChild(mainWrapper);
+      setTimeout(() => {
+        yearSelect.value = targetYear;
+      }, 0);
+    }
+    document.querySelectorAll(".sidebar-submenu-button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const page = btn.dataset.page;
+        const pageConfigs = {
+          "page-employee-scales": {monthsContainerId: "months-container-scales-employees", tableContainerId: "table-container-employees", yearSelectId: "year-employees",
+                                   optionsContainerId: "employee-scales-options", loadDataFunc: async (year, month) => await loadScalesEmployees(year, month), createTableFunc: createEmployeeScalesTable},
+          "page-employee-extra-hour": {monthsContainerId: "months-container-extra-hour-employees", tableContainerId: "table-container-extra-hour-employees", yearSelectId: "year-extra-hour-employees", 
+                                       optionsContainerId: "employee-extra-hours-options", loadDataFunc: async (year, month) => await loadExtraHours(year, month), createTableFunc: createExtraHoursTable}};
+        const config = pageConfigs[page];
+        if (!config) return;
+        const tableContainer = document.getElementById(config.tableContainerId);
+        const optionsContainer = document.getElementById(config.optionsContainerId);
         if (tableContainer) tableContainer.innerHTML = "";
         if (optionsContainer) optionsContainer.style.display = "none";
-        btn.classList.remove("active");
-        return;
-      }
-      monthsWrapper
-        .querySelectorAll(".btn")
-        .forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      const yearVal = parseInt(yearSelect.value, 10);
-      const monthNum = idx + 1;
-      const data = await loadDataFunc(yearVal, monthNum);
-      await createTableFunc(tableContainerId, yearVal, monthNum, data);
-      if (optionsContainer) optionsContainer.style.display = "flex";
+        createEmployeeMonthButtons(config);
+      });
     });
-    monthsWrapper.appendChild(btn);
-  });
-  yearSelect.addEventListener("change", async () => {
-    const activeBtn = monthsWrapper.querySelector(".btn.active");
-    if (!activeBtn) return;
-    const monthNum = Array.from(monthsWrapper.querySelectorAll(".btn")).indexOf(activeBtn) + 1;
-    const yearVal = parseInt(yearSelect.value, 10);
-    const data = await loadDataFunc(yearVal, monthNum);
-    await createTableFunc(tableContainerId, yearVal, monthNum, data);
-  });
-  mainWrapper.append(yearContainer, monthsWrapper);
-  container.appendChild(mainWrapper);
-    setTimeout(() => {
-      yearSelect.value = targetYear;
-    }, 0);
-  }
-  document.querySelectorAll(".sidebar-submenu-button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const page = btn.dataset.page;
-      const pageConfigs = {
-        "page-employee-scales": {monthsContainerId: "months-container-scales-employees", tableContainerId: "table-container-employees", yearSelectId: "year-employees",
-                                 optionsContainerId: "employee-scales-options", loadDataFunc: async (year, month) => await loadScalesEmployees(year, month), createTableFunc: createEmployeeScalesTable},
-        "page-employee-extra-hour": {monthsContainerId: "months-container-extra-hour-employees", tableContainerId: "table-container-extra-hour-employees", yearSelectId: "year-extra-hour-employees", 
-                                     optionsContainerId: "employee-extra-hours-options", loadDataFunc: async (year, month) => await loadExtraHours(year, month), createTableFunc: createExtraHoursTable}};
-      const config = pageConfigs[page];
-      if (!config) return;
-      const tableContainer = document.getElementById(config.tableContainerId);
-      const optionsContainer = document.getElementById(config.optionsContainerId);
-      if (tableContainer) tableContainer.innerHTML = "";
-      if (optionsContainer) optionsContainer.style.display = "none";
-      createEmployeeMonthButtons(config);
-    });
-  });
-  /* ================================ CREATE AND EMIT SCALES =============================== */
-  const MONTH_NAMES = ["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
-  const COMMON_EMP_TH_STYLE = "border: 1px solid #ccc; border-top: 0px solid #ccc; border-left: 0px solid #ccc; width: 35px; padding: 2px; font-size: 11px; text-align: center; background: #f0f0f0;";
-  const COMMON_EMP_TD_STYLE = "border: 1px solid #ccc; border-top: 0px solid #ccc; border-left: 0px solid #ccc; padding: 4px; text-align: center; font-size: 13px; width: 35px;";
-  const TEAM_ORDER = ["EQ01", "EQ02", "EQ03", "EQ04", "EQ05", "EQ06", "EQ07", "EQ08", "EQ09", "EQ10","TDNU", "OPC", "EP1", "EP2"];
-  const SHIFT_VALUES = {"D": 12, "N": 12, "FE": 8, "M": 8, "HR": 10, "BX": 8, "FOR": 8, "FO": 0, "LC": 8, "LP": 8, "DP": 0, "LN": 8, "FI": 8, "FJ": 8, "HA": 8};
-  const SHIFT_COLORS = {"D": {bg: "#FFFF00", color: "#000000"}, "N": {bg: "#00008B", color: "#FFFFFF"}, "M": {bg: "#D3D3D3", color: "#000000"}, "HR": {bg: "#B4A7D6", color: "#000000"}, "FR": {bg: "#FFA500", color: "#000000"},
-                        "FO": {bg: "#92D050", color: "#000000"}, "FE": {bg: "#00B0F0", color: "#000000"}, "BX": {bg: "#FF0000", color: "#FFFFFF"}, "LC": {bg: "#FF0000", color: "#FFFFFF"},
-                        "LN": {bg: "#FF0000", color: "#FFFFFF"}, "LP": {bg: "#FF0000", color: "#FFFFFF"}, "FI": {bg: "#FF0000", color: "#FFFFFF"}, "FJ": {bg: "#FF0000", color: "#FFFFFF"},
-                        "FOR": {bg: "#808080", color: "#FFFFFF"}, "DP": {bg: "#000000", color: "#FFFFFF"}, "HA": {bg: "#FFB6C1", color: "#000000"}};
-  const WEEKEND_EMPLOYEES_COLOR = "#f9e0b0";
-  const HOLIDAY_COLOR = "#f7c6c7";
-  const HOLIDAY_OPTIONAL_COLOR = "#d6ecff";
-  const DRIVER_BG = "#ff69b4";
-  const DRIVER_TEXT = "#000000";
-  const OTHER_BG = "#800080";
-  const OTHER_TEXT = "#ffffff";
-  const OPTEL_BG = "#5D4037";
-  const OPTEL_TEXT = "#ffffff";
-  const EIP_BG = "#E65100";
-  const EIP_TEXT = "#ffffff";
-  let __currentYear = null;
-  let __currentMonth = null;
-  let __currentDaysInMonth = null;
-  let __currentHolidayMap = null;
-  let __prevMonthShiftsCache = {};
-  let __nextMonthShiftsCache = {};
-  let __lastFridayPrevCache = null;
-  let __firstMondayNextCache = null;
-  let __driverMenu = null;
-  let __driverMenuCell = null;
-  let globalDraggedRow = null;
-  let _bxHidden = false;
-  let __scalesPrefetch = null;
-  function toLocalYMD(date) {
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-  }
-  function atNoonLocal(y, mIndex, d) { return new Date(y, mIndex, d, 12, 0, 0, 0); }
-  function addDays(baseDate, days) {
-    const d = new Date(baseDate);
-    d.setHours(12, 0, 0, 0);
-    d.setDate(d.getDate() + days);
-    return d;
-  }
-  /* ===== Feriado municipal da corporação (Centro de Dados → corporation_data.municipal_holiday "MM-DD") ===== */
-  function rhMunicipalHoliday() {
-    const [m, d] = (sessionStorage.getItem("municipalHoliday") || "").split("-").map(Number);
-    if (!m || !d) return null;
-    return {month: m, day: d, name: sessionStorage.getItem("municipalHolidayName") || "Feriado Municipal"};
-  }
-  function getPortugalHolidays(year) {
-    const fixed = [{month: 1, day: 1, name: "Ano Novo"}, {month: 4, day: 25, name: "Dia da Liberdade"}, {month: 5, day: 1, name: "Dia do Trabalhador"}, {month: 6, day: 10, name: "Dia de Portugal"},
-                   {month: 8, day: 15, name: "Assunção de Nossa Senhora"}, {month: 10, day: 5, name: "Implantação da República"},
-                   {month: 11, day: 1, name: "Todos os Santos"}, {month: 12, day: 1, name: "Restauração da Independência"}, {month: 12, day: 8, name: "Imaculada Conceição"}, {month: 12, day: 25, name: "Natal"}];
-    const mun = rhMunicipalHoliday();
-    if (mun) fixed.push(mun);
-    const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
-    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
-    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
-    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-    const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
-    const easter = atNoonLocal(year, month - 1, day);
-    const mobile = [{date: addDays(easter, -47), name: "Carnaval", optional: true}, {date: addDays(easter, -2), name: "Sexta-feira Santa", optional: false},
-                    {date: easter, name: "Páscoa", optional: false}, {date: addDays(easter, 60), name: "Corpo de Deus", optional: false}];
-    return [...fixed.map(h => ({date: atNoonLocal(year, h.month - 1, h.day), name: h.name, optional: false})), ...mobile];
-  }
+    /* ================================ CREATE AND EMIT SCALES =============================== */
+    const MONTH_NAMES = ["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
+    const COMMON_EMP_TH_STYLE = "border: 1px solid #ccc; border-top: 0px solid #ccc; border-left: 0px solid #ccc; width: 35px; padding: 2px; font-size: 11px; text-align: center; background: #f0f0f0;";
+    const COMMON_EMP_TD_STYLE = "border: 1px solid #ccc; border-top: 0px solid #ccc; border-left: 0px solid #ccc; padding: 4px; text-align: center; font-size: 13px; width: 35px;";
+    const TEAM_ORDER = ["EQ01", "EQ02", "EQ03", "EQ04", "EQ05", "EQ06", "EQ07", "EQ08", "EQ09", "EQ10","TDNU", "OPC", "EP1", "EP2"];
+    const SHIFT_VALUES = {"D": 12, "N": 12, "FE": 8, "M": 8, "HR": 10, "BX": 8, "FOR": 8, "FO": 0, "LC": 8, "LP": 8, "DP": 0, "LN": 8, "FI": 8, "FJ": 8, "HA": 8};
+    const SHIFT_COLORS = {"D": {bg: "#FFFF00", color: "#000000"}, "N": {bg: "#00008B", color: "#FFFFFF"}, "M": {bg: "#D3D3D3", color: "#000000"}, "HR": {bg: "#B4A7D6", color: "#000000"}, "FR": {bg: "#FFA500", color: "#000000"},
+                          "FO": {bg: "#92D050", color: "#000000"}, "FE": {bg: "#00B0F0", color: "#000000"}, "BX": {bg: "#FF0000", color: "#FFFFFF"}, "LC": {bg: "#FF0000", color: "#FFFFFF"},
+                          "LN": {bg: "#FF0000", color: "#FFFFFF"}, "LP": {bg: "#FF0000", color: "#FFFFFF"}, "FI": {bg: "#FF0000", color: "#FFFFFF"}, "FJ": {bg: "#FF0000", color: "#FFFFFF"},
+                          "FOR": {bg: "#808080", color: "#FFFFFF"}, "DP": {bg: "#000000", color: "#FFFFFF"}, "HA": {bg: "#FFB6C1", color: "#000000"}};
+    const WEEKEND_EMPLOYEES_COLOR = "#f9e0b0";
+    const HOLIDAY_COLOR = "#f7c6c7";
+    const HOLIDAY_OPTIONAL_COLOR = "#d6ecff";
+    const DRIVER_BG = "#ff69b4";
+    const DRIVER_TEXT = "#000000";
+    const OTHER_BG = "#800080";
+    const OTHER_TEXT = "#ffffff";
+    const OPTEL_BG = "#5D4037";
+    const OPTEL_TEXT = "#ffffff";
+    const EIP_BG = "#E65100";
+    const EIP_TEXT = "#ffffff";
+    let __currentYear = null;
+    let __currentMonth = null;
+    let __currentDaysInMonth = null;
+    let __currentHolidayMap = null;
+    let __prevMonthShiftsCache = {};
+    let __nextMonthShiftsCache = {};
+    let __lastFridayPrevCache = null;
+    let __firstMondayNextCache = null;
+    let __driverMenu = null;
+    let __driverMenuCell = null;
+    let globalDraggedRow = null;
+    let _bxHidden = false;
+    let __scalesPrefetch = null;
+    function toLocalYMD(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+    function atNoonLocal(y, mIndex, d) { return new Date(y, mIndex, d, 12, 0, 0, 0); }
+    function addDays(baseDate, days) {
+      const d = new Date(baseDate);
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+    /* ===== Feriado municipal da corporação (Centro de Dados → corporation_data.municipal_holiday "MM-DD") ===== */
+    function rhMunicipalHoliday() {
+      const [m, d] = (sessionStorage.getItem("municipalHoliday") || "").split("-").map(Number);
+      if (!m || !d) return null;
+      return {month: m, day: d, name: sessionStorage.getItem("municipalHolidayName") || "Feriado Municipal"};
+    }
+    function getPortugalHolidays(year) {
+      const fixed = [{month: 1, day: 1, name: "Ano Novo"}, {month: 4, day: 25, name: "Dia da Liberdade"}, {month: 5, day: 1, name: "Dia do Trabalhador"}, {month: 6, day: 10, name: "Dia de Portugal"},
+                     {month: 8, day: 15, name: "Assunção de Nossa Senhora"}, {month: 10, day: 5, name: "Implantação da República"},
+                     {month: 11, day: 1, name: "Todos os Santos"}, {month: 12, day: 1, name: "Restauração da Independência"}, {month: 12, day: 8, name: "Imaculada Conceição"}, {month: 12, day: 25, name: "Natal"}];
+      const mun = rhMunicipalHoliday();
+      if (mun) fixed.push(mun);
+      const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
+      const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+      const easter = atNoonLocal(year, month - 1, day);
+      const mobile = [{date: addDays(easter, -47), name: "Carnaval", optional: true}, {date: addDays(easter, -2), name: "Sexta-feira Santa", optional: false},
+                      {date: easter, name: "Páscoa", optional: false}, {date: addDays(easter, 60), name: "Corpo de Deus", optional: false}];
+      return [...fixed.map(h => ({date: atNoonLocal(year, h.month - 1, h.day), name: h.name, optional: false})), ...mobile];
+    }
   function getHolidayMapForMonth(year, month) {
     let y = year, m = month;
     if (m > 12) { y++; m = 1; } else if (m < 1) { y--; m = 12; }
@@ -2367,148 +2324,139 @@ RECURSOS HUMANOS (CB360)
   }    
   document.getElementById("employees-extra-save-btn")?.addEventListener("click", saveExtraHours);
   /* ================================
-FASE 03 - GENERAL DATA
-================================ */
-function createEmployeePersonalGraphic() {
-  const cardBody = document.querySelector("#individual-records .major-card-body");
-  if (!cardBody) return;
-  if (document.getElementById("employee-graphic-select")) return;
-  cardBody.innerHTML = "";
-  cardBody.style.cssText = `display:flex; flex-direction:column; margin-top:-20px; gap:10px; padding:20px; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;`;
-  const selectorSection = document.createElement("div");
-  selectorSection.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:15px; padding:15px; background:white; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1); margin-top:15px; flex-wrap:wrap;`;
-  const leftGroup = document.createElement("div");
-  leftGroup.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;";
-  const label = document.createElement("label");
-  label.textContent = "Selecionar Funcionário:";
-  label.style.cssText = "font-weight:bold;font-size:14px;";
-  const select = document.createElement("select");
-  select.id = "employee-graphic-select";
-  select.style.cssText = `padding:8px 12px;border:1px solid #ccc;border-radius:4px; font-size:14px;min-width:250px;cursor:pointer;`;
-  const yearLabel = document.createElement("label");
-  yearLabel.textContent = "Ano:";
-  yearLabel.style.cssText = "font-weight:bold;font-size:14px;margin-left:10px;";
-  const yearSelect = document.createElement("select");
-  yearSelect.id = "year-personal-graphic";
-  yearSelect.style.cssText = `padding:8px 12px;border:1px solid #ccc;border-radius:4px; font-size:14px;cursor:pointer;`;
-  const currentYear = new Date().getFullYear();
-  for (let year = 2026; year <= 2036; year++) {
-    const option = document.createElement("option");
-    option.value = year;
-    option.textContent = year;
-    if (year === currentYear) option.selected = true;
-    yearSelect.appendChild(option);
-  }
-  leftGroup.append(label, select, yearLabel, yearSelect);
-  const cardsGroup = document.createElement("div");
-  cardsGroup.style.cssText = "display:flex;gap:10px;align-items:center;";
-  const cardTimeBank = document.createElement("div");
-  cardTimeBank.style.cssText = `background:#f9f9f9;border-left:4px solid #00c07f; padding:4px 12px;border-radius:4px; box-shadow:inset 0 0 4px rgba(0,0,0,0.05);min-width:140px;`;
-  cardTimeBank.innerHTML = `
-    <div style="font-size:10px;text-transform:uppercase;color:#666;font-weight:bold;margin-bottom:2px;">Banco de Horas Atual</div>
-    <div id="micro-card-banco" style="font-size:15px;font-weight:bold;color:#333;">---</div>
-  `;
-  cardsGroup.appendChild(cardTimeBank);
-  selectorSection.append(leftGroup, cardsGroup);
-  const contentWrapper = document.createElement("div");
-  contentWrapper.id = "personal-graphic-content";
-  contentWrapper.style.cssText = `display:none;grid-template-columns:auto 1fr;gap:20px; background:white;padding:20px;border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);overflow-x:auto;`;
-  /* combobox + EXCEL + PDF no rodapé do cartão (mesmo padrão das Escalas Mensais) */
-  const exportMode = document.createElement("select");
-  exportMode.id = "personal-export-mode";
-  exportMode.innerHTML = `
-    <option value="">-- Tipo de relatório --</option>
-    <option value="individual">Individual</option>
-    <option value="global">Global</option>
-  `;
-  const excelButton = document.createElement("button");
-  excelButton.type = "button";
-  excelButton.className = "btn btn-success";
-  excelButton.innerHTML = '<i class="fa-solid fa-file-excel rh-imr6"></i>EXCEL';
-  excelButton.addEventListener("click", exportPersonalAccumulatedExcel);
-  const pdfButton = document.createElement("button");
-  pdfButton.type = "button";
-  pdfButton.className = "btn btn-danger";
-  pdfButton.innerHTML = '<i class="fa-solid fa-file-pdf rh-imr6"></i>PDF';
-  pdfButton.addEventListener("click", exportPersonalAccumulatedPDF);
-  const cardFooter = document.querySelector("#individual-records .major-card-footer");
-  if (cardFooter) {
-    cardFooter.innerHTML = "";
-    const bar = document.createElement("div");
-    bar.id = "personal-export-footer";
-    bar.style.cssText = "display:flex; justify-content:flex-end; align-items:center; gap:10px; width:100%;";
-    bar.append(exportMode, excelButton, pdfButton);
-    cardFooter.appendChild(bar);
-  }
-  cardBody.append(selectorSection, contentWrapper);
-  const triggerUpdate = () => {
-    if (select.value && yearSelect.value) {
-      loadPersonalGraphicData(select.value, parseInt(yearSelect.value, 10));
-    }
-  };
-  select.addEventListener("change", triggerUpdate);
-  yearSelect.addEventListener("change", triggerUpdate);
-  loadEmployeesForGraphic();
-}
-async function loadEmployeesForGraphic() {
-  try {
-    const corpOperNr = sessionStorage.getItem("currentCorpOperNr");
-    if (!corpOperNr) throw new Error("Empresa não identificada.");
-    const today = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Europe/Lisbon"
-    }).format(new Date());
-    const filter = `and=(or(function.is.null,function.not.in.(COM,SEC)),` + `or(exit_date.is.null,exit_date.gt.${today}))`;
-    const url = `${SUPABASE_URL}/rest/v1/reg_employees` + `?select=n_int,abv_name` + `&corp_oper_nr=eq.${encodeURIComponent(corpOperNr)}` + `&${filter}&order=n_int&limit=10000`;
-    const response = await fetch(url, {
-      headers: getSupabaseHeaders()
-    });
-    if (!response.ok) throw new Error("Erro ao carregar funcionários.");
-    const employees = await response.json();
-    const select = document.getElementById("employee-graphic-select");
-    if (!select) return;
-    select.innerHTML = '<option value="">-- Selecionar --</option>';
-    employees.forEach(employee => {
+  FASE 03 - GENERAL DATA
+  ================================ */
+  function createEmployeePersonalGraphic() {
+    const cardBody = document.querySelector("#individual-records .major-card-body");
+    if (!cardBody) return;
+    if (document.getElementById("employee-graphic-select")) return;
+    cardBody.innerHTML = "";
+    cardBody.style.cssText = `display:flex; flex-direction:column; margin-top:-20px; gap:10px; padding:20px; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;`;
+    const selectorSection = document.createElement("div");
+    selectorSection.style.cssText = `display:flex; align-items:center; justify-content:space-between; gap:15px; padding:15px; background:white; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1); margin-top:15px; flex-wrap:wrap;`;
+    const leftGroup = document.createElement("div");
+    leftGroup.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;";
+    const label = document.createElement("label");
+    label.textContent = "Selecionar Funcionário:";
+    label.style.cssText = "font-weight:bold;font-size:14px;";
+    const select = document.createElement("select");
+    select.id = "employee-graphic-select";
+    select.style.cssText = `padding:8px 12px;border:1px solid #ccc;border-radius:4px; font-size:14px;min-width:250px;cursor:pointer;`;
+    const yearLabel = document.createElement("label");
+    yearLabel.textContent = "Ano:";
+    yearLabel.style.cssText = "font-weight:bold;font-size:14px;margin-left:10px;";
+    const yearSelect = document.createElement("select");
+    yearSelect.id = "year-personal-graphic";
+    yearSelect.style.cssText = `padding:8px 12px;border:1px solid #ccc;border-radius:4px; font-size:14px;cursor:pointer;`;
+    const currentYear = new Date().getFullYear();
+    for (let year = 2026; year <= 2036; year++) {
       const option = document.createElement("option");
-      option.value = employee.n_int;
-      option.textContent = employee.abv_name;
-      select.appendChild(option);
-    });
-  } catch (error) {
-    console.error("Erro ao carregar funcionários:", error);
-    if (typeof showPopup === "function") {
-      showPopup("popup-danger", error.message);
+      option.value = year;
+      option.textContent = year;
+      if (year === currentYear) option.selected = true;
+      yearSelect.appendChild(option);
+    }
+    leftGroup.append(label, select, yearLabel, yearSelect);
+    const cardsGroup = document.createElement("div");
+    cardsGroup.style.cssText = "display:flex;gap:10px;align-items:center;";
+    const cardTimeBank = document.createElement("div");
+    cardTimeBank.style.cssText = `background:#f9f9f9;border-left:4px solid #00c07f; padding:4px 12px;border-radius:4px; box-shadow:inset 0 0 4px rgba(0,0,0,0.05);min-width:140px;`;
+    cardTimeBank.innerHTML = `
+      <div style="font-size:10px;text-transform:uppercase;color:#666;font-weight:bold;margin-bottom:2px;">Banco de Horas Atual</div>
+      <div id="micro-card-banco" style="font-size:15px;font-weight:bold;color:#333;">---</div>
+    `;
+    cardsGroup.appendChild(cardTimeBank);
+    selectorSection.append(leftGroup, cardsGroup);
+    const contentWrapper = document.createElement("div");
+    contentWrapper.id = "personal-graphic-content";
+    contentWrapper.style.cssText = `display:none;grid-template-columns:auto 1fr;gap:20px; background:white;padding:20px;border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);overflow-x:auto;`;
+    const exportMode = document.createElement("select");
+    exportMode.id = "personal-export-mode";
+    exportMode.innerHTML = `
+      <option value="">-- Tipo de relatório --</option>
+      <option value="individual">Individual</option>
+      <option value="global">Global</option>
+    `;
+    const excelButton = document.createElement("button");
+    excelButton.type = "button";
+    excelButton.className = "btn btn-success";
+    excelButton.innerHTML = '<i class="fa-solid fa-file-excel rh-imr6"></i>EXCEL';
+    excelButton.addEventListener("click", () => exportPersonalAnnual("xlsx"));
+    const pdfButton = document.createElement("button");
+    pdfButton.type = "button";
+    pdfButton.className = "btn btn-danger";
+    pdfButton.innerHTML = '<i class="fa-solid fa-file-pdf rh-imr6"></i>PDF';
+    pdfButton.addEventListener("click", () => exportPersonalAnnual("pdf"));
+    const cardFooter = document.querySelector("#individual-records .major-card-footer");
+    if (cardFooter) {
+      cardFooter.innerHTML = "";
+      const bar = document.createElement("div");
+      bar.id = "personal-export-footer";
+      bar.style.cssText = "display:flex; justify-content:flex-end; align-items:center; gap:10px; width:100%;";
+      bar.append(exportMode, excelButton, pdfButton);
+      cardFooter.appendChild(bar);
+    }
+    cardBody.append(selectorSection, contentWrapper);
+    const triggerUpdate = () => {
+      if (select.value && yearSelect.value) {
+        loadPersonalGraphicData(select.value, parseInt(yearSelect.value, 10));
+      }
+    };
+    select.addEventListener("change", triggerUpdate);
+    yearSelect.addEventListener("change", triggerUpdate);
+    loadEmployeesForGraphic();
+  }
+  async function loadEmployeesForGraphic() {
+    try {
+      const corpOperNr = sessionStorage.getItem("currentCorpOperNr");
+      if (!corpOperNr) throw new Error("Empresa não identificada.");
+      const today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Lisbon"
+      }).format(new Date());
+      const filter = `and=(or(function.is.null,function.not.in.(COM,SEC)),` + `or(exit_date.is.null,exit_date.gt.${today}))`;
+      const url = `${SUPABASE_URL}/rest/v1/reg_employees` + `?select=n_int,abv_name` + `&corp_oper_nr=eq.${encodeURIComponent(corpOperNr)}` + `&${filter}&order=n_int&limit=10000`;
+      const response = await fetch(url, {
+        headers: getSupabaseHeaders()
+      });
+      if (!response.ok) throw new Error("Erro ao carregar funcionários.");
+      const employees = await response.json();
+      const select = document.getElementById("employee-graphic-select");
+      if (!select) return;
+      select.innerHTML = '<option value="">-- Selecionar --</option>';
+      employees.forEach(employee => {
+        const option = document.createElement("option");
+        option.value = employee.n_int;
+        option.textContent = employee.abv_name;
+        select.appendChild(option);
+      });
+    } catch (error) {
+      console.error("Erro ao carregar funcionários:", error);
+      if (typeof showPopup === "function") {
+        showPopup("popup-danger", error.message);
+      }
     }
   }
-}
-function personalHoursToMinutes(value) {
-  const number = Number(value);
-  if (!Number.isFinite(number)) return 0;
-  return Math.round(number * 60);
-}
-function personalMinutesToHHMM(minutes) {
-  if (minutes === null || minutes === undefined) return "-";
-  const total = Math.round(minutes);
-  const sign = total < 0 ? "-" : "";
-  const absolute = Math.abs(total);
-  const hours = Math.floor(absolute / 60);
-  const mins = absolute % 60;
-  return `${sign}${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
-}
-function escapePersonalHTML(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-function calculateWorkingHoursIndividual(startDate, endDate, year) {
-  function getEasterDate(y) {
-    const a = y % 19; const b = Math.floor(y / 100); const c = y % 100; const d = Math.floor(b / 4); const e = b % 4; const f = Math.floor((b + 8) / 25);
-    const g = Math.floor((b - f + 1) / 3); const h = (19 * a + b - d - g + 15) % 30; const i = Math.floor(c / 4); const k = c % 4; const l = (32 + 2 * e + 2 * i - h - k) % 7;
-    const m = Math.floor((a + 11 * h + 22 * l) / 451); const month = Math.floor((h + l - 7 * m + 114) / 31); const day = ((h + l - 7 * m + 114) % 31) + 1;
-    return new Date(y, month - 1, day);
+  function personalHoursToMinutes(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return 0;
+    return Math.round(number * 60);
   }
+  function personalMinutesToHHMM(minutes) {
+    if (minutes === null || minutes === undefined) return "-";
+    const total = Math.round(minutes);
+    const sign = total < 0 ? "-" : "";
+    const absolute = Math.abs(total);
+    const hours = Math.floor(absolute / 60);
+    const mins = absolute % 60;
+    return `${sign}${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+  }
+  function calculateWorkingHoursIndividual(startDate, endDate, year) {
+    function getEasterDate(y) {
+      const a = y % 19; const b = Math.floor(y / 100); const c = y % 100; const d = Math.floor(b / 4); const e = b % 4; const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3); const h = (19 * a + b - d - g + 15) % 30; const i = Math.floor(c / 4); const k = c % 4; const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451); const month = Math.floor((h + l - 7 * m + 114) / 31); const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(y, month - 1, day);
+    }
   const easter = getEasterDate(year);
   const goodFriday = new Date(easter);
   goodFriday.setDate(easter.getDate() - 2);
@@ -2624,184 +2572,39 @@ async function getPersonalAccumulatedReport() {
   });
   return {year, mode, rows: reportRows, monthNames};
 }
-/* ---- exportação antiga (browser): só o Global ainda a usa; apagar quando o Global passar à API ---- */
-async function exportPersonalAccumulatedExcelLegacy() {
-  try {
-    if (typeof XLSX === "undefined") {
-      throw new Error("A biblioteca Excel (SheetJS) não está carregada.");
-    }
-    const report = await getPersonalAccumulatedReport();
-    const data = [["RELATÓRIO ANUAL DE HORAS"], [`Ano: ${report.year}`, `Tipo: ${report.mode === "individual" ? "Individual" : "Global"}`, `Funcionários: ${report.rows.length}`], [],
-                  ["Funcionário", ...report.monthNames.flatMap(month => [month, ""]), "Soma"],
-                  ["", ...report.monthNames.flatMap(() => ["Escala", "Extra"]), ""]
-                 ];
-    report.rows.forEach(employee => {
-      const row = [employee.employee];
-      employee.months.forEach(month => {
-        row.push(
-          month.scale === null ? "-" : personalMinutesToHHMM(month.scale),
-          personalMinutesToHHMM(month.extra)
-        );
-      });
-      row.push(personalMinutesToHHMM(employee.total));
-      data.push(row);
-    });
-    const worksheet = XLSX.utils.aoa_to_sheet(data);
-    worksheet["!merges"] = [
-      {s: {r: 0, c: 0}, e: {r: 0, c: 25}},
-      ...report.monthNames.map((_, index) => ({
-        s: {r: 3, c: 1 + index * 2},
-        e: {r: 3, c: 2 + index * 2}
-      })),
-      {s: {r: 3, c: 0}, e: {r: 4, c: 0}},
-      {s: {r: 3, c: 25}, e: {r: 4, c: 25}}
-    ];
-    worksheet["!cols"] = [
-      {wch: 25},
-      ...Array.from({length: 24}, () => ({wch: 11})),
-      {wch: 13}
-    ];
-    worksheet["!freeze"] = {xSplit: 1, ySplit: 5};
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Relatório Anual");
-    XLSX.writeFile(workbook, `Relatorio_Anual_Horas_${report.year}.xlsx`);
-  } catch (error) {
-    console.error("Erro na exportação Excel:", error);
-    if (typeof showPopup === "function") {
-      showPopup("popup-danger", error.message || "Erro ao exportar Excel.");
-    } else {
-      alert(error.message);
-    }
-  }
-}
-async function exportPersonalAccumulatedPDFLegacy() {
-  try {
-    const report = await getPersonalAccumulatedReport();
-    const monthHeaders = report.monthNames.map(month => `
-      <th colspan="2">${escapePersonalHTML(month)}</th>
-    `).join("");
-    const subHeaders = report.monthNames.map(() => `
-      <th>Escala</th><th>Extra</th>
-    `).join("");
-    const employeeRows = report.rows.map((employee, index) => {
-      const monthCells = employee.months.map(month => `
-        <td>${month.scale === null ? "-" : personalMinutesToHHMM(month.scale)}</td>
-        <td>${personalMinutesToHHMM(month.extra)}</td>
-      `).join("");
-      return `
-        <tr class="${index % 2 === 0 ? "even" : "odd"}">
-          <td class="employee">${escapePersonalHTML(employee.employee)}</td>
-          ${monthCells}
-          <td class="grand-total">${personalMinutesToHHMM(employee.total)}</td>
-        </tr>
-      `;
-    }).join("");
-    const html = `
-      <!DOCTYPE html>
-      <html lang="pt">
-      <head>
-        <meta charset="UTF-8">
-        <title>Relatório Anual de Horas</title>
-        <style>
-          @page { size:A3 landscape; margin:10mm; }
-          * { box-sizing:border-box; }
-          body { font-family:Arial,sans-serif;color:#333;margin:15px; }
-          h2 { text-align:center;margin-bottom:5px;font-size:19px; }
-          .info { text-align:center;color:#666;font-size:12px;margin-bottom:18px; }
-          table { width:100%;border-collapse:collapse;table-layout:fixed;font-size:8px; }
-          th { background:#1a5276;color:white;border:1px solid white;padding:6px 2px;text-align:center; }
-          thead tr:nth-child(2) th { background:#2874a6;font-size:7px; }
-          td { border:1px solid #ddd;padding:6px 2px;text-align:center;white-space:nowrap; }
-          td.employee { text-align:left;font-weight:bold;width:130px;padding-left:5px; }
-          .even { background:white; }
-          .odd { background:#f1f4f6; }
-          .grand-total { background:#d5f5e3;font-weight:bold; }
-          @media print {
-            body { margin:0; }
-            table { page-break-inside:auto; }
-            tr { page-break-inside:avoid; }
-            thead { display:table-header-group; }
-          }
-        </style>
-      </head>
-      <body>
-        <h2>RELATÓRIO ANUAL DE HORAS</h2>
-        <div class="info">
-          Ano: ${report.year}
-          &nbsp; | &nbsp;
-          Tipo: ${report.mode === "individual" ? "Individual" : "Global"}
-          &nbsp; | &nbsp;
-          Funcionários: ${report.rows.length}
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th rowspan="2">Funcionário</th>
-              ${monthHeaders}
-              <th rowspan="2">Soma</th>
-            </tr>
-            <tr>${subHeaders}</tr>
-          </thead>
-          <tbody>${employeeRows}</tbody>
-        </table>
-      </body>
-      </html>
-    `;
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) {
-      throw new Error("Permite a abertura de janelas para exportar o PDF.");
-    }
-    printWindow.document.open();
-    printWindow.document.write(html);
-    printWindow.document.close();
-    printWindow.onload = () => {
-      printWindow.focus();
-      printWindow.print();
-    };
-  } catch (error) {
-    console.error("Erro na exportação PDF:", error);
-    if (typeof showPopup === "function") {
-      showPopup("popup-danger", error.message || "Erro ao exportar PDF.");
-    } else {
-      alert(error.message);
-    }
-  }
-}
-/* ---- exportação pela API (Individual) ---- */
-async function exportPersonalAccumulatedExcel() { return exportPersonalAnnual("xlsx"); }
-async function exportPersonalAccumulatedPDF() { return exportPersonalAnnual("pdf"); }
+
+
 async function exportPersonalAnnual(format) {
-  const mode = document.getElementById("personal-export-mode")?.value;
-  /* Global ainda no código antigo; só o Individual passa pela API */
-  if (mode !== "individual") {
-    return format === "pdf" ? exportPersonalAccumulatedPDFLegacy() : exportPersonalAccumulatedExcelLegacy();
-  }
   try {
-    const report = await getPersonalAccumulatedReport();
-    const emp = report.rows[0];
-    const cells = [];
-    emp.months.forEach(month => {
-      cells.push(month.scale === null ? "-" : personalMinutesToHHMM(month.scale), personalMinutesToHHMM(month.extra));
+    const report = await getPersonalAccumulatedReport();   /* valida o tipo de relatório e o funcionário */
+    const isGlobal = report.mode === "global";
+    const employees = report.rows.map(emp => {
+      const cells = [];
+      emp.months.forEach(month => {
+        cells.push(month.scale === null ? "-" : personalMinutesToHHMM(month.scale), personalMinutesToHHMM(month.extra));
+      });
+      return {name: emp.employee, cells, total: personalMinutesToHHMM(emp.total)};
     });
-    showLoadingPopup(`A gerar relatório anual de horas de ${emp.employee} em ${format === "pdf" ? "PDF" : "Excel"}...`);
+    const label = isGlobal ? "Global" : employees[0].name;
+    showLoadingPopup(`A gerar relatório anual de horas (${label}) em ${format === "pdf" ? "PDF" : "Excel"}...`);
     const response = await fetch("https://cb360-online.vercel.app/api/employees_convert_and_send", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({mode: "annual_individual", format, year: report.year, employees: [{name: emp.employee, cells, total: personalMinutesToHHMM(emp.total)}]})
+      body: JSON.stringify({mode: isGlobal ? "annual_global" : "annual_individual", format, year: report.year, employees})
     });
     if (!response.ok) throw new Error("Erro na resposta da API");
     const blob = await response.blob();
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `Relatorio_Anual_Horas_${String(emp.employee).replace(/\s+/g, "_")}_${report.year}.${format === "pdf" ? "pdf" : "xlsx"}`;
+    a.download = `Relatorio_Anual_Horas_${label.replace(/\s+/g, "_")}_${report.year}.${format === "pdf" ? "pdf" : "xlsx"}`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     window.URL.revokeObjectURL(url);
     setTimeout(() => {
       hideLoadingPopup();
-      showPopup("popup-info", `Relatório anual de horas de ${emp.employee} para ${report.year} gerado com sucesso.`);
+      showPopup("popup-info", `Relatório anual de horas (${label}) para ${report.year} gerado com sucesso.`);
     }, 400);
   } catch (error) {
     hideLoadingPopup();

@@ -250,7 +250,7 @@ function makeRowXml(rowNum, emp) {
         b.month = m;
       }
       const VALID_MODES = ["monthly_scales", "point_sheet", "shift_allowance", "detailed_shift_allowance", "vacation_form", "vacation_map", "vacation_anomalies",
-                           "vacation_priority", "salary_map", "salary_map_xlsx", "eip_annual_map",];
+                           "vacation_priority", "salary_map", "salary_map_xlsx", "eip_annual_map", "annual_individual",];
       try {
         const { mode } = req.body;
         if (!mode || !VALID_MODES.includes(mode)) {

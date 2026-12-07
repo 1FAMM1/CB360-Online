@@ -880,7 +880,7 @@ function makeRowXml(rowNum, emp) {
       const workbook = new ExcelJS.Workbook();
       await workbook.xlsx.load(await templateResponse.arrayBuffer());
       const worksheet = workbook.worksheets[0];
-      worksheet.getCell("B6").value = `RELATÓRIO ANUAL DE HORAS - ${year}`;
+      worksheet.getCell("B2").value = `RELATÓRIO ANUAL DE HORAS - ${year}`;
       const ROW_START = 8;
       employees.forEach((emp, i) => {
         const r = ROW_START + i;

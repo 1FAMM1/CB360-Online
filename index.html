@@ -3,18 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="preload" as="image" href="https://rjkbodfqsvckvnhjwmhg.supabase.co/storage/v1/object/public/cb_logos/cb360_online_background.png" fetchpriority="high">
   <title>Login — CB360 Online</title>
   <style>
-    :root {--red: #e10600; --red-hover: #c40500; --navy: #041022; --text-dark: #0f172a; --text-muted: #64748b; --border: #e2e8f0;}
+    :root {--red: #e10600; --red-hover: #c40500; --navy: #041022; --text-dark: #0f172a; --text-muted: #475569; --border: #e2e8f0;
+      --ico-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+      --ico-eye-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c6.4 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24'/%3E%3Cline x1='2' y1='2' x2='22' y2='22'/%3E%3C/svg%3E");}
     *, *::before, *::after {box-sizing: border-box;}
     html, body {margin: 0; padding: 0; min-height: 100%;}
-    body {font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif; min-height: 100vh; background: #ffffff; color: var(--text-dark); user-select: none; -webkit-user-select: none;}
+    body {font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif; min-height: 100vh; min-height: 100dvh; background: #ffffff; color: var(--text-dark); user-select: none; -webkit-user-select: none;}
     /* ===== Layout Split-Screen Assimétrico (Esquerda mais larga, Direita mais estreita) ===== */
-    .split-layout {display: flex; min-height: 100vh; width: 100%;}
+    .split-layout {display: flex; min-height: 100vh; min-height: 100dvh; width: 100%;}
     /* ===== Lado Esquerdo (Imagem + Identidade Operacional) ===== */
-    .left-panel {position: relative; flex: 1 1 62%; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 44px 56px 56px 56px; color: #ffffff; background-color: var(--navy); overflow: hidden;}
+    .left-panel {position: relative; flex: 1 1 62%; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; padding: 44px 56px 56px 56px; color: #ffffff; background-color: var(--navy); overflow: hidden;}
     .left-panel::before {content: ""; position: absolute; inset: 0; background: url('https://rjkbodfqsvckvnhjwmhg.supabase.co/storage/v1/object/public/cb_logos/cb360_online_background.png') center 30% / cover no-repeat; z-index: 0;}
     .left-panel::after {content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3, 14, 32, 0.72) 0%, rgba(3, 14, 32, 0.24) 42%, rgba(3, 14, 32, 0.88) 100%), linear-gradient(90deg, rgba(3, 14, 32, 0.45) 0%, rgba(3, 14, 32, 0.12) 100%); z-index: 1;}
     .left-top, .left-bottom {position: relative; z-index: 2;}
@@ -24,13 +30,15 @@
     .top-brand .tag {font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.72); padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, 0.25);}
     /* Bloco inferior esquerdo */
     .left-bottom {max-width: 460px; animation: fadeIn 0.8s ease;}
-    .left-bottom h2 {margin: 0 0 22px 0; font-size: 40px; font-weight: 800; line-height: 1.12; letter-spacing: -0.025em; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);}
+    .left-bottom .headline {margin: 0 0 22px 0; font-size: 40px; font-weight: 800; line-height: 1.12; letter-spacing: -0.025em; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);}
     .greeting-row {display: flex; align-items: center; gap: 10px; font-size: 16.5px; font-weight: 400; color: rgba(255, 255, 255, 0.92);}
     .greeting-row svg {width: 20px; height: 20px; flex: none;}
     .greeting-row #clock {font-weight: 700; font-variant-numeric: tabular-nums;}
-    .prepare {margin-top: 8px; font-size: 14.5px; font-style: italic; font-weight: 300; color: rgba(255, 255, 255, 0.72);}
+    .greet-ico {flex: none; width: 20px; height: 20px; font-size: 20px; line-height: 1; overflow: hidden; color: #fbbf24;}
+    .greet-ico.night {color: #cbd5e1;}
+    .prepare {margin-top: 8px; font-size: 18.5px; font-style: italic; font-weight: 300; color: rgba(255, 255, 255, 0.72);}
     /* ===== Lado Direito (Painel de Login Mais Estreito) ===== */
-    .right-panel {position: relative; flex: 0 1 38%; min-width: 500px; max-width: 600px; min-height: 100vh; background: #eaeaea; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 36px 28px 24px 28px; border-left: 1px solid #f1f5f9;}
+    .right-panel {position: relative; flex: 0 1 38%; min-width: 500px; max-width: 600px; min-height: 100vh; min-height: 100dvh; background: #eaeaea; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 36px 28px 24px 28px; border-left: 1px solid #f1f5f9;}
     .login-box {width: 100%; max-width: 330px; margin: auto 0; animation: slideUp 0.6s ease;}
     .logo-img {display: block; height: 70px; width: auto; margin: 0 0 24px -3px; -webkit-user-drag: none;}
     .login-box h1 {margin: 0 0 6px 0; font-size: 26px; font-weight: 800; letter-spacing: -0.025em; color: var(--text-dark);}
@@ -40,39 +48,57 @@
     .field-label {display: block; margin-bottom: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #475569;}
     .input-wrap {position: relative;}
     .login-box input {width: 100%; height: 44px; padding: 0 40px 0 13px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-family: inherit; font-size: 14.5px; color: var(--text-dark); transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease; user-select: text; -webkit-user-select: text; cursor: text;}
-    .login-box input::placeholder {color: #94a3b8; opacity: 1;}
+    .login-box input::placeholder {color: #64748b; opacity: 1;}
     .login-box input:hover {border-color: #94a3b8;}
     .login-box input:focus {outline: none; border-color: var(--red); background: #ffffff; box-shadow: 0 0 0 3px rgba(225, 6, 0, 0.1);}
-    /* Botão do olho dentro do campo */
-    .toggle-password {position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; padding: 0; border: none; border-radius: 6px; background: transparent; color: #64748b; font-size: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease;}
+    /* Aviso de Caps Lock */
+    .caps-warn {margin-top: 6px; font-size: 12px; font-weight: 600; color: #b45309;}
+    .caps-warn[hidden] {display: none;}
+    /* Botão do olho dentro do campo (ícone desenhado por CSS; o JS continua a trocar fa-eye / fa-eye-slash) */
+    .toggle-password {position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; padding: 0; border: none; border-radius: 6px; background: transparent; color: #64748b; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease;}
     .toggle-password:hover {color: var(--text-dark); background: #e2e8f0;}
-    #togglePassword.fa-eye::before {content: "\f070";}
-    #togglePassword.fa-eye-slash::before {content: "\f06e";}
+    #togglePassword {display: block; width: 16px; height: 16px; background-color: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain;}
+    #togglePassword.fa-eye {-webkit-mask-image: var(--ico-eye-off); mask-image: var(--ico-eye-off);}
+    #togglePassword.fa-eye-slash {-webkit-mask-image: var(--ico-eye); mask-image: var(--ico-eye);}
     /* Botão Entrar minimalista */
     .btn-submit {width: 100%; height: 45px; margin-top: 5px; border: none; border-radius: 8px; background: var(--red); color: #ffffff; font-family: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(225, 6, 0, 0.25); transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;}
     .btn-submit:hover {background: var(--red-hover); box-shadow: 0 6px 16px rgba(225, 6, 0, 0.32);}
     .btn-submit:active {transform: translateY(1px);}
-    .btn-submit i {font-size: 12.5px; transition: transform 0.2s ease;}
-    .btn-submit:hover i {transform: translateX(3px);}
+    .btn-submit:disabled {opacity: 0.7; cursor: default; transform: none;}
+    .btn-submit svg {width: 14px; height: 14px; transition: transform 0.2s ease;}
+    .btn-submit:hover svg {transform: translateX(3px);}
+    .btn-submit:focus-visible, .toggle-password:focus-visible {outline: 2px solid var(--red); outline-offset: 2px;}
     /* Rodapé discreto no painel direito */
-    .right-footer {width: 100%; max-width: 330px; text-align: center; font-size: 11px; color: #94a3b8; line-height: 1.55;}
-    .right-footer .group {display: block; margin-top: 2px; font-weight: 500; color: #64748b;}
-    /* ===== Toast centrado no painel direito ===== */
-    .toast {position: fixed; top: 24px; right: calc(min(max(38vw, 500px), 600px) / 2); left: auto; transform: translateX(50%) translateY(-24px); background-color: rgba(185, 28, 28, 0.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #ffffff; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18), 0 4px 10px rgba(0, 0, 0, 0.08); font-size: 13.5px; font-weight: 500; line-height: 1.4; opacity: 0; pointer-events: none; transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); z-index: 9999; display: flex; align-items: center; gap: 11px; width: max-content; min-width: 260px; max-width: 340px; overflow: hidden;}
-    .toast.show {opacity: 1; transform: translateX(50%) translateY(0);}
-    .toast.success {background-color: rgba(21, 128, 61, 0.96);}
-    .toast.success::before, .toast:not(.success)::before {font-size: 13px; font-weight: 700; background: rgba(255, 255, 255, 0.2); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none;}
-    .toast.success::before {content: "✓";}
-    .toast:not(.success)::before {content: "✕";}
-    .toast::after {content: ""; position: absolute; bottom: 0; left: 0; height: 2.5px; background: rgba(255, 255, 255, 0.72); width: 100%; animation: progressBar linear forwards; animation-duration: var(--toast-duration, 2s);}
+    .right-footer {width: 100%; max-width: 330px; text-align: center; font-size: 11px; color: #475569; line-height: 1.55;}
+    .right-footer .group {display: block; margin-top: 2px; font-weight: 500; color: #334155;}
+    /* ===== Toast: cartão claro com título e mensagem, centrado no painel direito ===== */
+    .toast {position: fixed; top: 24px; right: calc(min(max(38vw, 500px), 600px) / 2); left: auto; transform: translateX(50%) translateY(-24px); display: flex; align-items: flex-start; gap: 12px; width: max-content; min-width: 300px; max-width: 360px; padding: 12px 14px; background: #ffffff; border-left: 4px solid #dc2626; border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08); opacity: 0; pointer-events: none; overflow: hidden; z-index: 9999; transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);}
+    .toast.show {opacity: 1; pointer-events: auto; transform: translateX(50%) translateY(0);}
+    .toast.success {border-left-color: #16a34a;}
+    .toast-ico {width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; background: #fee2e2; color: #dc2626;}
+    .toast.success .toast-ico {background: #dcfce7; color: #16a34a;}
+    .toast-ico svg {width: 16px; height: 16px;}
+    .toast-txt {flex: 1; min-width: 0; line-height: 1.35;}
+    .toast-title {display: block; font-size: 13.5px; font-weight: 600; color: #0f172a;}
+    .toast-msg {display: block; margin-top: 1px; font-size: 12.5px; font-weight: 400; color: #475569;}
+    .toast-x {flex: none; width: 24px; height: 24px; margin: -2px -4px 0 0; padding: 0; border: none; border-radius: 6px; background: transparent; color: #94a3b8; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease;}
+    .toast-x:hover {color: #0f172a; background: #f1f5f9;}
+    .toast-x svg {width: 14px; height: 14px;}
+    .toast-bar {position: absolute; left: 0; bottom: 0; height: 2.5px; width: 100%; background: #dc2626; opacity: 0.5;}
+    .toast.success .toast-bar {background: #16a34a;}
+    .toast.show .toast-bar {animation: progressBar linear forwards; animation-duration: var(--toast-duration, 2s);}
     @keyframes progressBar {from {width: 100%;} to {width: 0%;}}
     @keyframes fadeIn {from {opacity: 0; transform: translateY(10px);} to {opacity: 1; transform: translateY(0);}}
     @keyframes slideUp {from {opacity: 0; transform: translateY(14px);} to {opacity: 1; transform: translateY(0);}}
+    @media (prefers-reduced-motion: reduce) {
+      .left-bottom, .login-box {animation: none;}
+      .btn-submit, .btn-submit svg, .login-box input, .toggle-password, .toast {transition: none;}
+    }
     /* ===== Responsividade (Mobile / Tablet) ===== */
     @media (max-width: 900px) {
       .split-layout {flex-direction: column;}
       .left-panel {flex: none; min-height: auto; padding: 32px 24px 36px 24px; gap: 36px;}
-      .left-bottom h2 {font-size: 28px; margin-bottom: 14px;}
+      .left-bottom .headline {font-size: 28px; margin-bottom: 14px;}
       .right-panel {flex: 1; width: 100%; max-width: none; min-width: 0; min-height: auto; border-left: none; padding: 36px 24px 24px 24px;}
       .login-box {max-width: 380px; margin: 0 0 32px 0;}
       .right-footer {max-width: 380px;}
@@ -100,9 +126,10 @@
         </div>
       </div>
       <div class="left-bottom">
-        <h2>Gestão<br>Operacional do<br>Corpo de<br>Bombeiros</h2>
+        <p class="headline">Gestão<br>Operacional do<br>Corpo de<br>Bombeiros</p>
         <div id="greeting" class="greeting-row">
           <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#clockicon"/></svg>
+          <span class="material-icons greet-ico" id="greetingIcon" aria-hidden="true"></span>
           <span><span id="greetingText"></span>, são <span id="clock"></span>.</span>
         </div>
         <div id="prepare" class="prepare">
@@ -120,19 +147,20 @@
           <div class="field">
             <label class="field-label" for="username">Utilizador</label>
             <div class="input-wrap">
-              <input type="text" id="username" placeholder="Username" autocomplete="username" required>
+              <input type="text" id="username" name="username" placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
             </div>
           </div>
           <div class="field">
             <label class="field-label" for="password">Palavra-passe</label>
             <div class="input-wrap">
-              <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" required>
-              <button type="button" class="toggle-password" aria-label="Mostrar ou ocultar palavra-passe" onclick="document.getElementById('togglePassword').click()">
+              <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+              <button type="button" class="toggle-password" aria-label="Mostrar ou ocultar palavra-passe">
                 <i class="fa-solid fa-eye" id="togglePassword"></i>
               </button>
             </div>
+            <div id="capsWarn" class="caps-warn" role="status" hidden>Caps Lock ligado</div>
           </div>
-          <button type="submit" class="btn-submit">Entrar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          <button type="submit" class="btn-submit">Entrar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </form>
       </div>
       <footer class="right-footer">
@@ -143,5 +171,16 @@
   </div>
   <script src="js/initconfig_ltsc_x06.js"></script>
   <script src="js/login/log_ltsc_x71.js"></script>
+  <script>
+    /* aviso de Caps Lock na palavra-passe (independente do resto do login) */
+    (function () {
+      const p = document.getElementById('password'), w = document.getElementById('capsWarn');
+      if (!p || !w) return;
+      const check = e => { w.hidden = !(e.getModifierState && e.getModifierState('CapsLock')); };
+      p.addEventListener('keydown', check);
+      p.addEventListener('keyup', check);
+      p.addEventListener('blur', () => { w.hidden = true; });
+    })();
+  </script>
 </body>
 </html>

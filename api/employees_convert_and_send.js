@@ -33,6 +33,7 @@
       salary_map: "https://raw.githubusercontent.com/1FAMM1/CB360-Online/main/templates/salary_map_template.xlsx",
       eip_annual_map: "https://raw.githubusercontent.com/1FAMM1/CB360-Online/main/templates/eip_annual_map_template.xlsx",
       annual_individual: "https://raw.githubusercontent.com/1FAMM1/CB360-Online/main/templates/anual_individual_report_template.xlsx",
+      annual_global: "https://raw.githubusercontent.com/1FAMM1/CB360-Online/main/templates/anual_global_report_template.xlsx",
     };
     // ─── Colour constants ────────────────────────────────────────────────────────
     const HOLIDAY_COLOR = "F7C6C7";
@@ -250,7 +251,7 @@ function makeRowXml(rowNum, emp) {
         b.month = m;
       }
       const VALID_MODES = ["monthly_scales", "point_sheet", "shift_allowance", "detailed_shift_allowance", "vacation_form", "vacation_map", "vacation_anomalies",
-                           "vacation_priority", "salary_map", "salary_map_xlsx", "eip_annual_map", "annual_individual",];
+                           "vacation_priority", "salary_map", "salary_map_xlsx", "eip_annual_map", "annual_individual", "annual_global",];
       try {
         const { mode } = req.body;
         if (!mode || !VALID_MODES.includes(mode)) {
@@ -268,6 +269,7 @@ function makeRowXml(rowNum, emp) {
         if (mode === "salary_map_xlsx") return await handleSalaryMapXlsx(req, res);
         if (mode === "eip_annual_map") return await handleEIPAnnualMap(req, res);
         if (mode === "annual_individual") return await handleAnnualIndividual(req, res);
+        if (mode === "annual_global") return await handleAnnualGlobal(req, res);
       } catch (error) {
         console.error("employees_convert_and_send:", error);
         if (error instanceof SDKError || error instanceof ServiceUsageError || error instanceof ServiceApiError) {
@@ -918,3 +920,67 @@ function makeRowXml(rowNum, emp) {
         res.setHeader("Content-Disposition", `attachment; filename=Relatorio_Anual_Horas_${year}.pdf`);
         return res.status(200).send(pdfBuffer);
     }
+    async function handleAnnualReport(req, res, {template, lastRow = null, fileLabel = ""}) {
+  const {year, format = "pdf"} = req.body;
+  let {employees} = req.body;
+  if (!year || !Array.isArray(employees) || employees.length === 0) {
+    return res.status(400).json({error: "Dados incompletos: year e employees obrigatórios"});
+  }
+  if (format === "pdf" && (!CLIENT_ID || !CLIENT_SECRET)) {
+    return res.status(500).json({error: "Chaves Adobe não configuradas"});
+  }
+  const ROW_START = 8;
+  if (lastRow) employees = employees.slice(0, lastRow - ROW_START + 1);   /* B8 a B108: máx. 101 funcionários */
+  const templateResponse = await fetch(template);
+  if (!templateResponse.ok) throw new Error("Erro ao carregar template do relatório anual");
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(await templateResponse.arrayBuffer());
+  const worksheet = workbook.worksheets[0];
+  worksheet.getCell("B2").value = `RELATÓRIO ANUAL DE HORAS - ${year}`;
+  /* negativo → vermelho; 00:00 (ou "-") → preto; positivo → verde */
+  const hoursColor = (value) => {
+    const v = String(value ?? "").trim();
+    if (v.startsWith("-") && v.length > 1) return "FFFF0000";
+    if (/^\d{1,3}:\d{2}$/.test(v) && v !== "00:00") return "FF00B050";
+    return "FF000000";
+  };
+  const paintHours = (cell) => {
+    breakStyle(cell);
+    cell.font = {...(cell.font || {}), color: {argb: hoursColor(cell.value)}};
+  };
+  employees.forEach((emp, i) => {
+    const r = ROW_START + i;
+    worksheet.getCell(r, 2).value = emp.name || "";                       /* B: nome */
+    const cells = Array.isArray(emp.cells) ? emp.cells.slice(0, 24) : [];
+    for (let k = 0; k < 24; k++) {
+      const cell = worksheet.getCell(r, 3 + k);                           /* C a Z: Escala/Extra de cada mês */
+      cell.value = cells[k] ?? "-";
+      paintHours(cell);
+    }
+    const totalCell = worksheet.getCell(r, 27);                           /* AA: soma */
+    totalCell.value = emp.total ?? "";
+    paintHours(totalCell);
+  });
+  /* esconde as linhas por usar, do último funcionário até à última linha do template */
+  if (lastRow) {
+    for (let r = ROW_START + employees.length; r <= lastRow; r++) worksheet.getRow(r).hidden = true;
+  }
+  worksheet.pageSetup = {orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+                         margins: {left: 0.25, right: 0.25, top: 0.75, bottom: 0.25, header: 0, footer: 0},};
+  if (format !== "pdf") {
+    const buffer = await workbook.xlsx.writeBuffer();
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", `attachment; filename=Relatorio_Anual_Horas${fileLabel}_${year}.xlsx`);
+    return res.status(200).send(Buffer.from(buffer));
+  }
+  const pdfBuffer = await workbookToPdfBuffer(workbook, "anual_horas");
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", `attachment; filename=Relatorio_Anual_Horas${fileLabel}_${year}.pdf`);
+  return res.status(200).send(pdfBuffer);
+}
+async function handleAnnualIndividual(req, res) {
+  return handleAnnualReport(req, res, {template: TEMPLATES.annual_individual});
+}
+async function handleAnnualGlobal(req, res) {
+  return handleAnnualReport(req, res, {template: TEMPLATES.annual_global, lastRow: 108, fileLabel: "_Global"});
+}

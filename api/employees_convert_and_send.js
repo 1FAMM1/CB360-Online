@@ -867,7 +867,7 @@ function makeRowXml(rowNum, emp) {
       res.setHeader("Content-Disposition", `attachment; filename=Enquadramento_EIPs_${year}.pdf`);
       return res.status(200).send(pdfBuffer);
     }
-        async function handleAnnualIndividual(req, res) {
+    async function handleAnnualIndividual(req, res) {
       const {year, employees, format = "pdf"} = req.body;
       if (!year || !Array.isArray(employees) || employees.length === 0) {
         return res.status(400).json({error: "Dados incompletos: year e employees obrigatórios"});

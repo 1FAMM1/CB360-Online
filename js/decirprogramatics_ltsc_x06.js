@@ -1,4 +1,4 @@
-        /* =======================================
+    /* =======================================
     DECIR PROGRAMATICS (CB360)
     ======================================= */
     (() => {
@@ -11,8 +11,7 @@
         /* - de modals_ltsc_x04.css */
         .decir-modal-custom {display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(6px); animation: fadeIn 0.2s ease;}
         .decir-modal-custom.show {display: block;}
-        .decir-modal-content {position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 400px; max-width: 92%; background: #ffffff; border-radius: 14px;
-                              box-shadow: 0 30px 70px rgba(0,0,0,0.45); overflow: hidden; font-family: 'Segoe UI', sans-serif; animation: modalPop 0.28s cubic-bezier(.22,.68,0,1.2);}
+        .decir-modal-content {position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 400px; max-width: 92%; background: #ffffff; border-radius: 14px; box-shadow: 0 30px 70px rgba(0,0,0,0.45); overflow: hidden; font-family: 'Segoe UI', sans-serif; animation: modalPop 0.28s cubic-bezier(.22,.68,0,1.2);}
         .decir-modal-header {background: linear-gradient(135deg, #991b1b, #dc2626); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;}
         .decir-modal-header h3 {margin: 0; font-size: 13.5px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;}
         .decir-close-btn {background: rgba(255,255,255,0.15); border: none; color: #fff; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 14px; transition: 0.15s;}
@@ -55,19 +54,14 @@
         .page[id^="decir-"] [id^="months-container-"] label {font-size: 11px; font-weight: 800 !important; color: #6c757d; text-transform: uppercase; letter-spacing: .4px;}
         .page[id^="decir-"] [id^="months-container-"] select {height: 30px; padding: 0 10px !important; border: 1px solid #c8c8c8 !important; border-radius: 8px !important; font-weight: 700; color: #2c3e50;}
         .page[id^="decir-"] [id^="months-container-"] > div > div:last-child {gap: 6px !important;}
-        .page[id^="decir-"] [id^="months-container-"] .btn {width: 104px !important; height: 34px !important; margin: 0 !important; border-radius: 999px !important; background: #f4f6f8 !important; color: #2c3e50 !important;
-                     border: 1px solid #dfe3e7 !important; box-shadow: none !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .3px; transform: none !important;
-                     transition: background .15s, border-color .15s, color .15s;}
+        .page[id^="decir-"] [id^="months-container-"] .btn {width: 104px !important; height: 34px !important; margin: 0 !important; border-radius: 999px !important; background: #f4f6f8 !important; color: #2c3e50 !important; border: 1px solid #dfe3e7 !important; box-shadow: none !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .3px; transform: none !important; transition: background .15s, border-color .15s, color .15s;}
         .page[id^="decir-"] [id^="months-container-"] .btn:hover {background: #fdf0ee !important; border-color: #e6b3ad !important; color: #b71c1c !important;}
         .page[id^="decir-"] [id^="months-container-"] .btn.active {background: #2c3e50 !important; border-color: #2c3e50 !important; color: #fff !important;}
         /* cabeçalhos de tabela azul-escuros → claros (o DashBoard DECIR fica como está) */
-        .page[id^="decir-"]:not(#decir-dashboard) th[style*="rgb(19, 26, 105)"], .page[id^="decir-"]:not(#decir-dashboard) .main-options-table th, .page[id^="decir-"] .signa-inner-table thead th, #decir-lepp-wrapper table thead th, #decir-reg-ocorr th.ocorr-sub-header {
-                     background: #f1f3f5 !important; color: #5b6670 !important; border-color: #e3e7eb !important; font-weight: 800 !important; text-transform: uppercase; letter-spacing: .3px;
-                     box-shadow: inset 0 -1px 0 #e3e7eb !important;}
+        .page[id^="decir-"]:not(#decir-dashboard) th[style*="rgb(19, 26, 105)"], .page[id^="decir-"]:not(#decir-dashboard) .main-options-table th, .page[id^="decir-"] .signa-inner-table thead th, #decir-lepp-wrapper table thead th, #decir-reg-ocorr th.ocorr-sub-header {background: #f1f3f5 !important; color: #5b6670 !important; border-color: #e3e7eb !important; font-weight: 800 !important; text-transform: uppercase; letter-spacing: .3px; box-shadow: inset 0 -1px 0 #e3e7eb !important;}
         .page[id^="decir-"]:not(#decir-dashboard) th[style*="rgb(19, 26, 105)"] *, .page[id^="decir-"]:not(#decir-dashboard) .main-options-table th * {color: inherit !important;}
         .page[id^="decir-"] .main-options-table {border-radius: 10px; overflow: hidden; border: 1px solid #e3e7eb;}
-        .page[id^="decir-"] h2[style*="rgb(255, 204, 204)"], .page[id^="decir-"] h2[style*="#ffcccc"] {background: #fff !important; border: 1px solid #e9ecef; border-radius: 12px; color: #2c3e50;
-                     font-size: 14px !important; letter-spacing: .8px; padding: 10px !important; box-shadow: 0 1px 3px rgba(0,0,0,.05);}
+        .page[id^="decir-"] h2[style*="rgb(255, 204, 204)"], .page[id^="decir-"] h2[style*="#ffcccc"] {background: #fff !important; border: 1px solid #e9ecef; border-radius: 12px; color: #2c3e50; font-size: 14px !important; letter-spacing: .8px; padding: 10px !important; box-shadow: 0 1px 3px rgba(0,0,0,.05);}
         #decir-reg-ocorr th.ocorr-sub-header {background: #f8f9fa !important; font-weight: 700 !important; text-transform: none !important;}
         .page[id^="decir-"] [id^="table-container-"] {scrollbar-width: thin; scrollbar-color: #e57373 #fbe9e7;}
         /* botões do rodapé: Guardar vermelho; Excel/PDF brancos com ícone de cor */
@@ -112,7 +106,6 @@
     const actions = (id, list, hide) => `<div class="action-buttons" id="${id}"${hide ? ' style="display:none;"' : ''}>${
       list.map(([k, bid]) => `<button class="btn ${BTN[k][0]}" id="${bid}">${BTN[k][1]}</button>`).join(' ')}</div>`;
     const fill = (id, html) => { const p = document.getElementById(id); if (p) p.innerHTML = html; return p; };
-
     /* ----------------------------- páginas ----------------------------- */
     fill('page-decir', cb360Welcome({title: "BEM-VINDO À GESTÃO DECIR",
       intro: "A <strong>GESTÃO DECIR</strong> é o módulo responsável pela inserção e validação dos elementos afetos ao <strong>Dispositivo Especial de Combate a Incêndios Rurais</strong>: escalas, registos de turnos, pagamentos e ficheiros oficiais da ANEPC.",
@@ -126,7 +119,6 @@
         ["fa-clock-rotate-left", "Auditoria de Logs", "Histórico de alterações: quem mudou o quê e quando.", "decir-audit", "Auditoria de Logs"],
         ["fa-chart-column", "Dados Estatísticos", "Dashboard com turnos, ocorrências e alertas do dispositivo.", "decir-dashboard", "DashBoard DECIR"]
       ]}));
-
     /* modais de configuração (Atualização de Valores / Configuração de Equipas) */
     const modal = (id, title, rows, saveId, input) => {
       const m = document.createElement('div');
@@ -160,7 +152,6 @@
       else if (a === 'save') updateDecirTeamsValues();
     });
     document.getElementById('decir-main-options')?.before(mValues, mTeams);
-
     fill('decir-main-options', card({icon: 'fire', title: 'CONFIGURAÇÕES DECIR',
       body: `<div class="wsms-section">
           <div class="major-row"><div class="major-field"><label for="optionType">Tipo</label>
@@ -176,10 +167,8 @@
         </div>
         <div class="wsms-section"><div id="decir-main-options-table-container"></div></div>`,
       footer: `<div class="action-buttons"><button class="btn btn-add" id="save-main-option-btn"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div>`}));
-
     fill('decir-sca-view', card({id: 'decir-sca-card', icon: 'screen', title: 'VISUALIZAÇÃO DE ESCALAS DECIR',
       body: months('months-container-dec-view', ' g8') + box('table-container-dec-view')}));
-
     /* ECINs */
     fill('decir-reg-ecins', card({icon: 'clip', title: 'REGISTO DE TURNOS DE ECIN POR ELEMENTO',
       body: hidden('Valor Amal', 'amal-value-reg', 'Valor Anepc', 'anepc-value-reg') + months('months-container-dec-reg') + box('table-container-dec-reg'),
@@ -190,10 +179,8 @@
     fill('decir-anepc-ecins', card({icon: 'doc', title: 'RELATÓRIOS MENSAIS ANEPC ECINs',
       body: hidden('Valor Amal', 'amal-value-anepc', 'Valor Anepc', 'anepc-value-anepc') + months('months-container-dec-anepc') + box('table-container-dec-anepc'),
       footer: actions('decir-anepc-options', [['xlsx', 'emit-anepc-dec-btn'], ['pdf', 'emit-anepc-pdf-btn']])}));
-
     fill('decir-audit', card({icon: 'clock', title: 'AUDITORIA DE LOGS', body: box('table-container-audit-logs'),
       footer: actions('decir-audit-options', [['xlsx', 'emit-audit-dec-btn'], ['pdf', 'emit-audit-pdf-btn']])}));
-
     /* SBAs e OPATs */
     fill('decir-reg-sbaopat', card({icon: 'clip', title: 'REGISTO DE TURNOS DE SBA E OPAT POR ELEMENTO',
       body: hidden('Valor Amal', 'amal-value-reg', 'Valor Anepc', 'anepc-value-reg') + months('months-container-sbaopat-reg') + box('table-container-sbaopat-reg'),
@@ -204,7 +191,6 @@
     fill('decir-anepc-sbaopat', card({icon: 'doc', title: 'RELATÓRIOS MENSAIS ANEPC - SBAs E OPATs',
       body: hidden('Valor Amal', 'amal-value-anepc', 'Valor Anepc', 'anepc-value-anepc') + months('months-container-sbaopat-anepc') + box('table-container-sbaopat-anepc'),
       footer: actions('decir-anepc-sbaopat-options', [['xlsx', 'emit-anepc-sbaopat-btn'], ['pdf', 'emit-anepc-sbaopat-pdf-btn']])}));
-
     /* Despesas */
     fill('decir-desp-demage', card({icon: 'truck', title: 'REGISTO MENSAL DE DESPESAS COM DANOS DECIR',
       body: months('months-container-dec-desp-demage') + box('table-container-dec-desp-demage', 'dec-mt16'),
@@ -212,7 +198,6 @@
     fill('decir-desp-meals', card({icon: 'mealsEur', title: 'REGISTO MENSAL DE DESPESAS COM REFEIÇÕES DECIR',
       body: months('months-container-dec-desp-meals') + box('table-container-dec-desp-meals', 'dec-mt16'),
       footer: actions('decir-desp-meals-options', [['xlsx', 'emit-dec-desp-meals-btn'], ['pdf', 'emit-pdf-desp-meals-btn']], true)}));
-
     /* Registos complementares */
     fill('decir-reg-ocorr', card({icon: 'fire', title: 'REGISTO MENSAL DE OCORRÊNCIAS DECIR', body: months('months-container-dec-reg-ocorr'),
       footer: actions('decir-ocorr-options', [['save', 'save-ocorr-btn'], ['xlsx', 'emit-ocorr-dec-btn'], ['pdf', 'emit-ocorr-pdf-btn']])}));
@@ -228,25 +213,20 @@
       body: box('table-container-dec-leveliv', 'dec-mt16'),
       footer: actions('decir-leveliv-options', [['save', 'save-lepp-btn'], ['xlsx', 'emit-leveliv-dec-btn'], ['pdf', 'emit-leveliv-pdf-btn']], true)}));
     document.querySelector('#decir-leveliv-options .btn-add')?.addEventListener('click', () => saveLeppLevelIV());
-
     fill('decir-dashboard', card({icon: 'bars', title: 'ANÁLISES ESTATÍSTICAS'}));
     /* ------------------------- fim da construção ------------------------- */
     const DECIR_PDF_MODAL_STYLES = `
       @keyframes decirModalFadeIn {from {opacity: 0;} to {opacity: 1;}}
       @keyframes decirModalSlideUp {from {opacity: 0; transform: translateY(28px) scale(0.97);} to {opacity: 1; transform: translateY(0) scale(1);}}
-      .decir-pdf-overlay {position: fixed; inset: 0; background: rgba(8, 10, 20, 0.72); z-index: 10010; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);
-                          animation: decirModalFadeIn 0.2s ease;}
-      .decir-pdf-box {background: #f0f2f8; border-radius: 16px; width: 82vw; height: 90vh; display: flex; flex-direction: column; box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08);
-                      overflow: hidden; animation: decirModalSlideUp 0.28s cubic-bezier(0.22,1,0.36,1); transition: width 0.25s ease, height 0.25s ease, border-radius 0.25s ease;}
-      .decir-pdf-header {background: linear-gradient(135deg, #0d1254 0%, #131a69 55%, #1a237e 100%); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
-                         border-bottom: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;}
+      .decir-pdf-overlay {position: fixed; inset: 0; background: rgba(8, 10, 20, 0.72); z-index: 10010; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); animation: decirModalFadeIn 0.2s ease;}
+      .decir-pdf-box {background: #f0f2f8; border-radius: 16px; width: 82vw; height: 90vh; display: flex; flex-direction: column; box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.08); overflow: hidden; animation: decirModalSlideUp 0.28s cubic-bezier(0.22,1,0.36,1); transition: width 0.25s ease, height 0.25s ease, border-radius 0.25s ease;}
+      .decir-pdf-header {background: linear-gradient(135deg, #0d1254 0%, #131a69 55%, #1a237e 100%); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;}
       .decir-pdf-header-left {display: flex; align-items: center; gap: 10px;}
       .decir-pdf-icon {width: 32px; height: 32px; background: rgba(255,255,255,0.12); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;}
       .decir-pdf-title {color: #fff; font-size: 13px; font-weight: 700; font-family: 'Segoe UI', sans-serif; letter-spacing: 0.3px;}
       .decir-pdf-subtitle {color: rgba(255,255,255,0.6); font-size: 11px; font-family: 'Segoe UI', sans-serif; margin-top: 1px;}
       .decir-pdf-header-btns {display: flex; gap: 6px; align-items: center;}
-      .decir-pdf-btn {background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
-                      transition: background 0.15s, transform 0.1s; font-family: 'Segoe UI', sans-serif; display: flex; align-items: center; gap: 5px;}
+      .decir-pdf-btn {background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.15s, transform 0.1s; font-family: 'Segoe UI', sans-serif; display: flex; align-items: center; gap: 5px;}
       .decir-pdf-btn:hover {background: rgba(255,255,255,0.2); transform: translateY(-1px);}
       .decir-pdf-btn:active {transform: translateY(0);}
       .decir-pdf-btn-close {background: rgba(220, 38, 38, 0.25); border-color: rgba(220, 38, 38, 0.4);}
@@ -259,8 +239,7 @@
       .decir-pdf-footer-info {color: rgba(255,255,255,0.45); font-size: 11px; font-family: 'Segoe UI', sans-serif; display: flex; align-items: center; gap: 6px;}
       .decir-pdf-footer-info::before {content: ''; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; display: inline-block; animation: decirPulse 2s ease-in-out infinite;}
       @keyframes decirPulse {0%, 100% {opacity: 1;} 50% {opacity: 0.3;}}
-      .decir-pdf-print-btn {background: linear-gradient(135deg, #131a69, #1e2a80); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 600;
-                            cursor: pointer; font-family: 'Segoe UI', sans-serif; display: flex; align-items: center; gap: 6px; transition: background 0.15s, transform 0.1s;}
+      .decir-pdf-print-btn {background: linear-gradient(135deg, #131a69, #1e2a80); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Segoe UI', sans-serif; display: flex; align-items: center; gap: 6px; transition: background 0.15s, transform 0.1s;}
       .decir-pdf-print-btn:hover {background: linear-gradient(135deg, #1e2a80, #2a3ab0); transform: translateY(-1px);}
     `;
     function _decirInjectPdfModalStyles() {
@@ -647,7 +626,7 @@
         return [];
       }
     }
-        async function loadDecirElements(select, year, month) {
+    async function loadDecirElements(select, year, month) {
       try {
         const firstOfMonth = new Date(year, month - 1, 1);
         const privCols = ["nif", "nib", "niss"];

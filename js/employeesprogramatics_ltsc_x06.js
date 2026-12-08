@@ -2361,6 +2361,7 @@
       contentWrapper.style.cssText = `display:none;grid-template-columns:auto 1fr;gap:20px; background:white;padding:20px;border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);overflow-x:auto;`;
       const exportMode = document.createElement("select");
       exportMode.id = "personal-export-mode";
+      exportMode.style.cssText =`height:38px;`
       exportMode.innerHTML = `
         <option value="">-- Tipo de relatório --</option>
         <option value="individual">Individual</option>

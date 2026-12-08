@@ -870,66 +870,69 @@ function makeRowXml(rowNum, emp) {
       return res.status(200).send(pdfBuffer);
     }
     async function handleAnnualReport(req, res, {template, lastRow = null, fileLabel = ""}) {
-      const {year, format = "pdf"} = req.body;
-      let {employees} = req.body;
-if (!year || !Array.isArray(employees) || employees.length === 0) {
-    return res.status(400).json({error: "Dados incompletos: year e employees obrigatórios"});
-  }
-  if (format === "pdf" && (!CLIENT_ID || !CLIENT_SECRET)) {
-    return res.status(500).json({error: "Chaves Adobe não configuradas"});
-  }
-  const ROW_START = 8;
-  if (lastRow) employees = employees.slice(0, lastRow - ROW_START + 1);   /* B8 a B108: máx. 101 funcionários */
-  const templateResponse = await fetch(template);
-  if (!templateResponse.ok) throw new Error("Erro ao carregar template do relatório anual");
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(await templateResponse.arrayBuffer());
-  const worksheet = workbook.worksheets[0];
-  worksheet.getCell("B2").value = `RELATÓRIO ANUAL DE HORAS - ${year}`;
-  /* negativo → vermelho; 00:00 (ou "-") → preto; positivo → verde */
-  const hoursColor = (value) => {
-    const v = String(value ?? "").trim();
-    if (v.startsWith("-") && v.length > 1) return "FFFF0000";
-    if (/^\d{1,3}:\d{2}$/.test(v) && v !== "00:00") return "FF00B050";
-    return "FF000000";
-  };
-  const paintHours = (cell) => {
-    breakStyle(cell);
-    cell.font = {...(cell.font || {}), color: {argb: hoursColor(cell.value)}};
-  };
-  employees.forEach((emp, i) => {
-    const r = ROW_START + i;
-    worksheet.getCell(r, 2).value = emp.name || "";                       /* B: nome */
-    const cells = Array.isArray(emp.cells) ? emp.cells.slice(0, 24) : [];
-    for (let k = 0; k < 24; k++) {
-      const cell = worksheet.getCell(r, 3 + k);                           /* C a Z: Escala/Extra de cada mês */
-      cell.value = cells[k] ?? "-";
-      paintHours(cell);
+      const {year, format = "pdf", positiveTotal} = req.body;
+        let {employees} = req.body;
+        if (!year || !Array.isArray(employees) || employees.length === 0) {
+          return res.status(400).json({error: "Dados incompletos: year e employees obrigatórios"});
+        }
+        if (format === "pdf" && (!CLIENT_ID || !CLIENT_SECRET)) {
+          return res.status(500).json({error: "Chaves Adobe não configuradas"});
+        }
+        const ROW_START = 8;
+        if (lastRow) employees = employees.slice(0, lastRow - ROW_START + 1);
+        const templateResponse = await fetch(template);
+        if (!templateResponse.ok) throw new Error("Erro ao carregar template do relatório anual");
+        const workbook = new ExcelJS.Workbook();
+        await workbook.xlsx.load(await templateResponse.arrayBuffer());
+        const worksheet = workbook.worksheets[0];
+        worksheet.getCell("B2").value = `RELATÓRIO ANUAL DE HORAS - ${year}`;
+        const hoursColor = (value) => {
+          const v = String(value ?? "").trim();
+          if (v.startsWith("-") && v.length > 1) return "FFFF0000";
+          if (/^\d{1,3}:\d{2}$/.test(v) && v !== "00:00") return "FF00B050";
+          return "FF000000";
+        };
+        const paintHours = (cell) => {
+          breakStyle(cell);
+          cell.font = {...(cell.font || {}), color: {argb: hoursColor(cell.value)}};
+        };
+        employees.forEach((emp, i) => {
+          const r = ROW_START + i;
+          worksheet.getCell(r, 2).value = emp.name || "";
+          const cells = Array.isArray(emp.cells) ? emp.cells.slice(0, 24) : [];
+          for (let k = 0; k < 24; k++) {
+            const cell = worksheet.getCell(r, 3 + k);
+            cell.value = cells[k] ?? "-";
+            paintHours(cell);
+          }
+          const totalCell = worksheet.getCell(r, 27);
+          totalCell.value = emp.total ?? "";
+          paintHours(totalCell);
+        });
+      if (typeof positiveTotal === "string" && /^\d{1,4}:\d{2}$/.test(positiveTotal)) {
+        const sumCell = worksheet.getCell("AA110");
+        sumCell.value = positiveTotal;
+        paintHours(sumCell);
+      }
+      if (lastRow) {
+        for (let r = ROW_START + employees.length; r <= lastRow; r++) worksheet.getRow(r).hidden = true;
+      }
+      worksheet.pageSetup = {orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+                             margins: {left: 0.25, right: 0.25, top: 0.75, bottom: 0.25, header: 0, footer: 0},};
+      if (format !== "pdf") {
+        const buffer = await workbook.xlsx.writeBuffer();
+        res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        res.setHeader("Content-Disposition", `attachment; filename=Relatorio_Anual_Horas${fileLabel}_${year}.xlsx`);
+        return res.status(200).send(Buffer.from(buffer));
+      }
+      const pdfBuffer = await workbookToPdfBuffer(workbook, "anual_horas");
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename=Relatorio_Anual_Horas${fileLabel}_${year}.pdf`);
+      return res.status(200).send(pdfBuffer);
     }
-    const totalCell = worksheet.getCell(r, 27);                           /* AA: soma */
-    totalCell.value = emp.total ?? "";
-    paintHours(totalCell);
-  });
-  /* esconde as linhas por usar, do último funcionário até à última linha do template */
-  if (lastRow) {
-    for (let r = ROW_START + employees.length; r <= lastRow; r++) worksheet.getRow(r).hidden = true;
-  }
-  worksheet.pageSetup = {orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
-                         margins: {left: 0.25, right: 0.25, top: 0.75, bottom: 0.25, header: 0, footer: 0},};
-  if (format !== "pdf") {
-    const buffer = await workbook.xlsx.writeBuffer();
-    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    res.setHeader("Content-Disposition", `attachment; filename=Relatorio_Anual_Horas${fileLabel}_${year}.xlsx`);
-    return res.status(200).send(Buffer.from(buffer));
-  }
-  const pdfBuffer = await workbookToPdfBuffer(workbook, "anual_horas");
-  res.setHeader("Content-Type", "application/pdf");
-  res.setHeader("Content-Disposition", `attachment; filename=Relatorio_Anual_Horas${fileLabel}_${year}.pdf`);
-  return res.status(200).send(pdfBuffer);
-}
-async function handleAnnualIndividual(req, res) {
-  return handleAnnualReport(req, res, {template: TEMPLATES.annual_individual});
-}
-async function handleAnnualGlobal(req, res) {
-  return handleAnnualReport(req, res, {template: TEMPLATES.annual_global, lastRow: 108, fileLabel: "_Global"});
-}
+    async function handleAnnualIndividual(req, res) {
+      return handleAnnualReport(req, res, {template: TEMPLATES.annual_individual});
+    }
+    async function handleAnnualGlobal(req, res) {
+      return handleAnnualReport(req, res, {template: TEMPLATES.annual_global, lastRow: 108, fileLabel: "_Global"});
+    }

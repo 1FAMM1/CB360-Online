@@ -1,1091 +1,1052 @@
-/* =======================================================================
-CHAT INTERNO (CB360)
-======================================================================= */
-(function () {
-  const page = document.getElementById('page-central-chat');
-  if (!page || page.dataset.ccInit === 'true') return;
-  page.dataset.ccInit = 'true';
-  const $ = id => document.getElementById(id);
-  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const pad = n => String(n).padStart(2, '0');
-  const norm = t => String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-  const PUSH_API = 'https://cb-360-app.vercel.app/api/sendPush';
-  const corp = () => (sessionStorage.getItem('currentCorpOperNr') || '').trim();
-  const safeUrl = u => /^https:\/\//i.test(String(u || '')) ? String(u) : '';
-  const TRIAGE = {P0: ['#000'], P1: ['#e53935'], P2: ['#fb8c00', '#fdd835'], P3: ['#fdd835', '#43a047', '#1e88e5'], P4: ['#43a047', '#1e88e5'], P5: ['#d0d0d0']};
-  const TRIAGE_TXT = {P0: '#000', P1: '#c62828', P2: '#ef6c00', P3: '#b8860b', P4: '#2e7d32', P5: '#6c757d'};
-
-  /* horas sempre no fuso de Lisboa */
-  function lisbon(d) {
-    const p = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})
-      .formatToParts(d);
-    const g = t => p.find(x => x.type === t).value;
-    return {iso: `${g('year')}-${g('month')}-${g('day')}`, hm: `${g('hour')}:${g('minute')}`, dm: `${g('day')}/${g('month')}`};
-  }
-  const when = ts => {
-    if (!ts) return '';
-    const a = lisbon(new Date(ts)), now = lisbon(new Date()), y = lisbon(new Date(Date.now() - 864e5));
-    return a.iso === now.iso ? a.hm : a.iso === y.iso ? `ontem ${a.hm}` : `${a.dm} ${a.hm}`;
-  };
-  const dayLabel = ts => {
-    const a = lisbon(new Date(ts)), now = lisbon(new Date()), y = lisbon(new Date(Date.now() - 864e5));
-    return a.iso === now.iso ? 'Hoje' : a.iso === y.iso ? 'Ontem' : a.dm;
-  };
-
-  /* ----------------------------- estilos ----------------------------- */
-  if (!document.getElementById('cc-material-icons')) {   /* ícones Material (como na Mobile) */
-    const l = document.createElement('link');
-    l.id = 'cc-material-icons'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/icon?family=Material+Icons';
-    document.head.appendChild(l);
-  }
-  if (!document.getElementById('cc-style')) {
-    const st = document.createElement('style');
-    st.id = 'cc-style';
-    st.textContent = `
-      #page-central-chat .cc-wrap {display: grid; grid-template-columns: 310px minmax(0, 1fr); height: calc(100vh - 215px); min-height: 480px;}   /* ocupa o ecrã até ao rodapé */
-      #page-central-chat .cc-side {border-right: 1px solid #e3e6ea; display: flex; flex-direction: column; min-height: 0; background: #fafbfc;}
-      #page-central-chat .cc-list, #page-central-chat .cc-msgs, #page-central-chat .cc-pane, #page-central-chat .cc-comp textarea {scrollbar-width: thin; scrollbar-color: #C82333 #f0f0f0;}
-      #page-central-chat .cc-list::-webkit-scrollbar, #page-central-chat .cc-msgs::-webkit-scrollbar, #page-central-chat .cc-pane::-webkit-scrollbar, #page-central-chat .cc-comp textarea::-webkit-scrollbar {width: 6px;}
-      #page-central-chat .cc-list::-webkit-scrollbar-thumb, #page-central-chat .cc-msgs::-webkit-scrollbar-thumb, #page-central-chat .cc-pane::-webkit-scrollbar-thumb, #page-central-chat .cc-comp textarea::-webkit-scrollbar-thumb {background: #C82333; border-radius: 3px;}
-      #page-central-chat .cc-list::-webkit-scrollbar-track, #page-central-chat .cc-msgs::-webkit-scrollbar-track, #page-central-chat .cc-pane::-webkit-scrollbar-track, #page-central-chat .cc-comp textarea::-webkit-scrollbar-track {background: #f0f0f0;}
-      #page-central-chat > .wsms-card > .wsms-card-footer {justify-content: space-between; align-items: center; gap: 12px;}   /* o resto é o footer padrão do WSMS */
-      #page-central-chat .cc-foot {font-size: 11px; color: #222; margin-left: auto;}
-      #page-central-chat .cc-tabs {display: flex; gap: 6px; padding: 10px 10px 6px;}
-      #page-central-chat .cc-tab {flex: 1; border: 1px solid #d5dbe1; background: #fff; border-radius: 999px; height: 30px; font-size: 12px; font-weight: 600; color: #5b6670; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;}
-      #page-central-chat .cc-tab.on {background: #c62828; border-color: #c62828; color: #fff;}
-      #page-central-chat .cc-tab em {font-style: normal; background: #fff; color: #c62828; border-radius: 999px; padding: 0 6px; font-size: 10px; line-height: 16px;}
-      #page-central-chat .cc-tab:not(.on) em {background: #c62828; color: #fff;}
-      #page-central-chat .cc-search {margin: 0 10px 8px; height: 32px; border: 1px solid #d5dbe1; border-radius: 8px; padding: 0 10px; font-size: 12.5px;}
-      #page-central-chat .cc-list {flex: 1; overflow-y: auto; min-height: 0;}
-      #page-central-chat .cc-it {display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-bottom: 1px solid #eef0f2; cursor: pointer;}
-      #page-central-chat .cc-it:hover {background: #f1f3f5;}
-      #page-central-chat .cc-it.on {background: #fff; box-shadow: inset 3px 0 0 #c62828;}
-      #page-central-chat .cc-av {width: 34px; height: 34px; border-radius: 50%; background: #e9ecef; color: #2c3e50; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none;}
-      #page-central-chat .cc-it-b {flex: 1; min-width: 0;}
-      #page-central-chat .cc-it-t {display: flex; gap: 6px; align-items: baseline;}
-      #page-central-chat .cc-it-t b {font-size: 12.5px; color: #2c3e50; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
-      #page-central-chat .cc-it-t small {font-size: 10.5px; color: #8a949c; flex: none;}
-      #page-central-chat .cc-it-s {font-size: 11.5px; color: #6c757d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; gap: 6px; align-items: center;}
-      #page-central-chat .cc-it-s span {flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;}
-      #page-central-chat .cc-badge {background: #c62828; color: #fff; border-radius: 999px; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; flex: none;}
-      #page-central-chat .cc-sep {padding: 8px 12px 4px; font-size: 10.5px; font-weight: 700; color: #8a949c; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid #eef0f2; background: #f4f6f8;}
-      #page-central-chat .cc-new {color: #1565c0; font-size: 11.5px;}
-      #page-central-chat .cc-reads {font-size: 11px; font-weight: 600;}
-      #page-central-chat .cc-reads.all {color: #2e7d32;} #page-central-chat .cc-reads.part {color: #b26a00;} #page-central-chat .cc-reads.none {color: #c62828;}
-      #page-central-chat .cc-empty {padding: 30px 16px; text-align: center; color: #8a949c; font-size: 12.5px;}
-      #page-central-chat .cc-main {display: flex; flex-direction: column; min-height: 0; min-width: 0;}
-      #page-central-chat .cc-head {display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #e3e6ea;}
-      #page-central-chat .cc-head b {font-size: 14px; color: #2c3e50;}
-      #page-central-chat .cc-head small {color: #6c757d; font-size: 11.5px;}
-      #page-central-chat .cc-msgs {flex: 1; overflow-y: auto; padding: 14px 18px; background: #f4f6f8; display: flex; flex-direction: column; gap: 6px; min-height: 0;}
-      #page-central-chat .cc-day {align-self: center; background: #e3e6ea; color: #5b6670; font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 10px; margin: 6px 0;}
-      #page-central-chat .cc-m {max-width: 70%; padding: 7px 10px 5px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; background: #fff; border: 1px solid #e3e6ea; align-self: flex-start; white-space: pre-wrap; overflow-wrap: anywhere;}
-      #page-central-chat .cc-m.me {align-self: flex-end; background: #fdecea; border-color: #f5c6c2;}
-      #page-central-chat .cc-m .cc-meta {display: flex; justify-content: flex-end; gap: 6px; align-items: center; font-size: 10.5px; color: #8a949c; margin-top: 3px; white-space: nowrap;}
-      #page-central-chat .cc-m .cc-by {color: #a33; font-weight: 600;}
-      #page-central-chat .cc-tick {font-size: 16px !important; line-height: 1; color: #9aa3ab; display: inline-flex;} #page-central-chat .cc-tick.read {color: #0aa5e8;}
-      #page-central-chat .cc-m img {max-width: 240px; max-height: 240px; border-radius: 8px; display: block;}
-      #page-central-chat .cc-m audio {max-width: 260px; display: block;}
-      #page-central-chat .cc-m.del {color: #8a949c; font-style: italic;}
-      #page-central-chat .cc-inem {white-space: normal; min-width: 280px;}
-      #page-central-chat .cc-inem-h {display: flex; align-items: center; gap: 6px; font-weight: 700; color: #c62828; margin-bottom: 4px;}
-      #page-central-chat .cc-inem-h i.t {font-style: normal; background: #fff3cd; color: #8a6d00; border-radius: 4px; font-size: 10px; padding: 0 5px;}
-      #page-central-chat .cc-inem-r {display: grid; grid-template-columns: 92px 1fr; gap: 6px; font-size: 12px; padding: 1px 0;}
-      #page-central-chat .cc-inem-r span {color: #8a949c;}
-      #page-central-chat .cc-dots {display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle;}
-      #page-central-chat .cc-dots i {width: 10px; height: 10px; border-radius: 50%; display: inline-block;}
-      #page-central-chat .cc-row {display: flex; align-items: flex-start; gap: 4px; max-width: 100%; align-self: stretch;}
-      #page-central-chat .cc-row.me {flex-direction: row-reverse;}
-      #page-central-chat .cc-row .cc-m {align-self: auto;}
-      #page-central-chat .cc-row .cc-m {max-width: 70%;}
-      #page-central-chat .cc-row.cc-flash .cc-m {box-shadow: 0 0 0 3px rgba(198,40,40,.35);}
-      #page-central-chat .cc-acts {display: flex; gap: 2px; opacity: 0; transition: opacity .15s; position: relative; align-self: center;}
-      #page-central-chat .cc-row:hover .cc-acts, #page-central-chat .cc-acts:focus-within {opacity: 1;}
-      #page-central-chat .cc-acts > button {border: 0; background: #fff; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 13px; color: #5b6670; box-shadow: 0 1px 3px rgba(0,0,0,.15);}
-      #page-central-chat .cc-acts > button:hover {background: #f1f3f5;}
-      #page-central-chat .cc-picker, #page-central-chat .cc-confirm {position: absolute; bottom: 30px; right: 0; z-index: 5; background: #fff; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.18); padding: 4px 6px; display: flex; gap: 2px; white-space: nowrap; align-items: center; font-size: 12px;}
-      #page-central-chat .cc-row:not(.me) .cc-picker, #page-central-chat .cc-row:not(.me) .cc-confirm {right: auto; left: 0;}
-      #page-central-chat .cc-picker button {border: 0; background: none; font-size: 18px; cursor: pointer; padding: 2px 4px; border-radius: 6px;}
-      #page-central-chat .cc-picker button:hover {background: #f1f3f5;}
-      #page-central-chat .cc-confirm {border-radius: 10px; padding: 6px 10px; gap: 6px;}
-      #page-central-chat .cc-confirm button {border: 0; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 11.5px; font-weight: 700;}
-      #page-central-chat .cc-confirm .y {background: #c62828; color: #fff;} #page-central-chat .cc-confirm .n {background: #e9ecef;}
-      #page-central-chat .cc-reacts {display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px;}
-      #page-central-chat .cc-react {border: 1px solid #e3e6ea; background: #fff; border-radius: 999px; padding: 0 6px; font-size: 13px; cursor: pointer; line-height: 20px;}
-      #page-central-chat .cc-react.mine {border-color: #c62828; background: #fdecea;}
-      #page-central-chat .cc-react small {font-size: 10px; margin-left: 2px; color: #5b6670;}
-      #page-central-chat .cc-quote {border-left: 3px solid #c62828; background: rgba(0,0,0,.04); border-radius: 6px; padding: 4px 8px; margin-bottom: 5px; cursor: pointer; display: flex; flex-direction: column; font-size: 11.5px; white-space: normal;}
-      #page-central-chat .cc-quote b {color: #c62828; font-size: 11px;} #page-central-chat .cc-quote span {color: #5b6670; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;}
-      #page-central-chat .cc-cap {margin-top: 4px;}
-      #page-central-chat .cc-file {display: inline-flex; gap: 6px; align-items: center; background: rgba(0,0,0,.05); padding: 6px 10px; border-radius: 8px; color: #2c3e50; text-decoration: none; font-weight: 600;}
-      #page-central-chat .cc-prev {max-height: 140px; object-fit: contain; margin-bottom: 6px;}
-      #page-central-chat img.cc-broken {display: none;}
-      #page-central-chat .cc-main {position: relative;}
-      #page-central-chat .cc-drop {position: absolute; inset: 60px 10px 10px; border: 2px dashed #c62828; border-radius: 12px; background: rgba(253,236,234,.92); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #c62828; z-index: 6; pointer-events: none;}
-      #page-central-chat .cc-replybar {display: flex; align-items: center; gap: 10px; margin: 8px 14px 0; padding: 6px 10px; border-left: 3px solid #c62828; background: #f4f6f8; border-radius: 6px; font-size: 12px;}
-      #page-central-chat .cc-replybar div {flex: 1; min-width: 0; display: flex; flex-direction: column;} #page-central-chat .cc-replybar b {color: #c62828; font-size: 11.5px;}
-      #page-central-chat .cc-replybar span {color: #5b6670; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
-      #page-central-chat .cc-replybar button, #page-central-chat .cc-chip button {border: 0; background: none; cursor: pointer; color: #8a949c; font-size: 13px;}
-      #page-central-chat .cc-files {display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 14px 0;}
-      #page-central-chat .cc-chip {display: flex; align-items: center; gap: 6px; border: 1px solid #e3e6ea; border-radius: 8px; padding: 4px 6px; background: #fff; max-width: 220px; font-size: 11.5px;}
-      #page-central-chat .cc-chip img {width: 34px; height: 34px; object-fit: cover; border-radius: 6px;}
-      #page-central-chat .cc-chip em {font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;}
-      #page-central-chat .cc-ico {border: 1px solid #d5dbe1; background: #fff; width: 38px; height: 38px; border-radius: 10px; cursor: pointer; font-size: 16px; flex: none;}
-      #page-central-chat .cc-ico:hover {background: #f1f3f5;}
-      #page-central-chat .cc-rec {display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid #e3e6ea; font-size: 12.5px;}
-      #page-central-chat .cc-rec b {color: #c62828; min-width: 34px;}
-      #page-central-chat .cc-rec .cc-btn.sec {margin-left: auto;}
-      #page-central-chat .cc-rec-dot {width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: ccPulse 1s infinite;}
-      @keyframes ccPulse {50% {opacity: .3;}}
-      #page-central-chat [hidden] {display: none !important;}
-      #page-central-chat .cc-est {margin: auto; width: 100%; max-width: 500px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;}
-      #page-central-chat .cc-est-ic {width: 64px; height: 64px; border-radius: 50%; background: #fdecea; color: #c62828; display: flex; align-items: center; justify-content: center; margin-bottom: 8px;}
-      #page-central-chat .cc-est-ic .material-icons {font-size: 30px;}
-      #page-central-chat .cc-est-t {font-size: 15px; font-weight: 600; color: #2c3e50; margin: 0;}
-      #page-central-chat .cc-est-s {font-size: 12.5px; color: #6c757d; margin: 0 0 10px; line-height: 1.5; max-width: 360px;}
-      #page-central-chat .cc-est-m {display: flex; gap: 8px; width: 100%;}
-      #page-central-chat .cc-est-k {flex: 1; min-width: 0; background: #f4f6f8; border-radius: 8px; padding: 10px 14px; text-align: left;}
-      #page-central-chat .cc-est-k[data-go] {cursor: pointer;}
-      #page-central-chat .cc-est-k[data-go]:hover {background: #e9ecef;}
-      #page-central-chat .cc-est-k b {display: block; font-size: 22px; font-weight: 600; color: #2c3e50; line-height: 1.2;}
-      #page-central-chat .cc-est-k span {font-size: 12px; color: #6c757d;}
-      #page-central-chat .cc-est-k.hot {background: #fdecea;}
-      #page-central-chat .cc-est-k.hot[data-go]:hover {background: #fbdcd8;}
-      #page-central-chat .cc-est-k.hot b, #page-central-chat .cc-est-k.hot span {color: #c62828;}
-      #page-central-chat .cc-est-h {font-size: 11px; color: #8a949c; margin: 14px 0 0;}
-      #page-central-chat .cc-est-h kbd {font: inherit; font-size: 10.5px; border: 1px solid #d5dbe1; border-radius: 4px; padding: 0 5px; background: #fff;}
-      #page-central-chat .cc-est-k.ok b, #page-central-chat .cc-est-k.ok span {color: #2e7d32;}
-      #page-central-chat .cc-est-f {display: flex; gap: 16px; margin-top: 12px; font-size: 12px; color: #6c757d; flex-wrap: wrap; justify-content: center;}
-      #page-central-chat .cc-est-f span {display: inline-flex; align-items: center; gap: 4px;}
-      #page-central-chat .cc-est-f .material-icons {font-size: 16px; color: #8a949c;}
-      #page-central-chat .cc-est-f kbd {font: inherit; font-size: 10.5px; border: 1px solid #d5dbe1; border-radius: 4px; padding: 0 5px; background: #fff;}
-      #page-central-chat .cc-av.big {width: 64px; height: 64px; font-size: 18px; margin-bottom: 8px;}
-      #page-central-chat .cc-typ {color: #1fa855; font-style: italic;}
-      #page-central-chat .cc-m.cc-typing {display: inline-flex; align-items: center; gap: 3px; padding: 7px 10px; line-height: 1;}
-      #page-central-chat .cc-m.cc-typing i {width: 5px; height: 5px; flex: none; border-radius: 50%; background: #8a949c; opacity: .45; animation: ccTypingDot 1.2s infinite ease-in-out;}
-      #page-central-chat .cc-m.cc-typing i:nth-child(2) {animation-delay: .2s;} #page-central-chat .cc-m.cc-typing i:nth-child(3) {animation-delay: .4s;}
-      @keyframes ccTypingDot {0%, 60%, 100% {transform: translateY(0); opacity: .45;} 30% {transform: translateY(-3px); opacity: 1;}}
-      #page-central-chat .cc-search:focus, #page-central-chat .cc-comp textarea:focus, #page-central-chat .cc-period input:focus {outline: none; border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192,57,43,.12);}
-      #page-central-chat .material-icons {font-size: 20px; line-height: 1; vertical-align: middle;}
-      #page-central-chat .cc-ico .material-icons {font-size: 21px; color: #5b6670;}
-      #page-central-chat .cc-ico {display: inline-flex; align-items: center; justify-content: center;}
-      #page-central-chat .cc-btn .material-icons {font-size: 17px;}
-      #page-central-chat .cc-acts > button {display: inline-flex; align-items: center; justify-content: center;}
-      #page-central-chat .cc-acts .material-icons {font-size: 16px;}
-      #page-central-chat .cc-replybar .material-icons, #page-central-chat .cc-chip .material-icons {font-size: 16px;}
-      #page-central-chat .cc-period {border-top: 1px solid #e3e6ea; padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #fafbfc;}
-      #page-central-chat .cc-period label {display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; font-weight: 700; color: #5b6670; text-transform: uppercase; letter-spacing: .04em;}
-      #page-central-chat .cc-period input {height: 32px; border: 1px solid #d5dbe1; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 12.5px; text-transform: none; letter-spacing: 0; font-weight: 400; color: #2c3e50;}
-      #page-central-chat .cc-period small {grid-column: 1 / -1; font-size: 11px; color: #8a949c;}
-      #page-central-chat .cc-anon {margin-top: 6px; font-size: 11px; color: #8a949c; font-style: italic;}
-      #page-central-chat .cc-comp {display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #e3e6ea; align-items: center;}
-      #page-central-chat .cc-comp .cc-ico, #page-central-chat .cc-comp .cc-btn {height: 40px; flex: none;}
-      #page-central-chat .cc-comp .cc-ico {width: 40px;}
-      #page-central-chat .cc-av.ph {background: none; overflow: hidden; padding: 0;}
-      #page-central-chat .cc-av img {width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;}
-      #page-central-chat .cc-comp textarea {flex: 1; resize: none; box-sizing: border-box; height: 40px; max-height: 160px; overflow-y: auto; border: 1px solid #d5dbe1; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 12.5px; line-height: 20px;}
-      #page-central-chat .cc-btn {height: 34px; border: 0; border-radius: 8px; padding: 0 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; background: #c62828; color: #fff;}
-      #page-central-chat .cc-btn.sec {background: #fff; color: #2c3e50; border: 1px solid #d5dbe1;}
-      #page-central-chat .cc-btn:disabled {opacity: .55; cursor: default;}
-      #page-central-chat .cc-note {font-size: 11px; color: #6c757d; padding: 0 14px 8px;}
-      #page-central-chat .cc-pane {flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-height: 0;}
-      #page-central-chat .cc-box {border: 1px solid #e3e6ea; border-radius: 10px; padding: 12px 14px; background: #fff;}
-      #page-central-chat .cc-box h4 {margin: 0 0 8px; font-size: 12.5px; color: #2c3e50;}
-      #page-central-chat .cc-who {display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f1f3f5; font-size: 12.5px;}
-      #page-central-chat .cc-who:last-child {border-bottom: 0;}
-      #page-central-chat .cc-who .cc-av {width: 28px; height: 28px; font-size: 10px;}
-      #page-central-chat .cc-who .st {margin-left: auto; font-size: 11.5px; font-weight: 600; text-align: right;}
-      #page-central-chat .cc-who .st.ok {color: #2e7d32;} #page-central-chat .cc-who .st.wait {color: #b26a00;}
-      #page-central-chat .cc-who .st small {display: block; font-weight: 400; color: #8a949c;}
-      #page-central-chat .cc-av.ok {background: #e8f5e9; color: #1b5e20;} #page-central-chat .cc-av.wait {background: #fff3e0; color: #8a4b00;}
-    `;
-    document.head.appendChild(st);
-  }
-
-  /* ----------------------------- página ----------------------------- */
-  page.classList.add('wsms-pg');   /* mesmos estilos das páginas do WSMS (footer padrão, ícones dos botões) */
-  page.innerHTML = `
-    <div class="wsms-card">
-      <div class="wsms-card-header"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>CHAT INTERNO</span></div>
-      <div class="cc-wrap">
-        <aside class="cc-side">
-          <div class="cc-tabs">
-            <button type="button" class="cc-tab on" data-tab="chat">Conversas <em id="ccUnread" hidden>0</em></button>
-            <button type="button" class="cc-tab" data-tab="inem">Saídas INEM</button>
-          </div>
-          <input type="search" class="cc-search" id="ccSearch" placeholder="Procurar nº ou nome" autocomplete="off">
-          <div class="cc-list" id="ccList"><div class="cc-empty">A carregar…</div></div>
-          <div class="cc-period" id="ccPeriod" hidden>
-            <label>De<input type="date" id="ccFrom"></label><label>Até<input type="date" id="ccTo"></label>
-            <small>Com mais de 30 dias, as saídas aparecem anonimizadas. Máximo 1 ano.</small>
-          </div>
-        </aside>
-        <section class="cc-main" id="ccMain"></section>
-      </div>
-      <div class="wsms-card-footer"><span class="cc-foot">
-        <button class="btn wsms-btn-green" id="ccReload" type="button"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>ATUALIZAR</button></span></div>
-    </div>`;
-
-  const S = {tab: 'chat', convs: [], elems: [], open: null, msgs: [], inem: [], openInem: null, q: '', busy: false, allowed: null, lastSig: '',
-             reply: null, files: [], fileUrls: [], rec: null};
-
-  /* ----------------------------- supabase ----------------------------- */
-  async function rpc(fn, body) {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {method: 'POST', headers: {...getSupabaseHeaders(), 'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
-    const text = await r.text();
-    let data = null;
-    if (text) { try { data = JSON.parse(text); } catch { data = text; } }
-    if (!r.ok) throw new Error(data?.message || text || `HTTP ${r.status}`);
-    return data;
-  }
-  async function loadElems() {
-    if (S.elems.length) return;
-    try {
-      const r = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?select=n_int,abv_name,full_name,type_quad,photo_url&corp_oper_nr=eq.${encodeURIComponent(corp())}&elem_state=is.true&order=n_int`,
-                            {headers: getSupabaseHeaders()});
-      const rows = r.ok ? await r.json() : [];
-      S.elems = rows.filter(e => e.type_quad && String(e.n_int).replace(/^0+/, '') !== '9999')
-                    .map(e => ({n_int: String(e.n_int), name: (e.abv_name || '').trim() || e.full_name || String(e.n_int), photo: e.photo_url || ''}));
-      S.photos = new Map(rows.map(e => [short(e.n_int), e.photo_url || '']));
-    } catch (e) { console.warn('[CHAT INTERNO] elementos:', e); }
-  }
-  /* push à Mobile como "Central": ao tocar abre a conversa com a Central */
-  async function push(nint, text) {
-    const tk = sessionStorage.getItem('authToken') || localStorage.getItem('authToken');
-    try {
-      const r = await fetch(PUSH_API, {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${tk}`},
-                                       body: JSON.stringify({recipient_nint: Number(nint), sender_name: 'Central', chat_as: 'central', message_text: text})});
-      if (!r.ok) return false;
-      const j = await r.json().catch(() => ({}));
-      return Number(j.total_enviados || 0) > 0;
-    } catch (e) { console.warn('[CHAT INTERNO] push:', e); return false; }
-  }
-  const popup = (id, msg) => { if (typeof showPopup === 'function') showPopup(id, msg); };
-
-  /* ----------------------------- lista à esquerda ----------------------------- */
-  const short = n => String(n || '').replace(/^0+/, '') || '0';
-  /* avatar com a foto do elemento (bucket privado elem-photos, como na Mobile); sem foto fica o nº */
-  const photoCache = new Map();
-  function photoBlob(path) {
-    if (photoCache.has(path)) return photoCache.get(path);
-    const p = /^https?:\/\//i.test(path) ? Promise.resolve(path) : (async () => {
-      const r = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/elem-photos/${path}`, {headers: getSupabaseHeaders()});
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return URL.createObjectURL(await r.blob());
-    })();
-    photoCache.set(path, p);
-    p.catch(() => photoCache.delete(path));
-    return p;
-  }
-  function av(nint, cls = '') {
-    const n = short(nint), ph = (S.photos && S.photos.get(n)) || '';
-    return `<div class="cc-av${cls ? ' ' + cls : ''}"${ph ? ` data-ph="${esc(ph)}"` : ''}>${esc(n)}</div>`;
-  }
-  function hydratePhotos(root) {
-    (root || page).querySelectorAll('.cc-av[data-ph]').forEach(el => {
-      const ph = el.dataset.ph;
-      el.removeAttribute('data-ph');
-      photoBlob(ph).then(u => { el.innerHTML = `<img src="${u}" alt="">`; el.classList.add('ph'); }).catch(() => {});
-    });
-  }
-  const lastText = c => c.last_type === 'inem' ? '🚨 Saída INEM' : c.last_type === 'image' ? '📷 Foto' : c.last_type === 'audio' ? '🎤 Áudio' : c.last_type === 'file' ? '📎 Ficheiro' : (c.last_text || '');
-  function groupInem(rows) {
-    const map = new Map();
-    for (const r of rows) {
-      const k = `${r.created_at}|${r.sent_by_nint || ''}`;
-      if (!map.has(k)) map.set(k, {key: k, created_at: r.created_at, payload: r.payload || {}, by: r.sent_by_name || r.sent_by_nint || '', byN: r.sent_by_nint || '', to: []});
-      map.get(k).to.push(r);
-    }
-    return [...map.values()];
-  }
-    /* ----- ecrã inicial da conversa: saudação e números do dia ----- */
-  function firstName() {
-    const n = (sessionStorage.getItem('currentUserName') || '').trim().split(/\s+/)[0] || '';
-    return n ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : '';
-  }
-  function greeting() {
-    const h = Number(lisbon(new Date()).hm.slice(0, 2));
-    return h < 12 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite';
-  }
-  function showEmpty() {
-    const main = $('ccMain');
-    const today = lisbon(new Date()).iso;
-    const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0);
-    const convsToday = S.convs.filter(c => c.last_at && lisbon(new Date(c.last_at)).iso === today).length;
-    const inemToday = S.inemToday == null ? '–' : groupInem(S.inemToday).length;
-    const sig = 'empty:' + [greeting(), corp(), unread, convsToday, inemToday].join('|');
-    if (main.dataset.view === sig) return;   /* nada mudou: não redesenha */
-    main.dataset.view = sig;
-    main.innerHTML = `
-      <div class="cc-est">
-        <div class="cc-est-ic">${MI('forum')}</div>
-        <p class="cc-est-t">${greeting()}, SALOC ${esc(corp())}</p>
-        <p class="cc-est-s">Escolha uma conversa na lista ou procure um elemento para começar uma nova.</p>
-        <div class="cc-est-m">
-          <div class="cc-est-k${unread ? ' hot' : ''}"${unread ? ' data-go="unread" title="Abrir a primeira conversa por ler"' : ''}><b>${unread}</b><span>por ler</span></div>
-          <div class="cc-est-k"><b>${convsToday}</b><span>conversa${convsToday === 1 ? '' : 's'} hoje</span></div>
-          <div class="cc-est-k" data-go="inem" title="Ver as saídas INEM"><b>${inemToday}</b><span>saída${inemToday === 1 ? '' : 's'} INEM hoje</span></div>
-        </div>
-        <p class="cc-est-h"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> envia a mensagem</p>
-      </div>`;
-  }
-    function showEmptyInem() {
-    const main = $('ccMain');
-    const gs = groupInem(S.inem);
-    const total = gs.length;
-    const allRead = gs.filter(g => g.to.every(t => t.read_at)).length;
-    const missing = total - allRead;
-    const from = $('ccFrom').value, to = $('ccTo').value;
-    const fmt = iso => iso ? iso.split('-').reverse().join('/') : '';
-    const sig = 'einem:' + [total, allRead, S.inem.length, from, to].join('|');
-    if (main.dataset.view === sig) return;   /* nada mudou: não redesenha */
-    main.dataset.view = sig;
-    main.innerHTML = `
-      <div class="cc-est">
-        <div class="cc-est-ic">${MI('local_hospital')}</div>
-        <p class="cc-est-t">${total ? `${total} saída${total === 1 ? '' : 's'} neste período` : 'Sem saídas neste período'}</p>
-        <p class="cc-est-s">${from === to ? fmt(from) : `${fmt(from)} a ${fmt(to)}`}</p>
-        ${total ? `<div class="cc-est-m">
-          <div class="cc-est-k${missing ? '' : ' ok'}"><b>${allRead}</b><span>lidas por todos</span></div>
-          <div class="cc-est-k${missing ? ' hot' : ''}"><b>${missing}</b><span>com leituras em falta</span></div>
-          <div class="cc-est-k"><b>${S.inem.length}</b><span>destinatários</span></div>
-        </div>` : ''}
-        <p class="cc-est-h">${total ? 'Escolha uma saída na lista para ver os detalhes e quem já a leu.' : 'Pode alterar o período em baixo, à esquerda.'}</p>
-      </div>`;
-  }
-  function renderList() {
-    setTimeout(() => hydratePhotos($('ccList')), 0);
-    const list = $('ccList');
-    const q = norm(S.q);
-    const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0);
-    const u = $('ccUnread');
-    u.hidden = !unread; u.textContent = unread;
-    if (S.tab === 'chat' && !S.open) showEmpty();
-    else if (S.tab === 'inem' && !S.openInem) showEmptyInem();
-    if (S.tab === 'chat') {
-      const hit = x => !q || norm(`${x.n_int} ${x.name}`).includes(q);
-      const convs = S.convs.filter(hit);
-      const have = new Set(S.convs.map(c => short(c.n_int)));
-      /* todos os elementos ativos (como os contactos da Mobile): primeiro as conversas, depois os restantes */
-      const extra = S.elems.filter(e => !have.has(short(e.n_int)) && hit(e));
-      if (!convs.length && !extra.length) {
-        list.innerHTML = `<div class="cc-empty">${q ? 'Nenhum elemento encontrado.' : 'Ainda não há conversas com a Central.<br>Procure um elemento para começar.'}</div>`;
-        return;
+    /* =======================================================================
+    CHAT INTERNO (CB360)
+    ======================================================================= */
+    (function () {
+      const page = document.getElementById('page-central-chat');
+      if (!page || page.dataset.ccInit === 'true') return;
+      page.dataset.ccInit = 'true';
+      const $ = id => document.getElementById(id);
+      const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+      const pad = n => String(n).padStart(2, '0');
+      const norm = t => String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+      const PUSH_API = 'https://cb-360-app.vercel.app/api/sendPush';
+      const corp = () => (sessionStorage.getItem('currentCorpOperNr') || '').trim();
+      const safeUrl = u => /^https:\/\//i.test(String(u || '')) ? String(u) : '';
+      const TRIAGE = {P0: ['#000'], P1: ['#e53935'], P2: ['#fb8c00', '#fdd835'], P3: ['#fdd835', '#43a047', '#1e88e5'], P4: ['#43a047', '#1e88e5'], P5: ['#d0d0d0']};
+      const TRIAGE_TXT = {P0: '#000', P1: '#c62828', P2: '#ef6c00', P3: '#b8860b', P4: '#2e7d32', P5: '#6c757d'};
+      function lisbon(d) {
+        const p = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/Lisbon', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'})
+          .formatToParts(d);
+        const g = t => p.find(x => x.type === t).value;
+        return {iso: `${g('year')}-${g('month')}-${g('day')}`, hm: `${g('hour')}:${g('minute')}`, dm: `${g('day')}/${g('month')}`};
       }
-      list.innerHTML = convs.map(c => `
-        <div class="cc-it${S.open === short(c.n_int) ? ' on' : ''}" data-n="${esc(short(c.n_int))}">
-          ${av(c.n_int)}
-          <div class="cc-it-b"><div class="cc-it-t"><b>${esc(c.name)}</b><small>${esc(when(c.last_at))}</small></div>
-            <div class="cc-it-s">${TY.who.has(short(c.n_int)) ? '<span class="cc-typ">a escrever…</span>' : `<span>${c.last_from_central ? 'Central: ' : ''}${esc(lastText(c))}</span>`}${c.unread ? `<em class="cc-badge">${c.unread}</em>` : ''}</div></div>
-        </div>`).join('') + (extra.length ? `<div class="cc-sep">${convs.length ? 'Outros elementos' : 'Elementos'}</div>` : '') + extra.map(e => `
-        <div class="cc-it${S.open === short(e.n_int) ? ' on' : ''}" data-n="${esc(short(e.n_int))}">
-          ${av(e.n_int)}
-          <div class="cc-it-b"><div class="cc-it-t"><b>${esc(e.name)}</b></div><div class="cc-it-s cc-new"><span>Nova conversa</span></div></div>
-        </div>`).join('');
-      return;
-    }
-    const groups = groupInem(S.inem).filter(g => !q || norm(`${g.payload.codu} ${g.payload.local || ''} ${g.payload.localidade || ''} ${g.payload.situacao || ''} ${g.to.map(t => t.recipient_name + ' ' + t.recipient_nint).join(' ')}`).includes(q));
-    if (!groups.length) {
-      list.innerHTML = `<div class="cc-empty">${q ? 'Nenhuma saída encontrada.' : 'Sem saídas INEM neste período.'}</div>`;
-      return;
-    }
-    list.innerHTML = groups.map(g => {
-      const read = g.to.filter(t => t.read_at).length, n = g.to.length;
-      const cls = read === n ? 'all' : read ? 'part' : 'none';
-      const p = g.payload;
-      return `
-        <div class="cc-it${S.openInem === g.key ? ' on' : ''}" data-g="${esc(g.key)}">
-          <div class="cc-av" style="background:#fdecea;color:#c62828">🚨</div>
-          <div class="cc-it-b"><div class="cc-it-t"><b>${esc(p.tipo || 'INEM')}${p.codu ? ' · ' + esc(p.codu) : ''}${p.teste ? ' · TESTE' : ''}</b><small>${esc(when(g.created_at))}</small></div>
-            <div class="cc-it-s"><span>${esc([p.localidade || String(p.local || '').split(' - ').pop(), p.prioridade ? 'P' + String(p.prioridade).replace(/^P/, '') : ''].filter(Boolean).join(' · '))}</span>
-              <em class="cc-reads ${cls}">${read === n ? '✓✓' : '✓'} ${read} de ${n}</em></div></div>
-        </div>`;
-    }).join('');
-  }
-
-  /* ----------------------------- conversa ----------------------------- */
-  function inemCard(m) {
-    const p = m.payload || {};
-    const tri = String(p.prioridade || '').toUpperCase();
-    const rows = [['Nr. CODU', p.codu], ['Hora Alerta', p.hora], ['Local', p.local || p.localidade], ['Ponto Ref.', p.ref], ['Vítima', p.vitima], ['Situação', p.situacao]]
-      .filter(([, v]) => v).map(([l, v]) => `<div class="cc-inem-r"><span>${l}</span><div>${esc(v)}</div></div>`).join('');
-    const triRow = tri ? `<div class="cc-inem-r"><span>Triagem</span><div><b style="color:${TRIAGE_TXT[tri] || '#2c3e50'}">PRIORIDADE ${esc(tri.replace(/^P/, ''))}</b><span class="cc-dots">${(TRIAGE[tri] || []).map(c => `<i style="background:${c}"></i>`).join('')}</span></div></div>` : '';
-    const obs = p.obs ? `<div class="cc-inem-r"><span>Observações</span><div>${esc(p.obs)}</div></div>` : '';
-    const gps = safeUrl(p.gps) ? `<div class="cc-inem-r"><span>GPS</span><div><a href="${esc(safeUrl(p.gps))}" target="_blank" rel="noopener">Abrir no mapa</a></div></div>` : '';
-    if (!rows && !triRow) return esc(m.message || '');
-    const anon = p.anonimizado ? '<div class="cc-anon">Saída anonimizada ao fim de 30 dias (RGPD): sem morada, vítima nem situação.</div>' : '';
-    return `<div class="cc-inem-h">🚨 ${p.tipo === 'INEM-Reserva' ? 'SERVIÇO INEM-RESERVA' : 'SERVIÇO INEM'}${p.teste ? '<i class="t">TESTE</i>' : ''}</div>${rows}${triRow}${obs}${gps}${anon}`;
-  }
-  /* ---------- anexos: o bucket cb_files é privado → abre-se com o login (como na Mobile) ---------- */
-  const PUB = '/storage/v1/object/public/cb_files/';
-  const fileCache = new Map();
-  const pathOf = u => { const s = String(u || ''), i = s.indexOf(PUB); return i < 0 ? null : s.slice(i + PUB.length).split('?')[0]; };
-  function blobOf(path) {
-    if (fileCache.has(path)) return fileCache.get(path);
-    const p = (async () => {
-      const r = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/cb_files/${path.split('/').map(encodeURIComponent).join('/')}`, {headers: getSupabaseHeaders()});
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const b = await r.blob();
-      const ok = /^(image\/(png|jpe?g|gif|webp|bmp)|audio\/|video\/|application\/pdf)/i.test(b.type);
-      return URL.createObjectURL(ok ? b : new Blob([b], {type: 'application/octet-stream'}));
-    })();
-    fileCache.set(path, p);
-    p.catch(() => fileCache.delete(path));
-    return p;
-  }
-  /* liga as imagens/áudios/ficheiros desenhados com data-ccf ao endereço com login */
-  function hydrate(root) {
-    root.querySelectorAll('[data-ccf]').forEach(el => {
-      const path = pathOf(el.dataset.ccf);
-      if (!path) return;
-      blobOf(path).then(u => {
-        if (el.tagName === 'A') el.href = u;
-        else { el.src = u; if (el.tagName === 'AUDIO') { try { el.load(); } catch (_) {} } }
-      }).catch(e => { console.warn('[CHAT INTERNO] anexo:', path, e); el.classList.add('cc-broken'); });
-    });
-  }
-  const REACTS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
-  const MI = n => `<span class="material-icons">${n}</span>`;
-  const SEND_ICO = MI('send');
-  const MAX_FILE = 20 * 1024 * 1024;
-
-  function body(m) {
-    if (m.deleted) return 'Mensagem apagada';
-    const f = esc(m.file_url || ''), cap = m.message && !/^(Enviou uma foto|Enviou um áudio|Ficheiro: |Documento PDF: )/.test(m.message) ? `<div class="cc-cap">${esc(m.message)}</div>` : '';
-    switch (m.message_type) {
-      case 'inem': return inemCard(m);
-      case 'image': return m.file_url ? `<a data-ccf="${f}" href="#" target="_blank" rel="noopener"><img data-ccf="${f}" alt="Foto"></a>${cap}` : '📷 Foto';
-      case 'audio': return m.file_url ? `<audio controls preload="none" data-ccf="${f}"></audio>` : '🎤 Áudio';
-      case 'file': return m.file_url ? `${m.preview_url ? `<img data-ccf="${esc(m.preview_url)}" alt="" class="cc-prev">` : ''}<a class="cc-file" data-ccf="${f}" href="#" target="_blank" rel="noopener" download="${esc(m.file_name || 'ficheiro')}">📎 ${esc(m.file_name || 'Ficheiro')}</a>${cap}` : '📎 Ficheiro';
-      default: return esc(m.message || '');
-    }
-  }
-  function reactionsHTML(m) {
-    if (m.deleted) return '';
-    const r = m.reactions || {}, g = {};
-    Object.entries(r).forEach(([who, e]) => { (g[e] = g[e] || []).push(who); });
-    const keys = Object.keys(g);
-    if (!keys.length) return '';
-    return `<div class="cc-reacts">${keys.map(e => `<button type="button" class="cc-react${g[e].includes('9999') ? ' mine' : ''}" data-react="${esc(e)}" data-id="${m.id}" title="${g[e].map(x => x === '9999' ? 'Central' : 'Nº ' + x).join(', ')}">${esc(e)}${g[e].length > 1 ? `<small>${g[e].length}</small>` : ''}</button>`).join('')}</div>`;
-  }
-  const myNint = () => String(sessionStorage.getItem('currentNInt') || '').replace(/^0+/, '');
-    function renderChat(keepScroll) {
-    const main = $('ccMain');
-    const n = S.open;
-    const c = S.convs.find(x => short(x.n_int) === n) || S.elems.find(x => short(x.n_int) === n) || {name: n};
-    let box = $('ccMsgs');
-    const atBottom = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 60 : true;
-    if (!box || main.dataset.view !== `chat:${n}`) {
-      main.dataset.view = `chat:${n}`;
-      S.reply = null; S.files = []; stopRec(true);
-      main.innerHTML = `
-        <div class="cc-head">${av(n)}<div><b>${esc(c.name)}</b></div></div>
-        <div class="cc-msgs" id="ccMsgs"></div>
-        <div class="cc-drop" id="ccDrop" hidden>Largue aqui para anexar</div>
-        <div class="cc-replybar" id="ccReplyBar" hidden></div>
-        <div class="cc-files" id="ccFiles" hidden></div>
-        <div class="cc-comp" id="ccComp">
-          <textarea id="ccText" maxlength="4000" placeholder="Escrever como Central…"></textarea>
-          <input type="file" id="ccFileIn" multiple hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv">
-          <button type="button" class="cc-ico" id="ccAttach" title="Anexar fotos ou ficheiros"><span class="material-icons">attach_file</span></button>
-          <button type="button" class="cc-ico" id="ccMic" title="Gravar áudio"><span class="material-icons">mic</span></button>
-          <button type="button" class="cc-btn" id="ccSend">${SEND_ICO}Enviar</button>
-        </div>
-        <div class="cc-rec" id="ccRec" hidden><span class="cc-rec-dot"></span><b id="ccRecT">0:00</b> a gravar…
-          <button type="button" class="cc-btn sec" id="ccRecX">Cancelar</button><button type="button" class="cc-btn" id="ccRecOk">Enviar áudio</button></div>
+      const when = ts => {
+        if (!ts) return '';
+        const a = lisbon(new Date(ts)), now = lisbon(new Date()), y = lisbon(new Date(Date.now() - 864e5));
+        return a.iso === now.iso ? a.hm : a.iso === y.iso ? `ontem ${a.hm}` : `${a.dm} ${a.hm}`;
+      };
+      const dayLabel = ts => {
+        const a = lisbon(new Date(ts)), now = lisbon(new Date()), y = lisbon(new Date(Date.now() - 864e5));
+        return a.iso === now.iso ? 'Hoje' : a.iso === y.iso ? 'Ontem' : a.dm;
+      };
+      if (!document.getElementById('cc-material-icons')) {
+        const l = document.createElement('link');
+        l.id = 'cc-material-icons'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/icon?family=Material+Icons';
+        document.head.appendChild(l);
+      }
+      if (!document.getElementById('cc-style')) {
+        const st = document.createElement('style');
+        st.id = 'cc-style';
+        st.textContent = `
+          #page-central-chat .cc-wrap {display: grid; grid-template-columns: 310px minmax(0, 1fr); height: calc(100vh - 215px); min-height: 480px;}   /* ocupa o ecrã até ao rodapé */
+          #page-central-chat .cc-side {border-right: 1px solid #e3e6ea; display: flex; flex-direction: column; min-height: 0; background: #fafbfc;}
+          #page-central-chat .cc-list, #page-central-chat .cc-msgs, #page-central-chat .cc-pane, #page-central-chat .cc-comp textarea {scrollbar-width: thin; scrollbar-color: #C82333 #f0f0f0;}
+          #page-central-chat .cc-list::-webkit-scrollbar, #page-central-chat .cc-msgs::-webkit-scrollbar, #page-central-chat .cc-pane::-webkit-scrollbar, #page-central-chat .cc-comp textarea::-webkit-scrollbar {width: 6px;}
+          #page-central-chat .cc-list::-webkit-scrollbar-thumb, #page-central-chat .cc-msgs::-webkit-scrollbar-thumb, #page-central-chat .cc-pane::-webkit-scrollbar-thumb, #page-central-chat .cc-comp textarea::-webkit-scrollbar-thumb {background: #C82333; border-radius: 3px;}
+          #page-central-chat .cc-list::-webkit-scrollbar-track, #page-central-chat .cc-msgs::-webkit-scrollbar-track, #page-central-chat .cc-pane::-webkit-scrollbar-track, #page-central-chat .cc-comp textarea::-webkit-scrollbar-track {background: #f0f0f0;}
+          #page-central-chat > .wsms-card > .wsms-card-footer {justify-content: space-between; align-items: center; gap: 12px;}   /* o resto é o footer padrão do WSMS */
+          #page-central-chat .cc-foot {font-size: 11px; color: #222; margin-left: auto;}
+          #page-central-chat .cc-tabs {display: flex; gap: 6px; padding: 10px 10px 6px;}
+          #page-central-chat .cc-tab {flex: 1; border: 1px solid #d5dbe1; background: #fff; border-radius: 999px; height: 30px; font-size: 12px; font-weight: 600; color: #5b6670; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;}
+          #page-central-chat .cc-tab.on {background: #c62828; border-color: #c62828; color: #fff;}
+          #page-central-chat .cc-tab em {font-style: normal; background: #fff; color: #c62828; border-radius: 999px; padding: 0 6px; font-size: 10px; line-height: 16px;}
+          #page-central-chat .cc-tab:not(.on) em {background: #c62828; color: #fff;}
+          #page-central-chat .cc-search {margin: 0 10px 8px; height: 32px; border: 1px solid #d5dbe1; border-radius: 8px; padding: 0 10px; font-size: 12.5px;}
+          #page-central-chat .cc-list {flex: 1; overflow-y: auto; min-height: 0;}
+          #page-central-chat .cc-it {display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-bottom: 1px solid #eef0f2; cursor: pointer;}
+          #page-central-chat .cc-it:hover {background: #f1f3f5;}
+          #page-central-chat .cc-it.on {background: #fff; box-shadow: inset 3px 0 0 #c62828;}
+          #page-central-chat .cc-av {width: 34px; height: 34px; border-radius: 50%; background: #e9ecef; color: #2c3e50; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none;}
+          #page-central-chat .cc-it-b {flex: 1; min-width: 0;}
+          #page-central-chat .cc-it-t {display: flex; gap: 6px; align-items: baseline;}
+          #page-central-chat .cc-it-t b {font-size: 12.5px; color: #2c3e50; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+          #page-central-chat .cc-it-t small {font-size: 10.5px; color: #8a949c; flex: none;}
+          #page-central-chat .cc-it-s {font-size: 11.5px; color: #6c757d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; gap: 6px; align-items: center;}
+          #page-central-chat .cc-it-s span {flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;}
+          #page-central-chat .cc-badge {background: #c62828; color: #fff; border-radius: 999px; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; flex: none;}
+          #page-central-chat .cc-sep {padding: 8px 12px 4px; font-size: 10.5px; font-weight: 700; color: #8a949c; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid #eef0f2; background: #f4f6f8;}
+          #page-central-chat .cc-new {color: #1565c0; font-size: 11.5px;}
+          #page-central-chat .cc-reads {font-size: 11px; font-weight: 600;}
+          #page-central-chat .cc-reads.all {color: #2e7d32;} #page-central-chat .cc-reads.part {color: #b26a00;} #page-central-chat .cc-reads.none {color: #c62828;}
+          #page-central-chat .cc-empty {padding: 30px 16px; text-align: center; color: #8a949c; font-size: 12.5px;}
+          #page-central-chat .cc-main {display: flex; flex-direction: column; min-height: 0; min-width: 0;}
+          #page-central-chat .cc-head {display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #e3e6ea;}
+          #page-central-chat .cc-head b {font-size: 14px; color: #2c3e50;}
+          #page-central-chat .cc-head small {color: #6c757d; font-size: 11.5px;}
+          #page-central-chat .cc-msgs {flex: 1; overflow-y: auto; padding: 14px 18px; background: #f4f6f8; display: flex; flex-direction: column; gap: 6px; min-height: 0;}
+          #page-central-chat .cc-day {align-self: center; background: #e3e6ea; color: #5b6670; font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 10px; margin: 6px 0;}
+          #page-central-chat .cc-m {max-width: 70%; padding: 7px 10px 5px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; background: #fff; border: 1px solid #e3e6ea; align-self: flex-start; white-space: pre-wrap; overflow-wrap: anywhere;}
+          #page-central-chat .cc-m.me {align-self: flex-end; background: #fdecea; border-color: #f5c6c2;}
+          #page-central-chat .cc-m .cc-meta {display: flex; justify-content: flex-end; gap: 6px; align-items: center; font-size: 10.5px; color: #8a949c; margin-top: 3px; white-space: nowrap;}
+          #page-central-chat .cc-m .cc-by {color: #a33; font-weight: 600;}
+          #page-central-chat .cc-tick {font-size: 16px !important; line-height: 1; color: #9aa3ab; display: inline-flex;} #page-central-chat .cc-tick.read {color: #0aa5e8;}
+          #page-central-chat .cc-m img {max-width: 240px; max-height: 240px; border-radius: 8px; display: block;}
+          #page-central-chat .cc-m audio {max-width: 260px; display: block;}
+          #page-central-chat .cc-m.del {color: #8a949c; font-style: italic;}
+          #page-central-chat .cc-inem {white-space: normal; min-width: 280px;}
+          #page-central-chat .cc-inem-h {display: flex; align-items: center; gap: 6px; font-weight: 700; color: #c62828; margin-bottom: 4px;}
+          #page-central-chat .cc-inem-h i.t {font-style: normal; background: #fff3cd; color: #8a6d00; border-radius: 4px; font-size: 10px; padding: 0 5px;}
+          #page-central-chat .cc-inem-r {display: grid; grid-template-columns: 92px 1fr; gap: 6px; font-size: 12px; padding: 1px 0;}
+          #page-central-chat .cc-inem-r span {color: #8a949c;}
+          #page-central-chat .cc-dots {display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle;}
+          #page-central-chat .cc-dots i {width: 10px; height: 10px; border-radius: 50%; display: inline-block;}
+          #page-central-chat .cc-row {display: flex; align-items: flex-start; gap: 4px; max-width: 100%; align-self: stretch;}
+          #page-central-chat .cc-row.me {flex-direction: row-reverse;}
+          #page-central-chat .cc-row .cc-m {align-self: auto;}
+          #page-central-chat .cc-row .cc-m {max-width: 70%;}
+          #page-central-chat .cc-row.cc-flash .cc-m {box-shadow: 0 0 0 3px rgba(198,40,40,.35);}
+          #page-central-chat .cc-acts {display: flex; gap: 2px; opacity: 0; transition: opacity .15s; position: relative; align-self: center;}
+          #page-central-chat .cc-row:hover .cc-acts, #page-central-chat .cc-acts:focus-within {opacity: 1;}
+          #page-central-chat .cc-acts > button {border: 0; background: #fff; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 13px; color: #5b6670; box-shadow: 0 1px 3px rgba(0,0,0,.15);}
+          #page-central-chat .cc-acts > button:hover {background: #f1f3f5;}
+          #page-central-chat .cc-picker, #page-central-chat .cc-confirm {position: absolute; bottom: 30px; right: 0; z-index: 5; background: #fff; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.18); padding: 4px 6px; display: flex; gap: 2px; white-space: nowrap; align-items: center; font-size: 12px;}
+          #page-central-chat .cc-row:not(.me) .cc-picker, #page-central-chat .cc-row:not(.me) .cc-confirm {right: auto; left: 0;}
+          #page-central-chat .cc-picker button {border: 0; background: none; font-size: 18px; cursor: pointer; padding: 2px 4px; border-radius: 6px;}
+          #page-central-chat .cc-picker button:hover {background: #f1f3f5;}
+          #page-central-chat .cc-confirm {border-radius: 10px; padding: 6px 10px; gap: 6px;}
+          #page-central-chat .cc-confirm button {border: 0; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 11.5px; font-weight: 700;}
+          #page-central-chat .cc-confirm .y {background: #c62828; color: #fff;} #page-central-chat .cc-confirm .n {background: #e9ecef;}
+          #page-central-chat .cc-reacts {display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px;}
+          #page-central-chat .cc-react {border: 1px solid #e3e6ea; background: #fff; border-radius: 999px; padding: 0 6px; font-size: 13px; cursor: pointer; line-height: 20px;}
+          #page-central-chat .cc-react.mine {border-color: #c62828; background: #fdecea;}
+          #page-central-chat .cc-react small {font-size: 10px; margin-left: 2px; color: #5b6670;}
+          #page-central-chat .cc-quote {border-left: 3px solid #c62828; background: rgba(0,0,0,.04); border-radius: 6px; padding: 4px 8px; margin-bottom: 5px; cursor: pointer; display: flex; flex-direction: column; font-size: 11.5px; white-space: normal;}
+          #page-central-chat .cc-quote b {color: #c62828; font-size: 11px;} #page-central-chat .cc-quote span {color: #5b6670; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;}
+          #page-central-chat .cc-cap {margin-top: 4px;}
+          #page-central-chat .cc-file {display: inline-flex; gap: 6px; align-items: center; background: rgba(0,0,0,.05); padding: 6px 10px; border-radius: 8px; color: #2c3e50; text-decoration: none; font-weight: 600;}
+          #page-central-chat .cc-prev {max-height: 140px; object-fit: contain; margin-bottom: 6px;}
+          #page-central-chat img.cc-broken {display: none;}
+          #page-central-chat .cc-main {position: relative;}
+          #page-central-chat .cc-drop {position: absolute; inset: 60px 10px 10px; border: 2px dashed #c62828; border-radius: 12px; background: rgba(253,236,234,.92); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #c62828; z-index: 6; pointer-events: none;}
+          #page-central-chat .cc-replybar {display: flex; align-items: center; gap: 10px; margin: 8px 14px 0; padding: 6px 10px; border-left: 3px solid #c62828; background: #f4f6f8; border-radius: 6px; font-size: 12px;}
+          #page-central-chat .cc-replybar div {flex: 1; min-width: 0; display: flex; flex-direction: column;} #page-central-chat .cc-replybar b {color: #c62828; font-size: 11.5px;}
+          #page-central-chat .cc-replybar span {color: #5b6670; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+          #page-central-chat .cc-replybar button, #page-central-chat .cc-chip button {border: 0; background: none; cursor: pointer; color: #8a949c; font-size: 13px;}
+          #page-central-chat .cc-files {display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 14px 0;}
+          #page-central-chat .cc-chip {display: flex; align-items: center; gap: 6px; border: 1px solid #e3e6ea; border-radius: 8px; padding: 4px 6px; background: #fff; max-width: 220px; font-size: 11.5px;}
+          #page-central-chat .cc-chip img {width: 34px; height: 34px; object-fit: cover; border-radius: 6px;}
+          #page-central-chat .cc-chip em {font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0;}
+          #page-central-chat .cc-ico {border: 1px solid #d5dbe1; background: #fff; width: 38px; height: 38px; border-radius: 10px; cursor: pointer; font-size: 16px; flex: none;}
+          #page-central-chat .cc-ico:hover {background: #f1f3f5;}
+          #page-central-chat .cc-rec {display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid #e3e6ea; font-size: 12.5px;}
+          #page-central-chat .cc-rec b {color: #c62828; min-width: 34px;}
+          #page-central-chat .cc-rec .cc-btn.sec {margin-left: auto;}
+          #page-central-chat .cc-rec-dot {width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: ccPulse 1s infinite;}
+          @keyframes ccPulse {50% {opacity: .3;}}
+          #page-central-chat [hidden] {display: none !important;}
+          #page-central-chat .cc-est {margin: auto; width: 100%; max-width: 500px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;}
+          #page-central-chat .cc-est-ic {width: 64px; height: 64px; border-radius: 50%; background: #fdecea; color: #c62828; display: flex; align-items: center; justify-content: center; margin-bottom: 8px;}
+          #page-central-chat .cc-est-ic .material-icons {font-size: 30px;}
+          #page-central-chat .cc-est-t {font-size: 15px; font-weight: 600; color: #2c3e50; margin: 0;}
+          #page-central-chat .cc-est-s {font-size: 12.5px; color: #6c757d; margin: 0 0 10px; line-height: 1.5; max-width: 360px;}
+          #page-central-chat .cc-est-m {display: flex; gap: 8px; width: 100%;}
+          #page-central-chat .cc-est-k {flex: 1; min-width: 0; background: #f4f6f8; border-radius: 8px; padding: 10px 14px; text-align: left;}
+          #page-central-chat .cc-est-k[data-go] {cursor: pointer;}
+          #page-central-chat .cc-est-k[data-go]:hover {background: #e9ecef;}
+          #page-central-chat .cc-est-k b {display: block; font-size: 22px; font-weight: 600; color: #2c3e50; line-height: 1.2;}
+          #page-central-chat .cc-est-k span {font-size: 12px; color: #6c757d;}
+          #page-central-chat .cc-est-k.hot {background: #fdecea;}
+          #page-central-chat .cc-est-k.hot[data-go]:hover {background: #fbdcd8;}
+          #page-central-chat .cc-est-k.hot b, #page-central-chat .cc-est-k.hot span {color: #c62828;}
+          #page-central-chat .cc-est-h {font-size: 11px; color: #8a949c; margin: 14px 0 0;}
+          #page-central-chat .cc-est-h kbd {font: inherit; font-size: 10.5px; border: 1px solid #d5dbe1; border-radius: 4px; padding: 0 5px; background: #fff;}
+          #page-central-chat .cc-est-k.ok b, #page-central-chat .cc-est-k.ok span {color: #2e7d32;}
+          #page-central-chat .cc-est-f {display: flex; gap: 16px; margin-top: 12px; font-size: 12px; color: #6c757d; flex-wrap: wrap; justify-content: center;}
+          #page-central-chat .cc-est-f span {display: inline-flex; align-items: center; gap: 4px;}
+          #page-central-chat .cc-est-f .material-icons {font-size: 16px; color: #8a949c;}
+          #page-central-chat .cc-est-f kbd {font: inherit; font-size: 10.5px; border: 1px solid #d5dbe1; border-radius: 4px; padding: 0 5px; background: #fff;}
+          #page-central-chat .cc-av.big {width: 64px; height: 64px; font-size: 18px; margin-bottom: 8px;}
+          #page-central-chat .cc-typ {color: #1fa855; font-style: italic;}
+          #page-central-chat .cc-m.cc-typing {display: inline-flex; align-items: center; gap: 3px; padding: 7px 10px; line-height: 1;}
+          #page-central-chat .cc-m.cc-typing i {width: 5px; height: 5px; flex: none; border-radius: 50%; background: #8a949c; opacity: .45; animation: ccTypingDot 1.2s infinite ease-in-out;}
+          #page-central-chat .cc-m.cc-typing i:nth-child(2) {animation-delay: .2s;} #page-central-chat .cc-m.cc-typing i:nth-child(3) {animation-delay: .4s;}
+          @keyframes ccTypingDot {0%, 60%, 100% {transform: translateY(0); opacity: .45;} 30% {transform: translateY(-3px); opacity: 1;}}
+          #page-central-chat .cc-search:focus, #page-central-chat .cc-comp textarea:focus, #page-central-chat .cc-period input:focus {outline: none; border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192,57,43,.12);}
+          #page-central-chat .material-icons {font-size: 20px; line-height: 1; vertical-align: middle;}
+          #page-central-chat .cc-ico .material-icons {font-size: 21px; color: #5b6670;}
+          #page-central-chat .cc-ico {display: inline-flex; align-items: center; justify-content: center;}
+          #page-central-chat .cc-btn .material-icons {font-size: 17px;}
+          #page-central-chat .cc-acts > button {display: inline-flex; align-items: center; justify-content: center;}
+          #page-central-chat .cc-acts .material-icons {font-size: 16px;}
+          #page-central-chat .cc-replybar .material-icons, #page-central-chat .cc-chip .material-icons {font-size: 16px;}
+          #page-central-chat .cc-period {border-top: 1px solid #e3e6ea; padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #fafbfc;}
+          #page-central-chat .cc-period label {display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; font-weight: 700; color: #5b6670; text-transform: uppercase; letter-spacing: .04em;}
+          #page-central-chat .cc-period input {height: 32px; border: 1px solid #d5dbe1; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 12.5px; text-transform: none; letter-spacing: 0; font-weight: 400; color: #2c3e50;}
+          #page-central-chat .cc-period small {grid-column: 1 / -1; font-size: 11px; color: #8a949c;}
+          #page-central-chat .cc-anon {margin-top: 6px; font-size: 11px; color: #8a949c; font-style: italic;}
+          #page-central-chat .cc-comp {display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #e3e6ea; align-items: center;}
+          #page-central-chat .cc-comp .cc-ico, #page-central-chat .cc-comp .cc-btn {height: 40px; flex: none;}
+          #page-central-chat .cc-comp .cc-ico {width: 40px;}
+          #page-central-chat .cc-av.ph {background: none; overflow: hidden; padding: 0;}
+          #page-central-chat .cc-av img {width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;}
+          #page-central-chat .cc-comp textarea {flex: 1; resize: none; box-sizing: border-box; height: 40px; max-height: 160px; overflow-y: auto; border: 1px solid #d5dbe1; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 12.5px; line-height: 20px;}
+          #page-central-chat .cc-btn {height: 34px; border: 0; border-radius: 8px; padding: 0 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; background: #c62828; color: #fff;}
+          #page-central-chat .cc-btn.sec {background: #fff; color: #2c3e50; border: 1px solid #d5dbe1;}
+          #page-central-chat .cc-btn:disabled {opacity: .55; cursor: default;}
+          #page-central-chat .cc-note {font-size: 11px; color: #6c757d; padding: 0 14px 8px;}
+          #page-central-chat .cc-pane {flex: 1; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-height: 0;}
+          #page-central-chat .cc-box {border: 1px solid #e3e6ea; border-radius: 10px; padding: 12px 14px; background: #fff;}
+          #page-central-chat .cc-box h4 {margin: 0 0 8px; font-size: 12.5px; color: #2c3e50;}
+          #page-central-chat .cc-who {display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f1f3f5; font-size: 12.5px;}
+          #page-central-chat .cc-who:last-child {border-bottom: 0;}
+          #page-central-chat .cc-who .cc-av {width: 28px; height: 28px; font-size: 10px;}
+          #page-central-chat .cc-who .st {margin-left: auto; font-size: 11.5px; font-weight: 600; text-align: right;}
+          #page-central-chat .cc-who .st.ok {color: #2e7d32;} #page-central-chat .cc-who .st.wait {color: #b26a00;}
+          #page-central-chat .cc-who .st small {display: block; font-weight: 400; color: #8a949c;}
+          #page-central-chat .cc-av.ok {background: #e8f5e9; color: #1b5e20;} #page-central-chat .cc-av.wait {background: #fff3e0; color: #8a4b00;}
         `;
-      box = $('ccMsgs');
-      hydratePhotos(main);
-      const ta = $('ccText');
-      /* Enter muda de linha (parágrafos); Ctrl+Enter envia; a caixa cresce com o texto */
-      ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } if (e.key === 'Escape') setReply(null); });
-      ta.addEventListener('input', () => { growText(); typingInput(); });
-      ta.addEventListener('paste', e => {
-        const fs = [...(e.clipboardData?.files || [])];
-        if (fs.length) { e.preventDefault(); addFiles(fs); }
-      });
-      $('ccSend').addEventListener('click', send);
-      $('ccAttach').addEventListener('click', () => $('ccFileIn').click());
-      $('ccFileIn').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
-      $('ccMic').addEventListener('click', startRec);
-      $('ccRecX').addEventListener('click', () => stopRec(true));
-      $('ccRecOk').addEventListener('click', () => stopRec(false));
-      const zone = main, drop = $('ccDrop');
-      let depth = 0;
-      zone.addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { depth++; drop.hidden = false; e.preventDefault(); } });
-      zone.addEventListener('dragover', e => { if (!drop.hidden) e.preventDefault(); });
-      zone.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drop.hidden = true; } });
-      zone.addEventListener('drop', e => { if (drop.hidden) return; e.preventDefault(); depth = 0; drop.hidden = true; addFiles([...(e.dataTransfer?.files || [])]); });
-      box.addEventListener('click', onMsgClick);
-    }
-    let lastDay = '';
-    const me205 = myNint();
-    box.innerHTML = S.msgs.length ? S.msgs.map(m => {
-      const d = dayLabel(m.created_at);
-      const sep = d !== lastDay ? `<div class="cc-day">${esc(d)}</div>` : '';
-      lastDay = d;
-      const me = m.from_central;
-      const meta = me
-        ? `<span class="cc-by">${esc(m.sent_by_name || (m.sent_by_nint ? 'Nº ' + m.sent_by_nint : 'Central'))}</span><span>${esc(lisbon(new Date(m.created_at)).hm)}</span><span class="material-icons cc-tick${m.read_at ? ' read' : ''}" title="${m.read_at ? 'Lida às ' + esc(when(m.read_at)) : 'Enviada'}">${m.read_at ? 'done_all' : 'done'}</span>`
-        : `<span>${esc(lisbon(new Date(m.created_at)).hm)}</span>`;
-      const quote = m.reply_to_id ? `<div class="cc-quote" data-goto="${m.reply_to_id}"><b>${esc(m.reply_from_central ? 'Central' : (m.reply_name || 'Elemento'))}</b><span>${esc(m.reply_text || '')}</span></div>` : '';
-      const canDel = me && !m.deleted && m.message_type !== 'inem' && String(m.sent_by_nint || '').replace(/^0+/, '') === me205;
-      const acts = m.deleted || String(m.id).startsWith('tmp') ? '' : `<div class="cc-acts">
-          <button type="button" data-act="reply" data-id="${m.id}" title="Responder">${MI('reply')}</button>
-          <button type="button" data-act="react" data-id="${m.id}" title="Reagir">${MI('add_reaction')}</button>
-          ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">${MI('delete')}</button>` : ''}</div>`;
-      return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
-    }).join('') : `
-      <div class="cc-est">
-        ${av(n, 'big')}
-        <p class="cc-est-t">Ainda não há mensagens com ${esc(c.name)}</p>
-        <p class="cc-est-s">A primeira mensagem chega-lhe como «Central», com notificação no telemóvel.</p>
-        <div class="cc-est-f">
-          <span>${MI('attach_file')}Fotos e ficheiros (também arrastar)</span>
-          <span>${MI('mic')}Áudio</span>
-          <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> envia</span>
+        document.head.appendChild(st);
+      }
+      page.classList.add('wsms-pg');
+      page.innerHTML = `
+        <div class="wsms-card">
+          <div class="wsms-card-header"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>CHAT INTERNO</span>
+          </div>
+          <div class="cc-wrap">
+            <aside class="cc-side">
+              <div class="cc-tabs">
+                <button type="button" class="cc-tab on" data-tab="chat">Conversas <em id="ccUnread" hidden>0</em></button>
+                <button type="button" class="cc-tab" data-tab="inem">Saídas INEM</button>
+              </div>
+              <input type="search" class="cc-search" id="ccSearch" placeholder="Procurar nº ou nome" autocomplete="off">
+              <div class="cc-list" id="ccList"><div class="cc-empty">A carregar…</div></div>
+              <div class="cc-period" id="ccPeriod" hidden>
+                <label>De<input type="date" id="ccFrom"></label><label>Até<input type="date" id="ccTo"></label>
+                <small>Com mais de 30 dias, as saídas aparecem anonimizadas. Máximo 1 ano.</small>
+              </div>
+            </aside>
+            <section class="cc-main" id="ccMain"></section>
+          </div>
+          <div class="wsms-card-footer"><span class="cc-foot">
+            <button class="btn wsms-btn-green" id="ccReload" type="button"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>ATUALIZAR</button></span></div>
         </div>
-      </div>`;
-    hydrate(box);
-    hydratePhotos(box);
-    typingBubble();
-    if (!keepScroll || atBottom) box.scrollTop = box.scrollHeight;
-  }
-
-  /* a caixa só cresce com o Enter (uma linha a mais por parágrafo, até 7); texto comprido numa linha faz scroll */
-  function growText() {
-    const ta = $('ccText');
-    if (!ta) return;
-    const lines = Math.min((ta.value.match(/\n/g) || []).length + 1, 7);
-    ta.style.height = (lines * 20 + 20) + 'px';
-  }
-  /* ---------- responder, reagir, apagar ---------- */
-  function setReply(m) {
-    S.reply = m || null;
-    const bar = $('ccReplyBar');
-    if (!bar) return;
-    bar.hidden = !m;
-    if (m) {
-      const who = m.from_central ? 'Central' : (S.convs.find(x => short(x.n_int) === S.open)?.name || 'Elemento');
-      const txt = m.deleted ? 'Mensagem apagada' : m.message_type === 'image' ? '📷 Foto' : m.message_type === 'audio' ? '🎤 Áudio' : m.message_type === 'file' ? '📎 ' + (m.file_name || 'Ficheiro') : m.message_type === 'inem' ? '🚨 Saída INEM' : (m.message || '');
-      bar.innerHTML = `<div><b>A responder a ${esc(who)}</b><span>${esc(txt.slice(0, 140))}</span></div><button type="button" title="Cancelar">${MI('close')}</button>`;
-      bar.querySelector('button').onclick = () => setReply(null);
-      $('ccText')?.focus();
-    }
-  }
-  function closePickers() { document.querySelectorAll('#page-central-chat .cc-picker, #page-central-chat .cc-confirm').forEach(x => x.remove()); }
-  async function react(id, emoji) {
-    try {
-      const r = await rpc('cb360_chat_central_react', {p_id: Number(id), p_emoji: emoji});
-      const m = S.msgs.find(x => String(x.id) === String(id));
-      if (m) { m.reactions = r || {}; S.lastSig = ''; renderChat(true); }
-    } catch (e) { console.error('[CHAT INTERNO] reagir:', e); popup('popup-danger', 'Não foi possível reagir.'); }
-  }
-  async function onMsgClick(e) {
-    const q = e.target.closest('[data-goto]');
-    if (q) { const el = $('ccm-' + q.dataset.goto); if (el) { el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.add('cc-flash'); setTimeout(() => el.classList.remove('cc-flash'), 1200); } return; }
-    const rb = e.target.closest('[data-react]');
-    if (rb) { closePickers(); return react(rb.dataset.id, rb.dataset.react); }
-    const b = e.target.closest('[data-act]');
-    if (!b) { if (!e.target.closest('.cc-picker, .cc-confirm')) closePickers(); return; }
-    const m = S.msgs.find(x => String(x.id) === String(b.dataset.id));
-    if (!m) return;
-    closePickers();
-    if (b.dataset.act === 'reply') return setReply(m);
-    if (b.dataset.act === 'react') {
-      const p = document.createElement('div');
-      p.className = 'cc-picker';
-      p.innerHTML = REACTS.map(x => `<button type="button" data-react="${x}" data-id="${m.id}">${x}</button>`).join('');
-      b.parentNode.appendChild(p);
-      return;
-    }
-    if (b.dataset.act === 'del') {
-      const p = document.createElement('div');
-      p.className = 'cc-confirm';
-      p.innerHTML = `Apagar para todos? <button type="button" class="y">Apagar</button><button type="button" class="n">Não</button>`;
-      b.parentNode.appendChild(p);
-      p.querySelector('.n').onclick = ev => { ev.stopPropagation(); p.remove(); };
-      p.querySelector('.y').onclick = async ev => {
-        ev.stopPropagation(); p.remove();
-        try { await rpc('cb360_chat_central_delete', {p_id: Number(m.id)}); m.deleted = true; S.lastSig = ''; renderChat(true); }
-        catch (err) { console.error('[CHAT INTERNO] apagar:', err); popup('popup-danger', 'Não foi possível apagar a mensagem.'); }
-      };
-    }
-  }
-
-  /* ---------- anexos (escolher, colar, arrastar) ---------- */
-  function addFiles(list) {
-    const ok = list.filter(f => f && f.size);
-    const big = ok.filter(f => f.size > MAX_FILE);
-    if (big.length) popup('popup-danger', `Ficheiro demasiado grande (máx. 20 MB): ${big.map(f => esc(f.name)).join(', ')}`);
-    S.files = (S.files || []).concat(ok.filter(f => f.size <= MAX_FILE)).slice(0, 10);
-    drawFiles();
-    $('ccText')?.focus();
-  }
-  function drawFiles() {
-    const box = $('ccFiles');
-    if (!box) return;
-    (S.fileUrls || []).forEach(u => URL.revokeObjectURL(u));
-    S.fileUrls = [];
-    box.hidden = !S.files.length;
-    box.innerHTML = S.files.map((f, i) => {
-      const img = /^image\//.test(f.type);
-      const u = img ? URL.createObjectURL(f) : '';
-      if (u) S.fileUrls.push(u);
-      return `<div class="cc-chip">${img ? `<img src="${u}" alt="">` : MI('description')}<em>${esc(f.name || 'imagem colada')}</em><button type="button" data-rm="${i}" title="Tirar">${MI('close')}</button></div>`;
-    }).join('');
-    box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.files.splice(+b.dataset.rm, 1); drawFiles(); });
-  }
-  async function upload(file, n) {
-    const ext = ((file.name || '').match(/\.([a-z0-9]{1,6})$/i) || [, (file.type.split('/')[1] || 'bin').replace(/[^a-z0-9]/gi, '')])[1].toLowerCase();
-    const base = (file.name || 'imagem').replace(/\.[^.]+$/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9_-]+/gi, '_').slice(0, 40) || 'ficheiro';
-    const path = `${corp()}/9999/${n}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${base}.${ext}`;
-    const h = getSupabaseHeaders();
-    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/cb_files/${path}`, {method: 'POST',
-      headers: {apikey: h.apikey, Authorization: h.Authorization, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false'}, body: file});
-    if (!r.ok) throw new Error('Upload: HTTP ' + r.status + ' ' + (await r.text()).slice(0, 120));
-    return `${SUPABASE_URL}${PUB}${path}`;
-  }
-
-  /* ---------- áudio (microfone do PC) ---------- */
-  function startRec() {
-    if (S.rec) return;
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return popup('popup-danger', 'Este browser não permite gravar áudio.');
-    navigator.mediaDevices.getUserMedia({audio: true}).then(stream => {
-      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
-      const rec = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
-      const chunks = [];
-      S.rec = {rec, stream, chunks, t0: Date.now(), cancel: false, timer: setInterval(() => {
-        const s = Math.floor((Date.now() - S.rec.t0) / 1000);
-        $('ccRecT').textContent = `${Math.floor(s / 60)}:${pad(s % 60)}`;
-        if (s >= 300) stopRec(false);   /* máximo 5 minutos */
-      }, 500)};
-      rec.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
-      rec.onstop = () => {
-        const R = S.rec; S.rec = null;
-        clearInterval(R.timer); R.stream.getTracks().forEach(t => t.stop());
-        $('ccRec') && ($('ccRec').hidden = true); $('ccComp') && ($('ccComp').hidden = false);
-        if (R.cancel || !chunks.length) return;
-        const blob = new Blob(chunks, {type: (rec.mimeType || 'audio/webm').split(';')[0]});
-        sendAudio(new File([blob], `audio_${Date.now()}.webm`, {type: blob.type}));
-      };
-      rec.start(250);
-      $('ccRecT').textContent = '0:00';
-      $('ccComp').hidden = true; $('ccRec').hidden = false;
-    }).catch(e => { console.warn('[CHAT INTERNO] microfone:', e); popup('popup-danger', 'Sem acesso ao microfone. Autorize o microfone no browser.'); });
-  }
-  function stopRec(cancel) {
-    if (!S.rec) return;
-    S.rec.cancel = !!cancel;
-    try { S.rec.rec.stop(); } catch (_) {}
-  }
-  async function sendAudio(file) {
-    const n = S.open;
-    if (!n) return;
-    try {
-      const url = await upload(file, n);
-      const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: '', p_type: 'audio', p_file_url: url, p_file_name: file.name, p_reply_to: S.reply ? Number(S.reply.id) : null}) || [])[0];
-      setReply(null);
-      afterSend(n, [row?.id], '🎤 Áudio');
-    } catch (e) { console.error('[CHAT INTERNO] áudio:', e); popup('popup-danger', 'Não foi possível enviar o áudio.'); }
-  }
-  async function openChat(n, quiet) {
-    S.open = n; S.openInem = null;
-    if (!quiet) { S.msgs = []; S.lastSig = ''; }
-    renderList();
-    try {
-      const rows = await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: 200}) || [];
-      if (S.open !== n) return;
-      const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.deleted ? 1 : 0}:${JSON.stringify(r.reactions || {})}`).join(',');
-      const changed = sig !== S.lastSig;
-      S.msgs = rows; S.lastSig = sig;
-      if ((changed || !quiet) && !document.querySelector('#page-central-chat .cc-picker, #page-central-chat .cc-confirm')) renderChat(quiet);
-      const conv = S.convs.find(x => short(x.n_int) === n);
-      if (rows.some(r => !r.from_central && !r.read_at) || conv?.unread) {
-        await rpc('cb360_chat_central_mark_read', {p_nint: n});
-        if (conv) conv.unread = 0;
+      `;
+      const S = {tab: 'chat', convs: [], elems: [], open: null, msgs: [], inem: [], openInem: null, q: '', busy: false, allowed: null, lastSig: '', reply: null, files: [], fileUrls: [], rec: null};
+      async function rpc(fn, body) {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {method: 'POST', headers: {...getSupabaseHeaders(), 'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+        const text = await r.text();
+        let data = null;
+        if (text) {try {data = JSON.parse(text);} catch {data = text;}}
+        if (!r.ok) throw new Error(data?.message || text || `HTTP ${r.status}`);
+        return data;
+      }
+      async function loadElems() {
+        if (S.elems.length) return;
+        try {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?select=n_int,abv_name,full_name,type_quad,photo_url&corp_oper_nr=eq.${encodeURIComponent(corp())}&elem_state=is.true&order=n_int`, {
+            headers: getSupabaseHeaders()
+          });
+          const rows = r.ok ? await r.json() : [];
+          S.elems = rows.filter(e => e.type_quad && String(e.n_int).replace(/^0+/, '') !== '9999')
+            .map(e => ({n_int: String(e.n_int), name: (e.abv_name || '').trim() || e.full_name || String(e.n_int), photo: e.photo_url || ''}));
+          S.photos = new Map(rows.map(e => [short(e.n_int), e.photo_url || '']));
+        } catch (e) {console.warn('[CHAT INTERNO] elementos:', e);}
+      }
+      async function push(nint, text) {
+        const tk = sessionStorage.getItem('authToken') || localStorage.getItem('authToken');
+        try {
+          const r = await fetch(PUSH_API, {
+            method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${tk}`},
+            body: JSON.stringify({recipient_nint: Number(nint), sender_name: 'Central', chat_as: 'central', message_text: text})});
+          if (!r.ok) return false;
+          const j = await r.json().catch(() => ({}));
+          return Number(j.total_enviados || 0) > 0;
+        } catch (e) {console.warn('[CHAT INTERNO] push:', e); return false;}
+      }
+      const popup = (id, msg) => {if (typeof showPopup === 'function') showPopup(id, msg);};
+      const short = n => String(n || '').replace(/^0+/, '') || '0';
+      const photoCache = new Map();
+      function photoBlob(path) {
+        if (photoCache.has(path)) return photoCache.get(path);
+        const p = /^https?:\/\//i.test(path) ? Promise.resolve(path) : (async () => {
+          const r = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/elem-photos/${path}`, {
+            headers: getSupabaseHeaders()
+          });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return URL.createObjectURL(await r.blob());
+        })();
+        photoCache.set(path, p);
+        p.catch(() => photoCache.delete(path));
+        return p;
+      }
+      function av(nint, cls = '') {
+        const n = short(nint), ph = (S.photos && S.photos.get(n)) || '';
+        return `<div class="cc-av${cls ? ' ' + cls : ''}"${ph ? ` data-ph="${esc(ph)}"` : ''}>${esc(n)}</div>`;
+      }
+      function hydratePhotos(root) {
+        (root || page).querySelectorAll('.cc-av[data-ph]').forEach(el => {
+          const ph = el.dataset.ph;
+          el.removeAttribute('data-ph');
+          photoBlob(ph).then(u => { el.innerHTML = `<img src="${u}" alt="">`; el.classList.add('ph'); }).catch(() => {});
+        });
+      }
+      const lastText = c => c.last_type === 'inem' ? '🚨 Saída INEM' : c.last_type === 'image' ? '📷 Foto' : c.last_type === 'audio' ? '🎤 Áudio' : c.last_type === 'file' ? '📎 Ficheiro' : (c.last_text || '');
+      function groupInem(rows) {
+        const map = new Map();
+        for (const r of rows) {
+          const k = `${r.created_at}|${r.sent_by_nint || ''}`;
+          if (!map.has(k)) map.set(k, {key: k, created_at: r.created_at, payload: r.payload || {}, by: r.sent_by_name || r.sent_by_nint || '', byN: r.sent_by_nint || '', to: []});
+          map.get(k).to.push(r);
+        }
+        return [...map.values()];
+      }
+      function firstName() {
+        const n = (sessionStorage.getItem('currentUserName') || '').trim().split(/\s+/)[0] || '';
+        return n ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : '';
+      }
+      function greeting() {
+        const h = Number(lisbon(new Date()).hm.slice(0, 2));
+        return h < 12 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite';
+      }
+      function showEmpty() {
+        const main = $('ccMain');
+        const today = lisbon(new Date()).iso;
+        const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0);
+        const convsToday = S.convs.filter(c => c.last_at && lisbon(new Date(c.last_at)).iso === today).length;
+        const inemToday = S.inemToday == null ? '–' : groupInem(S.inemToday).length;
+        const sig = 'empty:' + [greeting(), corp(), unread, convsToday, inemToday].join('|');
+        if (main.dataset.view === sig) return;   /* nada mudou: não redesenha */
+        main.dataset.view = sig;
+        main.innerHTML = `
+          <div class="cc-est">
+            <div class="cc-est-ic">${MI('forum')}</div>
+            <p class="cc-est-t">${greeting()}, SALOC ${esc(corp())}</p>
+            <p class="cc-est-s">Escolha uma conversa na lista ou procure um elemento para começar uma nova.</p>
+            <div class="cc-est-m">
+              <div class="cc-est-k${unread ? ' hot' : ''}"${unread ? ' data-go="unread" title="Abrir a primeira conversa por ler"' : ''}><b>${unread}</b><span>por ler</span></div>
+              <div class="cc-est-k"><b>${convsToday}</b><span>conversa${convsToday === 1 ? '' : 's'} hoje</span></div>
+              <div class="cc-est-k" data-go="inem" title="Ver as saídas INEM"><b>${inemToday}</b><span>saída${inemToday === 1 ? '' : 's'} INEM hoje</span></div>
+            </div>
+            <p class="cc-est-h"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> envia a mensagem</p>
+          </div>
+        `;
+      }
+      function showEmptyInem() {
+        const main = $('ccMain');
+        const gs = groupInem(S.inem);
+        const total = gs.length;
+        const allRead = gs.filter(g => g.to.every(t => t.read_at)).length;
+        const missing = total - allRead;
+        const from = $('ccFrom').value, to = $('ccTo').value;
+        const fmt = iso => iso ? iso.split('-').reverse().join('/') : '';
+        const sig = 'einem:' + [total, allRead, S.inem.length, from, to].join('|');
+        if (main.dataset.view === sig) return;   /* nada mudou: não redesenha */
+        main.dataset.view = sig;
+        main.innerHTML = `
+          <div class="cc-est">
+            <div class="cc-est-ic">${MI('local_hospital')}</div>
+            <p class="cc-est-t">${total ? `${total} saída${total === 1 ? '' : 's'} neste período` : 'Sem saídas neste período'}</p>
+            <p class="cc-est-s">${from === to ? fmt(from) : `${fmt(from)} a ${fmt(to)}`}</p>
+            ${total ? `<div class="cc-est-m">
+              <div class="cc-est-k${missing ? '' : ' ok'}"><b>${allRead}</b><span>lidas por todos</span></div>
+              <div class="cc-est-k${missing ? ' hot' : ''}"><b>${missing}</b><span>com leituras em falta</span></div>
+              <div class="cc-est-k"><b>${S.inem.length}</b><span>destinatários</span></div>
+            </div>` : ''}
+            <p class="cc-est-h">${total ? 'Escolha uma saída na lista para ver os detalhes e quem já a leu.' : 'Pode alterar o período em baixo, à esquerda.'}</p>
+          </div>
+        `;
+      }
+      function renderList() {
+        setTimeout(() => hydratePhotos($('ccList')), 0);
+        const list = $('ccList');
+        const q = norm(S.q);
+        const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0);
+        const u = $('ccUnread');
+        u.hidden = !unread; u.textContent = unread;
+        if (S.tab === 'chat' && !S.open) showEmpty();
+        else if (S.tab === 'inem' && !S.openInem) showEmptyInem();
+        if (S.tab === 'chat') {
+          const hit = x => !q || norm(`${x.n_int} ${x.name}`).includes(q);
+          const convs = S.convs.filter(hit);
+          const have = new Set(S.convs.map(c => short(c.n_int)));
+          const extra = S.elems.filter(e => !have.has(short(e.n_int)) && hit(e));
+          if (!convs.length && !extra.length) {
+            list.innerHTML = `<div class="cc-empty">${q ? 'Nenhum elemento encontrado.' : 'Ainda não há conversas com a Central.<br>Procure um elemento para começar.'}</div>`;
+            return;
+          }
+          list.innerHTML = convs.map(c => `
+            <div class="cc-it${S.open === short(c.n_int) ? ' on' : ''}" data-n="${esc(short(c.n_int))}">
+              ${av(c.n_int)}
+              <div class="cc-it-b"><div class="cc-it-t"><b>${esc(c.name)}</b><small>${esc(when(c.last_at))}</small></div>
+                <div class="cc-it-s">${TY.who.has(short(c.n_int)) ? '<span class="cc-typ">a escrever…</span>' : `<span>${c.last_from_central ? 'Central: ' : ''}${esc(lastText(c))}</span>`}${c.unread ? `<em class="cc-badge">${c.unread}</em>` : ''}</div></div>
+            </div>`).join('') + (extra.length ? `<div class="cc-sep">${convs.length ? 'Outros elementos' : 'Elementos'}</div>` : '') + extra.map(e => `
+            <div class="cc-it${S.open === short(e.n_int) ? ' on' : ''}" data-n="${esc(short(e.n_int))}">
+              ${av(e.n_int)}
+              <div class="cc-it-b"><div class="cc-it-t"><b>${esc(e.name)}</b></div><div class="cc-it-s cc-new"><span>Nova conversa</span></div></div>
+            </div>`).join('');
+          return;
+        }
+        const groups = groupInem(S.inem).filter(g => !q || norm(`${g.payload.codu} ${g.payload.local || ''} ${g.payload.localidade || ''} ${g.payload.situacao || ''} ${g.to.map(t => t.recipient_name + ' ' + t.recipient_nint).join(' ')}`).includes(q));
+        if (!groups.length) {
+          list.innerHTML = `<div class="cc-empty">${q ? 'Nenhuma saída encontrada.' : 'Sem saídas INEM neste período.'}</div>`;
+          return;
+        }
+        list.innerHTML = groups.map(g => {
+          const read = g.to.filter(t => t.read_at).length, n = g.to.length;
+          const cls = read === n ? 'all' : read ? 'part' : 'none';
+          const p = g.payload;
+          return `
+            <div class="cc-it${S.openInem === g.key ? ' on' : ''}" data-g="${esc(g.key)}">
+              <div class="cc-av" style="background:#fdecea;color:#c62828">🚨</div>
+              <div class="cc-it-b"><div class="cc-it-t"><b>${esc(p.tipo || 'INEM')}${p.codu ? ' · ' + esc(p.codu) : ''}${p.teste ? ' · TESTE' : ''}</b><small>${esc(when(g.created_at))}</small></div>
+                <div class="cc-it-s"><span>${esc([p.localidade || String(p.local || '').split(' - ').pop(), p.prioridade ? 'P' + String(p.prioridade).replace(/^P/, '') : ''].filter(Boolean).join(' · '))}</span>
+                  <em class="cc-reads ${cls}">${read === n ? '✓✓' : '✓'} ${read} de ${n}</em></div></div>
+            </div>
+          `;
+        }).join('');
+      }
+      function inemCard(m) {
+        const p = m.payload || {};
+        const tri = String(p.prioridade || '').toUpperCase();
+        const rows = [['Nr. CODU', p.codu], ['Hora Alerta', p.hora], ['Local', p.local || p.localidade], ['Ponto Ref.', p.ref], ['Vítima', p.vitima], ['Situação', p.situacao]]
+          .filter(([, v]) => v).map(([l, v]) => `<div class="cc-inem-r"><span>${l}</span><div>${esc(v)}</div></div>`).join('');
+        const triRow = tri ? `<div class="cc-inem-r"><span>Triagem</span><div><b style="color:${TRIAGE_TXT[tri] || '#2c3e50'}">PRIORIDADE ${esc(tri.replace(/^P/, ''))}</b><span class="cc-dots">${(TRIAGE[tri] || []).map(c => `<i style="background:${c}"></i>`).join('')}</span></div></div>` : '';
+        const obs = p.obs ? `<div class="cc-inem-r"><span>Observações</span><div>${esc(p.obs)}</div></div>` : '';
+        const gps = safeUrl(p.gps) ? `<div class="cc-inem-r"><span>GPS</span><div><a href="${esc(safeUrl(p.gps))}" target="_blank" rel="noopener">Abrir no mapa</a></div></div>` : '';
+        if (!rows && !triRow) return esc(m.message || '');
+        const anon = p.anonimizado ? '<div class="cc-anon">Saída anonimizada ao fim de 30 dias (RGPD): sem morada, vítima nem situação.</div>' : '';
+        return `<div class="cc-inem-h">🚨 ${p.tipo === 'INEM-Reserva' ? 'SERVIÇO INEM-RESERVA' : 'SERVIÇO INEM'}${p.teste ? '<i class="t">TESTE</i>' : ''}</div>${rows}${triRow}${obs}${gps}${anon}`;
+      }
+      const PUB = '/storage/v1/object/public/cb_files/';
+      const fileCache = new Map();
+      const pathOf = u => { const s = String(u || ''), i = s.indexOf(PUB); return i < 0 ? null : s.slice(i + PUB.length).split('?')[0]; };
+      function blobOf(path) {
+        if (fileCache.has(path)) return fileCache.get(path);
+        const p = (async () => {
+          const r = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/cb_files/${path.split('/').map(encodeURIComponent).join('/')}`, {headers: getSupabaseHeaders()});
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const b = await r.blob();
+          const ok = /^(image\/(png|jpe?g|gif|webp|bmp)|audio\/|video\/|application\/pdf)/i.test(b.type);
+          return URL.createObjectURL(ok ? b : new Blob([b], {type: 'application/octet-stream'}));
+        })();
+        fileCache.set(path, p);
+        p.catch(() => fileCache.delete(path));
+        return p;
+      }
+      function hydrate(root) {
+        root.querySelectorAll('[data-ccf]').forEach(el => {
+          const path = pathOf(el.dataset.ccf);
+          if (!path) return;
+          blobOf(path).then(u => {
+            if (el.tagName === 'A') el.href = u;
+            else { el.src = u; if (el.tagName === 'AUDIO') { try { el.load(); } catch (_) {} } }
+          }).catch(e => { console.warn('[CHAT INTERNO] anexo:', path, e); el.classList.add('cc-broken'); });
+        });
+      }
+      const REACTS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+      const MI = n => `<span class="material-icons">${n}</span>`;
+      const SEND_ICO = MI('send');
+      const MAX_FILE = 20 * 1024 * 1024;
+      function body(m) {
+        if (m.deleted) return 'Mensagem apagada';
+        const f = esc(m.file_url || ''), cap = m.message && !/^(Enviou uma foto|Enviou um áudio|Ficheiro: |Documento PDF: )/.test(m.message) ? `<div class="cc-cap">${esc(m.message)}</div>` : '';
+        switch (m.message_type) {
+          case 'inem': return inemCard(m);
+          case 'image': return m.file_url ? `<a data-ccf="${f}" href="#" target="_blank" rel="noopener"><img data-ccf="${f}" alt="Foto"></a>${cap}` : '📷 Foto';
+          case 'audio': return m.file_url ? `<audio controls preload="none" data-ccf="${f}"></audio>` : '🎤 Áudio';
+          case 'file': return m.file_url ? `${m.preview_url ? `<img data-ccf="${esc(m.preview_url)}" alt="" class="cc-prev">` : ''}<a class="cc-file" data-ccf="${f}" href="#" target="_blank" rel="noopener" download="${esc(m.file_name || 'ficheiro')}">📎 ${esc(m.file_name || 'Ficheiro')}</a>${cap}` : '📎 Ficheiro';
+          default: return esc(m.message || '');
+        }
+      }
+      function reactionsHTML(m) {
+        if (m.deleted) return '';
+        const r = m.reactions || {}, g = {};
+        Object.entries(r).forEach(([who, e]) => {(g[e] = g[e] || []).push(who);});
+        const keys = Object.keys(g);
+        if (!keys.length) return '';
+        return `<div class="cc-reacts">${keys.map(e => `<button type="button" class="cc-react${g[e].includes('9999') ? ' mine' : ''}" data-react="${esc(e)}" data-id="${m.id}" title="${g[e].map(x => x === '9999' ? 'Central' : 'Nº ' + x).join(', ')}">${esc(e)}${g[e].length > 1 ? `<small>${g[e].length}</small>` : ''}</button>`).join('')}</div>`;
+      }
+      const myNint = () => String(sessionStorage.getItem('currentNInt') || '').replace(/^0+/, '');
+      function renderChat(keepScroll) {
+        const main = $('ccMain');
+        const n = S.open;
+        const c = S.convs.find(x => short(x.n_int) === n) || S.elems.find(x => short(x.n_int) === n) || {name: n};
+        let box = $('ccMsgs');
+        const atBottom = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 60 : true;
+        if (!box || main.dataset.view !== `chat:${n}`) {
+          main.dataset.view = `chat:${n}`;
+          S.reply = null; S.files = []; stopRec(true);
+          main.innerHTML = `
+            <div class="cc-head">${av(n)}<div><b>${esc(c.name)}</b></div></div>
+            <div class="cc-msgs" id="ccMsgs"></div>
+            <div class="cc-drop" id="ccDrop" hidden>Largue aqui para anexar</div>
+            <div class="cc-replybar" id="ccReplyBar" hidden></div>
+            <div class="cc-files" id="ccFiles" hidden></div>
+            <div class="cc-comp" id="ccComp">
+              <textarea id="ccText" maxlength="4000" placeholder="Escrever como Central…"></textarea>
+              <input type="file" id="ccFileIn" multiple hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv">
+              <button type="button" class="cc-ico" id="ccAttach" title="Anexar fotos ou ficheiros"><span class="material-icons">attach_file</span></button>
+              <button type="button" class="cc-ico" id="ccMic" title="Gravar áudio"><span class="material-icons">mic</span></button>
+              <button type="button" class="cc-btn" id="ccSend">${SEND_ICO}Enviar</button>
+            </div>
+            <div class="cc-rec" id="ccRec" hidden><span class="cc-rec-dot"></span><b id="ccRecT">0:00</b> a gravar…
+              <button type="button" class="cc-btn sec" id="ccRecX">Cancelar</button><button type="button" class="cc-btn" id="ccRecOk">Enviar áudio</button></div>
+            `;
+          box = $('ccMsgs');
+          hydratePhotos(main);
+          const ta = $('ccText');
+          ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } if (e.key === 'Escape') setReply(null); });
+          ta.addEventListener('input', () => { growText(); typingInput(); });
+          ta.addEventListener('paste', e => {
+            const fs = [...(e.clipboardData?.files || [])];
+            if (fs.length) { e.preventDefault(); addFiles(fs); }
+          });
+          $('ccSend').addEventListener('click', send);
+          $('ccAttach').addEventListener('click', () => $('ccFileIn').click());
+          $('ccFileIn').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
+          $('ccMic').addEventListener('click', startRec);
+          $('ccRecX').addEventListener('click', () => stopRec(true));
+          $('ccRecOk').addEventListener('click', () => stopRec(false));
+          const zone = main, drop = $('ccDrop');
+          let depth = 0;
+          zone.addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { depth++; drop.hidden = false; e.preventDefault(); } });
+          zone.addEventListener('dragover', e => { if (!drop.hidden) e.preventDefault(); });
+          zone.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drop.hidden = true; } });
+          zone.addEventListener('drop', e => { if (drop.hidden) return; e.preventDefault(); depth = 0; drop.hidden = true; addFiles([...(e.dataTransfer?.files || [])]); });
+          box.addEventListener('click', onMsgClick);
+        }
+        let lastDay = '';
+        const me205 = myNint();
+        box.innerHTML = S.msgs.length ? S.msgs.map(m => {
+          const d = dayLabel(m.created_at);
+          const sep = d !== lastDay ? `<div class="cc-day">${esc(d)}</div>` : '';
+          lastDay = d;
+          const me = m.from_central;
+          const meta = me
+            ? `<span class="cc-by">${esc(m.sent_by_name || (m.sent_by_nint ? 'Nº ' + m.sent_by_nint : 'Central'))}</span><span>${esc(lisbon(new Date(m.created_at)).hm)}</span><span class="material-icons cc-tick${m.read_at ? ' read' : ''}" title="${m.read_at ? 'Lida às ' + esc(when(m.read_at)) : 'Enviada'}">${m.read_at ? 'done_all' : 'done'}</span>`
+            : `<span>${esc(lisbon(new Date(m.created_at)).hm)}</span>`;
+          const quote = m.reply_to_id ? `<div class="cc-quote" data-goto="${m.reply_to_id}"><b>${esc(m.reply_from_central ? 'Central' : (m.reply_name || 'Elemento'))}</b><span>${esc(m.reply_text || '')}</span></div>` : '';
+          const canDel = me && !m.deleted && m.message_type !== 'inem' && String(m.sent_by_nint || '').replace(/^0+/, '') === me205;
+          const acts = m.deleted || String(m.id).startsWith('tmp') ? '' : `<div class="cc-acts">
+              <button type="button" data-act="reply" data-id="${m.id}" title="Responder">${MI('reply')}</button>
+              <button type="button" data-act="react" data-id="${m.id}" title="Reagir">${MI('add_reaction')}</button>
+              ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">${MI('delete')}</button>` : ''}</div>`;
+          return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
+        }).join('') : `
+          <div class="cc-est">
+            ${av(n, 'big')}
+            <p class="cc-est-t">Ainda não há mensagens com ${esc(c.name)}</p>
+            <p class="cc-est-s">A primeira mensagem chega-lhe como «Central», com notificação no telemóvel.</p>
+            <div class="cc-est-f">
+              <span>${MI('attach_file')}Fotos e ficheiros (também arrastar)</span>
+              <span>${MI('mic')}Áudio</span>
+              <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> envia</span>
+            </div>
+          </div>`;
+        hydrate(box);
+        hydratePhotos(box);
+        typingBubble();
+        if (!keepScroll || atBottom) box.scrollTop = box.scrollHeight;
+      }
+      function growText() {
+        const ta = $('ccText');
+        if (!ta) return;
+        const lines = Math.min((ta.value.match(/\n/g) || []).length + 1, 7);
+        ta.style.height = (lines * 20 + 20) + 'px';
+      }
+      function setReply(m) {
+        S.reply = m || null;
+        const bar = $('ccReplyBar');
+        if (!bar) return;
+        bar.hidden = !m;
+        if (m) {
+          const who = m.from_central ? 'Central' : (S.convs.find(x => short(x.n_int) === S.open)?.name || 'Elemento');
+          const txt = m.deleted ? 'Mensagem apagada' : m.message_type === 'image' ? '📷 Foto' : m.message_type === 'audio' ? '🎤 Áudio' : m.message_type === 'file' ? '📎 ' + (m.file_name || 'Ficheiro') : m.message_type === 'inem' ? '🚨 Saída INEM' : (m.message || '');
+          bar.innerHTML = `<div><b>A responder a ${esc(who)}</b><span>${esc(txt.slice(0, 140))}</span></div><button type="button" title="Cancelar">${MI('close')}</button>`;
+          bar.querySelector('button').onclick = () => setReply(null);
+          $('ccText')?.focus();
+        }
+      }
+      function closePickers() {
+        document.querySelectorAll('#page-central-chat .cc-picker, #page-central-chat .cc-confirm').forEach(x => x.remove());
+      }
+      async function react(id, emoji) {
+        try {
+          const r = await rpc('cb360_chat_central_react', {p_id: Number(id), p_emoji: emoji});
+          const m = S.msgs.find(x => String(x.id) === String(id));
+          if (m) { m.reactions = r || {}; S.lastSig = ''; renderChat(true); }
+        } catch (e) { console.error('[CHAT INTERNO] reagir:', e); popup('popup-danger', 'Não foi possível reagir.'); }
+      }
+      async function onMsgClick(e) {
+        const q = e.target.closest('[data-goto]');
+        if (q) { const el = $('ccm-' + q.dataset.goto); if (el) { el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.add('cc-flash'); setTimeout(() => el.classList.remove('cc-flash'), 1200); } return; }
+        const rb = e.target.closest('[data-react]');
+        if (rb) { closePickers(); return react(rb.dataset.id, rb.dataset.react); }
+        const b = e.target.closest('[data-act]');
+        if (!b) { if (!e.target.closest('.cc-picker, .cc-confirm')) closePickers(); return; }
+        const m = S.msgs.find(x => String(x.id) === String(b.dataset.id));
+        if (!m) return;
+        closePickers();
+        if (b.dataset.act === 'reply') return setReply(m);
+        if (b.dataset.act === 'react') {
+          const p = document.createElement('div');
+          p.className = 'cc-picker';
+          p.innerHTML = REACTS.map(x => `<button type="button" data-react="${x}" data-id="${m.id}">${x}</button>`).join('');
+          b.parentNode.appendChild(p);
+          return;
+        }
+        if (b.dataset.act === 'del') {
+          const p = document.createElement('div');
+          p.className = 'cc-confirm';
+          p.innerHTML = `Apagar para todos? <button type="button" class="y">Apagar</button><button type="button" class="n">Não</button>`;
+          b.parentNode.appendChild(p);
+          p.querySelector('.n').onclick = ev => { ev.stopPropagation(); p.remove(); };
+          p.querySelector('.y').onclick = async ev => {
+            ev.stopPropagation(); p.remove();
+            try { await rpc('cb360_chat_central_delete', {p_id: Number(m.id)}); m.deleted = true; S.lastSig = ''; renderChat(true); }
+            catch (err) { console.error('[CHAT INTERNO] apagar:', err); popup('popup-danger', 'Não foi possível apagar a mensagem.'); }
+          };
+        }
+      }
+      function addFiles(list) {
+        const ok = list.filter(f => f && f.size);
+        const big = ok.filter(f => f.size > MAX_FILE);
+        if (big.length) popup('popup-danger', `Ficheiro demasiado grande (máx. 20 MB): ${big.map(f => esc(f.name)).join(', ')}`);
+        S.files = (S.files || []).concat(ok.filter(f => f.size <= MAX_FILE)).slice(0, 10);
+        drawFiles();
+        $('ccText')?.focus();
+      }
+      function drawFiles() {
+        const box = $('ccFiles');
+        if (!box) return;
+        (S.fileUrls || []).forEach(u => URL.revokeObjectURL(u));
+        S.fileUrls = [];
+        box.hidden = !S.files.length;
+        box.innerHTML = S.files.map((f, i) => {
+          const img = /^image\//.test(f.type);
+          const u = img ? URL.createObjectURL(f) : '';
+          if (u) S.fileUrls.push(u);
+          return `<div class="cc-chip">${img ? `<img src="${u}" alt="">` : MI('description')}<em>${esc(f.name || 'imagem colada')}</em><button type="button" data-rm="${i}" title="Tirar">${MI('close')}</button></div>`;
+        }).join('');
+        box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.files.splice(+b.dataset.rm, 1); drawFiles(); });
+      }
+      async function upload(file, n) {
+        const ext = ((file.name || '').match(/\.([a-z0-9]{1,6})$/i) || [, (file.type.split('/')[1] || 'bin').replace(/[^a-z0-9]/gi, '')])[1].toLowerCase();
+        const base = (file.name || 'imagem').replace(/\.[^.]+$/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9_-]+/gi, '_').slice(0, 40) || 'ficheiro';
+        const path = `${corp()}/9999/${n}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${base}.${ext}`;
+        const h = getSupabaseHeaders();
+        const r = await fetch(`${SUPABASE_URL}/storage/v1/object/cb_files/${path}`, {method: 'POST',
+          headers: {apikey: h.apikey, Authorization: h.Authorization, 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false'}, body: file});
+        if (!r.ok) throw new Error('Upload: HTTP ' + r.status + ' ' + (await r.text()).slice(0, 120));
+        return `${SUPABASE_URL}${PUB}${path}`;
+      }
+      function startRec() {
+        if (S.rec) return;
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return popup('popup-danger', 'Este browser não permite gravar áudio.');
+        navigator.mediaDevices.getUserMedia({audio: true}).then(stream => {
+          const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
+          const rec = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
+          const chunks = [];
+          S.rec = {rec, stream, chunks, t0: Date.now(), cancel: false, timer: setInterval(() => {
+            const s = Math.floor((Date.now() - S.rec.t0) / 1000);
+            $('ccRecT').textContent = `${Math.floor(s / 60)}:${pad(s % 60)}`;
+            if (s >= 300) stopRec(false);   /* máximo 5 minutos */
+          }, 500)};
+          rec.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
+          rec.onstop = () => {
+            const R = S.rec; S.rec = null;
+            clearInterval(R.timer); R.stream.getTracks().forEach(t => t.stop());
+            $('ccRec') && ($('ccRec').hidden = true); $('ccComp') && ($('ccComp').hidden = false);
+            if (R.cancel || !chunks.length) return;
+            const blob = new Blob(chunks, {type: (rec.mimeType || 'audio/webm').split(';')[0]});
+            sendAudio(new File([blob], `audio_${Date.now()}.webm`, {type: blob.type}));
+          };
+          rec.start(250);
+          $('ccRecT').textContent = '0:00';
+          $('ccComp').hidden = true; $('ccRec').hidden = false;
+        }).catch(e => { console.warn('[CHAT INTERNO] microfone:', e); popup('popup-danger', 'Sem acesso ao microfone. Autorize o microfone no browser.'); });
+      }
+      function stopRec(cancel) {
+        if (!S.rec) return;
+        S.rec.cancel = !!cancel;
+        try { S.rec.rec.stop(); } catch (_) {}
+      }
+      async function sendAudio(file) {
+        const n = S.open;
+        if (!n) return;
+        try {
+          const url = await upload(file, n);
+          const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: '', p_type: 'audio', p_file_url: url, p_file_name: file.name, p_reply_to: S.reply ? Number(S.reply.id) : null}) || [])[0];
+          setReply(null);
+          afterSend(n, [row?.id], '🎤 Áudio');
+        } catch (e) { console.error('[CHAT INTERNO] áudio:', e); popup('popup-danger', 'Não foi possível enviar o áudio.'); }
+      }
+      async function openChat(n, quiet) {
+        S.open = n; S.openInem = null;
+        if (!quiet) { S.msgs = []; S.lastSig = ''; }
         renderList();
-        refreshBadge();
-      }
-    } catch (e) {
-      console.error('[CHAT INTERNO] mensagens:', e);
-      if (!quiet) $('ccMain').innerHTML = '<div class="cc-empty" style="margin:auto">Não foi possível abrir a conversa.</div>';
-    }
-  }
-  /* push e atualização seguem por trás (a push pode levar uns segundos) */
-  function afterSend(n, ids, pushText) {
-    ids = ids.filter(Boolean);
-    if (ids.length) push(n, pushText.length > 120 ? pushText.slice(0, 117) + '…' : pushText)
-      .then(ok => ok && rpc('cb360_chat_central_push_sent', {p_ids: ids})).catch(() => {});
-    loadConvs().then(() => { renderList(); if (S.open === n) openChat(n, true); }).catch(() => {});
-  }
-  async function send() {
-    typingSend(false);
-    const ta = $('ccText'), btn = $('ccSend');
-    const text = (ta?.value || '').trim();
-    const files = (S.files || []).slice();
-    if ((!text && !files.length) || S.busy || !S.open) return;
-    S.busy = true; btn.disabled = true;
-    const n = S.open, reply = S.reply ? Number(S.reply.id) : null;
-    try {
-      if (!files.length) {
-        const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: text, p_type: 'text', p_reply_to: reply}) || [])[0];
-        ta.value = ''; growText();
-        if (row?.id && S.open === n) {   /* aparece logo na conversa */
-          const q = S.reply;
-          S.msgs.push({id: row.id, from_central: true, message: text, message_type: 'text', sent_by_nint: sessionStorage.getItem('currentNInt') || '',
-                       sent_by_name: 'Eu', read_at: null, created_at: row.created_at || new Date().toISOString(), deleted: false, reactions: {},
-                       reply_to_id: q ? q.id : null, reply_from_central: q ? q.from_central : null, reply_name: q ? (q.from_central ? 'Central' : '') : null, reply_text: q ? (q.message || '') : null});
-          renderChat(false);
+        try {
+          const rows = await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: 200}) || [];
+          if (S.open !== n) return;
+          const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.deleted ? 1 : 0}:${JSON.stringify(r.reactions || {})}`).join(',');
+          const changed = sig !== S.lastSig;
+          S.msgs = rows; S.lastSig = sig;
+          if ((changed || !quiet) && !document.querySelector('#page-central-chat .cc-picker, #page-central-chat .cc-confirm')) renderChat(quiet);
+          const conv = S.convs.find(x => short(x.n_int) === n);
+          if (rows.some(r => !r.from_central && !r.read_at) || conv?.unread) {
+            await rpc('cb360_chat_central_mark_read', {p_nint: n});
+            if (conv) conv.unread = 0;
+            renderList();
+            refreshBadge();
+          }
+        } catch (e) {
+          console.error('[CHAT INTERNO] mensagens:', e);
+          if (!quiet) $('ccMain').innerHTML = '<div class="cc-empty" style="margin:auto">Não foi possível abrir a conversa.</div>';
         }
-        setReply(null);
-        afterSend(n, [row?.id], text);
-      } else {
-        btn.innerHTML = 'A enviar…';
-        const ids = [];
-        for (let i = 0; i < files.length; i++) {
-          const f = files[i];
-          const url = await upload(f, n);
-          const type = /^image\//.test(f.type) ? 'image' : 'file';
-          const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: i === 0 ? text : '', p_type: type, p_file_url: url,
-                                                             p_file_name: f.name || `imagem.${(f.type.split('/')[1] || 'png')}`, p_reply_to: i === 0 ? reply : null}) || [])[0];
-          ids.push(row?.id);
+      }
+      function afterSend(n, ids, pushText) {
+        ids = ids.filter(Boolean);
+        if (ids.length) push(n, pushText.length > 120 ? pushText.slice(0, 117) + '…' : pushText)
+          .then(ok => ok && rpc('cb360_chat_central_push_sent', {p_ids: ids})).catch(() => {});
+        loadConvs().then(() => { renderList(); if (S.open === n) openChat(n, true); }).catch(() => {});
+      }
+      async function send() {
+        typingSend(false);
+        const ta = $('ccText'), btn = $('ccSend');
+        const text = (ta?.value || '').trim();
+        const files = (S.files || []).slice();
+        if ((!text && !files.length) || S.busy || !S.open) return;
+        S.busy = true; btn.disabled = true;
+        const n = S.open, reply = S.reply ? Number(S.reply.id) : null;
+        try {
+          if (!files.length) {
+            const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: text, p_type: 'text', p_reply_to: reply}) || [])[0];
+            ta.value = ''; growText();
+            if (row?.id && S.open === n) {   /* aparece logo na conversa */
+              const q = S.reply;
+              S.msgs.push({id: row.id, from_central: true, message: text, message_type: 'text', sent_by_nint: sessionStorage.getItem('currentNInt') || '',
+                           sent_by_name: 'Eu', read_at: null, created_at: row.created_at || new Date().toISOString(), deleted: false, reactions: {},
+                           reply_to_id: q ? q.id : null, reply_from_central: q ? q.from_central : null, reply_name: q ? (q.from_central ? 'Central' : '') : null, reply_text: q ? (q.message || '') : null});
+              renderChat(false);
+            }
+            setReply(null);
+            afterSend(n, [row?.id], text);
+          } else {
+            btn.innerHTML = 'A enviar…';
+            const ids = [];
+            for (let i = 0; i < files.length; i++) {
+              const f = files[i];
+              const url = await upload(f, n);
+              const type = /^image\//.test(f.type) ? 'image' : 'file';
+              const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: i === 0 ? text : '', p_type: type, p_file_url: url,
+                                                                 p_file_name: f.name || `imagem.${(f.type.split('/')[1] || 'png')}`, p_reply_to: i === 0 ? reply : null}) || [])[0];
+              ids.push(row?.id);
+            }
+            ta.value = ''; growText(); S.files = []; drawFiles(); setReply(null);
+            const imgs = files.filter(f => /^image\//.test(f.type)).length;
+            afterSend(n, ids, text || (files.length === 1 ? (imgs ? '📷 Foto' : '📎 ' + files[0].name) : `📎 ${files.length} anexos`));
+          }
+        } catch (e) {
+          console.error('[CHAT INTERNO] enviar:', e);
+          popup('popup-danger', 'Não foi possível enviar a mensagem.');
+        } finally {
+          S.busy = false; btn.disabled = false;
+          btn.innerHTML = SEND_ICO + 'Enviar';
+          ta?.focus();
         }
-        ta.value = ''; growText(); S.files = []; drawFiles(); setReply(null);
-        const imgs = files.filter(f => /^image\//.test(f.type)).length;
-        afterSend(n, ids, text || (files.length === 1 ? (imgs ? '📷 Foto' : '📎 ' + files[0].name) : `📎 ${files.length} anexos`));
       }
-    } catch (e) {
-      console.error('[CHAT INTERNO] enviar:', e);
-      popup('popup-danger', 'Não foi possível enviar a mensagem.');
-    } finally {
-      S.busy = false; btn.disabled = false;
-      btn.innerHTML = SEND_ICO + 'Enviar';
-      ta?.focus();
-    }
-  }
-
-  /* ----------------------------- saída INEM ----------------------------- */
-  function renderInem() {
-    const main = $('ccMain');
-    const g = groupInem(S.inem).find(x => x.key === S.openInem);
-    if (!g) { showEmptyInem(); return; }
-    main.dataset.view = `inem:${g.key}`;
-    const read = g.to.filter(t => t.read_at).length;
-    const missing = g.to.filter(t => !t.read_at);
-    main.innerHTML = `
-      <div class="cc-head"><div class="cc-av" style="background:#fdecea;color:#c62828">🚨</div>
-        <div><b>${esc(g.payload.tipo || 'INEM')}${g.payload.codu ? ' · CODU ' + esc(g.payload.codu) : ''}</b><br>
-        <small>Enviada ${esc(when(g.created_at))}${g.byN ? ' por ' + esc(g.byN) + (g.by && g.by !== g.byN ? ' ' + esc(g.by) : '') : ''} · ${read} de ${g.to.length} leram</small></div></div>
-      <div class="cc-pane">
-        <div class="cc-m cc-inem" style="max-width:520px;align-self:stretch">${inemCard({payload: g.payload, message: ''})}</div>
-        <div class="cc-box"><h4>Quem recebeu</h4>
-          ${g.to.map(t => `
-            <div class="cc-who">${av(t.recipient_nint, t.read_at ? 'ok' : 'wait')}<span>${esc(t.recipient_name || t.recipient_nint)}</span>
-              <div class="st ${t.read_at ? 'ok' : 'wait'}">${t.read_at ? `✓✓ lida ${esc(when(t.read_at))}` : '✓ por ler'}
-                <small>${t.push_sent_at ? 'push enviada ' + esc(when(t.push_sent_at)) : 'push não enviada'}</small></div></div>`).join('')}
-          ${missing.length ? `<div style="margin-top:10px"><button type="button" class="cc-btn sec" id="ccRepush">${MI('notifications_active')}Reenviar push a quem não leu (${missing.length})</button></div>` : ''}
-        </div>
-      </div>`;
-    hydratePhotos(main);
-    $('ccRepush')?.addEventListener('click', () => repush(g));
-  }
-  async function repush(g) {
-    const btn = $('ccRepush');
-    if (!btn || S.busy) return;
-    S.busy = true; btn.disabled = true;
-    const p = g.payload;
-    const txt = `🚨 Lembrete: ${p.tipo === 'INEM-Reserva' ? 'Serviço INEM-Reserva' : 'Serviço INEM'}${p.prioridade ? ' · Prioridade ' + String(p.prioridade).replace(/^P/, '') : ''}${(p.localidade || p.local) ? ' · ' + (p.localidade || String(p.local).split(' - ').pop()) : ''}. Abre o chat da Central para ver os detalhes.`;
-    const missing = g.to.filter(t => !t.read_at);
-    const ok = [];
-    await Promise.all(missing.map(async t => { if (await push(t.recipient_nint, (p.teste ? '[TESTE] ' : '') + txt)) ok.push(t.message_id); }));
-    if (ok.length) await rpc('cb360_chat_central_push_sent', {p_ids: ok}).catch(() => {});
-    popup(ok.length ? 'popup-success' : 'popup-danger', ok.length ? `Push reenviada a ${ok.length} elemento${ok.length === 1 ? '' : 's'}.` : 'Não foi possível reenviar a push.');
-    S.busy = false;
-    await loadInem();
-    renderInem();
-  }
-
-  /* ----------------------------- "a escrever…" (o mesmo canal da Mobile: typing-status-<corporação>) ----------------------------- */
-  const TY = {client: null, ch: null, who: new Set(), timers: new Map(), sentAt: 0, to: '', idle: 0};
-  function typingStart() {
-    if (TY.ch || S.allowed === false) return;
-    const go = () => {
-      try {
-        TY.client = TY.client || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {accessToken: async () => sessionStorage.getItem('authToken')});
-        TY.ch = TY.client.channel(`typing-status-${corp()}`, {config: {broadcast: {self: false}}})
-          .on('broadcast', {event: 'typing'}, ({payload}) => {
-            const d = payload || {};
-            if (String(d.to || '') === '9999') showTyping(short(d.nint), !!d.isTyping);   /* só quem escreve à Central */
-          })
-          .subscribe();
-      } catch (e) { console.warn('[CHAT INTERNO] a escrever:', e); }
-    };
-    if (window.supabase?.createClient) return go();
-    if (typeof SUPABASE_ANON_KEY === 'undefined') return;
-    const sc = document.createElement('script');
-    sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
-    sc.onload = go;
-    document.head.appendChild(sc);
-  }
-  function typingStopListening() {
-    typingSend(false);
-    if (TY.ch && TY.client) { try { TY.client.removeChannel(TY.ch); } catch (_) {} }
-    TY.ch = null;
-    TY.who.clear();
-  }
-  function showTyping(n, on) {
-    clearTimeout(TY.timers.get(n));
-    TY.timers.delete(n);
-    if (on) { TY.who.add(n); TY.timers.set(n, setTimeout(() => showTyping(n, false), 6000)); }   /* sem sinal 6 s: deixa de escrever */
-    else TY.who.delete(n);
-    if (S.tab === 'chat') renderList();
-    typingBubble();
-  }
-  function typingBubble() {
-    const box = $('ccMsgs');
-    let b = $('ccTyping');
-    if (box && S.open && TY.who.has(S.open)) {
-      if (!b) { b = document.createElement('div'); b.id = 'ccTyping'; b.className = 'cc-row'; b.innerHTML = '<div class="cc-m cc-typing"><i></i><i></i><i></i></div>'; }
-      const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-      box.appendChild(b);
-      if (atBottom) box.scrollTop = box.scrollHeight;
-    } else if (b) b.remove();
-  }
-  /* a Central também mostra ao elemento que está a escrever (no máximo um sinal a cada 2,5 s) */
-  function typingSend(on) {
-    if (!TY.ch) return;
-    clearTimeout(TY.idle);
-    if (!on) {
-      if (TY.to) { TY.ch.send({type: 'broadcast', event: 'typing', payload: {nint: '9999', to: TY.to, isTyping: false}}); TY.to = ''; TY.sentAt = 0; }
-      return;
-    }
-    if (TY.to && TY.to !== S.open) typingSend(false);
-    if (Date.now() - TY.sentAt > 2500) {
-      TY.ch.send({type: 'broadcast', event: 'typing', payload: {nint: '9999', to: S.open, isTyping: true}});
-      TY.sentAt = Date.now(); TY.to = S.open;
-    }
-    TY.idle = setTimeout(() => typingSend(false), 3000);
-  }
-  function typingInput() {
-    const v = ($('ccText')?.value || '').trim();
-    if (!S.open) return;
-    typingSend(!!v);
-  }
-
-  /* ----------------------------- carregar ----------------------------- */
-  async function loadConvs() {
-    S.convs = await rpc('cb360_chat_central_conversations') || [];
-  }
-  /* período das saídas INEM (por defeito, os últimos 30 dias) */
-  const isoDay = d => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Lisbon'}).format(d);
-  $('ccTo').value = isoDay(new Date());
-  $('ccFrom').value = isoDay(new Date(Date.now() - 29 * 864e5));
-  async function loadInem() {
-    S.inem = await rpc('cb360_chat_central_inem', {p_from: $('ccFrom').value || null, p_to: $('ccTo').value || null}) || [];
-  }
-  async function loadInemToday() {
-    const d = isoDay(new Date());
-    try { S.inemToday = await rpc('cb360_chat_central_inem', {p_from: d, p_to: d}) || []; }
-    catch (e) { S.inemToday = null; }
-  }
-  async function changePeriod() {
-    const a = $('ccFrom').value, b = $('ccTo').value;
-    if (a && b && a > b) return popup('popup-danger', 'A data "De" tem de ser antes da data "Até".');
-    if (a && b && (new Date(b) - new Date(a)) / 864e5 > 366) return popup('popup-danger', 'O período máximo é de 1 ano.');
-    try { await loadInem(); S.openInem = null; renderList(); renderInem(); }
-    catch (e) { console.error('[CHAT INTERNO] período:', e); popup('popup-danger', 'Não foi possível carregar as saídas desse período.'); }
-  }
-  async function load(quiet) {
-    if (!corp() || typeof getSupabaseHeaders !== 'function') return;
-    S.lastLoad = Date.now();
-    try {
-      await Promise.all([loadConvs(), loadInem(), loadElems(), loadInemToday()]);
-      renderList();
-      if (S.tab === 'chat' && S.open) await openChat(S.open, true);
-      if (S.tab === 'inem' && S.openInem && !S.busy) renderInem();
-      refreshBadge();
-    } catch (e) {
-      console.error('[CHAT INTERNO]', e);
-      if (!quiet) $('ccList').innerHTML = `<div class="cc-empty">${/acesso/i.test(e.message) ? 'Sem acesso ao Chat Interno.' : 'Não foi possível carregar o Chat Interno.'}</div>`;
-    }
-  }
-
-  /* ----------------------------- eventos ----------------------------- */
-  page.querySelector('.cc-tabs').addEventListener('click', e => {
-    const b = e.target.closest('[data-tab]');
-    if (!b || b.dataset.tab === S.tab) return;
-    S.tab = b.dataset.tab;
-    page.querySelectorAll('.cc-tab').forEach(x => x.classList.toggle('on', x === b));
-    $('ccSearch').placeholder = S.tab === 'chat' ? 'Procurar nº ou nome' : 'Procurar CODU, local, situação ou elemento';
-    $('ccPeriod').hidden = S.tab !== 'inem';
-    $('ccMain').dataset.view = '';
-    $('ccMain').innerHTML = `<div class="cc-empty" style="margin:auto">${S.tab === 'chat' ? 'Escolha uma conversa à esquerda.' : 'Escolha uma saída à esquerda.'}</div>`;
-    S.open = null; S.openInem = null;
-    renderList();
-  });
-  $('ccReload').addEventListener('click', () => load(false));
-  $('ccFrom').addEventListener('change', changePeriod);
-  $('ccTo').addEventListener('change', changePeriod);
-  $('ccSearch').addEventListener('input', e => { S.q = e.target.value; renderList(); });
-  $('ccMain').addEventListener('click', e => {
-    const k = e.target.closest('[data-go]');
-    if (!k) return;
-    if (k.dataset.go === 'unread') { const c = S.convs.find(x => x.unread > 0); if (c) openChat(short(c.n_int)); }
-    else if (k.dataset.go === 'inem') page.querySelector('.cc-tab[data-tab="inem"]')?.click();
-  });
-  $('ccList').addEventListener('click', e => {
-    const it = e.target.closest('.cc-it');
-    if (!it) return;
-    if (it.dataset.n) openChat(it.dataset.n);
-    else if (it.dataset.g) { S.openInem = it.dataset.g; S.open = null; renderList(); renderInem(); }
-  });
-
-  /* carrega ao abrir a página e atualiza de 10 em 10 s enquanto está aberta */
-  let wasActive = false, timer = 0;
-  /* com o tempo real ligado, a leitura periódica só corre de 60 em 60 s (reserva); sem ele, de 10 em 10 s */
-  const rtOk = () => !!(S.rt && S.rt.ok());
-  const check = () => {
-    const active = page.classList.contains('active');
-    if (active && !wasActive) { typingStart(); load(false); clearInterval(timer); timer = setInterval(() => { if (!document.hidden && (!rtOk() || Date.now() - (S.lastLoad || 0) > 60000)) load(true); }, 10000); }
-    if (!active && wasActive) { clearInterval(timer); typingStopListening(); }
-    wasActive = active;
-  };
-  new MutationObserver(check).observe(page, {attributes: true, attributeFilter: ['class']});
-
-  /* ----------------------------- ícone no topo ----------------------------- */
-  const topBtn = $('centralChatBtn'), topBadge = $('centralChatBadge');
-  /* o ícone começa escondido no HTML; mostra-se logo com o último estado conhecido (sem piscar ao fazer F5) e depois confirma-se no Supabase */
-  function showTop(n) {
-    if (!topBtn) return;
-    topBtn.style.display = '';
-    topBadge.style.display = '';   /* o contador fica sempre, como o do sino (0 quando não há nada por ler) */
-    topBadge.textContent = n > 99 ? '99+' : n;
-    topBtn.classList.toggle('has-notif', n > 0);
-    topBtn.title = n ? `Chat Interno · ${n} por ler` : 'Chat Interno';
-  }
-  try { const c = sessionStorage.getItem('cbCentralChat'); if (c != null && c !== 'no') showTop(Number(c) || 0); } catch {}
-  async function refreshBadge() {
-    if (!topBtn || S.allowed === false || !corp() || typeof getSupabaseHeaders !== 'function') return;
-    try {
-      const n = Number(await rpc('cb360_chat_central_unread')) || 0;
-      S.allowed = true;
-      showTop(n);
-      try { sessionStorage.setItem('cbCentralChat', String(n)); } catch {}
-    } catch (e) {
-      if (/acesso/i.test(e.message)) {   /* sem o acesso: o ícone não aparece */
-        S.allowed = false; topBtn.style.display = 'none';
-        try { sessionStorage.setItem('cbCentralChat', 'no'); } catch {}
+      function renderInem() {
+        const main = $('ccMain');
+        const g = groupInem(S.inem).find(x => x.key === S.openInem);
+        if (!g) { showEmptyInem(); return; }
+        main.dataset.view = `inem:${g.key}`;
+        const read = g.to.filter(t => t.read_at).length;
+        const missing = g.to.filter(t => !t.read_at);
+        main.innerHTML = `
+          <div class="cc-head"><div class="cc-av" style="background:#fdecea;color:#c62828">🚨</div>
+            <div><b>${esc(g.payload.tipo || 'INEM')}${g.payload.codu ? ' · CODU ' + esc(g.payload.codu) : ''}</b><br>
+            <small>Enviada ${esc(when(g.created_at))}${g.byN ? ' por ' + esc(g.byN) + (g.by && g.by !== g.byN ? ' ' + esc(g.by) : '') : ''} · ${read} de ${g.to.length} leram</small></div></div>
+          <div class="cc-pane">
+            <div class="cc-m cc-inem" style="max-width:520px;align-self:stretch">${inemCard({payload: g.payload, message: ''})}</div>
+            <div class="cc-box"><h4>Quem recebeu</h4>
+              ${g.to.map(t => `
+                <div class="cc-who">${av(t.recipient_nint, t.read_at ? 'ok' : 'wait')}<span>${esc(t.recipient_name || t.recipient_nint)}</span>
+                  <div class="st ${t.read_at ? 'ok' : 'wait'}">${t.read_at ? `✓✓ lida ${esc(when(t.read_at))}` : '✓ por ler'}
+                    <small>${t.push_sent_at ? 'push enviada ' + esc(when(t.push_sent_at)) : 'push não enviada'}</small></div></div>`).join('')}
+              ${missing.length ? `<div style="margin-top:10px"><button type="button" class="cc-btn sec" id="ccRepush">${MI('notifications_active')}Reenviar push a quem não leu (${missing.length})</button></div>` : ''}
+            </div>
+          </div>`;
+        hydratePhotos(main);
+        $('ccRepush')?.addEventListener('click', () => repush(g));
       }
-    }
-  }
-  if (topBtn) {
-    topBtn.addEventListener('click', () => {
-      const b = document.querySelector('.sidebar [data-page="page-central-chat"]');
-      if (b && !b.disabled) b.click();
-    });
-    setTimeout(() => { refreshBadge().then(() => { if (S.allowed) { watchNew(); startRT(); } }); }, 300);
-    setInterval(() => { if (!document.hidden && !rtOk()) { refreshBadge(); watchNew(); } }, 30000);
-  }
-
-  /* ----------------------------- tempo real (SQL 89) ----------------------------- */
-  function startRT() {
-    if (S.rt || !window.cb360RT) return;
-    S.rt = window.cb360RT.on('central', () => {
-      if (S.allowed === false) return;
-      watchNew();
-      if (page.classList.contains('active') && !document.hidden) {
+      async function repush(g) {
+        const btn = $('ccRepush');
+        if (!btn || S.busy) return;
+        S.busy = true; btn.disabled = true;
+        const p = g.payload;
+        const txt = `🚨 Lembrete: ${p.tipo === 'INEM-Reserva' ? 'Serviço INEM-Reserva' : 'Serviço INEM'}${p.prioridade ? ' · Prioridade ' + String(p.prioridade).replace(/^P/, '') : ''}${(p.localidade || p.local) ? ' · ' + (p.localidade || String(p.local).split(' - ').pop()) : ''}. Abre o chat da Central para ver os detalhes.`;
+        const missing = g.to.filter(t => !t.read_at);
+        const ok = [];
+        await Promise.all(missing.map(async t => { if (await push(t.recipient_nint, (p.teste ? '[TESTE] ' : '') + txt)) ok.push(t.message_id); }));
+        if (ok.length) await rpc('cb360_chat_central_push_sent', {p_ids: ok}).catch(() => {});
+        popup(ok.length ? 'popup-success' : 'popup-danger', ok.length ? `Push reenviada a ${ok.length} elemento${ok.length === 1 ? '' : 's'}.` : 'Não foi possível reenviar a push.');
+        S.busy = false;
+        await loadInem();
+        renderInem();
+      }
+      const TY = {client: null, ch: null, who: new Set(), timers: new Map(), sentAt: 0, to: '', idle: 0};
+      function typingStart() {
+        if (TY.ch || S.allowed === false) return;
+        const go = () => {
+          try {
+            TY.client = TY.client || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {accessToken: async () => sessionStorage.getItem('authToken')});
+            TY.ch = TY.client.channel(`typing-status-${corp()}`, {config: {broadcast: {self: false}}})
+              .on('broadcast', {event: 'typing'}, ({payload}) => {
+                const d = payload || {};
+                if (String(d.to || '') === '9999') showTyping(short(d.nint), !!d.isTyping);   /* só quem escreve à Central */
+              })
+              .subscribe();
+          } catch (e) { console.warn('[CHAT INTERNO] a escrever:', e); }
+        };
+        if (window.supabase?.createClient) return go();
+        if (typeof SUPABASE_ANON_KEY === 'undefined') return;
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
+        sc.onload = go;
+        document.head.appendChild(sc);
+      }
+      function typingStopListening() {
+        typingSend(false);
+        if (TY.ch && TY.client) { try { TY.client.removeChannel(TY.ch); } catch (_) {} }
+        TY.ch = null;
+        TY.who.clear();
+      }
+      function showTyping(n, on) {
+        clearTimeout(TY.timers.get(n));
+        TY.timers.delete(n);
+        if (on) { TY.who.add(n); TY.timers.set(n, setTimeout(() => showTyping(n, false), 6000)); }   /* sem sinal 6 s: deixa de escrever */
+        else TY.who.delete(n);
+        if (S.tab === 'chat') renderList();
+        typingBubble();
+      }
+      function typingBubble() {
+        const box = $('ccMsgs');
+        let b = $('ccTyping');
+        if (box && S.open && TY.who.has(S.open)) {
+          if (!b) { b = document.createElement('div'); b.id = 'ccTyping'; b.className = 'cc-row'; b.innerHTML = '<div class="cc-m cc-typing"><i></i><i></i><i></i></div>'; }
+          const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+          box.appendChild(b);
+          if (atBottom) box.scrollTop = box.scrollHeight;
+        } else if (b) b.remove();
+      }
+      function typingSend(on) {
+        if (!TY.ch) return;
+        clearTimeout(TY.idle);
+        if (!on) {
+          if (TY.to) { TY.ch.send({type: 'broadcast', event: 'typing', payload: {nint: '9999', to: TY.to, isTyping: false}}); TY.to = ''; TY.sentAt = 0; }
+          return;
+        }
+        if (TY.to && TY.to !== S.open) typingSend(false);
+        if (Date.now() - TY.sentAt > 2500) {
+          TY.ch.send({type: 'broadcast', event: 'typing', payload: {nint: '9999', to: S.open, isTyping: true}});
+          TY.sentAt = Date.now(); TY.to = S.open;
+        }
+        TY.idle = setTimeout(() => typingSend(false), 3000);
+      }
+      function typingInput() {
+        const v = ($('ccText')?.value || '').trim();
+        if (!S.open) return;
+        typingSend(!!v);
+      }
+      async function loadConvs() {
+        S.convs = await rpc('cb360_chat_central_conversations') || [];
+      }
+      const isoDay = d => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Lisbon'}).format(d);
+      $('ccTo').value = isoDay(new Date());
+      $('ccFrom').value = isoDay(new Date(Date.now() - 29 * 864e5));
+      async function loadInem() {
+        S.inem = await rpc('cb360_chat_central_inem', {p_from: $('ccFrom').value || null, p_to: $('ccTo').value || null}) || [];
+      }
+      async function loadInemToday() {
+        const d = isoDay(new Date());
+        try { S.inemToday = await rpc('cb360_chat_central_inem', {p_from: d, p_to: d}) || []; }
+        catch (e) { S.inemToday = null; }
+      }
+      async function changePeriod() {
+        const a = $('ccFrom').value, b = $('ccTo').value;
+        if (a && b && a > b) return popup('popup-danger', 'A data "De" tem de ser antes da data "Até".');
+        if (a && b && (new Date(b) - new Date(a)) / 864e5 > 366) return popup('popup-danger', 'O período máximo é de 1 ano.');
+        try { await loadInem(); S.openInem = null; renderList(); renderInem(); }
+        catch (e) { console.error('[CHAT INTERNO] período:', e); popup('popup-danger', 'Não foi possível carregar as saídas desse período.'); }
+      }
+      async function load(quiet) {
+        if (!corp() || typeof getSupabaseHeaders !== 'function') return;
         S.lastLoad = Date.now();
-        if (S.tab === 'chat' && S.open) openChat(S.open, true);
-        else if (S.tab === 'chat') loadInemToday().then(() => renderList()).catch(() => {});
-        if (S.tab === 'inem' && !S.busy) loadInem().then(() => { renderList(); if (S.openInem) renderInem(); }).catch(() => {});
+        try {
+          await Promise.all([loadConvs(), loadInem(), loadElems(), loadInemToday()]);
+          renderList();
+          if (S.tab === 'chat' && S.open) await openChat(S.open, true);
+          if (S.tab === 'inem' && S.openInem && !S.busy) renderInem();
+          refreshBadge();
+        } catch (e) {
+          console.error('[CHAT INTERNO]', e);
+          if (!quiet) $('ccList').innerHTML = `<div class="cc-empty">${/acesso/i.test(e.message) ? 'Sem acesso ao Chat Interno.' : 'Não foi possível carregar o Chat Interno.'}</div>`;
+        }
       }
-    });
-  }
-
-  /* ----------------------------- aviso aos OPTEL (canto superior direito + som) ----------------------------- */
-  const seen = {ready: false, unread: new Map()};
-  async function watchNew() {
-    if (S.allowed === false || !corp()) return;
-    try {
-      const before = new Map(seen.unread);
-      await loadConvs();
-      const pageOn = page.classList.contains('active') && !document.hidden;
-      S.convs.forEach(c => {
-        const n = short(c.n_int), u = c.unread || 0;
-        if (seen.ready && u > (before.get(n) || 0) && !c.last_from_central && !(pageOn && S.tab === 'chat' && S.open === n)) toast(c);
-        seen.unread.set(n, u);
+      page.querySelector('.cc-tabs').addEventListener('click', e => {
+        const b = e.target.closest('[data-tab]');
+        if (!b || b.dataset.tab === S.tab) return;
+        S.tab = b.dataset.tab;
+        page.querySelectorAll('.cc-tab').forEach(x => x.classList.toggle('on', x === b));
+        $('ccSearch').placeholder = S.tab === 'chat' ? 'Procurar nº ou nome' : 'Procurar CODU, local, situação ou elemento';
+        $('ccPeriod').hidden = S.tab !== 'inem';
+        $('ccMain').dataset.view = '';
+        $('ccMain').innerHTML = `<div class="cc-empty" style="margin:auto">${S.tab === 'chat' ? 'Escolha uma conversa à esquerda.' : 'Escolha uma saída à esquerda.'}</div>`;
+        S.open = null; S.openInem = null;
+        renderList();
       });
-      seen.ready = true;
-      if (page.classList.contains('active')) renderList();
-      refreshBadge();
-    } catch (e) { /* sem acesso ou sem rede: fica para a próxima */ }
-  }
-  function beep() {
-    try {
-      const A = window.AudioContext || window.webkitAudioContext;
-      if (!A) return;
-      const ctx = beep.ctx || (beep.ctx = new A());
-      if (ctx.state === 'suspended') ctx.resume();
-      [[880, 0], [1320, 0.16]].forEach(([f, t]) => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'sine'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
-        g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.22);
-        o.connect(g).connect(ctx.destination);
-        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.25);
+      $('ccReload').addEventListener('click', () => load(false));
+      $('ccFrom').addEventListener('change', changePeriod);
+      $('ccTo').addEventListener('change', changePeriod);
+      $('ccSearch').addEventListener('input', e => { S.q = e.target.value; renderList(); });
+      $('ccMain').addEventListener('click', e => {
+        const k = e.target.closest('[data-go]');
+        if (!k) return;
+        if (k.dataset.go === 'unread') { const c = S.convs.find(x => x.unread > 0); if (c) openChat(short(c.n_int)); }
+        else if (k.dataset.go === 'inem') page.querySelector('.cc-tab[data-tab="inem"]')?.click();
       });
-    } catch (_) {}
-  }
-  function toast(c) {
-    if (!document.getElementById('cc-toast-css')) {
-      const st = document.createElement('style');
-      st.id = 'cc-toast-css';
-      st.textContent = `
-        #pa-toasts {position: fixed; top: 84px; right: 18px; z-index: 99990; display: flex; flex-direction: column; gap: 8px; pointer-events: none;}
-        .cc-toast {pointer-events: auto; width: 320px; display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px 11px 12px; border-radius: 10px; cursor: pointer;
-          background: #fff; color: #2c3e50; border: 1px solid #f3c7c3; border-left: 5px solid #c62828; box-shadow: 0 10px 28px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.12);
-          font-family: 'Segoe UI', sans-serif; animation: ccTIn .25s ease-out; position: relative; overflow: hidden;}
-        .cc-toast.out {animation: ccTOut .3s ease-in forwards;}
-        .cc-toast .cc-t-av {width: 34px; height: 34px; border-radius: 50%; background: #fdecea; color: #c62828; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none; overflow: hidden;}
-        .cc-toast .cc-t-av img {width: 100%; height: 100%; object-fit: cover;}
-        .cc-toast .cc-t-txt {flex: 1; min-width: 0;}
-        .cc-toast .cc-t-txt b {display: block; font-size: 13px; color: #c62828; margin-bottom: 2px;}
-        .cc-toast .cc-t-txt span {display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; line-height: 1.35;}
-        .cc-toast .cc-t-txt small {display: block; font-size: 11px; color: #8a949c; margin-top: 3px;}
-        .cc-toast .cc-t-x {font-size: 15px; color: #9aa3ab; line-height: 1; padding: 0 2px;}
-        .cc-toast .cc-t-bar {position: absolute; left: 0; bottom: 0; height: 3px; background: #c62828; opacity: .55; animation: ccTBar linear forwards;}
-        @keyframes ccTIn {from {opacity: 0; transform: translateX(30px);} to {opacity: 1; transform: none;}}
-        @keyframes ccTOut {to {opacity: 0; transform: translateX(30px);}}
-        @keyframes ccTBar {from {width: 100%;} to {width: 0;}}`;
-      document.head.appendChild(st);
-    }
-    let box = document.getElementById('pa-toasts');
-    if (!box) { box = document.createElement('div'); box.id = 'pa-toasts'; document.body.appendChild(box); }
-    const MS = 10000, n = short(c.n_int);
-    const t = document.createElement('div');
-    t.className = 'cc-toast';
-    t.title = 'Abrir a conversa no Chat Interno';
-    t.innerHTML = `<div class="cc-t-av">${esc(n)}</div>
-      <div class="cc-t-txt"><b>💬 ${esc(c.name || 'Nº ' + n)} → Central</b><span>${esc(lastText(c))}</span><small>Chat Interno · ${esc(when(c.last_at))}</small></div>
-      <div class="cc-t-x" title="Fechar">✕</div><div class="cc-t-bar" style="animation-duration:${MS}ms"></div>`;
-    const ph = S.photos && S.photos.get(n);
-    if (ph) photoBlob(ph).then(u => { t.querySelector('.cc-t-av').innerHTML = `<img src="${u}" alt="">`; }).catch(() => {});
-    const close = () => { if (t.classList.contains('out')) return; t.classList.add('out'); setTimeout(() => t.remove(), 300); };
-    t.addEventListener('click', e => {
-      if (!e.target.closest('.cc-t-x')) {
-        const b = document.querySelector('.sidebar [data-page="page-central-chat"]');
-        if (b && !b.disabled) b.click();
-        if (S.tab !== 'chat') page.querySelector('.cc-tab[data-tab="chat"]')?.click();
-        setTimeout(() => openChat(n), 150);
+      $('ccList').addEventListener('click', e => {
+        const it = e.target.closest('.cc-it');
+        if (!it) return;
+        if (it.dataset.n) openChat(it.dataset.n);
+        else if (it.dataset.g) { S.openInem = it.dataset.g; S.open = null; renderList(); renderInem(); }
+      });
+      let wasActive = false, timer = 0;
+      const rtOk = () => !!(S.rt && S.rt.ok());
+      const check = () => {
+        const active = page.classList.contains('active');
+        if (active && !wasActive) { typingStart(); load(false); clearInterval(timer); timer = setInterval(() => { if (!document.hidden && (!rtOk() || Date.now() - (S.lastLoad || 0) > 60000)) load(true); }, 10000); }
+        if (!active && wasActive) { clearInterval(timer); typingStopListening(); }
+        wasActive = active;
+      };
+      new MutationObserver(check).observe(page, {attributes: true, attributeFilter: ['class']});
+      const topBtn = $('centralChatBtn'), topBadge = $('centralChatBadge');
+      function showTop(n) {
+        if (!topBtn) return;
+        topBtn.style.display = '';
+        topBadge.style.display = '';
+        topBadge.textContent = n > 99 ? '99+' : n;
+        topBtn.classList.toggle('has-notif', n > 0);
+        topBtn.title = n ? `Chat Interno · ${n} por ler` : 'Chat Interno';
       }
-      close();
-    });
-    box.appendChild(t);
-    while (box.children.length > 4) box.firstElementChild.remove();
-    setTimeout(close, MS);
-    beep();
-  }
-  check();
-})();
+      try { const c = sessionStorage.getItem('cbCentralChat'); if (c != null && c !== 'no') showTop(Number(c) || 0); } catch {}
+      async function refreshBadge() {
+        if (!topBtn || S.allowed === false || !corp() || typeof getSupabaseHeaders !== 'function') return;
+        try {
+          const n = Number(await rpc('cb360_chat_central_unread')) || 0;
+          S.allowed = true;
+          showTop(n);
+          try { sessionStorage.setItem('cbCentralChat', String(n)); } catch {}
+        } catch (e) {
+          if (/acesso/i.test(e.message)) {
+            S.allowed = false; topBtn.style.display = 'none';
+            try { sessionStorage.setItem('cbCentralChat', 'no'); } catch {}
+          }
+        }
+      }
+      if (topBtn) {
+        topBtn.addEventListener('click', () => {
+          const b = document.querySelector('.sidebar [data-page="page-central-chat"]');
+          if (b && !b.disabled) b.click();
+        });
+        setTimeout(() => { refreshBadge().then(() => { if (S.allowed) { watchNew(); startRT(); } }); }, 300);
+        setInterval(() => { if (!document.hidden && !rtOk()) { refreshBadge(); watchNew(); } }, 30000);
+      }
+      function startRT() {
+        if (S.rt || !window.cb360RT) return;
+        S.rt = window.cb360RT.on('central', () => {
+          if (S.allowed === false) return;
+          watchNew();
+          if (page.classList.contains('active') && !document.hidden) {
+            S.lastLoad = Date.now();
+            if (S.tab === 'chat' && S.open) openChat(S.open, true);
+            else if (S.tab === 'chat') loadInemToday().then(() => renderList()).catch(() => {});
+            if (S.tab === 'inem' && !S.busy) loadInem().then(() => { renderList(); if (S.openInem) renderInem(); }).catch(() => {});
+          }
+        });
+      }
+      const seen = {ready: false, unread: new Map()};
+      async function watchNew() {
+        if (S.allowed === false || !corp()) return;
+        try {
+          const before = new Map(seen.unread);
+          await loadConvs();
+          const pageOn = page.classList.contains('active') && !document.hidden;
+          S.convs.forEach(c => {
+            const n = short(c.n_int), u = c.unread || 0;
+            if (seen.ready && u > (before.get(n) || 0) && !c.last_from_central && !(pageOn && S.tab === 'chat' && S.open === n)) toast(c);
+            seen.unread.set(n, u);
+          });
+          seen.ready = true;
+          if (page.classList.contains('active')) renderList();
+          refreshBadge();
+        } catch (e) {}
+      }
+      function beep() {
+        try {
+          const A = window.AudioContext || window.webkitAudioContext;
+          if (!A) return;
+          const ctx = beep.ctx || (beep.ctx = new A());
+          if (ctx.state === 'suspended') ctx.resume();
+          [[880, 0], [1320, 0.16]].forEach(([f, t]) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'sine'; o.frequency.value = f;
+            g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+            g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.22);
+            o.connect(g).connect(ctx.destination);
+            o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.25);
+          });
+        } catch (_) {}
+      }
+      function toast(c) {
+        if (!document.getElementById('cc-toast-css')) {
+          const st = document.createElement('style');
+          st.id = 'cc-toast-css';
+          st.textContent = `
+            #pa-toasts {position: fixed; top: 84px; right: 18px; z-index: 99990; display: flex; flex-direction: column; gap: 8px; pointer-events: none;}
+            .cc-toast {pointer-events: auto; width: 320px; display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px 11px 12px; border-radius: 10px; cursor: pointer;
+              background: #fff; color: #2c3e50; border: 1px solid #f3c7c3; border-left: 5px solid #c62828; box-shadow: 0 10px 28px rgba(0,0,0,.22), 0 2px 6px rgba(0,0,0,.12);
+              font-family: 'Segoe UI', sans-serif; animation: ccTIn .25s ease-out; position: relative; overflow: hidden;}
+            .cc-toast.out {animation: ccTOut .3s ease-in forwards;}
+            .cc-toast .cc-t-av {width: 34px; height: 34px; border-radius: 50%; background: #fdecea; color: #c62828; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none; overflow: hidden;}
+            .cc-toast .cc-t-av img {width: 100%; height: 100%; object-fit: cover;}
+            .cc-toast .cc-t-txt {flex: 1; min-width: 0;}
+            .cc-toast .cc-t-txt b {display: block; font-size: 13px; color: #c62828; margin-bottom: 2px;}
+            .cc-toast .cc-t-txt span {display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; line-height: 1.35;}
+            .cc-toast .cc-t-txt small {display: block; font-size: 11px; color: #8a949c; margin-top: 3px;}
+            .cc-toast .cc-t-x {font-size: 15px; color: #9aa3ab; line-height: 1; padding: 0 2px;}
+            .cc-toast .cc-t-bar {position: absolute; left: 0; bottom: 0; height: 3px; background: #c62828; opacity: .55; animation: ccTBar linear forwards;}
+            @keyframes ccTIn {from {opacity: 0; transform: translateX(30px);} to {opacity: 1; transform: none;}}
+            @keyframes ccTOut {to {opacity: 0; transform: translateX(30px);}}
+            @keyframes ccTBar {from {width: 100%;} to {width: 0;}}`;
+          document.head.appendChild(st);
+        }
+        let box = document.getElementById('pa-toasts');
+        if (!box) { box = document.createElement('div'); box.id = 'pa-toasts'; document.body.appendChild(box); }
+        const MS = 10000, n = short(c.n_int);
+        const t = document.createElement('div');
+        t.className = 'cc-toast';
+        t.title = 'Abrir a conversa no Chat Interno';
+        t.innerHTML = `<div class="cc-t-av">${esc(n)}</div>
+          <div class="cc-t-txt"><b>💬 ${esc(c.name || 'Nº ' + n)} → Central</b><span>${esc(lastText(c))}</span><small>Chat Interno · ${esc(when(c.last_at))}</small></div>
+          <div class="cc-t-x" title="Fechar">✕</div><div class="cc-t-bar" style="animation-duration:${MS}ms"></div>`;
+        const ph = S.photos && S.photos.get(n);
+        if (ph) photoBlob(ph).then(u => { t.querySelector('.cc-t-av').innerHTML = `<img src="${u}" alt="">`; }).catch(() => {});
+        const close = () => { if (t.classList.contains('out')) return; t.classList.add('out'); setTimeout(() => t.remove(), 300); };
+        t.addEventListener('click', e => {
+          if (!e.target.closest('.cc-t-x')) {
+            const b = document.querySelector('.sidebar [data-page="page-central-chat"]');
+            if (b && !b.disabled) b.click();
+            if (S.tab !== 'chat') page.querySelector('.cc-tab[data-tab="chat"]')?.click();
+            setTimeout(() => openChat(n), 150);
+          }
+          close();
+        });
+        box.appendChild(t);
+        while (box.children.length > 4) box.firstElementChild.remove();
+        setTimeout(close, MS);
+        beep();
+      }
+      check();
+    })();

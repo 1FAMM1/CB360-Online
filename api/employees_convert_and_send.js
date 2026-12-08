@@ -885,8 +885,8 @@ function makeRowXml(rowNum, emp) {
         const workbook = new ExcelJS.Workbook();
         await workbook.xlsx.load(await templateResponse.arrayBuffer());
         const worksheet = workbook.worksheets[0];
-        worksheet.getCell("B2").value = `RELATÓRIO ANUAL DE HORAS - ${year}`;
-        worksheet.getCell("B4").value = `ANO: - ${year}`;
+        worksheet.getCell("B2").value = `RELATÓRIO ANUAL DE HORAS`;
+        worksheet.getCell("B4").value = `ANO: ${year}`;
         const hoursColor = (value) => {
           const v = String(value ?? "").trim();
           if (v.startsWith("-") && v.length > 1) return "FFFF0000";

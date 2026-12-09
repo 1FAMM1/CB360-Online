@@ -32,7 +32,7 @@
           #annual-eip-shift-map [class$="-footer"] button, #eligibility-subs-shift [class$="-footer"] button, #priority-scheduling-map [class$="-footer"] button, #vacation-scheduling-map [class$="-footer"] button, #salary-processing-map [class$="-footer"] button {background: #1e293b !important; color: #fff !important; border: 0 !important;}
           #annual-eip-shift-map [class$="-footer"] button[style*="#059669"], #eligibility-subs-shift [class$="-footer"] button[style*="#059669"], #priority-scheduling-map [class$="-footer"] button[style*="#059669"], #vacation-scheduling-map [class$="-footer"] button[style*="#059669"], #salary-processing-map [class$="-footer"] button[style*="#059669"] {background: #059669 !important;}
           #annual-eip-shift-map [class$="-footer"] button i, #eligibility-subs-shift [class$="-footer"] button i, #priority-scheduling-map [class$="-footer"] button i, #vacation-scheduling-map [class$="-footer"] button i, #salary-processing-map [class$="-footer"] button i {color: inherit !important;}
-          #individual-records .major-card-body > div:first-child, #vacation-scheduling .major-card-body > div:first-child {border-radius: 12px !important; border: 1px solid #e9ecef !important; box-shadow: 0 1px 3px rgba(0,0,0,.05) !important;}
+          #individual-records .major-card-body > div:first-child {border-radius: 12px !important; border: 1px solid #e9ecef !important; box-shadow: 0 1px 3px rgba(0,0,0,.05) !important;}
           #individual-records label, #vacation-scheduling label {color: #5b6670 !important;}
           #individual-records input:not([type="checkbox"]):not([type="radio"]), #vacation-scheduling input:not([type="checkbox"]):not([type="radio"]) {border: 1px solid #c8c8c8 !important; border-radius: 6px !important; box-shadow: none !important;}
           #individual-records input:focus, #vacation-scheduling input:focus {border-color: #c0392b !important; box-shadow: 0 0 0 2px rgba(192,57,43,.12) !important; outline: none;}
@@ -2254,30 +2254,104 @@
         }
         return list.find(r => String(r.code).toUpperCase() === String(STATE.selectedKey || "").toUpperCase()) || null;
       }
+      /* estilos da página (mesmo padrão das outras páginas dos Recursos Humanos) */
+      if (!document.getElementById("rh-sc-css")) {
+        const css = document.createElement("style");
+        css.id = "rh-sc-css";
+        css.textContent = `
+          #page-employee-shift-config > .major-card > .major-card-body {background: #efefef; padding: 16px;}
+          #page-employee-shift-config .sc-tabs {display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;}
+          #page-employee-shift-config .sc-tab {height: 34px; padding: 0 16px; border-radius: 999px; background: #f4f6f8; color: #2c3e50; border: 1px solid #dfe3e7; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;}
+          #page-employee-shift-config .sc-tab:hover {background: #fdf0ee; border-color: #e6b3ad; color: #b71c1c;}
+          #page-employee-shift-config .sc-tab.active {background: #2c3e50; border-color: #2c3e50; color: #fff;}
+          #page-employee-shift-config .sc-toolbar {display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;}
+          #page-employee-shift-config .sc-search {position: relative; flex: 1; min-width: 220px; max-width: 340px;}
+          #page-employee-shift-config .sc-search i {position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #8a949c; font-size: 12px;}
+          #page-employee-shift-config .sc-search input {padding-left: 32px !important;}
+          #page-employee-shift-config .sc-actions {display: flex; gap: 8px; flex-wrap: wrap;}
+          #page-employee-shift-config .sc-workspace {display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); gap: 12px; align-items: stretch;}
+          #page-employee-shift-config #sc-table-panel {display: flex; flex-direction: column;}
+          #page-employee-shift-config #sc-table-panel > .sc-scroll {flex: 1;}
+          #page-employee-shift-config #sc-editor-panel {align-self: start;}
+          #page-employee-shift-config .sc-panel {background: #fff; border: 1px solid #e3e7eb; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05); overflow: hidden;}
+          #page-employee-shift-config .sc-scroll {overflow: auto; max-height: 600px; scrollbar-width: thin; scrollbar-color: #e57373 #fbe9e7;}
+          #page-employee-shift-config .sc-scroll::-webkit-scrollbar {width: 8px; height: 8px;}
+          #page-employee-shift-config .sc-scroll::-webkit-scrollbar-thumb {background: #e57373; border-radius: 8px;}
+          #page-employee-shift-config table.sc-table {width: 100%; border-collapse: separate; border-spacing: 0;}
+          #page-employee-shift-config .sc-table thead th {position: sticky; top: 0; z-index: 1; background: #f1f3f5; color: #5b6670; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .3px; text-align: left; padding: 9px 10px; border-bottom: 1px solid #e3e7eb;}
+          #page-employee-shift-config .sc-table tbody td {padding: 8px 10px; font-size: 12px; color: #2c3e50; border-bottom: 1px solid #eef0f2; vertical-align: middle;}
+          #page-employee-shift-config .sc-table tbody tr {cursor: pointer;}
+          #page-employee-shift-config .sc-table tbody tr:hover > td {background: #fdf6f5;}
+          #page-employee-shift-config .sc-table tbody tr.sel > td {background: #fdecea;}
+          #page-employee-shift-config .sc-table tbody tr.sel > td:first-child {box-shadow: inset 3px 0 0 #c62828;}
+          #page-employee-shift-config .sc-table tbody tr.off > td {color: #8a949c;}
+          #page-employee-shift-config .sc-empty {padding: 24px; text-align: center; color: #6c757d; font-size: 12px;}
+          #page-employee-shift-config .sc-badge {display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 24px; padding: 0 7px; border-radius: 6px; font-weight: 800; font-size: 11px; border: 1px solid rgba(0,0,0,.08);}
+          #page-employee-shift-config .sc-dot {display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; border: 1px solid rgba(0,0,0,.15);}
+          #page-employee-shift-config .sc-hex {font-family: monospace; font-size: 11px;}
+          #page-employee-shift-config .sc-muted {font-size: 11px; color: #5b6670;}
+          #page-employee-shift-config .sc-order {display: flex; align-items: center; gap: 4px;}
+          #page-employee-shift-config .sc-order b {min-width: 16px; color: #5b6670;}
+          #page-employee-shift-config .sc-mini {width: 20px; height: 20px; padding: 0; border: 1px solid #dfe3e7; background: #fff; border-radius: 5px; font-size: 10px; cursor: pointer; color: #2c3e50;}
+          #page-employee-shift-config .sc-mini:hover, #page-employee-shift-config .sc-edit:hover {border-color: #e6b3ad; color: #b71c1c; background: #fdf0ee;}
+          #page-employee-shift-config .sc-edit {height: 26px; padding: 0 8px; border: 1px solid #dfe3e7; background: #f8f9fa; color: #2c3e50; border-radius: 6px; cursor: pointer; font-size: 11px;}
+          #page-employee-shift-config .sc-switch {width: 38px; height: 22px; border-radius: 999px; border: 0; position: relative; cursor: pointer; padding: 0; background: #dc3545;}
+          #page-employee-shift-config .sc-switch.on {background: #28a745;}
+          #page-employee-shift-config .sc-switch span {display: block; width: 16px; height: 16px; border-radius: 50%; background: #fff; position: absolute; top: 3px; left: 3px; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .3s cubic-bezier(.25,.8,.25,1);}
+          #page-employee-shift-config .sc-switch.on span {left: 19px;}
+          #page-employee-shift-config .sc-ed-head {display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid #eef0f2;}
+          #page-employee-shift-config .sc-ed-head::before {content: ''; width: 4px; height: 16px; border-radius: 3px; background: #c62828; flex: none;}
+          #page-employee-shift-config .sc-ed-head span {flex: 1; font-size: 13px; font-weight: 800; color: #2c3e50; letter-spacing: .2px;}
+          #page-employee-shift-config .sc-ed-head button {border: 0; background: transparent; color: #6c757d; cursor: pointer; font-size: 14px;}
+          #page-employee-shift-config .sc-ed-body {padding: 14px; display: flex; flex-direction: column; gap: 11px;}
+          #page-employee-shift-config .sc-row {display: grid; gap: 10px;}
+          #page-employee-shift-config .sc-row.c2 {grid-template-columns: 1fr 1fr;}
+          #page-employee-shift-config .sc-row.c3 {grid-template-columns: repeat(3, 1fr);}
+          #page-employee-shift-config .sc-row.c21 {grid-template-columns: 1.4fr 1fr;}
+          #page-employee-shift-config label.sc-lbl {display: block; font-size: 11px; font-weight: 800; color: #5b6670; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .3px;}
+          #page-employee-shift-config input.sc-in, #page-employee-shift-config select.sc-in {width: 100%; height: 32px; padding: 0 10px; border: 1px solid #c8c8c8; border-radius: 8px; font-size: 12px; color: #2c3e50; background: #fff; box-sizing: border-box; box-shadow: none;}
+          #page-employee-shift-config input.sc-in[readonly] {background: #f4f6f8; color: #6c757d;}
+          #page-employee-shift-config input.sc-in:focus, #page-employee-shift-config select.sc-in:focus {border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192,57,43,.12); outline: none;}
+          #page-employee-shift-config input.sc-code {text-transform: uppercase; font-weight: 800;}
+          #page-employee-shift-config .sc-checks {display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: #2c3e50;}
+          #page-employee-shift-config .sc-checks label {display: inline-flex; align-items: center; gap: 6px; cursor: pointer;}
+          #page-employee-shift-config .sc-colors {display: flex; align-items: center; gap: 6px; flex-wrap: wrap;}
+          #page-employee-shift-config .sc-sw {width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); cursor: pointer; padding: 0;}
+          #page-employee-shift-config .sc-sw.sel {border: 2px solid #2c3e50;}
+          #page-employee-shift-config input.sc-hexin {width: 92px; height: 28px; padding: 0 8px; border: 1px solid #c8c8c8; border-radius: 6px; font-family: monospace; font-size: 11px; font-weight: 700; text-transform: uppercase;}
+          #page-employee-shift-config input.sc-hexin:focus {border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192,57,43,.12); outline: none;}
+          #page-employee-shift-config input[type="color"].sc-pick {width: 28px; height: 28px; border: 0; background: transparent; cursor: pointer; padding: 0;}
+          #page-employee-shift-config .sc-preview {padding: 8px 10px; border: 1px dashed #d5dbe1; border-radius: 8px; background: #f8f9fa; display: flex; align-items: center; justify-content: space-between;}
+          #page-employee-shift-config .sc-preview > span:first-child {font-size: 11px; color: #6c757d; font-weight: 700;}
+          #page-employee-shift-config .sc-pill {padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 11px;}
+          #page-employee-shift-config .sc-ed-foot {display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #eef0f2; padding-top: 12px;}
+          #page-employee-shift-config .btn {height: 34px; padding: 0 16px !important; border-radius: 8px !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .2px; box-shadow: none !important; transform: none !important; color: #fff !important; border: 0 !important; transition: filter .15s; margin: 0 !important; width: auto !important;}
+          #page-employee-shift-config .btn:hover {filter: brightness(1.08);}
+          #page-employee-shift-config .btn.btn-add {background: #3354a1 !important;}
+          #page-employee-shift-config .btn.btn-clean {background: #2c2c2c !important;}
+          #page-employee-shift-config .btn.btn-cancel {background: #6c757d !important;}
+          @media (max-width: 1100px) {#page-employee-shift-config .sc-workspace {grid-template-columns: 1fr;}}
+        `;
+        document.head.appendChild(css);
+      }
+      const SC_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="rh-ico"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>';
+      const isHex = v => /^#[0-9a-fA-F]{6}$/.test(String(v || "").trim());
       function renderShell() {
         const page = ensurePageContainer();
         page.innerHTML = `
-          <div class="major-card" id="${CARD_ID}">
-            <div class="major-card-header header-orange" style="display:flex;align-items:center;justify-content:space-between;">
-              <div style="display:flex;align-items:center;gap:8px;">
-                <i class="fa-solid fa-sliders"></i>
-                <span>CONFIGURAÇÃO DE TURNOS, MARCAÇÕES E EQUIPAS</span>
-              </div>
-              <span style="font-size:11px;font-weight:700;opacity:.85;">Corp. ${esc(getCorp() || "—")}</span>
-            </div>
-            <div class="major-card-body" style="background:#efefef;padding:16px;">
-              <div id="sc-tabs-bar" style="display:flex;gap:8px;border-bottom:1px solid #dde2e7;padding-bottom:10px;margin-bottom:14px;flex-wrap:wrap;"></div>
-              <div id="sc-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;"></div>
-              <div id="sc-workspace" style="display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:14px;align-items:start;">
-                <div id="sc-table-panel" style="background:#fff;border:1px solid #e3e7eb;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);"></div>
-                <div id="sc-editor-panel" style="background:#fff;border:1px solid #e3e7eb;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);"></div>
+          <div class="major-card major-last-card" id="${CARD_ID}">
+            <div class="major-card-header header-orange">${SC_ICON} CONFIGURAÇÃO DE TURNOS, MARCAÇÕES E EQUIPAS</div>
+            <div class="major-card-body">
+              <div class="sc-tabs" id="sc-tabs-bar"></div>
+              <div class="sc-toolbar" id="sc-toolbar"></div>
+              <div class="sc-workspace">
+                <div class="sc-panel" id="sc-table-panel"></div>
+                <div class="sc-panel" id="sc-editor-panel"></div>
               </div>
             </div>
-            <div class="major-card-footer" style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="rh-note">* As alterações aplicadas refletem-se nas escalas mensais e na análise de dotação.</span>
-              <button type="button" id="sc-reload-btn" class="btn btn-clean" style="height:30px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:700;background:#2c2c2c;color:#fff;border:0;cursor:pointer;">
-                <i class="fa-solid fa-rotate-right rh-imr6"></i>Atualizar
-              </button>
+            <div class="major-card-footer">
+              <span class="rh-note">* As alterações refletem-se nas escalas mensais e na análise de dotação da corporação ${esc(getCorp() || "—")}.</span>
+              <button type="button" id="sc-reload-btn" class="btn btn-clean" style="margin-left:auto !important;"><i class="fa-solid fa-rotate-right rh-imr6"></i>Atualizar</button>
             </div>
           </div>
         `;
@@ -2289,43 +2363,27 @@
         const toolbar = document.getElementById("sc-toolbar");
         if (!tabsBar || !toolbar) return;
         const counts = {types: STATE.items.types.length, markings: STATE.items.markings.length, groups: STATE.items.groups.length};
-        const tabDefs = [{id: "types", label: `Tipos de Turno (${counts.types})`, icon: "fa-clock"}, {id: "markings", label: `Marcações e Ausências (${counts.markings})`, icon: "fa-tag"}, {id: "groups", label: `Equipas e Grupos (${counts.groups})`, icon: "fa-users"}];
-        tabsBar.innerHTML = tabDefs.map(t => {
-          const active = STATE.tab === t.id;
-          return `
-            <button type="button" data-sc-tab="${t.id}"
-              style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid ${active ? "#c62828" : "#dce1e7"};background:${active ? "#fff" : "#f5f7f9"};color:${active ? "#c62828" : "#334155"};box-shadow:${active ? "0 1px 2px rgba(0,0,0,.06)" : "none"};">
-              <i class="fa-solid ${t.icon}"></i>
-              <span>${esc(t.label)}</span>
-            </button>
-          `;
-        }).join("");
+        const tabDefs = [{id: "types", label: `Tipos de Turno (${counts.types})`, icon: "fa-clock"},
+                         {id: "markings", label: `Marcações e Dotações (${counts.markings})`, icon: "fa-tag"},
+                         {id: "groups", label: `Equipas e Grupos (${counts.groups})`, icon: "fa-users"}];
+        tabsBar.innerHTML = tabDefs.map(t => `<button type="button" class="sc-tab${STATE.tab === t.id ? " active" : ""}" data-sc-tab="${t.id}"><i class="fa-solid ${t.icon}"></i>${esc(t.label)}</button>`).join("");
         tabsBar.querySelectorAll("[data-sc-tab]").forEach(btn => {
           btn.addEventListener("click", () => {
             STATE.tab = btn.dataset.scTab;
             STATE.isNew = false;
+            STATE.search = "";
             const list = STATE.items[STATE.tab] || [];
             STATE.selectedKey = list[0] ? String(list[0].code).toUpperCase() : null;
             renderContent();
           });
         });
         const placeholders = {types: "Pesquisar turnos...", markings: "Pesquisar marcações...", groups: "Pesquisar grupos..."};
-        const newLabels = {types: "+ Novo Tipo de Turno", markings: "+ Nova Marcação", groups: "+ Novo Grupo"};
+        const newLabels = {types: "Novo Tipo de Turno", markings: "Nova Marcação", groups: "Novo Grupo"};
         toolbar.innerHTML = `
-          <div style="position:relative;flex:1;min-width:220px;max-width:340px;">
-            <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:12px;"></i>
-            <input type="text" id="sc-search-input" value="${esc(STATE.search)}" placeholder="${esc(placeholders[STATE.tab])}"
-              style="width:100%;height:34px;padding:0 12px 0 32px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:12px;color:#1e293b;box-sizing:border-box;">
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="sc-new-btn"
-              style="height:34px;padding:0 14px;border-radius:8px;border:0;background:#ea580c;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">
-              ${esc(newLabels[STATE.tab])}
-            </button>
-            <button type="button" id="sc-model-btn"
-              style="height:34px;padding:0 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:12px;font-weight:800;cursor:pointer;">
-              <i class="fa-solid fa-wand-magic-sparkles" style="margin-right:6px;"></i>Carregar Modelo Padrão
-            </button>
+          <div class="sc-search"><i class="fa-solid fa-magnifying-glass"></i><input type="text" class="sc-in" id="sc-search-input" value="${esc(STATE.search)}" placeholder="${esc(placeholders[STATE.tab])}"></div>
+          <div class="sc-actions">
+            <button type="button" id="sc-model-btn" class="btn btn-clean" title="Acrescenta os registos do modelo que ainda não existem; não altera os existentes"><i class="fa-solid fa-wand-magic-sparkles rh-imr6"></i>Carregar Modelo Padrão</button>
+            <button type="button" id="sc-new-btn" class="btn btn-add"><i class="fa-solid fa-plus rh-imr6"></i>${esc(newLabels[STATE.tab])}</button>
           </div>
         `;
         document.getElementById("sc-search-input")?.addEventListener("input", e => {
@@ -2335,6 +2393,7 @@
         document.getElementById("sc-new-btn")?.addEventListener("click", () => {
           STATE.isNew = true;
           STATE.selectedKey = null;
+          renderTable();
           renderEditor();
         });
         document.getElementById("sc-model-btn")?.addEventListener("click", () => loadDefaultModel());
@@ -2345,99 +2404,46 @@
         const panel = document.getElementById("sc-table-panel");
         if (!panel) return;
         const rows = getCurrentList();
-        const thStyle = "padding:10px 10px;font-size:11px;font-weight:800;color:#5b6670;text-transform:uppercase;letter-spacing:.3px;background:#f8fafc;border-bottom:1px solid #e2e8f0;text-align:left;";
-        const tdStyle = "padding:9px 10px;font-size:12px;color:#1e293b;border-bottom:1px solid #f1f5f9;vertical-align:middle;";      
-        let headers = "";
-        if (STATE.tab === "types") {
-          headers = `<th style="${thStyle}width:64px;">Ordem</th><th style="${thStyle}">Código</th><th style="${thStyle}">Nome do Turno</th><th style="${thStyle}">Categoria</th><th style="${thStyle}">Horas</th><th style="${thStyle}">Cor</th><th style="${thStyle}">Ativo</th><th style="${thStyle}width:70px;">Ações</th>`;
-        } else if (STATE.tab === "markings") {
-          headers = `<th style="${thStyle}width:64px;">Ordem</th><th style="${thStyle}">Código</th><th style="${thStyle}">Descrição</th><th style="${thStyle}">Grupos</th><th style="${thStyle}">Turnos</th><th style="${thStyle}">Cor</th><th style="${thStyle}">Ativo</th><th style="${thStyle}width:70px;">Ações</th>`;
-        } else {
-          headers = `<th style="${thStyle}width:64px;">Ordem</th><th style="${thStyle}">Código</th><th style="${thStyle}">Nome do Grupo</th><th style="${thStyle}">Prefixos</th><th style="${thStyle}">Tam.</th><th style="${thStyle}">Cor</th><th style="${thStyle}">Ativo</th><th style="${thStyle}width:70px;">Ações</th>`;
-        }      
+        const heads = {types: ["Ordem", "Código", "Nome do Turno", "Categoria", "Horas", "Cor", "Ativo", ""],
+                       markings: ["Ordem", "Código", "Descrição", "Grupos", "Turnos", "Cor", "Ativo", ""],
+                       groups: ["Ordem", "Código", "Nome do Grupo", "Prefixos", "Tam.", "Cor", "Ativo", ""]}[STATE.tab];
         const bodyHtml = rows.length === 0
-          ? `<tr><td colspan="8" style="padding:24px;text-align:center;color:#64748b;font-size:12px;">Sem registos para mostrar.</td></tr>`
+          ? `<tr><td colspan="8" class="sc-empty">Sem registos para mostrar.</td></tr>`
           : rows.map((item, idx) => {
-        const code = String(item.code || "").toUpperCase();
-        const isSel = !STATE.isNew && String(STATE.selectedKey || "").toUpperCase() === code;
-        const bg = item.bg_color || "#1E40AF";
-        const fg = item.text_color || getContrastText(bg);
-        const active = item.active !== false;      
-        const badge = `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:24px;padding:0 7px;border-radius:6px;background:${esc(bg)};color:${esc(fg)};font-weight:800;font-size:11px;">${esc(code)}</span>`;
-        const orderCell = `
-          <td style="${tdStyle}">
-            <div style="display:flex;align-items:center;gap:4px;">
-              <span style="font-weight:700;color:#475569;min-width:16px;">${idx + 1}</span>
-              <button type="button" data-move-code="${esc(code)}" data-dir="-1" title="Subir" style="border:1px solid #e2e8f0;background:#fff;border-radius:4px;width:18px;height:18px;font-size:10px;cursor:pointer;padding:0;">↑</button>
-              <button type="button" data-move-code="${esc(code)}" data-dir="1" title="Descer" style="border:1px solid #e2e8f0;background:#fff;border-radius:4px;width:18px;height:18px;font-size:10px;cursor:pointer;padding:0;">↓</button>
-            </div>
-          </td>
-        `;
-        const activeSwitch = `
-          <td style="${tdStyle}">
-            <button type="button" data-toggle-code="${esc(code)}" title="${active ? "Ativo" : "Inativo"}" style=" width:38px; height:22px; border-radius:999px; border:0; background:${active ? "#16a34a" : "#dc2626"}; position:relative; cursor:pointer; padding:0; transition:background-color .30s ease;">
-              <span style="display:block; width:16px; height:16px; border-radius:50%; background:#fff; position:absolute; top:3px; left:${active ? "19px" : "3px"}; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:left .30s cubic-bezier(0.25, 0.8, 0.25, 1); will-change:left;"></span>
-            </button>
-          </td>
-        `;
-        const actionsCell = `
-          <td style="${tdStyle}">
-            <button type="button" data-edit-code="${esc(code)}" title="Editar" style="border:1px solid #e2e8f0;background:#f8fafc;color:#334155;border-radius:6px;padding:4px 7px;cursor:pointer;font-size:11px;">
-              <i class="fa-solid fa-pen"></i>
-            </button>
-          </td>
-         `;      
-        if (STATE.tab === "types") {
-          return `
-            <tr data-row-code="${esc(code)}" style="background:${isSel ? "#fff7ed" : "#fff"};cursor:pointer;">
-              ${orderCell}
-              <td style="${tdStyle}">${badge}</td>
-              <td style="${tdStyle}font-weight:700;">${esc(item.description || "")}</td>
-              <td style="${tdStyle}color:#475569;">${esc(getCategoryLabelPt(item.category))}</td>
-              <td style="${tdStyle}font-weight:700;">${esc(item.hours ?? 0)}h</td>
-              <td style="${tdStyle}font-family:monospace;font-size:11px;"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(bg)};margin-right:5px;vertical-align:middle;"></span>${esc(bg)}</td>
-              ${activeSwitch}
-              ${actionsCell}
-            </tr>
-          `;
-        }      
-        if (STATE.tab === "markings") {
-          const grps = [...(item.allowed_groups || []), ...(item.count_groups || [])].filter((v, i, a) => a.indexOf(v) === i);
-          const shf = item.count_shifts || [];
-          return `
-            <tr data-row-code="${esc(code)}" style="background:${isSel ? "#fff7ed" : "#fff"};cursor:pointer;">
-              ${orderCell}
-              <td style="${tdStyle}">${badge}</td>
-              <td style="${tdStyle}font-weight:700;">${esc(item.description || "")}</td>
-              <td style="${tdStyle}font-size:11px;color:#475569;">${esc(grps.join(", ") || "—")}</td>
-              <td style="${tdStyle}font-size:11px;color:#475569;">${esc(shf.join(", ") || "—")}</td>
-              <td style="${tdStyle}font-family:monospace;font-size:11px;"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(bg)};margin-right:5px;vertical-align:middle;"></span>${esc(bg)}</td>
-              ${activeSwitch}
-              ${actionsCell}
-            </tr>
-          `;
-        }      
-        const prefixes = Array.isArray(item.team_prefixes) ? item.team_prefixes.join(", ") : "";
-        return `
-          <tr data-row-code="${esc(code)}" style="background:${isSel ? "#fff7ed" : "#fff"};cursor:pointer;">
-            ${orderCell}
-            <td style="${tdStyle}">${badge}</td>
-            <td style="${tdStyle}font-weight:700;">${esc(item.title || "")}</td>
-            <td style="${tdStyle}font-size:11px;color:#475569;">${esc(prefixes || "—")}</td>
-            <td style="${tdStyle}font-weight:700;">${esc(item.team_size || 1)}</td>
-            <td style="${tdStyle}font-family:monospace;font-size:11px;"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(bg)};margin-right:5px;vertical-align:middle;"></span>${esc(bg)}</td>
-            ${activeSwitch}
-            ${actionsCell}
-          </tr>
-        `;}).join("");
+              const code = String(item.code || "").toUpperCase();
+              const isSel = !STATE.isNew && String(STATE.selectedKey || "").toUpperCase() === code;
+              const bg = item.bg_color || "#1E40AF";
+              const fg = item.text_color || (STATE.tab === "groups" ? "#FFFFFF" : getContrastText(bg));
+              const active = item.active !== false;
+              const badge = `<span class="sc-badge" style="background:${esc(bg)};color:${esc(fg)};">${esc(code)}</span>`;
+              const color = `<span style="white-space:nowrap;"><span class="sc-dot" style="background:${esc(bg)};"></span><span class="sc-hex">${esc(bg)}</span></span>`;
+              let cols;
+              if (STATE.tab === "types") {
+                cols = `<td><b>${esc(item.description || "")}</b></td><td class="sc-muted">${esc(getCategoryLabelPt(item.category))}</td><td><b>${esc(item.hours ?? 0)}h</b></td>`;
+              } else if (STATE.tab === "markings") {
+                const grps = [...(item.allowed_groups || []), ...(item.count_groups || [])].filter((v, i, a) => a.indexOf(v) === i);
+                cols = `<td><b>${esc(item.description || "")}</b></td><td class="sc-muted">${esc(grps.join(", ") || "—")}</td><td class="sc-muted">${esc((item.count_shifts || []).join(", ") || "—")}</td>`;
+              } else {
+                cols = `<td><b>${esc(item.title || "")}</b></td><td class="sc-muted">${esc((Array.isArray(item.team_prefixes) ? item.team_prefixes : []).join(", ") || "—")}</td><td><b>${esc(item.team_size || 1)}</b></td>`;
+              }
+              return `
+                <tr data-row-code="${esc(code)}" class="${isSel ? "sel" : ""}${active ? "" : " off"}">
+                  <td><div class="sc-order"><b>${idx + 1}</b>
+                    <button type="button" class="sc-mini" data-move-code="${esc(code)}" data-dir="-1" title="Subir">↑</button>
+                    <button type="button" class="sc-mini" data-move-code="${esc(code)}" data-dir="1" title="Descer">↓</button></div></td>
+                  <td>${badge}</td>${cols}<td>${color}</td>
+                  <td><button type="button" class="sc-switch${active ? " on" : ""}" data-toggle-code="${esc(code)}" title="${active ? "Ativo" : "Inativo"}"><span></span></button></td>
+                  <td><button type="button" class="sc-edit" data-edit-code="${esc(code)}" title="Editar"><i class="fa-solid fa-pen"></i></button></td>
+                </tr>`;
+            }).join("");
         panel.innerHTML = `
-          <div style="overflow-x:auto;overflow-y:auto;max-height:600px;">
-            <table style="width:100%;border-collapse:collapse;">
-              <thead><tr>${headers}</tr></thead>
+          <div class="sc-scroll">
+            <table class="sc-table">
+              <thead><tr>${heads.map((h, i) => `<th${i === 0 ? ' style="width:70px;"' : ""}>${h}</th>`).join("")}</tr></thead>
               <tbody>${bodyHtml}</tbody>
             </table>
           </div>
-        `;      
+        `;
         panel.querySelectorAll("tr[data-row-code]").forEach(tr => {
           tr.addEventListener("click", e => {
             if (e.target.closest("button")) return;
@@ -2446,7 +2452,7 @@
             renderTable();
             renderEditor();
           });
-        });      
+        });
         panel.querySelectorAll("[data-edit-code]").forEach(btn => {
           btn.addEventListener("click", () => {
             STATE.isNew = false;
@@ -2454,10 +2460,10 @@
             renderTable();
             renderEditor();
           });
-        });      
+        });
         panel.querySelectorAll("[data-move-code]").forEach(btn => {
           btn.addEventListener("click", () => moveItem(btn.dataset.moveCode, parseInt(btn.dataset.dir, 10)));
-        });      
+        });
         panel.querySelectorAll("[data-toggle-code]").forEach(btn => {
           btn.addEventListener("click", () => toggleActiveQuick(btn.dataset.toggleCode, btn));
         });
@@ -2467,236 +2473,153 @@
         if (!panel) return;
         const item = getSelectedItem();
         if (!item) {
-          panel.innerHTML = `<div style="padding:24px;text-align:center;color:#64748b;font-size:12px;">Selecione um registo ou clique em <strong>+ Novo</strong>.</div>`;
+          panel.innerHTML = `<div class="sc-empty">Selecione um registo ou clique em <strong>${STATE.tab === "types" ? "Novo Tipo de Turno" : STATE.tab === "markings" ? "Nova Marcação" : "Novo Grupo"}</strong>.</div>`;
           return;
         }
-        const bg = item.bg_color || "#1E40AF";
-        const fg = item.text_color || getContrastText(bg);
+        const hasText = STATE.tab !== "groups";   /* os grupos (linha separadora das escalas) têm sempre texto branco */
+        const bg = isHex(item.bg_color) ? item.bg_color.toUpperCase() : "#1E40AF";
+        const fg = isHex(item.text_color) ? item.text_color.toUpperCase() : (hasText ? getContrastText(bg) : "#FFFFFF");
         const titleText = STATE.isNew
           ? (STATE.tab === "types" ? "Novo Tipo de Turno" : STATE.tab === "markings" ? "Nova Marcação" : "Novo Grupo")
           : `Editar — ${esc(item.code)} (${esc(item.description || item.title || "")})`;
-        const inputCss = "width:100%;height:34px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;color:#1e293b;box-sizing:border-box;background:#fff;";
-        const labelCss = "display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;";
-        const swatchesHtml = PALETTE.map(hex => {
-          const sel = hex.toLowerCase() === String(bg).toLowerCase();
-          return `<button type="button" data-swatch="${hex}" style="width:20px;height:20px;border-radius:50%;background:${hex};border:${sel ? "2px solid #0f172a" : "1px solid rgba(0,0,0,.15)"};cursor:pointer;padding:0;"></button>`;
-        }).join("");
+        const ro = STATE.isNew ? "" : "readonly";
+        const field = (label, inner) => `<div><label class="sc-lbl">${label}</label>${inner}</div>`;
+        const checks = list => `<div class="sc-checks">${list.map(([id, label, on]) => `<label><input type="checkbox" id="${id}" ${on ? "checked" : ""}> ${label}</label>`).join("")}</div>`;
         let fieldsHtml = "";
         if (STATE.tab === "types") {
           const categoryOptions = [["day", "Diurno"], ["night", "Noturno"], ["work", "Trabalho / Serviço"], ["rest", "Folga / Descanso"], ["holiday", "Feriado"], ["vacation", "Férias"], ["sick", "Baixa Médica"],
                                    ["training", "Formação"], ["justified_absence", "Falta Justificada"], ["unjustified_absence", "Falta Injustificada"], ["parental", "Lic. Parental"], ["bereavement", "Lic. Nojo"],
-                                   ["marriage", "Lic. Casamento"], ["dispensation", "Dispensa"], ["breastfeeding", "Amamentação"], ["other", "Outro"]
-                                  ];
-          const currentCat = String(item.category || "work").trim().toLowerCase();        
+                                   ["marriage", "Lic. Casamento"], ["dispensation", "Dispensa"], ["breastfeeding", "Amamentação"], ["other", "Outro"]];
+          const currentCat = String(item.category || "work").trim().toLowerCase();
+          const hv = v => v === null || v === undefined ? "" : esc(v);
           fieldsHtml = `
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div>
-                <label style="${labelCss}">Código</label>
-                <input type="text" id="f-code" maxlength="6" value="${esc(item.code)}" ${STATE.isNew ? "" : "readonly"} style="${inputCss}${STATE.isNew ? "" : "background:#f8fafc;color:#64748b;"}text-transform:uppercase;font-weight:700;">
-              </div>
-              <div>
-                <label style="${labelCss}">Categoria</label>
-                <select id="f-category" style="${inputCss}">
-                  ${categoryOptions.map(([val, label]) => `<option value="${val}" ${currentCat === val ? "selected" : ""}>${esc(label)}</option>`).join("")}
-                </select>
-              </div>
+            <div class="sc-row c2">
+              ${field("Código", `<input type="text" id="f-code" maxlength="6" class="sc-in sc-code" value="${esc(item.code)}" ${ro}>`)}
+              ${field("Categoria", `<select id="f-category" class="sc-in">${categoryOptions.map(([val, label]) => `<option value="${val}" ${currentCat === val ? "selected" : ""}>${esc(label)}</option>`).join("")}</select>`)}
             </div>
-            <div>
-              <label style="${labelCss}">Nome / Descrição</label>
-              <input type="text" id="f-description" value="${esc(item.description || "")}" placeholder="Ex: Diurno" style="${inputCss}">
+            ${field("Nome / Descrição", `<input type="text" id="f-description" class="sc-in" value="${esc(item.description || "")}" placeholder="Ex: 08:00 - 20:00">`)}
+            <div class="sc-row c3">
+              ${field("Horas Base", `<input type="number" step="0.5" id="f-hours" class="sc-in" value="${esc(item.hours ?? 0)}">`)}
+              ${field("Horas Feriado", `<input type="number" step="0.5" id="f-hours-holiday" class="sc-in" value="${hv(item.hours_holiday)}" placeholder="= base">`)}
+              ${field("Véspera Feriado", `<input type="number" step="0.5" id="f-hours-before" class="sc-in" value="${hv(item.hours_before_holiday)}" placeholder="= base">`)}
             </div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-              <div>
-                <label style="${labelCss}">Horas Base</label>
-                <input type="number" step="0.5" id="f-hours" value="${esc(item.hours ?? 0)}" style="${inputCss}">
-              </div>
-              <div>
-                <label style="${labelCss}">Horas Feriado</label>
-                <input type="number" step="0.5" id="f-hours-holiday" value="${esc(item.hours_holiday ?? item.hours ?? 0)}" style="${inputCss}">
-              </div>
-              <div>
-                <label style="${labelCss}">Véspera Feriado</label>
-                <input type="number" step="0.5" id="f-hours-before" value="${esc(item.hours_before_holiday ?? item.hours ?? 0)}" style="${inputCss}">
-              </div>
-            </div>
-            <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;font-weight:600;color:#334155;">
-              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-show-menu" ${item.show_in_menu !== false ? "checked" : ""}> Mostrar no menu</label>
-              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-show-legend" ${item.show_in_legend !== false ? "checked" : ""}> Mostrar na legenda</label>
-            </div>
-          `;        
+            ${checks([["f-show-menu", "Mostrar no menu", item.show_in_menu !== false], ["f-show-legend", "Mostrar na legenda", item.show_in_legend !== false]])}
+          `;
         } else if (STATE.tab === "markings") {
           fieldsHtml = `
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div>
-                <label style="${labelCss}">Código</label>
-                <input type="text" id="f-code" maxlength="12" value="${esc(item.code)}" ${STATE.isNew ? "" : "readonly"} style="${inputCss}${STATE.isNew ? "" : "background:#f8fafc;color:#64748b;"}text-transform:uppercase;font-weight:700;">
-              </div>
-              <div>
-                <label style="${labelCss}">Coluna Flag</label>
-                <select id="f-flag-column" style="${inputCss}">
-                  ${[["", "— (só dotação, sem marcar células)"], ["is_driver", "is_driver (Condutor)"], ["is_other", "is_other (Outra função)"], ["is_optel", "is_optel (OPTEL)"], ["is_eip", "is_eip (EIP)"]].map(([v, l]) => `<option value="${v}" ${String(item.flag_column || "") === v ? "selected" : ""}>${esc(l)}</option>`).join("")}
-                </select>
-              </div>
+            <div class="sc-row c2">
+              ${field("Código", `<input type="text" id="f-code" maxlength="12" class="sc-in sc-code" value="${esc(item.code)}" ${ro}>`)}
+              ${field("Coluna Flag", `<select id="f-flag-column" class="sc-in">${[["", "— (só dotação, sem marcar células)"], ["is_driver", "is_driver (Condutor)"], ["is_other", "is_other (Outra função)"], ["is_optel", "is_optel (OPTEL)"], ["is_eip", "is_eip (EIP)"]].map(([v, l]) => `<option value="${v}" ${String(item.flag_column || "") === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`)}
             </div>
-            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px;">
-              <div>
-                <label style="${labelCss}">Nome / Descrição</label>
-                <input type="text" id="f-description" value="${esc(item.description || "")}" style="${inputCss}">
-              </div>
-              <div>
-                <label style="${labelCss}">Ícone (FA)</label>
-                <input type="text" id="f-icon" value="${esc(item.icon || "fa-tag")}" style="${inputCss}">
-              </div>
+            <div class="sc-row c21">
+              ${field("Nome / Descrição", `<input type="text" id="f-description" class="sc-in" value="${esc(item.description || "")}">`)}
+              ${field("Ícone (Font Awesome)", `<input type="text" id="f-icon" class="sc-in" value="${esc(item.icon || "fa-tag")}">`)}
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div>
-                <label style="${labelCss}">Grupos Permitidos</label>
-                <input type="text" id="f-allowed-groups" value="${esc((item.allowed_groups || []).join(", "))}" placeholder="INEM, TDNU" style="${inputCss}">
-              </div>
-              <div>
-                <label style="${labelCss}">Grupos Excluídos</label>
-                <input type="text" id="f-excluded-groups" value="${esc((item.excluded_groups || []).join(", "))}" placeholder="OPC" style="${inputCss}">
-              </div>
+            <div class="sc-row c2">
+              ${field("Grupos Permitidos", `<input type="text" id="f-allowed-groups" class="sc-in" value="${esc((item.allowed_groups || []).join(", "))}" placeholder="INEM, TDNU">`)}
+              ${field("Grupos Excluídos", `<input type="text" id="f-excluded-groups" class="sc-in" value="${esc((item.excluded_groups || []).join(", "))}" placeholder="OPC">`)}
             </div>
-            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px;">
-              <div>
-                <label style="${labelCss}">Contar nos Grupos</label>
-                <input type="text" id="f-count-groups" value="${esc((item.count_groups || []).join(", "))}" placeholder="OPC ou EIP1, EIP2" style="${inputCss}">
-              </div>
-              <div>
-                <label style="${labelCss}">Turnos Contados</label>
-                <input type="text" id="f-count-shifts" value="${esc((item.count_shifts || []).join(", "))}" placeholder="D, N" style="${inputCss}">
-              </div>
+            <div class="sc-row c21">
+              ${field("Contar nos Grupos", `<input type="text" id="f-count-groups" class="sc-in" value="${esc((item.count_groups || []).join(", "))}" placeholder="OPC ou EIP1, EIP2">`)}
+              ${field("Turnos Contados", `<input type="text" id="f-count-shifts" class="sc-in" value="${esc((item.count_shifts || []).join(", "))}" placeholder="D, N">`)}
             </div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-              <div>
-                <label style="${labelCss}">Mín. Turno D</label>
-                <input type="number" id="f-min-d" value="${esc(item.min_d ?? 0)}" style="${inputCss}">
-              </div>
-              <div>
-                <label style="${labelCss}">Mín. Turno N</label>
-                <input type="number" id="f-min-n" value="${esc(item.min_n ?? 0)}" style="${inputCss}">
-              </div>
-              <div>
-                <label style="${labelCss}">Mín. Elementos</label>
-                <input type="number" id="f-min-elements" value="${esc(item.min_elements ?? 0)}" style="${inputCss}">
-              </div>
+            <div class="sc-row c3">
+              ${field("Mín. Turno D", `<input type="number" id="f-min-d" class="sc-in" value="${esc(item.min_d ?? 0)}">`)}
+              ${field("Mín. Turno N", `<input type="number" id="f-min-n" class="sc-in" value="${esc(item.min_n ?? 0)}">`)}
+              ${field("Mín. Elementos", `<input type="number" id="f-min-elements" class="sc-in" value="${esc(item.min_elements ?? 0)}">`)}
             </div>
-            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:600;color:#334155;">
-              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-req-heavy" ${item.require_heavy_driver ? "checked" : ""}> Exige Motorista Pesados</label>
-              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-show-menu" ${item.show_in_menu !== false ? "checked" : ""}> Menu</label>
-              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-show-legend" ${item.show_in_legend !== false ? "checked" : ""}> Legenda</label>
-            </div>
+            ${checks([["f-req-heavy", "Exige Motorista de Pesados", !!item.require_heavy_driver], ["f-show-menu", "Mostrar no menu", item.show_in_menu !== false], ["f-show-legend", "Mostrar na legenda", item.show_in_legend !== false]])}
           `;
         } else {
           fieldsHtml = `
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div>
-                <label style="${labelCss}">Código do Grupo</label>
-                <input type="text" id="f-code" maxlength="10" value="${esc(item.code)}" ${STATE.isNew ? "" : "readonly"} style="${inputCss}${STATE.isNew ? "" : "background:#f8fafc;color:#64748b;"}text-transform:uppercase;font-weight:700;">
-              </div>
-              <div>
-                <label style="${labelCss}">Tamanho da Equipa</label>
-                <input type="number" min="1" id="f-team-size" value="${esc(item.team_size ?? 1)}" style="${inputCss}">
-              </div>
+            <div class="sc-row c2">
+              ${field("Código do Grupo", `<input type="text" id="f-code" maxlength="10" class="sc-in sc-code" value="${esc(item.code)}" ${ro}>`)}
+              ${field("Tamanho da Equipa", `<input type="number" min="1" id="f-team-size" class="sc-in" value="${esc(item.team_size ?? 1)}">`)}
             </div>
-            <div>
-              <label style="${labelCss}">Nome do Grupo</label>
-              <input type="text" id="f-title" value="${esc(item.title || "")}" placeholder="Ex: INEM, Central de Telecomunicações" style="${inputCss}">
-            </div>
-            <div>
-              <label style="${labelCss}">Prefixos de Equipa (separados por vírgula)</label>
-              <input type="text" id="f-prefixes" value="${esc((item.team_prefixes || []).join(", "))}" placeholder="EQ, TDNU, OPC..." style="${inputCss}">
-            </div>
-            <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;font-weight:600;color:#334155;">
-              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-can-add" ${item.can_add_rows ? "checked" : ""}> Permite adicionar linhas (+)</label>
-              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-show-markings" ${item.show_markings !== false ? "checked" : ""}> Mostra marcações</label>
-            </div>
+            ${field("Nome do Grupo", `<input type="text" id="f-title" class="sc-in" value="${esc(item.title || "")}" placeholder="Ex: INEM, Central de Telecomunicações">`)}
+            ${field("Prefixos de Equipa (separados por vírgula)", `<input type="text" id="f-prefixes" class="sc-in" value="${esc((item.team_prefixes || []).join(", "))}" placeholder="EQ, TDNU, OPC...">`)}
+            ${checks([["f-can-add", "Permite adicionar linhas (+)", !!item.can_add_rows], ["f-show-markings", "Mostra marcações", item.show_markings !== false]])}
           `;
         }
+        const swatches = PALETTE.map(hex => `<button type="button" class="sc-sw${hex.toLowerCase() === bg.toLowerCase() ? " sel" : ""}" data-swatch="${hex}" style="background:${hex};" title="${hex}"></button>`).join("");
         panel.innerHTML = `
-          <div style="padding:12px 14px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;">
-            <span style="font-size:13px;font-weight:800;color:#1e293b;">${titleText}</span>
-            <button type="button" id="sc-close-editor" style="border:0;background:transparent;color:#64748b;cursor:pointer;font-size:14px;">✕</button>
-          </div>
-          <div style="padding:14px;display:flex;flex-direction:column;gap:11px;">
+          <div class="sc-ed-head"><span>${titleText}</span><button type="button" id="sc-close-editor" title="Fechar">✕</button></div>
+          <div class="sc-ed-body">
             ${fieldsHtml}
             <div>
-              <label style="${labelCss}">Cor Visual na Grelha</label>
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-                ${swatchesHtml}
-                <input type="text" id="f-bg-color" value="${esc(bg)}" style="width:88px;height:28px;padding:0 8px;border:1px solid #cbd5e1;border-radius:6px;font-family:monospace;font-size:11px;font-weight:700;">
-                <input type="color" id="f-bg-picker" value="${/^#[0-9a-fA-F]{6}$/.test(bg) ? bg : "#1E40AF"}" style="width:28px;height:28px;border:0;background:transparent;cursor:pointer;padding:0;">
-              </div>
-              <div style="padding:8px 10px;border:1px dashed #cbd5e1;border-radius:8px;background:#f8fafc;display:flex;align-items:center;justify-content:space-between;">
-                <span style="font-size:11px;color:#64748b;font-weight:600;">Pré-visualização:</span>
-                <span id="sc-preview-pill" style="padding:4px 10px;border-radius:6px;background:${esc(bg)};color:${esc(fg)};font-weight:800;font-size:11px;">
-                  ${esc((item.code || "COD").toLowerCase())} | ${esc(item.description || item.title || "Exemplo")}
-                </span>
+              <label class="sc-lbl">${hasText ? "Cor de fundo" : "Cor da linha do grupo"}</label>
+              <div class="sc-colors">
+                ${swatches}
+                <input type="text" id="f-bg-color" class="sc-hexin" maxlength="7" value="${esc(bg)}">
+                <input type="color" id="f-bg-picker" class="sc-pick" value="${bg}">
               </div>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;">
-              <span style="font-size:12px;font-weight:700;color:#334155;">Registo Ativo</span>
-              <input type="checkbox" id="f-active" ${item.active !== false ? "checked" : ""} style="width:16px;height:16px;cursor:pointer;">
-            </div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #f1f5f9;padding-top:12px;margin-top:2px;">
-              <button type="button" id="sc-cancel-btn" style="height:34px;padding:0 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:700;cursor:pointer;">Cancelar</button>
-              <button type="button" id="sc-save-btn" style="height:34px;padding:0 16px;border-radius:8px;border:0;background:#ea580c;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">Guardar Alterações</button>
+            ${hasText ? `
+            <div>
+              <label class="sc-lbl">Cor do texto</label>
+              <div class="sc-colors">
+                <button type="button" class="sc-sw${fg === "#000000" ? " sel" : ""}" data-text-swatch="#000000" style="background:#000000;" title="Preto"></button>
+                <button type="button" class="sc-sw${fg === "#FFFFFF" ? " sel" : ""}" data-text-swatch="#FFFFFF" style="background:#FFFFFF;" title="Branco"></button>
+                <input type="text" id="f-text-color" class="sc-hexin" maxlength="7" value="${esc(fg)}">
+                <input type="color" id="f-text-picker" class="sc-pick" value="${fg}">
+              </div>
+            </div>` : ""}
+            <div class="sc-preview"><span>Pré-visualização</span><span id="sc-preview-pill" class="sc-pill" style="background:${esc(bg)};color:${esc(fg)};">${esc(item.code || "COD")} | ${esc(item.description || item.title || "Exemplo")}</span></div>
+            <div class="sc-ed-foot">
+              <div class="sc-checks"><label><input type="checkbox" id="f-active" ${item.active !== false ? "checked" : ""}> Registo ativo</label></div>
+              <div class="sc-actions">
+                <button type="button" id="sc-cancel-btn" class="btn btn-cancel"><i class="fa-solid fa-xmark rh-imr6"></i>Cancelar</button>
+                <button type="button" id="sc-save-btn" class="btn btn-add"><i class="fa-solid fa-floppy-disk rh-imr6"></i>Guardar</button>
+              </div>
             </div>
           </div>
         `;
+        const $ = id => document.getElementById(id);
         const syncPreview = () => {
-          const hexInput = document.getElementById("f-bg-color");
-          const picker = document.getElementById("f-bg-picker");
-          const codeEl = document.getElementById("f-code");
-          const nameEl = document.getElementById("f-description") || document.getElementById("f-title");
-          const pill = document.getElementById("sc-preview-pill");
-          const curHex = (hexInput?.value || "#1E40AF").trim();
-          const autoFg = getContrastText(curHex);
-          if (picker && /^#[0-9a-fA-F]{6}$/.test(curHex)) picker.value = curHex;
+          const bgHex = String($("f-bg-color")?.value || "").trim();
+          const fgHex = hasText ? String($("f-text-color")?.value || "").trim() : "#FFFFFF";
+          const pill = $("sc-preview-pill");
+          if (isHex(bgHex) && $("f-bg-picker")) $("f-bg-picker").value = bgHex;
+          if (hasText && isHex(fgHex) && $("f-text-picker")) $("f-text-picker").value = fgHex;
           if (pill) {
-            pill.style.backgroundColor = curHex;
-            pill.style.color = autoFg;
-            pill.textContent = `${(codeEl?.value || "COD").toUpperCase()} | ${nameEl?.value || "Exemplo"}`;
+            if (isHex(bgHex)) pill.style.backgroundColor = bgHex;
+            if (isHex(fgHex)) pill.style.color = fgHex;
+            pill.textContent = `${($("f-code")?.value || "COD").toUpperCase()} | ${($("f-description") || $("f-title"))?.value || "Exemplo"}`;
           }
-          panel.querySelectorAll("[data-swatch]").forEach(b => {
-            b.style.border = b.dataset.swatch.toLowerCase() === curHex.toLowerCase() ? "2px solid #0f172a" : "1px solid rgba(0,0,0,.15)";
-          });
+          panel.querySelectorAll("[data-swatch]").forEach(b => b.classList.toggle("sel", b.dataset.swatch.toLowerCase() === bgHex.toLowerCase()));
+          panel.querySelectorAll("[data-text-swatch]").forEach(b => b.classList.toggle("sel", b.dataset.textSwatch.toLowerCase() === fgHex.toLowerCase()));
         };
-        panel.querySelectorAll("[data-swatch]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const hexInput = document.getElementById("f-bg-color");
-            if (hexInput) hexInput.value = btn.dataset.swatch;
-            syncPreview();
-          });
-        });
-        document.getElementById("f-bg-color")?.addEventListener("input", syncPreview);
-        document.getElementById("f-bg-picker")?.addEventListener("input", e => {
-          const hexInput = document.getElementById("f-bg-color");
-          if (hexInput) hexInput.value = e.target.value.toUpperCase();
-          syncPreview();
-        });
-        document.getElementById("f-code")?.addEventListener("input", syncPreview);
-        (document.getElementById("f-description") || document.getElementById("f-title"))?.addEventListener("input", syncPreview);
-        document.getElementById("sc-close-editor")?.addEventListener("click", () => {
+        panel.querySelectorAll("[data-swatch]").forEach(b => b.addEventListener("click", () => { $("f-bg-color").value = b.dataset.swatch; syncPreview(); }));
+        panel.querySelectorAll("[data-text-swatch]").forEach(b => b.addEventListener("click", () => { $("f-text-color").value = b.dataset.textSwatch; syncPreview(); }));
+        $("f-bg-color")?.addEventListener("input", syncPreview);
+        $("f-text-color")?.addEventListener("input", syncPreview);
+        $("f-bg-picker")?.addEventListener("input", e => { $("f-bg-color").value = e.target.value.toUpperCase(); syncPreview(); });
+        $("f-text-picker")?.addEventListener("input", e => { $("f-text-color").value = e.target.value.toUpperCase(); syncPreview(); });
+        $("f-code")?.addEventListener("input", syncPreview);
+        ($("f-description") || $("f-title"))?.addEventListener("input", syncPreview);
+        $("sc-close-editor")?.addEventListener("click", () => {
           STATE.isNew = false;
-          panel.innerHTML = `<div style="padding:24px;text-align:center;color:#64748b;font-size:12px;">Editor fechado.</div>`;
+          STATE.selectedKey = null;
+          renderTable();
+          panel.innerHTML = `<div class="sc-empty">Editor fechado. Selecione um registo para editar.</div>`;
         });
-        document.getElementById("sc-cancel-btn")?.addEventListener("click", () => {
+        $("sc-cancel-btn")?.addEventListener("click", () => {
           STATE.isNew = false;
           const list = STATE.items[STATE.tab] || [];
           if (!STATE.selectedKey && list[0]) STATE.selectedKey = String(list[0].code).toUpperCase();
           renderTable();
           renderEditor();
         });
-        document.getElementById("sc-save-btn")?.addEventListener("click", () => saveCurrentItem());
+        $("sc-save-btn")?.addEventListener("click", () => saveCurrentItem());
       }
       function buildPayloadFromForm() {
         const corp = getCorp();
         const code = String(document.getElementById("f-code")?.value || "").trim().toUpperCase();
         if (!code) throw new Error("O código é obrigatório.");
-        const bgColor = String(document.getElementById("f-bg-color")?.value || "#1E40AF").trim();
-        const textColor = getContrastText(bgColor);
+        const bgColor = String(document.getElementById("f-bg-color")?.value || "").trim().toUpperCase();
+        if (!isHex(bgColor)) throw new Error("A cor de fundo tem de estar no formato #RRGGBB.");
+        const textColor = STATE.tab === "groups" ? null : String(document.getElementById("f-text-color")?.value || "").trim().toUpperCase();
+        if (STATE.tab !== "groups" && !isHex(textColor)) throw new Error("A cor do texto tem de estar no formato #RRGGBB.");
         const active = !!document.getElementById("f-active")?.checked;
         const existing = getSelectedItem();
         const sortOrder = existing?.sort_order ?? ((STATE.items[STATE.tab]?.length || 0) + 1) * 10;
@@ -2704,12 +2627,12 @@
           const description = String(document.getElementById("f-description")?.value || "").trim();
           if (!description) throw new Error("O nome do turno é obrigatório.");
           const hours = Number(document.getElementById("f-hours")?.value) || 0;
-          const hoursHoliday = Number(document.getElementById("f-hours-holiday")?.value ?? hours) || 0;
-          const hoursBeforeHoliday = Number(document.getElementById("f-hours-before")?.value ?? hours) || 0;
+          /* vazio = sem regra própria (conta as horas base) */
+          const optHours = id => { const v = String(document.getElementById(id)?.value ?? "").trim(); return v === "" ? null : (Number(v) || 0); };
           return {
             table: "reg_employee_shift_types",
             code,
-            row: {corp_oper_nr: corp, code, description, category: String(document.getElementById("f-category")?.value || "").trim().toLowerCase() || null, hours, hours_holiday: hoursHoliday, hours_before_holiday: hoursBeforeHoliday,
+            row: {corp_oper_nr: corp, code, description, category: String(document.getElementById("f-category")?.value || "").trim().toLowerCase() || null, hours, hours_holiday: optHours("f-hours-holiday"), hours_before_holiday: optHours("f-hours-before"),
                   bg_color: bgColor, text_color: textColor, show_in_menu: !!document.getElementById("f-show-menu")?.checked, show_in_legend: !!document.getElementById("f-show-legend")?.checked, sort_order: sortOrder, active}};}
         if (STATE.tab === "markings") {
           const description = String(document.getElementById("f-description")?.value || "").trim();
@@ -2734,34 +2657,46 @@
         if (typeof SHIFT_MARKINGS_CORP !== "undefined") SHIFT_MARKINGS_CORP = null;
         if (typeof EMP_GROUPS_CORP !== "undefined") EMP_GROUPS_CORP = null;
       }
+      /* PATCH com confirmação: sem permissão, o Supabase não dá erro mas também não altera nenhuma linha */
+      async function patchConfigRow(table, code, body) {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/${table}?corp_oper_nr=eq.${encodeURIComponent(getCorp())}&code=eq.${encodeURIComponent(code)}`, {
+            method: "PATCH",
+            headers: {...getSupabaseHeaders(), "Content-Type": "application/json", "Prefer": "return=representation"},
+            body: JSON.stringify(body)
+          }
+        );
+        if (!res.ok) throw new Error(await res.text());
+        const rows = await res.json().catch(() => []);
+        if (!Array.isArray(rows) || rows.length === 0) throw new Error("Sem permissão para alterar (é preciso o acesso \"Configuração de Turnos\").");
+        return rows[0];
+      }
       async function saveCurrentItem() {
         if (STATE.saving) return;
         STATE.saving = true;
         const btn = document.getElementById("sc-save-btn");
+        const btnHtml = btn ? btn.innerHTML : "";
         if (btn) { btn.disabled = true; btn.textContent = "A guardar..."; }
         try {
           const { table, code, row } = buildPayloadFromForm();
-          const corp = getCorp();
-          let res;
           if (STATE.isNew) {
-            res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
               method: "POST",
               headers: {...getSupabaseHeaders(), "Content-Type": "application/json", "Prefer": "return=minimal"},
               body: JSON.stringify(row)
             });
+            if (!res.ok) {
+              const txt = await res.text();
+              if (res.status === 409 || /duplicate key/i.test(txt)) throw new Error(`Já existe um registo com o código ${code}.`);
+              if (res.status === 401 || res.status === 403 || /row-level security/i.test(txt)) throw new Error("Sem permissão para criar (é preciso o acesso \"Configuração de Turnos\").");
+              throw new Error(txt);
+            }
           } else {
             const updateBody = { ...row };
             delete updateBody.corp_oper_nr;
             delete updateBody.code;
-            res = await fetch(
-              `${SUPABASE_URL}/rest/v1/${table}?corp_oper_nr=eq.${encodeURIComponent(corp)}&code=eq.${encodeURIComponent(code)}`, {
-                method: "PATCH",
-                headers: { ...getSupabaseHeaders(), "Content-Type": "application/json", "Prefer": "return=minimal" },
-                body: JSON.stringify(updateBody)
-              }
-            );
+            await patchConfigRow(table, code, updateBody);
           }
-          if (!res.ok) throw new Error(await res.text());
           STATE.isNew = false;
           STATE.selectedKey = code;
           invalidateScaleCaches();
@@ -2772,59 +2707,31 @@
           showPopup && showPopup("popup-danger", "Erro ao guardar: " + err.message);
         } finally {
           STATE.saving = false;
-          if (btn) { btn.disabled = false; btn.textContent = "Guardar Alterações"; }
+          if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = btnHtml; }
         }
       }
       async function toggleActiveQuick(code, buttonEl = null) {
         const list = STATE.items[STATE.tab] || [];
-        const target = list.find(r =>
-          String(r.code).toUpperCase() === String(code).toUpperCase()
-        );      
-        if (!target) return;      
+        const target = list.find(r => String(r.code).toUpperCase() === String(code).toUpperCase());
+        if (!target) return;
         const nextActive = target.active === false;
-        const tableMap = {
-          types: "reg_employee_shift_types",
-          markings: "reg_employee_shift_markings",
-          groups: "reg_employee_groups"
+        const tableMap = {types: "reg_employee_shift_types", markings: "reg_employee_shift_markings", groups: "reg_employee_groups"};
+        const paint = on => {
+          if (!buttonEl) return;
+          buttonEl.classList.toggle("on", on);
+          buttonEl.title = on ? "Ativo" : "Inativo";
+          buttonEl.closest("tr")?.classList.toggle("off", !on);
         };
-        if (buttonEl) {
-          buttonEl.style.backgroundColor = nextActive ? "#16a34a" : "#dc2626";
-          buttonEl.title = nextActive ? "Ativo" : "Inativo";
-      
-          const circle = buttonEl.querySelector("span");
-          if (circle) circle.style.left = nextActive ? "19px" : "3px";
-      
-          buttonEl.disabled = true;
-        }      
+        paint(nextActive);
+        if (buttonEl) buttonEl.disabled = true;
         try {
-          const res = await fetch(
-            `${SUPABASE_URL}/rest/v1/${tableMap[STATE.tab]}?corp_oper_nr=eq.${encodeURIComponent(getCorp())}&code=eq.${encodeURIComponent(code)}`,
-            {
-              method: "PATCH",
-              headers: {
-                ...getSupabaseHeaders(),
-                "Content-Type": "application/json",
-                "Prefer": "return=minimal"
-              },
-              body: JSON.stringify({ active: nextActive })
-            }
-          );      
-          if (!res.ok) throw new Error(await res.text());      
+          await patchConfigRow(tableMap[STATE.tab], code, {active: nextActive});
           target.active = nextActive;
-          invalidateScaleCaches();      
-          if (
-            !STATE.isNew &&
-            String(STATE.selectedKey).toUpperCase() === String(code).toUpperCase()
-          ) {
-            renderEditor();
-          }      
+          invalidateScaleCaches();
+          if (!STATE.isNew && String(STATE.selectedKey).toUpperCase() === String(code).toUpperCase()) renderEditor();
         } catch (err) {
-          if (buttonEl) {
-            buttonEl.style.backgroundColor = target.active === false ? "#dc2626" : "#16a34a";      
-            const circle = buttonEl.querySelector("span");
-            if (circle) circle.style.left = target.active === false ? "3px" : "19px";
-          }      
-          showPopup && showPopup("popup-danger", "Erro ao alterar estado: " + err.message);      
+          paint(target.active !== false);
+          showPopup && showPopup("popup-danger", "Erro ao alterar estado: " + err.message);
         } finally {
           if (buttonEl) buttonEl.disabled = false;
         }
@@ -2838,24 +2745,17 @@
         list[idx] = list[swapIdx];
         list[swapIdx] = tmp;
         const tableMap = {types: "reg_employee_shift_types", markings: "reg_employee_shift_markings", groups: "reg_employee_groups"};
-        const corp = getCorp();
         try {
           await Promise.all(list.map((item, i) => {
             const order = (i + 1) * 10;
-            item.sort_order = order;
-            return fetch(
-              `${SUPABASE_URL}/rest/v1/${tableMap[STATE.tab]}?corp_oper_nr=eq.${encodeURIComponent(corp)}&code=eq.${encodeURIComponent(item.code)}`, {
-                method: "PATCH",
-                headers: {...getSupabaseHeaders(), "Content-Type": "application/json", "Prefer": "return=minimal"},
-                body: JSON.stringify({ sort_order: order })
-              }
-            );
+            return Number(item.sort_order) === order ? null : patchConfigRow(tableMap[STATE.tab], item.code, {sort_order: order}).then(() => { item.sort_order = order; });
           }));
           STATE.items[STATE.tab] = list;
           invalidateScaleCaches();
           renderTable();
         } catch (err) {
           showPopup && showPopup("popup-danger", "Erro ao reordenar: " + err.message);
+          await loadAllData();
         }
       }
       async function loadDefaultModel() {
@@ -4024,8 +3924,7 @@
       const cardBody = document.querySelector("#vacation-scheduling .major-card-body");
       if (!cardBody) return;
       cardBody.innerHTML = "";      
-      const mainWrapper = document.createElement("div");
-      mainWrapper.style.cssText = `display: flex; flex-direction: column; margin-top: -20px; gap: 5px; padding: 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;`;      
+      cardBody.style.cssText = `display: flex; flex-direction: column; gap: 5px; padding: 16px 20px 20px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;`;      
       const titleSection = document.createElement("div");
       titleSection.style.cssText = `display: flex; align-items: center; margin-bottom: 10px; gap: 8px; font-size: 16px; font-weight: 800; color: #1e293b;`;
       titleSection.innerHTML = `<span style="background: #c62828; color: #fff; padding: 2px 7px; border-radius: 5px; font-size: 10px;">RH</span> MARCAÇÃO DE FÉRIAS`;      
@@ -4132,8 +4031,7 @@
       previewSection.id = "holiday-preview-section";
       previewSection.style.cssText = `display: none; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);`;
       periodsSection.appendChild(previewSection);      
-      mainWrapper.append(titleSection, selectorSection, infoSection, periodsSection);
-      cardBody.appendChild(mainWrapper);      
+      cardBody.append(titleSection, selectorSection, infoSection, periodsSection);      
       setTimeout(() => {
         const currentCards = cardsWrapper.querySelectorAll(".holiday-period-card").length;
         for (let i = 1; i <= currentCards; i++) {

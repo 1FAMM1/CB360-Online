@@ -112,7 +112,7 @@
       const btn = ([id, cls, icon, text]) => `<button id="${id}" class="btn ${cls}"><i class="fa-solid ${icon} rh-imr6"></i>${text}</button>`;
       fill('page-employees', cb360Welcome({title: "BEM-VINDO À GESTÃO DE RECURSOS HUMANOS",
                                            intro: "A <strong>GESTÃO DE RECURSOS HUMANOS</strong> é o módulo responsável pelos profissionais das <strong>equipas de INEM, Serviço Geral, SALOC e Equipas de Intervenção Permanente</strong>: escalas, horas extra, ponto, férias e processamento salarial.",
-                                           items: [["fa-calendar-days", "Escalas Mensais", "Escalas dos profissionais (INEM, Serviço Geral, SALOC e EIP), com análise e emissão.", "page-employee-scales", "Escalas Mensais"],
+                                           items: [["fa-calendar-days", "Escalas Mensais", "Escalas dos profissionais, com análise e emissão, e a configuração dos turnos, marcações e equipas.", "page-employee-scales", "Escalas Mensais", [["fa-calendar-days", "Escalas", "Escalas mensais dos profissionais (INEM, Serviço Geral, SALOC e EIP), com análise e emissão.", "page-employee-scales", "Escalas Mensais"], ["fa-sliders", "Configuração de Turnos", "Tipos de turno, marcações, dotações mínimas e equipas da corporação.", "page-employee-shift-config", "Configuração de Turnos"]]],
                                                    ["fa-business-time", "Controlo de Horas Extra", "Registo e confirmação das horas extraordinárias.", "page-employee-extra-hour", "Controlo de Horas Extras"],
                                                    ["fa-id-card", "Registos Individuais", "Folhas de ponto mensais e registos de cada funcionário.", "individual-records", "Registos Individuais"],
                                                    ["fa-umbrella-beach", "Gestão de Férias", "Pedidos, marcação, mapa de férias e mapa de prioridade.", "page-employees", "Gestão de Férias", [["fa-envelope-open-text", "Pedidos de Férias", "Pedidos dos profissionais, para aprovar ou recusar.", "page-vacations-request-rh", "Pedidos de Férias RH"], ["fa-calendar-check", "Marcação de Férias", "Marcação das férias de cada funcionário.", "vacation-scheduling", "Marcação de Férias"], ["fa-calendar-days", "Mapa de Férias", "Mapa anual de férias.", "vacation-scheduling-map", "Mapa de Férias"], ["fa-ranking-star", "Mapa de Prioridade", "Ordem de prioridade na escolha das férias.", "priority-scheduling-map", "Mapa de Prioridade"]]],
@@ -146,7 +146,7 @@
       fill('page-vacations-request-rh', `<div class="major-card last-card">
           <div class="major-card-header header-red">${ico('calCheck')} PEDIDOS DE FÉRIAS PROFISSIONAIS</div>
           <div class="major-card-body"><div id="rhvBoard"></div></div>
-          <div class="major-card-footer"><span class="rh-note">* Clique num mês para ver os pedidos. Os dias aprovados vão para a escala dos funcionários.</span></div>
+          <div class="major-card-footer"></div>
         </div>`);
       const addPopup = html => {
         const t = document.createElement('template');
@@ -318,23 +318,17 @@
     const MONTH_NAMES = ["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
     const COMMON_EMP_TH_STYLE = "border: 1px solid #ccc; border-top: 0px solid #ccc; border-left: 0px solid #ccc; width: 35px; padding: 2px; font-size: 11px; text-align: center; background: #f0f0f0;";
     const COMMON_EMP_TD_STYLE = "border: 1px solid #ccc; border-top: 0px solid #ccc; border-left: 0px solid #ccc; padding: 4px; text-align: center; font-size: 13px; width: 35px;";
-    const TEAM_ORDER = ["EQ01", "EQ02", "EQ03", "EQ04", "EQ05", "EQ06", "EQ07", "EQ08", "EQ09", "EQ10","TDNU", "OPC", "EP1", "EP2"];
-    const SHIFT_VALUES = {"D": 12, "N": 12, "FE": 8, "M": 8, "HR": 10, "BX": 8, "FOR": 8, "FO": 0, "LC": 8, "LP": 8, "DP": 0, "LN": 8, "FI": 8, "FJ": 8, "HA": 8};
-    const SHIFT_COLORS = {"D": {bg: "#FFFF00", color: "#000000"}, "N": {bg: "#00008B", color: "#FFFFFF"}, "M": {bg: "#D3D3D3", color: "#000000"}, "HR": {bg: "#B4A7D6", color: "#000000"}, "FR": {bg: "#FFA500", color: "#000000"},
-                          "FO": {bg: "#92D050", color: "#000000"}, "FE": {bg: "#00B0F0", color: "#000000"}, "BX": {bg: "#FF0000", color: "#FFFFFF"}, "LC": {bg: "#FF0000", color: "#FFFFFF"},
-                          "LN": {bg: "#FF0000", color: "#FFFFFF"}, "LP": {bg: "#FF0000", color: "#FFFFFF"}, "FI": {bg: "#FF0000", color: "#FFFFFF"}, "FJ": {bg: "#FF0000", color: "#FFFFFF"},
-                          "FOR": {bg: "#808080", color: "#FFFFFF"}, "DP": {bg: "#000000", color: "#FFFFFF"}, "HA": {bg: "#FFB6C1", color: "#000000"}};
+    let SHIFT_VALUES = Object.create(null);
+    let SHIFT_COLORS = Object.create(null);
+    let SHIFT_TYPES = [];
+    let SHIFT_TYPES_MAP = Object.create(null);
+    let SHIFT_TYPES_CORP = null;
+    let SHIFT_MARKINGS = [];
+    let SHIFT_MARKINGS_MAP = Object.create(null);
+    let SHIFT_MARKINGS_CORP = null;
     const WEEKEND_EMPLOYEES_COLOR = "#f9e0b0";
     const HOLIDAY_COLOR = "#f7c6c7";
     const HOLIDAY_OPTIONAL_COLOR = "#d6ecff";
-    const DRIVER_BG = "#ff69b4";
-    const DRIVER_TEXT = "#000000";
-    const OTHER_BG = "#800080";
-    const OTHER_TEXT = "#ffffff";
-    const OPTEL_BG = "#5D4037";
-    const OPTEL_TEXT = "#ffffff";
-    const EIP_BG = "#E65100";
-    const EIP_TEXT = "#ffffff";
     let __currentYear = null;
     let __currentMonth = null;
     let __currentDaysInMonth = null;
@@ -409,9 +403,17 @@
       return {workingDays, workingHours: workingDays * 8, holidaysInMonth, allHolidayDates: allSet};
     }
     function applyCellColor(cell, value) {
-      const sc = SHIFT_COLORS[value.toUpperCase().trim()];
-      if (sc) { cell.style.backgroundColor = sc.bg; cell.style.color = sc.color; cell.style.fontWeight = "bold"; }
-      else { cell.style.backgroundColor = ""; cell.style.color = ""; cell.style.fontWeight = ""; }
+      const code = String(value || "").trim().toUpperCase();
+      const shift = SHIFT_TYPES_MAP[code];    
+      if (shift) {
+        cell.style.backgroundColor = shift.bg_color || "#FFFFFF";
+        cell.style.color = shift.text_color || "#000000";
+        cell.style.fontWeight = "bold";
+      } else {
+        cell.style.backgroundColor = "";
+        cell.style.color = "";
+        cell.style.fontWeight = "";
+      }
     }
     function applyBaseDayColor(td, year, month, dayNum, holidayMap) {
       const val = (td.textContent || "").trim().toUpperCase();
@@ -430,43 +432,96 @@
       td.style.backgroundColor = (dow === 0 || dow === 6) ? (WEEKEND_EMPLOYEES_COLOR || "#f9e0b0") : "";
       td.title = "";
     }
-    function applyDriverStyle(td) {
-      if (td.dataset.driver !== "1") return;
-      td.style.backgroundColor = DRIVER_BG; td.style.color = DRIVER_TEXT; td.style.fontWeight = "bold";
+    /* ===== Marcações (Supabase: reg_employee_shift_markings) ===== */
+    function getMarkingDatasetFlag(code) {
+      const m = getShiftMarking(code);
+      return m && m.flag_column ? String(m.flag_column).trim().replace(/^is_/, "") : null;
     }
-    function applyOptelStyle(td) {
-      if (td.dataset.optel !== "1") return;
-      td.style.backgroundColor = OPTEL_BG; td.style.color = OPTEL_TEXT; td.style.fontWeight = "bold";
+    function getActiveMarkingCodes() {
+      return SHIFT_MARKINGS
+        .filter(m => m.active && getMarkingDatasetFlag(m.code))
+        .map(m => String(m.code).trim().toUpperCase());
     }
-    function applyEipStyle(td) {
-      if (td.dataset.eip !== "1") return;
-      td.style.backgroundColor = EIP_BG; td.style.color = EIP_TEXT; td.style.fontWeight = "bold";
+    function markingInfo(code) {
+      const c = String(code || "").trim().toUpperCase();
+      const m = getShiftMarking(c) || {};
+      return {
+        code: c,
+        bg: m.bg_color || "#FFFFFF",
+        color: m.text_color || "#000000",
+        icon: m.icon || "fa-tag",
+        description: m.description || c,
+        min_d: Number(m.min_d) || 0,
+        min_n: Number(m.min_n) || 0,
+        min_elements: Number(m.min_elements) || 0,
+        require_heavy_driver: !!m.require_heavy_driver,
+        flag_column: m.flag_column || null,
+        allowed_groups: Array.isArray(m.allowed_groups) ? m.allowed_groups.map(g => String(g).trim().toUpperCase()) : null,
+        excluded_groups: Array.isArray(m.excluded_groups) ? m.excluded_groups.map(g => String(g).trim().toUpperCase()) : null,
+        count_groups: Array.isArray(m.count_groups) ? m.count_groups.map(g => String(g).trim().toUpperCase()) : null,
+        count_shifts: Array.isArray(m.count_shifts) ? m.count_shifts.map(s => String(s).trim().toUpperCase()) : null
+      };
     }
-    function applyOtherStyle(td) {
-      if (td.dataset.other !== "1") return;
-      td.style.backgroundColor = OTHER_BG; td.style.color = OTHER_TEXT; td.style.fontWeight = "bold";
+    function isMarkingAllowedForGroup(code, grp) {
+      const info = markingInfo(code);
+      const groupCode = grp?.code ? String(grp.code).trim().toUpperCase() : null;
+      if (info.allowed_groups && info.allowed_groups.length > 0) {
+        if (!groupCode || !info.allowed_groups.includes(groupCode)) return false;
+      }
+      if (info.excluded_groups && info.excluded_groups.length > 0) {
+        if (groupCode && info.excluded_groups.includes(groupCode)) return false;
+      }
+      return true;
     }
+    function applyMarkingStyle(td, code) {
+      const flag = getMarkingDatasetFlag(code);
+      if (!flag || td.dataset[flag] !== "1") return;
+      const {bg, color} = markingInfo(code);
+      td.style.backgroundColor = bg; td.style.color = color; td.style.fontWeight = "bold";
+    }
+    function applyAllMarkingStyles(td) {
+      getActiveMarkingCodes().forEach(code => applyMarkingStyle(td, code));
+    }
+    function applyDriverStyle(td) { applyMarkingStyle(td, "DRIVER"); }
+    function applyOptelStyle(td)  { applyMarkingStyle(td, "OPTEL"); }
+    function applyEipStyle(td)    { applyMarkingStyle(td, "EIP"); }
+    function applyOtherStyle(td)  { applyMarkingStyle(td, "OTHER"); }
     function normalizeTeam(t) { return String(t || "").trim().toUpperCase().replace(/\s+/g, "").replace(/[-_]/g, ""); }
-    function getGroupTitle(teamRaw) {
+    /* ===== Grupos/equipas (Supabase: reg_employee_groups) ===== */
+    let EMP_GROUPS = [];
+    let EMP_GROUPS_CORP = null;
+    async function loadEmployeeGroups(forceReload = false) {
+      const corpOperNr = sessionStorage.getItem("currentCorpOperNr");
+      if (!corpOperNr) throw new Error("Não foi possível identificar a corporação.");
+      if (!forceReload && EMP_GROUPS_CORP === corpOperNr && EMP_GROUPS.length > 0) return EMP_GROUPS;
+      const url =
+        `${SUPABASE_URL}/rest/v1/reg_employee_groups` +
+        `?select=code,title,team_prefixes,team_size,bg_color,can_add_rows,show_markings,sort_order` +
+        `&corp_oper_nr=eq.${encodeURIComponent(corpOperNr)}` +
+        `&active=eq.true&order=sort_order.asc`;
+      const response = await fetch(url, {headers: getSupabaseHeaders()});
+      if (!response.ok) throw new Error("Erro ao carregar os grupos: " + await response.text());
+      const data = await response.json();
+      if (!Array.isArray(data) || data.length === 0) throw new Error(`Não existem grupos ativos configurados para a corporação ${corpOperNr}.`);
+      EMP_GROUPS = data.map(g => ({...g, code: String(g.code || "").trim().toUpperCase(), team_size: Number(g.team_size) || 1, _prefixes: (g.team_prefixes || []).map(normalizeTeam)}));
+      EMP_GROUPS_CORP = corpOperNr;
+      return EMP_GROUPS;
+    }
+    function getGroupByTeam(teamRaw) {
       const t = normalizeTeam(teamRaw);
-      if (t.startsWith("EQ")) return "INEM";
-      if (t.startsWith("TDNU")) return "Serviço Geral - TDNU";
-      if (t.startsWith("OPC")) return "Central de Telecomunicações";
-      if (t.startsWith("EP1") || t.startsWith("EP01") || t.startsWith("EIP1") || t.startsWith("EIP01")) return "Equipa de Intervenção Permanente 01";
-      if (t.startsWith("EP2") || t.startsWith("EP02") || t.startsWith("EIP2") || t.startsWith("EIP02")) return "Equipa de Intervenção Permanente 02";
-      return t || "SEM GRUPO";
+      let best = null, bestLen = 0;
+      EMP_GROUPS.forEach(g => g._prefixes.forEach(p => {
+        if (p && t.startsWith(p) && p.length > bestLen) { best = g; bestLen = p.length; }
+      }));
+      return best;
+    }
+    function getGroupTitle(teamRaw) {
+      const g = getGroupByTeam(teamRaw);
+      return g ? g.title : (normalizeTeam(teamRaw) || "SEM GRUPO");
     }
     function getOrderKey(teamRaw) {
-      const t = normalizeTeam(teamRaw);
-      for (const prefix of ["EQ01","EQ02","EQ03","EQ04","EQ05","EQ06","EQ07","EQ08","EQ09","EQ10","TDNU","OPC"])
-        if (t.startsWith(prefix)) return prefix;
-      if (t.startsWith("EP1")||t.startsWith("EP01")||t.startsWith("EIP1")||t.startsWith("EIP01")) return "EP1";
-      if (t.startsWith("EP2")||t.startsWith("EP02")||t.startsWith("EIP2")||t.startsWith("EIP02")) return "EP2";
-      return t;
-    }
-    function isINEMRow(rowEl) {
-      const t = normalizeTeam(rowEl.querySelector("td:nth-child(4)")?.textContent || "");
-      return t.startsWith("EQ") || t.startsWith("TDNU");
+      const g = getGroupByTeam(teamRaw);
+      return g ? g.code : normalizeTeam(teamRaw);
     }
     function paintWeekendHeaders(table, year, month, daysInMonth) {
       for (let d = 1; d <= daysInMonth; d++) {
@@ -526,63 +581,97 @@
     }
     function displayShiftsLegend(container) {
       const legendDiv = document.createElement("div");
-      legendDiv.style.cssText = `margin-top: 5px; padding: 12px; background: #f0f8ff; border: 1px solid #4682b4; border-radius: 5px; font-family: 'Segoe UI', sans-serif;
-                                 display: inline-block; width: fit-content; margin-left: 5px;vertical-align:top; height:150px;`;
-      const shifts = [ {code: "", desc: "Condutor INEM", special: "driver"}, {code: "", desc: "Outro", special: "other"}, {code: "", desc: "OPTEL", special: "optel"}, {code: "", desc: "EIP", special: "eip"},
-                      {code: "M", desc: "08:00 - 16:00"}, {code: "D", desc: "08:00 - 20:00"}, {code: "N", desc: "20:00 - 08:00"}, {code: "HA", desc: "Amamentação"}, {code: "HR", desc: "09:00 - 19:00"},
-                      {code: "FOR", desc: "Formação"}, {code: "DP", desc: "Dispensa"}, {code: "FO", desc: "Folga"}, {code: "FE", desc: "Férias"}, {code: "BX", desc: "Baixa"},
-                      {code: "FI", desc: "Falta Injustificada"}, {code: "FJ", desc: "Falta Justificada"}, {code: "LN", desc: "Lic. Nojo"}, {code: "LC", desc: "Lic. Casamento"}, {code: "LP", desc: "Lic. Parental"}];
-      const itemHTML = (shift) => {        
-        const codeBg = shift.special === "driver" ? DRIVER_BG : shift.special === "other" ? OTHER_BG : shift.special === "optel" ? OPTEL_BG : shift.special === "eip" ? EIP_BG : (SHIFT_COLORS[shift.code]?.bg || "#FFFFFF");
-        const codeColor = shift.special === "driver" ? DRIVER_TEXT : (SHIFT_COLORS[shift.code]?.color || "#000000");
-        return `<div style="display:flex;align-items:stretch;background:#f5f5f5;border:1px solid #ccc;border-radius:4px;overflow:hidden;width:140px;">
-          <div style="background:${codeBg};color:${codeColor};font-weight:bold;font-size:14px;padding:1px 0;width:30px;text-align:center;display:flex;align-items:center; justify-content:center;">${shift.special === "driver" ? "&nbsp;" : shift.code}</div>
-          <div style="font-size:12px;color:#000;flex:1;text-align:center;padding:1px 8px;display:flex;align-items:center;justify-content:center;">${shift.desc}</div>
-        </div>`;
+      legendDiv.style.cssText = `margin-top: 5px; padding: 12px; background: #f0f8ff; border: 1px solid #4682b4; border-radius: 5px; font-family: 'Segoe UI', sans-serif; display: inline-block; width: fit-content; margin-left: 5px; vertical-align: top; height: 150px;`;
+      const specialShifts = SHIFT_MARKINGS
+        .filter(m => m.active && m.show_in_legend && getMarkingDatasetFlag(m.code))
+        .sort((a, b) => Number(a.sort_order) - Number(b.sort_order))
+        .map(m => {const i = markingInfo(m.code); return {code: "", desc: i.description, bg: i.bg, color: i.color};});
+      const databaseShifts = SHIFT_TYPES
+        .filter(shift => shift.active && shift.show_in_legend)
+        .sort((a, b) => Number(a.sort_order) - Number(b.sort_order))
+        .map(shift => ({code: String(shift.code || "").toUpperCase(), desc: shift.description || "", bg: shift.bg_color || "#FFFFFF", color: shift.text_color || "#000000"}));
+        const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[char]);
+        const itemHTML = shift => {
+        const codeBg = shift.bg || "#FFFFFF";
+        const codeColor = shift.color || "#000000";
+        return `
+          <div style="display:flex; align-items:stretch; background:#f5f5f5; border:1px solid #ccc; border-radius:4px; overflow:hidden; width:140px;">
+            <div style="background:${codeBg}; color:${codeColor}; font-weight:bold; font-size:14px; padding:1px 0; width:30px; text-align:center; display:flex; align-items:center; justify-content:center;">${escapeHTML(shift.code)}</div>
+            <div style="font-size:12px; color:#000; flex:1; text-align:center; padding:1px 8px; display:flex; align-items:center; justify-content:center;">${escapeHTML(shift.desc)}</div>
+          </div>
+        `;
       };
-      let html = `<div style="font-weight:bold;font-size:14px;color:#1e3a8a;margin-bottom:10px;text-align:center;">LEGENDA DE TURNOS</div><div style="display:flex;flex-direction:column;gap:6px;">`;
-      [[0,7],[7,14],[14,19]].forEach(([from, to]) => {
-        html += `<div style="display:flex;gap:6px;">${shifts.slice(from, to).map(itemHTML).join("")}</div>`;
-      });
+      const shifts = [...specialShifts, ...databaseShifts];
+      let html = `
+        <div style="font-weight:bold; font-size:14px; color:#1e3a8a; margin-bottom:10px; text-align:center;">LEGENDA DE TURNOS</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+      `;
+      for (let i = 0; i < shifts.length; i += 7) {
+        html += `
+          <div style="display:flex;gap:6px;">
+            ${shifts.slice(i, i + 7).map(itemHTML).join("")}
+          </div>
+        `;
+      }
       html += `</div>`;
       legendDiv.innerHTML = html;
       container.appendChild(legendDiv);
     }
     function calculateProfessionalsRowTotal(row) {
-      const year = __currentYear, month = __currentMonth, daysInMonth = __currentDaysInMonth, holidayMap = __currentHolidayMap;
-      let total = 0;
+      const year = __currentYear;
+      const month = __currentMonth;
+      const daysInMonth = __currentDaysInMonth;
+      const holidayMap = __currentHolidayMap;    
+      let total = 0;    
       row.querySelectorAll("td[contenteditable='true']").forEach((cell, index) => {
-        const dayNum = index + 1;
-        if (dayNum > daysInMonth) return;
-        const val = (cell.textContent || "").trim().toUpperCase();
-        let hours = SHIFT_VALUES[val];
-        if (hours === undefined) return;
-        if (val === "N") {
-          const h = holidayMap?.get(dayNum), nh = holidayMap?.get(dayNum + 1);
-          if (h && !h.optional) hours = 16;
-          else if (nh && !nh.optional) hours = 20;
-          else if (dayNum === daysInMonth) {
-            const firstNext = (typeof getHolidayMapForMonth === "function") ? getHolidayMapForMonth(year, month + 1)?.get(1) : null;
-            if (firstNext && !firstNext.optional) hours = 20;
+        const dayNum = index + 1;    
+        if (dayNum > daysInMonth) return;    
+        const val = (cell.textContent || "").trim().toUpperCase();    
+        const shiftConfig = SHIFT_TYPES_MAP[val];    
+        if (!shiftConfig) return;    
+        let hours = Number(shiftConfig.hours) || 0;
+        /* feriado e véspera de feriado: vale para qualquer turno com essas horas preenchidas na configuração */
+        const numOrNull = v => (v === null || v === undefined || v === "") ? null : Number(v);
+        const hoursHoliday = numOrNull(shiftConfig.hours_holiday);
+        const hoursBeforeHoliday = numOrNull(shiftConfig.hours_before_holiday);
+        const h = holidayMap?.get(dayNum);
+        if (h && !h.optional) {
+          if (hoursHoliday !== null) hours = hoursHoliday;
+        } else {
+          let nextIsHoliday = false;
+          if (dayNum < daysInMonth) {
+            const nh = holidayMap?.get(dayNum + 1);
+            nextIsHoliday = !!(nh && !nh.optional);
+          } else {
+            const firstNext = typeof getHolidayMapForMonth === "function" ? getHolidayMapForMonth(year, month + 1)?.get(1) : null;
+            nextIsHoliday = !!(firstNext && !firstNext.optional);
           }
-        } else if (val === "D") {
-          const h = holidayMap?.get(dayNum);
-          if (h && !h.optional) hours = 24;
+          if (nextIsHoliday && hoursBeforeHoliday !== null) hours = hoursBeforeHoliday;
         }
         total += hours;
-      });
-      const entryDateStr = row.dataset.entryDate;
+      });    
+      const entryDateStr = row.dataset.entryDate;    
       if (entryDateStr) {
-        const entry = new Date(entryDateStr);
-        if (entry.getFullYear() === year && entry.getMonth() + 1 === month && entry.getDate() > 1) {
-          let notWorked = 0;
+        const entry = new Date(entryDateStr);    
+        if (
+          entry.getFullYear() === year &&
+          entry.getMonth() + 1 === month &&
+          entry.getDate() > 1
+        ) {
+          let notWorked = 0;    
           for (let d = 1; d < entry.getDate(); d++) {
-            const dow = new Date(year, month - 1, d).getDay();
-            if (dow !== 0 && dow !== 6 && !(holidayMap?.has(d) && !holidayMap.get(d).optional)) notWorked++;
-          }
+            const dow = new Date(year, month - 1, d).getDay();    
+            if (
+              dow !== 0 &&
+              dow !== 6 &&
+              !(holidayMap?.has(d) && !holidayMap.get(d).optional)
+            ) {
+              notWorked++;
+            }
+          }    
           total += notWorked * 8;
         }
-      }
+      }    
       return total;
     }
     function formatDecimalToHHMM(decimalHours) {
@@ -645,10 +734,11 @@
       bgSection.appendChild(sectionTitle("fa-palette", "Cor de fundo"));
       const bgGrid = document.createElement("div");
       bgGrid.style.cssText = "display:grid;grid-template-columns:repeat(5,1fr);gap:5px;";
-      const shiftsList = [{code:"M",desc:"Manhã"},{code:"D",desc:"Dia"},{code:"HR",desc:"09:00 - 19:00"},{code:"N",desc:"Noite"},{code:"FR",desc:"Feriado"},{code:"FO",desc:"Folga"},
-                          {code:"FE",desc:"Férias"},{code:"FOR",desc:"Formação"},{code:"BX",desc:"Baixa"},{code:"DP",desc:"Dispensa"},{code:"HA",desc:"Amamentação"},
-                          {code:"DRIVER",label:"MOT",desc:"Motorista",bg:DRIVER_BG,color:DRIVER_TEXT},{code:"OTHER",label:"OUT",desc:"Outro Tipo",bg:OTHER_BG,color:OTHER_TEXT},
-                          {code:"RESET",desc:"Limpar Cor",bg:"#ffffff",color:"#64748b"}];
+      const shiftsList = [
+        ...SHIFT_TYPES.filter(s => s.active && s.show_in_menu).sort((a, b) => Number(a.sort_order) - Number(b.sort_order))
+          .map(s => ({code: String(s.code).toUpperCase(), desc: s.description || s.code})),
+        {code: "RESET", desc: "Limpar Cor", bg: "#ffffff", color: "#64748b"}
+      ];
       shiftsList.forEach(shift => {
         const colors = SHIFT_COLORS[shift.code] || {bg: shift.bg || "#ffffff", color: shift.color || "#000000"};
         const btn = document.createElement("button");
@@ -661,10 +751,7 @@
           if (shift.code === "RESET") {
             delete __driverMenuCell.dataset.customBg; delete __driverMenuCell.dataset.customColor;
             applyCellColor(__driverMenuCell, __driverMenuCell.textContent.trim().toUpperCase());
-            if (__driverMenuCell.dataset.driver === "1") applyDriverStyle(__driverMenuCell);
-            if (__driverMenuCell.dataset.other === "1") applyOtherStyle(__driverMenuCell);
-            if (__driverMenuCell.dataset.optel === "1") applyOptelStyle(__driverMenuCell);
-            if (__driverMenuCell.dataset.eip === "1") applyEipStyle(__driverMenuCell);
+            applyAllMarkingStyles(__driverMenuCell);
           } else {
             __driverMenuCell.dataset.customBg = colors.bg; __driverMenuCell.dataset.customColor = colors.color;
             __driverMenuCell.style.backgroundColor = colors.bg; __driverMenuCell.style.color = colors.color; __driverMenuCell.style.fontWeight = "bold";
@@ -723,43 +810,31 @@
         };
         return btn;
       };
-      const btnDriver = makeMarkBtn("Motorista INEM", "fa-truck-medical", DRIVER_BG, (btn) => {
-        if (!__driverMenuCell) return;
-        const isDriver = __driverMenuCell.dataset.driver === "1";
-        if (isDriver) { __driverMenuCell.dataset.driver = "0"; applyCellColor(__driverMenuCell, (__driverMenuCell.textContent || "").trim().toUpperCase()); }
-        else {__driverMenuCell.dataset.driver = "1"; __driverMenuCell.dataset.other = "0"; __driverMenuCell.dataset.optel = "0"; __driverMenuCell.dataset.eip = "0"; applyDriverStyle(__driverMenuCell);}
-        hideDriverMenu();
-      });
-      const btnOther = makeMarkBtn("Outra Necessidade", "fa-shuffle", OTHER_BG, (btn) => {
-        if (!__driverMenuCell) return;
-        const isOther = __driverMenuCell.dataset.other === "1";
-        if (isOther) { __driverMenuCell.dataset.other = "0"; applyCellColor(__driverMenuCell, (__driverMenuCell.textContent || "").trim().toUpperCase()); }
-        else {__driverMenuCell.dataset.other = "1"; __driverMenuCell.dataset.driver = "0"; __driverMenuCell.dataset.optel = "0"; __driverMenuCell.dataset.eip = "0"; applyOtherStyle(__driverMenuCell);}
-        hideDriverMenu();
-      });
-      const btnOptel = makeMarkBtn("OPTEL", "fa-headset", OPTEL_BG, (btn) => {
-        if (!__driverMenuCell) return;
-        const isOptel = __driverMenuCell.dataset.optel === "1";
-        if (isOptel) { __driverMenuCell.dataset.optel = "0"; applyCellColor(__driverMenuCell, (__driverMenuCell.textContent || "").trim().toUpperCase()); }
-        else {__driverMenuCell.dataset.optel = "1"; __driverMenuCell.dataset.driver = "0"; __driverMenuCell.dataset.other = "0"; __driverMenuCell.dataset.eip = "0"; applyOptelStyle(__driverMenuCell);}
-        hideDriverMenu();
-      });
-      const btnEip = makeMarkBtn("EIP", "fa-fire", EIP_BG, (btn) => {
-        if (!__driverMenuCell) return;
-        const isEip = __driverMenuCell.dataset.eip === "1";
-        if (isEip) { __driverMenuCell.dataset.eip = "0"; applyCellColor(__driverMenuCell, (__driverMenuCell.textContent || "").trim().toUpperCase()); }
-        else {__driverMenuCell.dataset.eip = "1"; __driverMenuCell.dataset.driver = "0"; __driverMenuCell.dataset.other = "0"; __driverMenuCell.dataset.optel = "0"; applyEipStyle(__driverMenuCell);}
-        hideDriverMenu();
-      });
-      [btnDriver, btnOther, btnOptel, btnEip].forEach(b => markGrid.appendChild(b));
+      const markBtns = {};
+      SHIFT_MARKINGS
+        .filter(m => m.active && m.show_in_menu && getMarkingDatasetFlag(m.code))
+        .sort((a, b) => Number(a.sort_order) - Number(b.sort_order))
+        .forEach(m => {
+          const code = String(m.code).toUpperCase(), flag = getMarkingDatasetFlag(code), info = markingInfo(code);
+          markBtns[code] = makeMarkBtn(info.description, info.icon, info.bg, () => {
+            if (!__driverMenuCell) return;
+            const was = __driverMenuCell.dataset[flag] === "1";
+            getActiveMarkingCodes().forEach(c => {
+              const f = getMarkingDatasetFlag(c);
+              if (f) __driverMenuCell.dataset[f] = "0";
+            });
+            if (was) applyCellColor(__driverMenuCell, (__driverMenuCell.textContent || "").trim().toUpperCase());
+            else {__driverMenuCell.dataset[flag] = "1"; applyMarkingStyle(__driverMenuCell, code);}
+            hideDriverMenu();
+          });
+          markGrid.appendChild(markBtns[code]);
+        });
       markSection.appendChild(markGrid);
       content.appendChild(markSection);
       document.body.appendChild(menu);
       __driverMenu = menu;
-      __driverMenu._btnDriver = btnDriver;
-      __driverMenu._btnOther = btnOther;
-      __driverMenu._btnOptel = btnOptel;
-      __driverMenu._btnEip = btnEip;
+      __driverMenu._markBtns = markBtns;
+      __driverMenu._markSection = markSection;
       document.addEventListener("click", hideDriverMenu);
       document.addEventListener("scroll", hideDriverMenu, true);
       document.addEventListener("keydown", e => { if (e.key === "Escape") hideDriverMenu(); });
@@ -773,15 +848,16 @@
       __driverMenu.querySelector(".dm-name").textContent = row?.querySelector("td:nth-child(2)")?.textContent.trim() || "Célula";
       __driverMenu.querySelector(".dm-day").textContent = day && __currentMonth
         ? `Dia ${day} de ${MONTH_NAMES[__currentMonth - 1].charAt(0) + MONTH_NAMES[__currentMonth - 1].slice(1).toLowerCase()} ${__currentYear}` : "";
-      const isInem = isINEMRow(row);
-      const rowKey = getOrderKey(row?.querySelector("td:nth-child(4)")?.textContent || "");
-      __driverMenu._btnDriver.style.display = isInem ? "flex" : "none";
-      __driverMenu._btnOptel.style.display = rowKey === "OPC" ? "none" : "flex";
-      __driverMenu._btnEip.style.display = (rowKey === "EP1" || rowKey === "EP2") ? "none" : "flex";
-      __driverMenu._btnDriver._setActive(cell.dataset.driver === "1");
-      __driverMenu._btnOther._setActive(cell.dataset.other === "1");
-      __driverMenu._btnOptel._setActive(cell.dataset.optel === "1");
-      __driverMenu._btnEip._setActive(cell.dataset.eip === "1");
+      const grp = getGroupByTeam(row?.querySelector("td:nth-child(4)")?.textContent || "");
+      let visibleCount = 0;
+      Object.entries(__driverMenu._markBtns).forEach(([code, btn]) => {
+        const allowed = isMarkingAllowedForGroup(code, grp);
+        btn.style.display = allowed ? "flex" : "none";
+        if (allowed) visibleCount++;
+        const flag = getMarkingDatasetFlag(code);
+        btn._setActive(flag ? cell.dataset[flag] === "1" : false);
+      });
+      __driverMenu._markSection.style.display = ((grp && grp.show_markings === false) || visibleCount === 0) ? "none" : "";
       __driverMenu.style.display = "flex";
       const w = __driverMenu.offsetWidth, h = __driverMenu.offsetHeight;
       const left = Math.max(8, Math.min(x, window.innerWidth - w - 8));
@@ -835,14 +911,99 @@
         return {shifts, employeeData};
       } catch (err) { console.error(err); return {shifts: {}, employeeData: {}}; }
     }
+    async function loadEmployeeShiftTypes() {
+      const corpOperNr = sessionStorage.getItem("currentCorpOperNr");    
+      if (!corpOperNr) {
+        throw new Error("Não foi possível identificar a corporação.");
+      }
+      if (SHIFT_TYPES_CORP === corpOperNr && SHIFT_TYPES.length > 0) {
+        return SHIFT_TYPES;
+      }    
+      const url =
+        `${SUPABASE_URL}/rest/v1/reg_employee_shift_types` +
+        `?select=code,description,hours,hours_holiday,hours_before_holiday,bg_color,text_color,category,sort_order,show_in_legend,show_in_menu,active` +
+        `&corp_oper_nr=eq.${encodeURIComponent(corpOperNr)}` +
+        `&active=eq.true&order=sort_order.asc`;    
+      const response = await fetch(url, {
+        headers: getSupabaseHeaders()
+      });    
+      if (!response.ok) {
+        throw new Error("Erro ao carregar tipos de turno: " + await response.text());
+      }    
+      const data = await response.json();    
+      if (!Array.isArray(data) || data.length === 0) {
+        throw new Error(`Não existem turnos ativos configurados para a corporação ${corpOperNr}.`);
+      }    
+      SHIFT_TYPES = data;
+      SHIFT_VALUES = Object.create(null);
+      SHIFT_COLORS = Object.create(null);
+      SHIFT_TYPES_MAP = Object.create(null);    
+      data.forEach(shift => {
+        const code = String(shift.code || "").trim().toUpperCase();    
+        if (!code) return;    
+        SHIFT_VALUES[code] = Number(shift.hours) || 0;    
+        SHIFT_COLORS[code] = {bg: shift.bg_color || "#FFFFFF", color: shift.text_color || "#000000"};    
+        SHIFT_TYPES_MAP[code] = shift;
+      });    
+      SHIFT_TYPES_CORP = corpOperNr;    
+      console.log("Tipos de turno carregados:", SHIFT_TYPES);    
+      return SHIFT_TYPES;
+    }
+    async function loadEmployeeShiftMarkings(forceReload = false) {
+      const corpOperNr = sessionStorage.getItem("currentCorpOperNr");
+      if (!corpOperNr) {
+        throw new Error("Não foi possível identificar a corporação.");
+      }
+      if (!forceReload && SHIFT_MARKINGS_CORP === corpOperNr) {
+        return SHIFT_MARKINGS;
+      }
+      const fields = [
+        "code", "description", "bg_color", "text_color", "icon", "sort_order",
+        "show_in_menu", "show_in_legend", "active",
+        "min_d", "min_n", "min_elements", "require_heavy_driver",
+        "flag_column", "allowed_groups", "excluded_groups", "count_groups", "count_shifts"
+      ].join(",");
+      const url =
+        `${SUPABASE_URL}/rest/v1/reg_employee_shift_markings` +
+        `?select=${fields}` +
+        `&corp_oper_nr=eq.${encodeURIComponent(corpOperNr)}` +
+        `&active=eq.true` +
+        `&order=sort_order.asc`;
+      const response = await fetch(url, {
+        headers: getSupabaseHeaders()
+      });
+      if (!response.ok) {
+        throw new Error("Erro ao carregar as marcações: " + await response.text());
+      }
+      const data = await response.json();
+      SHIFT_MARKINGS = Array.isArray(data) ? data : [];
+      SHIFT_MARKINGS_MAP = Object.create(null);
+      SHIFT_MARKINGS.forEach(marking => {
+        const code = String(marking.code || "")
+        .trim()
+        .toUpperCase();
+        if (!code) return;
+        SHIFT_MARKINGS_MAP[code] = marking;
+      });
+      SHIFT_MARKINGS_CORP = corpOperNr;
+      if (__driverMenu) { __driverMenu.remove(); __driverMenu = null; }
+      return SHIFT_MARKINGS;
+    }
+    function getShiftMarking(code) {
+      const key = String(code || "").trim().toUpperCase();
+      return SHIFT_MARKINGS_MAP[key] || null;
+    }
     async function loadScalesEmployees(year, month) {
       try {
         const corpOperNr = sessionStorage.getItem("currentCorpOperNr");
+        await loadEmployeeShiftTypes();
+        await loadEmployeeShiftMarkings();
+        await loadEmployeeGroups();
         const monthStart = `${year}-${String(month).padStart(2, "0")}-01`;
         const lastDay = new Date(year, month, 0).getDate();
         const monthEnd = `${year}-${String(month).padStart(2, "0")}-${lastDay}`;
-        const url = `${SUPABASE_URL}/rest/v1/reg_employees?select=n_int,abv_name,function,team,entry_date,exit_date&corp_oper_nr=eq.${corpOperNr}&function=not.in.(COM,SEC)` +
-                    `&or=(entry_date.is.null,entry_date.lte.${monthEnd})&or=(exit_date.is.null,exit_date.gte.${monthStart})`;
+        const url = `${SUPABASE_URL}/rest/v1/reg_employees?select=n_int,abv_name,function,team,entry_date,exit_date&corp_oper_nr=eq.${corpOperNr}` +
+                    `&and=(or(function.is.null,function.not.in.(COM,SEC)),or(entry_date.is.null,entry_date.lte.${monthEnd}),or(exit_date.is.null,exit_date.gte.${monthStart}))`;
         const isJanuary = month === 1;
         __scalesPrefetch = {key: `${year}-${month}`, weekend: loadWeekendAdjacentData(year, month), bx: loadBXPreference(year, month)};
         const [response, acumResponse, extraHoursResponse, shiftsResult] = await Promise.all([
@@ -867,11 +1028,17 @@
           emp._extraHours = extraHoursMap[emp.n_int] || 0;
           emp._isJanuary = isJanuary;
         });
-        const idx = key => { const i = TEAM_ORDER.indexOf(key); return i === -1 ? 999 : i; };
+        const groupOrder = emp => { const g = getGroupByTeam(emp.team); return g ? Number(g.sort_order) : 999; };
         data.sort((a, b) => {
-          const ka = getOrderKey(a.team), kb = getOrderKey(b.team);
-          const ia = idx(ka), ib = idx(kb);
+          const ia = groupOrder(a), ib = groupOrder(b);
           if (ia !== ib) return ia - ib;
+          const ka = getOrderKey(a.team), kb = getOrderKey(b.team);
+          if (ka !== kb) return ka < kb ? -1 : 1;
+          const grp = getGroupByTeam(a.team);
+          if (grp && grp.team_size > 1) {
+            const ta = normalizeTeam(a.team), tb = normalizeTeam(b.team);
+            if (ta !== tb) return ta < tb ? -1 : 1;
+          }
           const na = parseInt(a.n_int, 10);
           const nb = parseInt(b.n_int, 10);
           const is700a = na >= 700 && na < 800;
@@ -908,66 +1075,34 @@
         });
       });
     }
-    function getNextTeamNumber(teamPrefix) {
+    function getNextTeamNumber(g) {
       const tbody = document.querySelector("table.employees-table tbody");
-      if (!tbody) return teamPrefix === "EQ" ? "EQ05" : `${teamPrefix}02`;
-      const existingTeams = Array.from(tbody.querySelectorAll("tr.data-row"))
-      .map(r => r.querySelector("td:nth-child(4)")?.textContent.trim())
-      .filter(Boolean);
-      if (teamPrefix === "EQ") {
-        const teamCount = {};
-        existingTeams.forEach(t => { 
-          if (/^EQ\d+$/.test(t)) teamCount[t] = (teamCount[t] || 0) + 1; 
-        });
-        const incomplete = Object.keys(teamCount).sort().find(t => teamCount[t] < 2);
-        if (incomplete) return incomplete;
-        let max = 4;
-        Object.keys(teamCount).forEach(t => { 
-          const m = t.match(/^EQ(\d+)$/); 
-          if (m) max = Math.max(max, parseInt(m[1], 10)); 
-        });
-        return `EQ${String(max + 1).padStart(2, "0")}`;
-      } else {
-        let max = 1;
-        existingTeams
-          .filter(t => t.startsWith(teamPrefix))
-          .forEach(t => { 
-          const m = t.match(/\d+$/); 
-          if (m) max = Math.max(max, parseInt(m[0], 10)); 
-        });
-        return `${teamPrefix}${String(max + 1).padStart(2, "0")}`;
-      }
+      const prefix = normalizeTeam((g.team_prefixes || [])[0] || "").replace(/[^A-Z0-9]/g, "");
+      if (!prefix) return null;
+      const pad = n => `${prefix}${String(n).padStart(2, "0")}`;
+      if (!tbody) return pad(1);
+      const re = new RegExp(`^${prefix}(\\d+)$`);
+      const teamCount = {};
+      Array.from(tbody.querySelectorAll("tr.data-row"))
+        .map(r => normalizeTeam(r.querySelector("td:nth-child(4)")?.textContent))
+        .forEach(t => { if (re.test(t)) teamCount[t] = (teamCount[t] || 0) + 1; });
+      const incomplete = Object.keys(teamCount).sort().find(t => teamCount[t] < g.team_size);
+      if (incomplete) return incomplete;
+      let max = 0;
+      Object.keys(teamCount).forEach(t => { max = Math.max(max, parseInt(t.match(re)[1], 10)); });
+      return pad(max + 1);
     }
-    function renumberEQTeams(tbody) {
+    function renumberGroupTeams(tbody) {
       const rows = Array.from(tbody.querySelectorAll("tr.data-row"));
-      const eqRows = rows.filter(r => {
-        const team = normalizeTeam(r.querySelector("td:nth-child(4)")?.textContent || "");
-        return team.startsWith("EQ");
-      });
-      let teamNum = 1;
-      let countInTeam = 0;
-      eqRows.forEach(row => {
-        const td = row.querySelector("td:nth-child(4)");
-        if (!td) return;
-        if (countInTeam === 2) {teamNum++; countInTeam = 0;}
-        td.textContent = `EQ${String(teamNum).padStart(2, "0")}`;
-        countInTeam++;
-      });
-      const tdnuRows = rows.filter(r => {
-        const team = normalizeTeam(r.querySelector("td:nth-child(4)")?.textContent || "");
-        return team.startsWith("TDNU");
-      });
-      tdnuRows.forEach((row, idx) => {
-        const td = row.querySelector("td:nth-child(4)");
-        if (td) td.textContent = `TDNU${String(idx + 1).padStart(2, "0")}`;
-      });
-      const opcRows = rows.filter(r => {
-        const team = normalizeTeam(r.querySelector("td:nth-child(4)")?.textContent || "");
-        return team.startsWith("OPC");
-      });
-      opcRows.forEach((row, idx) => {
-        const td = row.querySelector("td:nth-child(4)");
-        if (td) td.textContent = `OPC${String(idx + 1).padStart(2, "0")}`;
+      EMP_GROUPS.filter(g => g.can_add_rows).forEach(g => {
+        const prefix = normalizeTeam((g.team_prefixes || [])[0] || "").replace(/[^A-Z0-9]/g, "");
+        if (!prefix) return;
+        rows
+          .filter(r => getGroupByTeam(r.querySelector("td:nth-child(4)")?.textContent)?.code === g.code)
+          .forEach((row, i) => {
+            const td = row.querySelector("td:nth-child(4)");
+            if (td) td.textContent = `${prefix}${String(Math.floor(i / g.team_size) + 1).padStart(2, "0")}`;
+          });
       });
     }
     function enableRowDragAndDrop(tbody) {
@@ -1022,18 +1157,26 @@
             tAcum.dataset.isJanuary = dAcum.dataset.isJanuary; dAcum.textContent = tmp.text; dAcum.dataset.base = tmp.base;  dAcum.dataset.extraHours = tmp.extra;
             dAcum.dataset.isJanuary = tmp.isJan;
           }
-          renumberEQTeams(tbody);
+          renumberGroupTeams(tbody);
           updateRowTotal(globalDraggedRow);
           updateRowTotal(row);
           globalDraggedRow = null;
         });
       });
     }
-    function addTeamRows(teamCode, count) {
+    function addTeamToGroup(g) {
       const tbody = document.querySelector("table.employees-table tbody");
       if (!tbody) return;
-      const keyword = teamCode.startsWith("EQ") ? "INEM" : teamCode.startsWith("TDNU") ? "Serviço Geral" : "Central de Telecomunicações";
-      const targetSeparator = Array.from(tbody.querySelectorAll("tr.team-separator-row")).find(r => r.textContent.includes(keyword));
+      const nextTeam = getNextTeamNumber(g);
+      if (!nextTeam) { showPopup('popup-danger', `O grupo ${g.title} não tem prefixo de equipa configurado.`); return false; }
+      const existingCount = Array.from(tbody.querySelectorAll("tr.data-row"))
+        .filter(r => normalizeTeam(r.querySelector("td:nth-child(4)")?.textContent) === normalizeTeam(nextTeam)).length;
+      addTeamRows(g, nextTeam, Math.max(1, g.team_size - existingCount));
+    }
+    function addTeamRows(g, teamCode, count) {
+      const tbody = document.querySelector("table.employees-table tbody");
+      if (!tbody) return;
+      const targetSeparator = tbody.querySelector(`tr.team-separator-row[data-group="${g.code}"]`);
       if (!targetSeparator) return;
       let insertAfter = targetSeparator;
       const allRows = Array.from(tbody.children);
@@ -1074,7 +1217,7 @@
         }
         applyCellColor(this, value);
         applyBaseDayColor(this, __currentYear, __currentMonth, d, __currentHolidayMap);
-        applyDriverStyle(this); applyOptelStyle(this); applyEipStyle(this); updateRowTotal(tr);
+        applyAllMarkingStyles(this); updateRowTotal(tr);
         applyWeekendSpecialColors(tbody, __currentYear, __currentMonth);
       });
       td.addEventListener("keydown", ev => {
@@ -1093,13 +1236,13 @@
       td.addEventListener("focus", () => { const r = document.createRange(); r.selectNodeContents(td); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); });
       return td;
     }
-    function removeEmptyRows(teamPrefix) {
+    function removeEmptyRows(g) {
       const tbody = document.querySelector("table.employees-table tbody");
       if (!tbody) return;
       let removedCount = 0;
       Array.from(tbody.querySelectorAll("tr.data-row")).forEach(row => {
-        const team = row.querySelector("td:nth-child(4)")?.textContent.trim();
-        if (!team.startsWith(teamPrefix)) return;
+        const rowGroup = getGroupByTeam(row.querySelector("td:nth-child(4)")?.textContent);
+        if (!rowGroup || rowGroup.code !== g.code) return;
         const ni = row.querySelector("td:nth-child(1)")?.textContent.trim();
         const nome = row.querySelector("td:nth-child(2)")?.textContent.trim();
         const hasShifts = Array.from(row.querySelectorAll("td[contenteditable='true']")).some(c => c.textContent.trim() !== "");
@@ -1128,7 +1271,6 @@
     }
     function applyWeekendSpecialColors(tbody, year, month) {
       const SPECIAL_SHIFTS_FDS = ["BX","FI","FJ","LC","LP","LN"];
-      const SPECIAL_BEFORE_HOLIDAY_RED = ["FI","FJ","LC","LP","LN"];
       const daysInMonth = new Date(year, month, 0).getDate();
       const holidayMap = __currentHolidayMap;
       const rows = tbody.querySelectorAll("tr.data-row");
@@ -1194,10 +1336,6 @@
               }
             }
             continue;
-          }
-          if (SPECIAL_BEFORE_HOLIDAY_RED.includes(shift)) {
-            const nc = row.querySelector(`.day-cell-${nextDay}`);
-            if (nc) {const nv = nc.textContent.trim().toUpperCase(); if (!nv || !SHIFT_COLORS[nv]) {nc.style.backgroundColor = "#FF0000"; nc.style.color = "#FFFFFF"; nc.style.fontWeight = "bold";}}
           }
         }
       });
@@ -1420,7 +1558,7 @@
             if (td.firstChild) { const nr = document.createRange(); nr.setStart(td.firstChild, Math.min(pos, td.textContent.length)); nr.collapse(true); sel.removeAllRanges(); sel.addRange(nr); }
           }
           applyCellColor(td, value); applyBaseDayColor(td, year, month, dayNum, holidayMap);
-          applyDriverStyle(td); applyOptelStyle(td); applyEipStyle(td); updateRowTotal(rowRef); applyWeekendSpecialColors(tbody, year, month);
+          applyAllMarkingStyles(td); updateRowTotal(rowRef); applyWeekendSpecialColors(tbody, year, month);
         });
         td.addEventListener("paste", ev => { ev.preventDefault(); document.execCommand("insertText", false, (ev.clipboardData || window.clipboardData).getData("text").trim().toUpperCase()); });
         td.addEventListener("keydown", ev => {
@@ -1432,44 +1570,35 @@
         td.addEventListener("focus", () => focusCell(td));
         return td;
       };
-      const addGroupSeparatorRow = (groupTitle) => {
+      const addGroupSeparatorRow = (g, fallbackTitle) => {
         const trSep = document.createElement("tr"); trSep.className = "team-separator-row";
+        if (g) trSep.dataset.group = g.code;
         const td = document.createElement("td");
         td.colSpan = 4 + daysInMonth + 2;
         Object.assign(td.style, {fontWeight:"bold", textAlign:"center", color:"#ffffff", padding:"4px 8px", letterSpacing:"0.5px", position:"relative"});
-        const t = groupTitle.toUpperCase();
-        td.style.backgroundColor = (t.includes("INEM") || t.includes("CENTRAL DE TELECOMUNICAÇÕES") || t.includes("INTERVENÇÃO PERMANENTE")) ? "#00004d"
-          : t.includes("TDNU") ? "#6b0000" : "#2f4f4f";
+        td.style.backgroundColor = g ? g.bg_color : "#2f4f4f";
         const flex = document.createElement("div"); flex.style.cssText = "display:flex;justify-content:center;align-items:center;position:relative;";
-        const span = document.createElement("span"); span.textContent = groupTitle; span.style.cssText = "flex:1;text-align:center;";
+        const span = document.createElement("span"); span.textContent = g ? g.title : fallbackTitle; span.style.cssText = "flex:1;text-align:center;";
         flex.appendChild(span);
-        const groupConfigs = {
-          "INEM": {prefix: "EQ", successMsg: "Equipa INEM Adicionada.", addLogic: (prefix) => {
-            const tb = document.querySelector("table.employees-table tbody");
-            const rs = Array.from(tb.querySelectorAll("tr.data-row"));
-            const nextTeam = getNextTeamNumber(prefix);
-            const existingCount = rs.filter(r => r.querySelector("td:nth-child(4)")?.textContent.trim() === nextTeam).length;
-            addTeamRows(nextTeam, existingCount >= 1 ? 1 : 2);
-          }},
-          "SERVIÇO GERAL - TDNU": {prefix: "TDNU", successMsg: "Elemento Adicionado a Serviço Geral.", addLogic: (prefix) => addTeamRows(getNextTeamNumber(prefix), 1)},
-          "CENTRAL DE TELECOMUNICAÇÕES": {prefix: "OPC", successMsg: "Elemento Adicionado a Central de Telecomunicações.", addLogic: (prefix) => addTeamRows(getNextTeamNumber(prefix), 1)}
-        };
-        const cfg = groupConfigs[t] || groupConfigs[Object.keys(groupConfigs).find(k => t.includes(k))];
-        if (cfg) {
+        if (g && g.can_add_rows) {
           const buttonsDiv = document.createElement("div"); buttonsDiv.style.cssText = "display:flex;gap:8px;position:absolute;right:0;";
           const btnStyle = "border:none;border-radius:4px;width:20px;height:20px;cursor:pointer;font-size:18px;font-weight:bold;color:white;";
           const btnAdd = document.createElement("button"); btnAdd.textContent = "+"; btnAdd.style.cssText = btnStyle + "background:#10b981;";
-          btnAdd.addEventListener("click", e => {e.stopPropagation(); cfg.addLogic(cfg.prefix); showPopup('popup-success', cfg.successMsg);});
+          btnAdd.addEventListener("click", e => {
+            e.stopPropagation(); if (addTeamToGroup(g) === false) return;
+            showPopup('popup-success', g.team_size > 1 ? `Equipa adicionada a ${g.title}.` : `Elemento adicionado a ${g.title}.`);
+          });
           const btnRemove = document.createElement("button"); btnRemove.textContent = "−"; btnRemove.style.cssText = btnStyle + "background:#ef4444;";
-          btnRemove.addEventListener("click", e => { e.stopPropagation(); removeEmptyRows(cfg.prefix); });
+          btnRemove.addEventListener("click", e => { e.stopPropagation(); removeEmptyRows(g); });
           buttonsDiv.appendChild(btnAdd); buttonsDiv.appendChild(btnRemove); flex.appendChild(buttonsDiv);
         }
         td.appendChild(flex); trSep.appendChild(td); tbody.appendChild(trSep);
       };
-      let lastGroupTitle = null;
+      let lastGroupKey = null;
       rowsData.forEach(item => {
-        const groupTitle = getGroupTitle(item.team);
-        if (groupTitle !== lastGroupTitle) { addGroupSeparatorRow(groupTitle); lastGroupTitle = groupTitle; }
+        const g = getGroupByTeam(item.team);
+        const groupKey = g ? g.code : getGroupTitle(item.team);
+        if (groupKey !== lastGroupKey) { addGroupSeparatorRow(g, getGroupTitle(item.team)); lastGroupKey = groupKey; }
         const tr = document.createElement("tr"); tr.className = "data-row"; tr.setAttribute("data-nint", item.n_int); tr.dataset.entryDate = item.entry_date || null;
         const fields = [
           {text: String(item.n_int).padStart(3, "0"), extra: ""},
@@ -1541,6 +1670,13 @@
         showPopup('popup-danger', "Erro ao carregar os MP.");
         return;
       }
+      try {
+        await loadEmployeeShiftMarkings();
+      } catch (err) {
+        console.error("Erro ao carregar marcações:", err);
+        showPopup('popup-danger', "Erro ao carregar as marcações.");
+        return;
+      }
       const daysInMonth = __currentDaysInMonth;
       const issuesINEM = [];
       const issuesEIP = [];
@@ -1548,8 +1684,16 @@
       __lastINEMIssues = [];
       __lastEIPIssues = [];
       __lastOPTELIssues = [];
-      const MIN_D = 2, MIN_N = 2, MIN_EIP = 4;
-      const MIN_OPTEL_D = 1, MIN_OPTEL_N = 1;
+      const cfgINEM = markingInfo("INEM"), cfgOPTEL = markingInfo("OPTEL"), cfgEIP = markingInfo("EIP");
+      const MIN_D = cfgINEM.min_d, MIN_N = cfgINEM.min_n;
+      const MIN_OPTEL_D = cfgOPTEL.min_d, MIN_OPTEL_N = cfgOPTEL.min_n;
+      const MIN_EIP = cfgEIP.min_elements, REQ_MP = cfgEIP.require_heavy_driver;
+      const inemGroups = new Set(cfgINEM.count_groups || []);
+      const inemShifts = new Set(cfgINEM.count_shifts || []);
+      const optelGroups = new Set(cfgOPTEL.count_groups || []);
+      const optelShifts = new Set(cfgOPTEL.count_shifts || []);
+      const eipGroups = new Set(cfgEIP.count_groups || []);
+      const eipShifts = new Set(cfgEIP.count_shifts || []);
       const red = (txt) => `<span style="color:#ff4d4d;font-weight:bold;">${txt}</span>`;
       const styleD = `<span style="color:#DAA520;font-weight:bold;">Turno D</span>`;
       const styleN = `<span style="color:#4A90E2;font-weight:bold;">Turno N</span>`;
@@ -1561,19 +1705,22 @@
           const cell = row.querySelector(`.day-cell-${d}`);
           if (!cell) return;
           const val = cell.textContent.trim().toUpperCase();
-          const team = normalizeTeam(row.querySelector("td:nth-child(4)")?.textContent || "");
-          if (team.startsWith("OPC") || cell.dataset.optel === "1") {
-            if (val === "D") optelD++;
-            if (val === "N") optelN++;
+          const grp = getGroupByTeam(row.querySelector("td:nth-child(4)")?.textContent || "");
+          const grpCode = grp?.code || "";
+          if (optelGroups.has(grpCode) || cell.dataset.optel === "1") {
+            if (optelShifts.has(val)) {
+              if (val === "D") optelD++;
+              if (val === "N") optelN++;
+            }
             return;
           }
           if (cell.dataset.eip === "1") return;
-          const isEQ = team.startsWith("EQ");
-          const isTDNU = team.startsWith("TDNU");
-          if (!isEQ && !isTDNU) return;
-          if (isTDNU && cell.dataset.driver !== "1") return;
-          if (val === "D") countD++;
-          if (val === "N") countN++;
+          if (!inemGroups.has(grpCode)) return;
+          if (grpCode !== cfgINEM.code && cell.dataset.driver !== "1") return;
+          if (inemShifts.has(val)) {
+            if (val === "D") countD++;
+            if (val === "N") countN++;
+          }
         });
         if (countD < MIN_D) {
           issuesINEM.push(`Dia ${d}: ${styleD} ${red(MIN_D - countD)} OP(s)`);
@@ -1592,37 +1739,42 @@
           __lastOPTELIssues.push({day: d, shift: "N", missing: MIN_OPTEL_N - optelN});
         }
         let eipMarked = 0, eipMarkedMP = 0;
-        const eip = {EP1: {total: 0, mp: 0}, EP2: {total: 0, mp: 0}};
+        const eipByGroup = {};
+        eipGroups.forEach(gCode => { eipByGroup[gCode] = {total: 0, mp: 0}; });
         rows.forEach(row => {
           const cell = row.querySelector(`.day-cell-${d}`);
           if (!cell || cell.dataset.optel === "1") return;
           const val = cell.textContent.trim().toUpperCase();
           const nInt = parseInt(row.getAttribute("data-nint"), 10);
           const isMP = mpSet.has(nInt);
-          const key = getOrderKey(row.querySelector("td:nth-child(4)")?.textContent || "");
+          const grpCode = getGroupByTeam(row.querySelector("td:nth-child(4)")?.textContent || "")?.code || "";
           if (cell.dataset.eip === "1") {
             eipMarked++;
             if (isMP) eipMarkedMP++;
             return;
           }
-          if (val !== "D" || !eip[key]) return;
-          eip[key].total++;
-          if (isMP) eip[key].mp++;
+          if (!eipShifts.has(val) || !eipByGroup[grpCode]) return;
+          eipByGroup[grpCode].total++;
+          if (isMP) eipByGroup[grpCode].mp++;
         });
-        const maxTotal = Math.max(eip.EP1.total, eip.EP2.total);
+        const groupCodes = Array.from(eipGroups);
+        const totals = groupCodes.map(g => eipByGroup[g]?.total || 0);
+        const maxTotal = totals.length ? Math.max(...totals) : 0;
         if (maxTotal === 0 && eipMarked === 0) continue;
+        const topGroups = groupCodes.filter(g => (eipByGroup[g]?.total || 0) === maxTotal);
+        const formatGroupLabel = gCode => gCode.replace(/^EIP(\d+)$/, (_, n) => `EIP ${String(n).padStart(2, "0")}`);
         const label = maxTotal === 0 ? "EIP"
-                    : eip.EP1.total > eip.EP2.total ? "EIP 01"
-                    : eip.EP2.total > eip.EP1.total ? "EIP 02" : "EIP 01/02";
-        const total = eip.EP1.total + eip.EP2.total + eipMarked;
-        const mp = eip.EP1.mp + eip.EP2.mp + eipMarkedMP;
-        if (mp === 0) issuesEIP.push(`Dia ${d}: ${styleD} ${label} sem ${red("Motorista de Pesados.")}`);
+                    : topGroups.length === 1 ? formatGroupLabel(topGroups[0])
+                    : `EIP ${topGroups.map(g => g.replace(/^EIP/, "").padStart(2, "0")).join("/")}`;
+        const total = totals.reduce((acc, n) => acc + n, 0) + eipMarked;
+        const mp = groupCodes.reduce((acc, g) => acc + (eipByGroup[g]?.mp || 0), 0) + eipMarkedMP;
+        if (REQ_MP && mp === 0) issuesEIP.push(`Dia ${d}: ${styleD} ${label} sem ${red("Motorista de Pesados.")}`);
         if (total < MIN_EIP) {
           const missing = MIN_EIP - total;
           issuesEIP.push(`Dia ${d}: ${styleD} ${label} ${missing === 1 ? "falta" : "faltam"} ${red(missing)} ${missing === 1 ? "elemento" : "elementos"}`);
         }
-        if (mp === 0 || total < MIN_EIP)
-          __lastEIPIssues.push({day: d, noMP: mp === 0, missing: Math.max(0, MIN_EIP - total)});
+        if ((REQ_MP && mp === 0) || total < MIN_EIP)
+          __lastEIPIssues.push({day: d, noMP: REQ_MP && mp === 0, missing: Math.max(0, MIN_EIP - total)});
       }
       if (issuesINEM.length === 0 && issuesEIP.length === 0 && issuesOPTEL.length === 0) {
         showPopup('popup-success', "Dotação mínima INEM, EIP e OPTEL assegurada para todos os dias.");
@@ -1647,7 +1799,7 @@
         {key: "inem", label: "INEM", icon: "fa-truck-medical", issues: issuesINEM, ok: "Dotação INEM assegurada.",
          rule: `Dotação mínima: <b>${MIN_D}</b> elementos no Turno D e <b>${MIN_N}</b> no Turno N por dia.`},
         {key: "eip", label: "EIP", icon: "fa-fire", issues: issuesEIP, ok: "Dotação EIP assegurada.",
-         rule: `Dotação mínima: <b>1</b> Motorista de Pesados e <b>3</b> Elementos.`},
+         rule: `Dotação mínima: <b>${MIN_EIP}</b> elementos${REQ_MP ? ", incluindo <b>1</b> Motorista de Pesados" : ""}.`},
         {key: "optel", label: "OPTEL", icon: "fa-headset", issues: issuesOPTEL, ok: "Dotação OPTEL assegurada.",
          rule: `Dotação mínima: <b>${MIN_OPTEL_D}</b> OPTEL no Turno D e <b>${MIN_OPTEL_N}</b> OPTEL no Turno N.`}
       ];
@@ -1938,8 +2090,807 @@
     document.getElementById("employees-emit-xlsx-btn")?.addEventListener("click", () => emitEmployeesScale("xlsx"));
     document.getElementById("employees-emit-pdf-btn")?.addEventListener("click", () => emitEmployeesScale("pdf"));
     document.getElementById("employees-emit-stitch-marker-btn")?.addEventListener("click", emitStitchSheets);
+    /* ============================================================================
+    FASE 02 - SETTING UP SHIFTS, SCHEDULES, AND TEAMS
+    ============================================================================ */
+    (() => {
+      const PAGE_ID = "page-employee-shift-config";
+      const CARD_ID = "employee-shift-config-card";
+      const STATE = {tab: "types", search: "", selectedKey: null, isNew: false, items: {types: [], markings: [], groups: []}, saving: false};
+      const PALETTE = ["#1E40AF", "#3730A3", "#009488", "#059669", "#D97706", "#7C3AED", "#EC4899", "#EF4444", "#64748B", "#0F172A"];
+      const SHIFT_CATEGORIES_PT = {day: "Diurno", night: "Noturno", work: "Trabalho / Serviço", rest: "Folga / Descanso", holiday: "Feriado", vacation: "Férias", sick: "Baixa Médica", training: "Formação", justified_absence: "Falta Justificada",
+                                   unjustified_absence: "Falta Injustificada", parental: "Lic. Parental", bereavement: "Lic. Nojo", marriage: "Lic. Casamento", dispensation: "Dispensa", breastfeeding: "Amamentação", other: "Outro"};
+      function getCategoryLabelPt(cat) {
+        const key = String(cat || "").trim().toLowerCase();
+        return SHIFT_CATEGORIES_PT[key] || (cat || "—");
+      }
+      const DEFAULT_MODELS = {
+            types: [{code: "D", description: "Diurno", hours: 12, hours_holiday: 12, hours_before_holiday: 12, bg_color: "#1E40AF", text_color: "#FFFFFF", category: "day", sort_order: 10, show_in_legend: true, show_in_menu: true, active: true},
+                    {code: "N", description: "Noturno", hours: 12, hours_holiday: 12, hours_before_holiday: 12, bg_color: "#3730A3", text_color: "#FFFFFF", category: "night", sort_order: 20, show_in_legend: true, show_in_menu: true, active: true},
+                    {code: "T1", description: "Turno 1 (Manhã)", hours: 8, hours_holiday: 8, hours_before_holiday: 8, bg_color: "#009488", text_color: "#FFFFFF", category: "day", sort_order: 30, show_in_legend: true, show_in_menu: true, active: true},
+                    {code: "T2", description: "Turno 2 (Tarde)", hours: 8, hours_holiday: 8, hours_before_holiday: 8, bg_color: "#059669", text_color: "#FFFFFF", category: "day", sort_order: 40, show_in_legend: true, show_in_menu: true, active: true},
+                    {code: "T3", description: "Turno 3 (Noite)", hours: 8, hours_holiday: 8, hours_before_holiday: 8, bg_color: "#D97706", text_color: "#FFFFFF", category: "night", sort_order: 50, show_in_legend: true, show_in_menu: true, active: true},
+                    {code: "P", description: "Piquete 24h", hours: 24, hours_holiday: 24, hours_before_holiday: 24, bg_color: "#7C3AED", text_color: "#FFFFFF", category: "work", sort_order: 60, show_in_legend: true, show_in_menu: true, active: true}
+                  ],
+            markings: [{code: "INEM", description: "Dotação INEM", bg_color: "#FFFFFF", text_color: "#000000", icon: "fa-truck-medical", flag_column: null, allowed_groups: [], excluded_groups: [], count_groups: ["INEM", "TDNU"], count_shifts: ["D", "N"], min_d: 2, min_n: 2, min_elements: 0, require_heavy_driver: false, sort_order: 5, show_in_legend: false, show_in_menu: false, active: true},
+                       {code: "DRIVER", description: "Condutor", bg_color: "#1E40AF", text_color: "#FFFFFF", icon: "fa-id-card",  flag_column: "is_driver", allowed_groups: ["INEM", "TDNU"], excluded_groups: [], count_groups: [], count_shifts: [], min_d: 0, min_n: 0, min_elements: 0, require_heavy_driver: false, sort_order: 10, show_in_legend: true, show_in_menu: true, active: true},
+                       {code: "OPTEL", description: "OPTEL", bg_color: "#009488", text_color: "#FFFFFF", icon: "fa-headset", flag_column: "is_optel", allowed_groups: [], excluded_groups: ["OPC"], count_groups: ["OPC"], count_shifts: ["D", "N"], min_d: 1, min_n: 1, min_elements: 0, require_heavy_driver: false, sort_order: 20, show_in_legend: true, show_in_menu: true, active: true},
+                       {code: "EIP", description: "EIP", bg_color: "#D97706", text_color: "#FFFFFF", icon: "fa-fire", flag_column: "is_eip", allowed_groups: [], excluded_groups: ["EIP1", "EIP2"], count_groups: ["EIP1", "EIP2"], count_shifts: ["D"], min_d: 0, min_n: 0, min_elements: 5, require_heavy_driver: true,  sort_order: 30, show_in_legend: true, show_in_menu: true, active: true},
+                       {code: "OTHER", description: "Outra Função", bg_color: "#64748B", text_color: "#FFFFFF", icon: "fa-tag", flag_column: "is_other",  allowed_groups: [], excluded_groups: [], count_groups: [], count_shifts: [], min_d: 0, min_n: 0, min_elements: 0, require_heavy_driver: false, sort_order: 40, show_in_legend: true, show_in_menu: true, active: true}
+                      ],
+            groups: [{code: "INEM", title: "INEM", team_prefixes: ["EQ"], team_size: 2, bg_color: "#00004d", can_add_rows: true, show_markings: true, sort_order: 10, active: true},
+                     {code: "TDNU", title: "Serviço Geral - TDNU", team_prefixes: ["TDNU"], team_size: 1, bg_color: "#6b0000", can_add_rows: true, show_markings: true, sort_order: 20, active: true},
+                     {code: "OPC", title: "Central de Telecomunicações", team_prefixes: ["OPC"], team_size: 1, bg_color: "#00004d", can_add_rows: true, show_markings: true, sort_order: 30, active: true},
+                     {code: "EIP1", title: "Equipa de Intervenção Permanente 01", team_prefixes: ["EP1", "EP01", "EIP1", "EIP01"], team_size: 1, bg_color: "#00004d", can_add_rows: false, show_markings: false, sort_order: 40, active: true},
+                     {code: "EIP2", title: "Equipa de Intervenção Permanente 02", team_prefixes: ["EP2", "EP02", "EIP2", "EIP02"], team_size: 1, bg_color: "#00004d", can_add_rows: false, show_markings: false, sort_order: 50, active: true}
+                    ]
+      };
+      function getCorp() {
+        return sessionStorage.getItem("currentCorpOperNr") || "";
+      }
+      function esc(v) {
+        return String(v ?? "").replace(/[&<>"']/g, ch => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[ch]);
+      }
+      function getContrastText(hex) {
+        const clean = String(hex || "#1E40AF").replace("#", "").trim();
+        if (!/^[0-9a-fA-F]{6}$/.test(clean)) return "#FFFFFF";
+        const r = parseInt(clean.slice(0, 2), 16) / 255;
+        const g = parseInt(clean.slice(2, 4), 16) / 255;
+        const b = parseInt(clean.slice(4, 6), 16) / 255;
+        const toLin = c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+        const lum = 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+        return lum > 0.30 ? "#000000" : "#FFFFFF";
+      }
+      function parseCsvUpper(str) {
+        return String(str || "")
+          .split(",")
+          .map(s => s.trim().toUpperCase())
+          .filter(Boolean);
+      }
+      function ensurePageContainer() {
+        let page = document.getElementById(PAGE_ID);
+        if (!page) {
+          const ref = document.getElementById("page-employee-scales") || document.getElementById("page-employees");
+          page = document.createElement("div");
+          page.id = PAGE_ID;
+          page.className = "page";
+          page.style.display = "none";
+          if (ref && ref.parentElement) {
+            ref.parentElement.insertBefore(page, ref.nextSibling);
+          } else {
+            document.body.appendChild(page);
+          }
+        }
+        return page;
+      }
+      function patchWelcomeMenu() {
+        const empPage = document.getElementById("page-employees");
+        if (!empPage) return;
+        const links = empPage.querySelectorAll("a, button, [data-page]");
+        links.forEach(el => {
+          const txt = (el.textContent || "").trim().toLowerCase();
+          if (txt.includes("configuração de turnos") || txt.includes("configuracao de turnos")) {
+            el.dataset.page = PAGE_ID;
+            el.addEventListener("click", e => {
+              e.preventDefault();
+              openShiftConfigPage();
+            });
+          }
+        });
+      }
+      function openShiftConfigPage() {
+        const page = ensurePageContainer();      
+        document.querySelectorAll(".page").forEach(p => {
+          p.classList.remove("active");
+          p.style.display = "none";
+        });      
+        page.style.display = "block";
+        page.classList.add("active");      
+        renderShell();
+        loadAllData();
+      }
+      async function fetchTable(table, orderCol = "sort_order") {
+        const corp = getCorp();
+        if (!corp) throw new Error("Corporação não identificada.");
+        const url = `${SUPABASE_URL}/rest/v1/${table}?corp_oper_nr=eq.${encodeURIComponent(corp)}&order=${orderCol}.asc`;
+        const res = await fetch(url, {
+          headers: getSupabaseHeaders()
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const rows = await res.json();
+        return Array.isArray(rows) ? rows : [];
+      }
+      async function loadAllData() {
+        const corp = getCorp();
+        if (!corp) {
+          showPopup && showPopup("popup-danger", "Não foi possível identificar a corporação.");
+          return;
+        }
+        try {
+          const [types, markings, groups] = await Promise.all([fetchTable("reg_employee_shift_types", "sort_order"), fetchTable("reg_employee_shift_markings", "sort_order"), fetchTable("reg_employee_groups", "sort_order")]);
+          STATE.items.types = types;
+          STATE.items.markings = markings;
+          STATE.items.groups = groups.map(g => ({...g, team_prefixes: Array.isArray(g.team_prefixes) ? g.team_prefixes : parseCsvUpper(g.team_prefixes)}));
+          const list = getCurrentList();
+          if (!STATE.selectedKey && list.length > 0) {
+            STATE.selectedKey = String(list[0].code).toUpperCase();
+            STATE.isNew = false;
+          }
+          renderContent();
+        } catch (err) {
+          console.error("Erro ao carregar configuração:", err);
+          showPopup && showPopup("popup-danger", "Erro ao carregar configurações: " + err.message);
+        }
+      }
+      function getCurrentList() {
+        const raw = STATE.items[STATE.tab] || [];
+        const q = STATE.search.trim().toLowerCase();
+        if (!q) return raw;
+        return raw.filter(item => {
+          const code = String(item.code || "").toLowerCase();
+          const name = String(item.description || item.title || "").toLowerCase();
+          const cat  = String(item.category || (item.team_prefixes || []).join(",") || "").toLowerCase();
+          return code.includes(q) || name.includes(q) || cat.includes(q);
+        });
+      }
+      function getSelectedItem() {
+        const list = STATE.items[STATE.tab] || [];
+        if (STATE.isNew) {
+          const nextOrder = (list.reduce((m, r) => Math.max(m, Number(r.sort_order) || 0), 0) || 0) + 10;
+          if (STATE.tab === "types") {
+            return {
+              code: "", description: "", hours: 8, hours_holiday: 8, hours_before_holiday: 8,
+              bg_color: "#1E40AF", text_color: "#FFFFFF", category: "work",
+              sort_order: nextOrder, show_in_legend: true, show_in_menu: true, active: true
+            };
+          }
+          if (STATE.tab === "markings") {
+            return {code: "", description: "", bg_color: "#1E40AF", text_color: "#FFFFFF", icon: "fa-tag", flag_column: "", allowed_groups: [], excluded_groups: [], count_groups: [], count_shifts: [],
+                    min_d: 0, min_n: 0, min_elements: 0, require_heavy_driver: false,sort_order: nextOrder, show_in_legend: true, show_in_menu: true, active: true};
+          }
+          return {code: "", title: "", team_prefixes: [], team_size: 1, bg_color: "#00004d", can_add_rows: true, show_markings: true, sort_order: nextOrder, active: true};
+        }
+        return list.find(r => String(r.code).toUpperCase() === String(STATE.selectedKey || "").toUpperCase()) || null;
+      }
+      function renderShell() {
+        const page = ensurePageContainer();
+        page.innerHTML = `
+          <div class="major-card" id="${CARD_ID}">
+            <div class="major-card-header header-orange" style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <i class="fa-solid fa-sliders"></i>
+                <span>CONFIGURAÇÃO DE TURNOS, MARCAÇÕES E EQUIPAS</span>
+              </div>
+              <span style="font-size:11px;font-weight:700;opacity:.85;">Corp. ${esc(getCorp() || "—")}</span>
+            </div>
+            <div class="major-card-body" style="background:#efefef;padding:16px;">
+              <div id="sc-tabs-bar" style="display:flex;gap:8px;border-bottom:1px solid #dde2e7;padding-bottom:10px;margin-bottom:14px;flex-wrap:wrap;"></div>
+              <div id="sc-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;"></div>
+              <div id="sc-workspace" style="display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:14px;align-items:start;">
+                <div id="sc-table-panel" style="background:#fff;border:1px solid #e3e7eb;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);"></div>
+                <div id="sc-editor-panel" style="background:#fff;border:1px solid #e3e7eb;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);"></div>
+              </div>
+            </div>
+            <div class="major-card-footer" style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="rh-note">* As alterações aplicadas refletem-se nas escalas mensais e na análise de dotação.</span>
+              <button type="button" id="sc-reload-btn" class="btn btn-clean" style="height:30px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:700;background:#2c2c2c;color:#fff;border:0;cursor:pointer;">
+                <i class="fa-solid fa-rotate-right rh-imr6"></i>Atualizar
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById("sc-reload-btn")?.addEventListener("click", () => loadAllData());
+        renderContent();
+      }
+      function renderContent() {
+        const tabsBar = document.getElementById("sc-tabs-bar");
+        const toolbar = document.getElementById("sc-toolbar");
+        if (!tabsBar || !toolbar) return;
+        const counts = {types: STATE.items.types.length, markings: STATE.items.markings.length, groups: STATE.items.groups.length};
+        const tabDefs = [{id: "types", label: `Tipos de Turno (${counts.types})`, icon: "fa-clock"}, {id: "markings", label: `Marcações e Ausências (${counts.markings})`, icon: "fa-tag"}, {id: "groups", label: `Equipas e Grupos (${counts.groups})`, icon: "fa-users"}];
+        tabsBar.innerHTML = tabDefs.map(t => {
+          const active = STATE.tab === t.id;
+          return `
+            <button type="button" data-sc-tab="${t.id}"
+              style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid ${active ? "#c62828" : "#dce1e7"};background:${active ? "#fff" : "#f5f7f9"};color:${active ? "#c62828" : "#334155"};box-shadow:${active ? "0 1px 2px rgba(0,0,0,.06)" : "none"};">
+              <i class="fa-solid ${t.icon}"></i>
+              <span>${esc(t.label)}</span>
+            </button>
+          `;
+        }).join("");
+        tabsBar.querySelectorAll("[data-sc-tab]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            STATE.tab = btn.dataset.scTab;
+            STATE.isNew = false;
+            const list = STATE.items[STATE.tab] || [];
+            STATE.selectedKey = list[0] ? String(list[0].code).toUpperCase() : null;
+            renderContent();
+          });
+        });
+        const placeholders = {types: "Pesquisar turnos...", markings: "Pesquisar marcações...", groups: "Pesquisar grupos..."};
+        const newLabels = {types: "+ Novo Tipo de Turno", markings: "+ Nova Marcação", groups: "+ Novo Grupo"};
+        toolbar.innerHTML = `
+          <div style="position:relative;flex:1;min-width:220px;max-width:340px;">
+            <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:12px;"></i>
+            <input type="text" id="sc-search-input" value="${esc(STATE.search)}" placeholder="${esc(placeholders[STATE.tab])}"
+              style="width:100%;height:34px;padding:0 12px 0 32px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:12px;color:#1e293b;box-sizing:border-box;">
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="sc-new-btn"
+              style="height:34px;padding:0 14px;border-radius:8px;border:0;background:#ea580c;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">
+              ${esc(newLabels[STATE.tab])}
+            </button>
+            <button type="button" id="sc-model-btn"
+              style="height:34px;padding:0 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:12px;font-weight:800;cursor:pointer;">
+              <i class="fa-solid fa-wand-magic-sparkles" style="margin-right:6px;"></i>Carregar Modelo Padrão
+            </button>
+          </div>
+        `;
+        document.getElementById("sc-search-input")?.addEventListener("input", e => {
+          STATE.search = e.target.value;
+          renderTable();
+        });
+        document.getElementById("sc-new-btn")?.addEventListener("click", () => {
+          STATE.isNew = true;
+          STATE.selectedKey = null;
+          renderEditor();
+        });
+        document.getElementById("sc-model-btn")?.addEventListener("click", () => loadDefaultModel());
+        renderTable();
+        renderEditor();
+      }
+      function renderTable() {
+        const panel = document.getElementById("sc-table-panel");
+        if (!panel) return;
+        const rows = getCurrentList();
+        const thStyle = "padding:10px 10px;font-size:11px;font-weight:800;color:#5b6670;text-transform:uppercase;letter-spacing:.3px;background:#f8fafc;border-bottom:1px solid #e2e8f0;text-align:left;";
+        const tdStyle = "padding:9px 10px;font-size:12px;color:#1e293b;border-bottom:1px solid #f1f5f9;vertical-align:middle;";      
+        let headers = "";
+        if (STATE.tab === "types") {
+          headers = `<th style="${thStyle}width:64px;">Ordem</th><th style="${thStyle}">Código</th><th style="${thStyle}">Nome do Turno</th><th style="${thStyle}">Categoria</th><th style="${thStyle}">Horas</th><th style="${thStyle}">Cor</th><th style="${thStyle}">Ativo</th><th style="${thStyle}width:70px;">Ações</th>`;
+        } else if (STATE.tab === "markings") {
+          headers = `<th style="${thStyle}width:64px;">Ordem</th><th style="${thStyle}">Código</th><th style="${thStyle}">Descrição</th><th style="${thStyle}">Grupos</th><th style="${thStyle}">Turnos</th><th style="${thStyle}">Cor</th><th style="${thStyle}">Ativo</th><th style="${thStyle}width:70px;">Ações</th>`;
+        } else {
+          headers = `<th style="${thStyle}width:64px;">Ordem</th><th style="${thStyle}">Código</th><th style="${thStyle}">Nome do Grupo</th><th style="${thStyle}">Prefixos</th><th style="${thStyle}">Tam.</th><th style="${thStyle}">Cor</th><th style="${thStyle}">Ativo</th><th style="${thStyle}width:70px;">Ações</th>`;
+        }      
+        const bodyHtml = rows.length === 0
+          ? `<tr><td colspan="8" style="padding:24px;text-align:center;color:#64748b;font-size:12px;">Sem registos para mostrar.</td></tr>`
+          : rows.map((item, idx) => {
+        const code = String(item.code || "").toUpperCase();
+        const isSel = !STATE.isNew && String(STATE.selectedKey || "").toUpperCase() === code;
+        const bg = item.bg_color || "#1E40AF";
+        const fg = item.text_color || getContrastText(bg);
+        const active = item.active !== false;      
+        const badge = `<span style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:24px;padding:0 7px;border-radius:6px;background:${esc(bg)};color:${esc(fg)};font-weight:800;font-size:11px;">${esc(code)}</span>`;
+        const orderCell = `
+          <td style="${tdStyle}">
+            <div style="display:flex;align-items:center;gap:4px;">
+              <span style="font-weight:700;color:#475569;min-width:16px;">${idx + 1}</span>
+              <button type="button" data-move-code="${esc(code)}" data-dir="-1" title="Subir" style="border:1px solid #e2e8f0;background:#fff;border-radius:4px;width:18px;height:18px;font-size:10px;cursor:pointer;padding:0;">↑</button>
+              <button type="button" data-move-code="${esc(code)}" data-dir="1" title="Descer" style="border:1px solid #e2e8f0;background:#fff;border-radius:4px;width:18px;height:18px;font-size:10px;cursor:pointer;padding:0;">↓</button>
+            </div>
+          </td>
+        `;
+        const activeSwitch = `
+          <td style="${tdStyle}">
+            <button type="button" data-toggle-code="${esc(code)}" title="${active ? "Ativo" : "Inativo"}" style=" width:38px; height:22px; border-radius:999px; border:0; background:${active ? "#16a34a" : "#dc2626"}; position:relative; cursor:pointer; padding:0; transition:background-color .30s ease;">
+              <span style="display:block; width:16px; height:16px; border-radius:50%; background:#fff; position:absolute; top:3px; left:${active ? "19px" : "3px"}; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:left .30s cubic-bezier(0.25, 0.8, 0.25, 1); will-change:left;"></span>
+            </button>
+          </td>
+        `;
+        const actionsCell = `
+          <td style="${tdStyle}">
+            <button type="button" data-edit-code="${esc(code)}" title="Editar" style="border:1px solid #e2e8f0;background:#f8fafc;color:#334155;border-radius:6px;padding:4px 7px;cursor:pointer;font-size:11px;">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+          </td>
+         `;      
+        if (STATE.tab === "types") {
+          return `
+            <tr data-row-code="${esc(code)}" style="background:${isSel ? "#fff7ed" : "#fff"};cursor:pointer;">
+              ${orderCell}
+              <td style="${tdStyle}">${badge}</td>
+              <td style="${tdStyle}font-weight:700;">${esc(item.description || "")}</td>
+              <td style="${tdStyle}color:#475569;">${esc(getCategoryLabelPt(item.category))}</td>
+              <td style="${tdStyle}font-weight:700;">${esc(item.hours ?? 0)}h</td>
+              <td style="${tdStyle}font-family:monospace;font-size:11px;"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(bg)};margin-right:5px;vertical-align:middle;"></span>${esc(bg)}</td>
+              ${activeSwitch}
+              ${actionsCell}
+            </tr>
+          `;
+        }      
+        if (STATE.tab === "markings") {
+          const grps = [...(item.allowed_groups || []), ...(item.count_groups || [])].filter((v, i, a) => a.indexOf(v) === i);
+          const shf = item.count_shifts || [];
+          return `
+            <tr data-row-code="${esc(code)}" style="background:${isSel ? "#fff7ed" : "#fff"};cursor:pointer;">
+              ${orderCell}
+              <td style="${tdStyle}">${badge}</td>
+              <td style="${tdStyle}font-weight:700;">${esc(item.description || "")}</td>
+              <td style="${tdStyle}font-size:11px;color:#475569;">${esc(grps.join(", ") || "—")}</td>
+              <td style="${tdStyle}font-size:11px;color:#475569;">${esc(shf.join(", ") || "—")}</td>
+              <td style="${tdStyle}font-family:monospace;font-size:11px;"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(bg)};margin-right:5px;vertical-align:middle;"></span>${esc(bg)}</td>
+              ${activeSwitch}
+              ${actionsCell}
+            </tr>
+          `;
+        }      
+        const prefixes = Array.isArray(item.team_prefixes) ? item.team_prefixes.join(", ") : "";
+        return `
+          <tr data-row-code="${esc(code)}" style="background:${isSel ? "#fff7ed" : "#fff"};cursor:pointer;">
+            ${orderCell}
+            <td style="${tdStyle}">${badge}</td>
+            <td style="${tdStyle}font-weight:700;">${esc(item.title || "")}</td>
+            <td style="${tdStyle}font-size:11px;color:#475569;">${esc(prefixes || "—")}</td>
+            <td style="${tdStyle}font-weight:700;">${esc(item.team_size || 1)}</td>
+            <td style="${tdStyle}font-family:monospace;font-size:11px;"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(bg)};margin-right:5px;vertical-align:middle;"></span>${esc(bg)}</td>
+            ${activeSwitch}
+            ${actionsCell}
+          </tr>
+        `;}).join("");
+        panel.innerHTML = `
+          <div style="overflow-x:auto;overflow-y:auto;max-height:600px;">
+            <table style="width:100%;border-collapse:collapse;">
+              <thead><tr>${headers}</tr></thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          </div>
+        `;      
+        panel.querySelectorAll("tr[data-row-code]").forEach(tr => {
+          tr.addEventListener("click", e => {
+            if (e.target.closest("button")) return;
+            STATE.isNew = false;
+            STATE.selectedKey = tr.dataset.rowCode;
+            renderTable();
+            renderEditor();
+          });
+        });      
+        panel.querySelectorAll("[data-edit-code]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            STATE.isNew = false;
+            STATE.selectedKey = btn.dataset.editCode;
+            renderTable();
+            renderEditor();
+          });
+        });      
+        panel.querySelectorAll("[data-move-code]").forEach(btn => {
+          btn.addEventListener("click", () => moveItem(btn.dataset.moveCode, parseInt(btn.dataset.dir, 10)));
+        });      
+        panel.querySelectorAll("[data-toggle-code]").forEach(btn => {
+          btn.addEventListener("click", () => toggleActiveQuick(btn.dataset.toggleCode, btn));
+        });
+      }
+      function renderEditor() {
+        const panel = document.getElementById("sc-editor-panel");
+        if (!panel) return;
+        const item = getSelectedItem();
+        if (!item) {
+          panel.innerHTML = `<div style="padding:24px;text-align:center;color:#64748b;font-size:12px;">Selecione um registo ou clique em <strong>+ Novo</strong>.</div>`;
+          return;
+        }
+        const bg = item.bg_color || "#1E40AF";
+        const fg = item.text_color || getContrastText(bg);
+        const titleText = STATE.isNew
+          ? (STATE.tab === "types" ? "Novo Tipo de Turno" : STATE.tab === "markings" ? "Nova Marcação" : "Novo Grupo")
+          : `Editar — ${esc(item.code)} (${esc(item.description || item.title || "")})`;
+        const inputCss = "width:100%;height:34px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;color:#1e293b;box-sizing:border-box;background:#fff;";
+        const labelCss = "display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;";
+        const swatchesHtml = PALETTE.map(hex => {
+          const sel = hex.toLowerCase() === String(bg).toLowerCase();
+          return `<button type="button" data-swatch="${hex}" style="width:20px;height:20px;border-radius:50%;background:${hex};border:${sel ? "2px solid #0f172a" : "1px solid rgba(0,0,0,.15)"};cursor:pointer;padding:0;"></button>`;
+        }).join("");
+        let fieldsHtml = "";
+        if (STATE.tab === "types") {
+          const categoryOptions = [["day", "Diurno"], ["night", "Noturno"], ["work", "Trabalho / Serviço"], ["rest", "Folga / Descanso"], ["holiday", "Feriado"], ["vacation", "Férias"], ["sick", "Baixa Médica"],
+                                   ["training", "Formação"], ["justified_absence", "Falta Justificada"], ["unjustified_absence", "Falta Injustificada"], ["parental", "Lic. Parental"], ["bereavement", "Lic. Nojo"],
+                                   ["marriage", "Lic. Casamento"], ["dispensation", "Dispensa"], ["breastfeeding", "Amamentação"], ["other", "Outro"]
+                                  ];
+          const currentCat = String(item.category || "work").trim().toLowerCase();        
+          fieldsHtml = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div>
+                <label style="${labelCss}">Código</label>
+                <input type="text" id="f-code" maxlength="6" value="${esc(item.code)}" ${STATE.isNew ? "" : "readonly"} style="${inputCss}${STATE.isNew ? "" : "background:#f8fafc;color:#64748b;"}text-transform:uppercase;font-weight:700;">
+              </div>
+              <div>
+                <label style="${labelCss}">Categoria</label>
+                <select id="f-category" style="${inputCss}">
+                  ${categoryOptions.map(([val, label]) => `<option value="${val}" ${currentCat === val ? "selected" : ""}>${esc(label)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label style="${labelCss}">Nome / Descrição</label>
+              <input type="text" id="f-description" value="${esc(item.description || "")}" placeholder="Ex: Diurno" style="${inputCss}">
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+              <div>
+                <label style="${labelCss}">Horas Base</label>
+                <input type="number" step="0.5" id="f-hours" value="${esc(item.hours ?? 0)}" style="${inputCss}">
+              </div>
+              <div>
+                <label style="${labelCss}">Horas Feriado</label>
+                <input type="number" step="0.5" id="f-hours-holiday" value="${esc(item.hours_holiday ?? item.hours ?? 0)}" style="${inputCss}">
+              </div>
+              <div>
+                <label style="${labelCss}">Véspera Feriado</label>
+                <input type="number" step="0.5" id="f-hours-before" value="${esc(item.hours_before_holiday ?? item.hours ?? 0)}" style="${inputCss}">
+              </div>
+            </div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;font-weight:600;color:#334155;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-show-menu" ${item.show_in_menu !== false ? "checked" : ""}> Mostrar no menu</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-show-legend" ${item.show_in_legend !== false ? "checked" : ""}> Mostrar na legenda</label>
+            </div>
+          `;        
+        } else if (STATE.tab === "markings") {
+          fieldsHtml = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div>
+                <label style="${labelCss}">Código</label>
+                <input type="text" id="f-code" maxlength="12" value="${esc(item.code)}" ${STATE.isNew ? "" : "readonly"} style="${inputCss}${STATE.isNew ? "" : "background:#f8fafc;color:#64748b;"}text-transform:uppercase;font-weight:700;">
+              </div>
+              <div>
+                <label style="${labelCss}">Coluna Flag</label>
+                <select id="f-flag-column" style="${inputCss}">
+                  ${[["", "— (só dotação, sem marcar células)"], ["is_driver", "is_driver (Condutor)"], ["is_other", "is_other (Outra função)"], ["is_optel", "is_optel (OPTEL)"], ["is_eip", "is_eip (EIP)"]].map(([v, l]) => `<option value="${v}" ${String(item.flag_column || "") === v ? "selected" : ""}>${esc(l)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px;">
+              <div>
+                <label style="${labelCss}">Nome / Descrição</label>
+                <input type="text" id="f-description" value="${esc(item.description || "")}" style="${inputCss}">
+              </div>
+              <div>
+                <label style="${labelCss}">Ícone (FA)</label>
+                <input type="text" id="f-icon" value="${esc(item.icon || "fa-tag")}" style="${inputCss}">
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div>
+                <label style="${labelCss}">Grupos Permitidos</label>
+                <input type="text" id="f-allowed-groups" value="${esc((item.allowed_groups || []).join(", "))}" placeholder="INEM, TDNU" style="${inputCss}">
+              </div>
+              <div>
+                <label style="${labelCss}">Grupos Excluídos</label>
+                <input type="text" id="f-excluded-groups" value="${esc((item.excluded_groups || []).join(", "))}" placeholder="OPC" style="${inputCss}">
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px;">
+              <div>
+                <label style="${labelCss}">Contar nos Grupos</label>
+                <input type="text" id="f-count-groups" value="${esc((item.count_groups || []).join(", "))}" placeholder="OPC ou EIP1, EIP2" style="${inputCss}">
+              </div>
+              <div>
+                <label style="${labelCss}">Turnos Contados</label>
+                <input type="text" id="f-count-shifts" value="${esc((item.count_shifts || []).join(", "))}" placeholder="D, N" style="${inputCss}">
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+              <div>
+                <label style="${labelCss}">Mín. Turno D</label>
+                <input type="number" id="f-min-d" value="${esc(item.min_d ?? 0)}" style="${inputCss}">
+              </div>
+              <div>
+                <label style="${labelCss}">Mín. Turno N</label>
+                <input type="number" id="f-min-n" value="${esc(item.min_n ?? 0)}" style="${inputCss}">
+              </div>
+              <div>
+                <label style="${labelCss}">Mín. Elementos</label>
+                <input type="number" id="f-min-elements" value="${esc(item.min_elements ?? 0)}" style="${inputCss}">
+              </div>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:600;color:#334155;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-req-heavy" ${item.require_heavy_driver ? "checked" : ""}> Exige Motorista Pesados</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-show-menu" ${item.show_in_menu !== false ? "checked" : ""}> Menu</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-show-legend" ${item.show_in_legend !== false ? "checked" : ""}> Legenda</label>
+            </div>
+          `;
+        } else {
+          fieldsHtml = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div>
+                <label style="${labelCss}">Código do Grupo</label>
+                <input type="text" id="f-code" maxlength="10" value="${esc(item.code)}" ${STATE.isNew ? "" : "readonly"} style="${inputCss}${STATE.isNew ? "" : "background:#f8fafc;color:#64748b;"}text-transform:uppercase;font-weight:700;">
+              </div>
+              <div>
+                <label style="${labelCss}">Tamanho da Equipa</label>
+                <input type="number" min="1" id="f-team-size" value="${esc(item.team_size ?? 1)}" style="${inputCss}">
+              </div>
+            </div>
+            <div>
+              <label style="${labelCss}">Nome do Grupo</label>
+              <input type="text" id="f-title" value="${esc(item.title || "")}" placeholder="Ex: INEM, Central de Telecomunicações" style="${inputCss}">
+            </div>
+            <div>
+              <label style="${labelCss}">Prefixos de Equipa (separados por vírgula)</label>
+              <input type="text" id="f-prefixes" value="${esc((item.team_prefixes || []).join(", "))}" placeholder="EQ, TDNU, OPC..." style="${inputCss}">
+            </div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;font-weight:600;color:#334155;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-can-add" ${item.can_add_rows ? "checked" : ""}> Permite adicionar linhas (+)</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="f-show-markings" ${item.show_markings !== false ? "checked" : ""}> Mostra marcações</label>
+            </div>
+          `;
+        }
+        panel.innerHTML = `
+          <div style="padding:12px 14px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:13px;font-weight:800;color:#1e293b;">${titleText}</span>
+            <button type="button" id="sc-close-editor" style="border:0;background:transparent;color:#64748b;cursor:pointer;font-size:14px;">✕</button>
+          </div>
+          <div style="padding:14px;display:flex;flex-direction:column;gap:11px;">
+            ${fieldsHtml}
+            <div>
+              <label style="${labelCss}">Cor Visual na Grelha</label>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                ${swatchesHtml}
+                <input type="text" id="f-bg-color" value="${esc(bg)}" style="width:88px;height:28px;padding:0 8px;border:1px solid #cbd5e1;border-radius:6px;font-family:monospace;font-size:11px;font-weight:700;">
+                <input type="color" id="f-bg-picker" value="${/^#[0-9a-fA-F]{6}$/.test(bg) ? bg : "#1E40AF"}" style="width:28px;height:28px;border:0;background:transparent;cursor:pointer;padding:0;">
+              </div>
+              <div style="padding:8px 10px;border:1px dashed #cbd5e1;border-radius:8px;background:#f8fafc;display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:11px;color:#64748b;font-weight:600;">Pré-visualização:</span>
+                <span id="sc-preview-pill" style="padding:4px 10px;border-radius:6px;background:${esc(bg)};color:${esc(fg)};font-weight:800;font-size:11px;">
+                  ${esc((item.code || "COD").toLowerCase())} | ${esc(item.description || item.title || "Exemplo")}
+                </span>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;">
+              <span style="font-size:12px;font-weight:700;color:#334155;">Registo Ativo</span>
+              <input type="checkbox" id="f-active" ${item.active !== false ? "checked" : ""} style="width:16px;height:16px;cursor:pointer;">
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid #f1f5f9;padding-top:12px;margin-top:2px;">
+              <button type="button" id="sc-cancel-btn" style="height:34px;padding:0 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:700;cursor:pointer;">Cancelar</button>
+              <button type="button" id="sc-save-btn" style="height:34px;padding:0 16px;border-radius:8px;border:0;background:#ea580c;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">Guardar Alterações</button>
+            </div>
+          </div>
+        `;
+        const syncPreview = () => {
+          const hexInput = document.getElementById("f-bg-color");
+          const picker = document.getElementById("f-bg-picker");
+          const codeEl = document.getElementById("f-code");
+          const nameEl = document.getElementById("f-description") || document.getElementById("f-title");
+          const pill = document.getElementById("sc-preview-pill");
+          const curHex = (hexInput?.value || "#1E40AF").trim();
+          const autoFg = getContrastText(curHex);
+          if (picker && /^#[0-9a-fA-F]{6}$/.test(curHex)) picker.value = curHex;
+          if (pill) {
+            pill.style.backgroundColor = curHex;
+            pill.style.color = autoFg;
+            pill.textContent = `${(codeEl?.value || "COD").toUpperCase()} | ${nameEl?.value || "Exemplo"}`;
+          }
+          panel.querySelectorAll("[data-swatch]").forEach(b => {
+            b.style.border = b.dataset.swatch.toLowerCase() === curHex.toLowerCase() ? "2px solid #0f172a" : "1px solid rgba(0,0,0,.15)";
+          });
+        };
+        panel.querySelectorAll("[data-swatch]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const hexInput = document.getElementById("f-bg-color");
+            if (hexInput) hexInput.value = btn.dataset.swatch;
+            syncPreview();
+          });
+        });
+        document.getElementById("f-bg-color")?.addEventListener("input", syncPreview);
+        document.getElementById("f-bg-picker")?.addEventListener("input", e => {
+          const hexInput = document.getElementById("f-bg-color");
+          if (hexInput) hexInput.value = e.target.value.toUpperCase();
+          syncPreview();
+        });
+        document.getElementById("f-code")?.addEventListener("input", syncPreview);
+        (document.getElementById("f-description") || document.getElementById("f-title"))?.addEventListener("input", syncPreview);
+        document.getElementById("sc-close-editor")?.addEventListener("click", () => {
+          STATE.isNew = false;
+          panel.innerHTML = `<div style="padding:24px;text-align:center;color:#64748b;font-size:12px;">Editor fechado.</div>`;
+        });
+        document.getElementById("sc-cancel-btn")?.addEventListener("click", () => {
+          STATE.isNew = false;
+          const list = STATE.items[STATE.tab] || [];
+          if (!STATE.selectedKey && list[0]) STATE.selectedKey = String(list[0].code).toUpperCase();
+          renderTable();
+          renderEditor();
+        });
+        document.getElementById("sc-save-btn")?.addEventListener("click", () => saveCurrentItem());
+      }
+      function buildPayloadFromForm() {
+        const corp = getCorp();
+        const code = String(document.getElementById("f-code")?.value || "").trim().toUpperCase();
+        if (!code) throw new Error("O código é obrigatório.");
+        const bgColor = String(document.getElementById("f-bg-color")?.value || "#1E40AF").trim();
+        const textColor = getContrastText(bgColor);
+        const active = !!document.getElementById("f-active")?.checked;
+        const existing = getSelectedItem();
+        const sortOrder = existing?.sort_order ?? ((STATE.items[STATE.tab]?.length || 0) + 1) * 10;
+        if (STATE.tab === "types") {
+          const description = String(document.getElementById("f-description")?.value || "").trim();
+          if (!description) throw new Error("O nome do turno é obrigatório.");
+          const hours = Number(document.getElementById("f-hours")?.value) || 0;
+          const hoursHoliday = Number(document.getElementById("f-hours-holiday")?.value ?? hours) || 0;
+          const hoursBeforeHoliday = Number(document.getElementById("f-hours-before")?.value ?? hours) || 0;
+          return {
+            table: "reg_employee_shift_types",
+            code,
+            row: {corp_oper_nr: corp, code, description, category: String(document.getElementById("f-category")?.value || "").trim().toLowerCase() || null, hours, hours_holiday: hoursHoliday, hours_before_holiday: hoursBeforeHoliday,
+                  bg_color: bgColor, text_color: textColor, show_in_menu: !!document.getElementById("f-show-menu")?.checked, show_in_legend: !!document.getElementById("f-show-legend")?.checked, sort_order: sortOrder, active}};}
+        if (STATE.tab === "markings") {
+          const description = String(document.getElementById("f-description")?.value || "").trim();
+          if (!description) throw new Error("A descrição da marcação é obrigatória.");
+          return {
+            table: "reg_employee_shift_markings",
+            code,
+            row: {corp_oper_nr: corp, code, description, icon: String(document.getElementById("f-icon")?.value || "fa-tag").trim(), flag_column: String(document.getElementById("f-flag-column")?.value || "").trim() || null,
+                  allowed_groups: parseCsvUpper(document.getElementById("f-allowed-groups")?.value), excluded_groups: parseCsvUpper(document.getElementById("f-excluded-groups")?.value), count_groups: parseCsvUpper(document.getElementById("f-count-groups")?.value),
+                  count_shifts: parseCsvUpper(document.getElementById("f-count-shifts")?.value), min_d: Number(document.getElementById("f-min-d")?.value) || 0, min_n: Number(document.getElementById("f-min-n")?.value) || 0, min_elements: Number(document.getElementById("f-min-elements")?.value) || 0,
+                  require_heavy_driver: !!document.getElementById("f-req-heavy")?.checked, bg_color: bgColor, text_color: textColor, show_in_menu: !!document.getElementById("f-show-menu")?.checked, show_in_legend: !!document.getElementById("f-show-legend")?.checked,
+                  sort_order: sortOrder, active}};}
+        const title = String(document.getElementById("f-title")?.value || "").trim();
+        if (!title) throw new Error("O nome do grupo é obrigatório.");
+        return {
+          table: "reg_employee_groups",
+          code,
+          row: {corp_oper_nr: corp, code, title, team_prefixes: parseCsvUpper(document.getElementById("f-prefixes")?.value), team_size: Math.max(1, parseInt(document.getElementById("f-team-size")?.value, 10) || 1), bg_color: bgColor,
+                can_add_rows: !!document.getElementById("f-can-add")?.checked, show_markings: !!document.getElementById("f-show-markings")?.checked, sort_order: sortOrder, active}};}
+      function invalidateScaleCaches() {
+        if (typeof SHIFT_TYPES_CORP !== "undefined") SHIFT_TYPES_CORP = null;
+        if (typeof SHIFT_MARKINGS_CORP !== "undefined") SHIFT_MARKINGS_CORP = null;
+        if (typeof EMP_GROUPS_CORP !== "undefined") EMP_GROUPS_CORP = null;
+      }
+      async function saveCurrentItem() {
+        if (STATE.saving) return;
+        STATE.saving = true;
+        const btn = document.getElementById("sc-save-btn");
+        if (btn) { btn.disabled = true; btn.textContent = "A guardar..."; }
+        try {
+          const { table, code, row } = buildPayloadFromForm();
+          const corp = getCorp();
+          let res;
+          if (STATE.isNew) {
+            res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+              method: "POST",
+              headers: {...getSupabaseHeaders(), "Content-Type": "application/json", "Prefer": "return=minimal"},
+              body: JSON.stringify(row)
+            });
+          } else {
+            const updateBody = { ...row };
+            delete updateBody.corp_oper_nr;
+            delete updateBody.code;
+            res = await fetch(
+              `${SUPABASE_URL}/rest/v1/${table}?corp_oper_nr=eq.${encodeURIComponent(corp)}&code=eq.${encodeURIComponent(code)}`, {
+                method: "PATCH",
+                headers: { ...getSupabaseHeaders(), "Content-Type": "application/json", "Prefer": "return=minimal" },
+                body: JSON.stringify(updateBody)
+              }
+            );
+          }
+          if (!res.ok) throw new Error(await res.text());
+          STATE.isNew = false;
+          STATE.selectedKey = code;
+          invalidateScaleCaches();
+          await loadAllData();
+          showPopup && showPopup("popup-success", "Configuração guardada com sucesso.");
+        } catch (err) {
+          console.error("Erro ao guardar:", err);
+          showPopup && showPopup("popup-danger", "Erro ao guardar: " + err.message);
+        } finally {
+          STATE.saving = false;
+          if (btn) { btn.disabled = false; btn.textContent = "Guardar Alterações"; }
+        }
+      }
+      async function toggleActiveQuick(code, buttonEl = null) {
+        const list = STATE.items[STATE.tab] || [];
+        const target = list.find(r =>
+          String(r.code).toUpperCase() === String(code).toUpperCase()
+        );      
+        if (!target) return;      
+        const nextActive = target.active === false;
+        const tableMap = {
+          types: "reg_employee_shift_types",
+          markings: "reg_employee_shift_markings",
+          groups: "reg_employee_groups"
+        };
+        if (buttonEl) {
+          buttonEl.style.backgroundColor = nextActive ? "#16a34a" : "#dc2626";
+          buttonEl.title = nextActive ? "Ativo" : "Inativo";
+      
+          const circle = buttonEl.querySelector("span");
+          if (circle) circle.style.left = nextActive ? "19px" : "3px";
+      
+          buttonEl.disabled = true;
+        }      
+        try {
+          const res = await fetch(
+            `${SUPABASE_URL}/rest/v1/${tableMap[STATE.tab]}?corp_oper_nr=eq.${encodeURIComponent(getCorp())}&code=eq.${encodeURIComponent(code)}`,
+            {
+              method: "PATCH",
+              headers: {
+                ...getSupabaseHeaders(),
+                "Content-Type": "application/json",
+                "Prefer": "return=minimal"
+              },
+              body: JSON.stringify({ active: nextActive })
+            }
+          );      
+          if (!res.ok) throw new Error(await res.text());      
+          target.active = nextActive;
+          invalidateScaleCaches();      
+          if (
+            !STATE.isNew &&
+            String(STATE.selectedKey).toUpperCase() === String(code).toUpperCase()
+          ) {
+            renderEditor();
+          }      
+        } catch (err) {
+          if (buttonEl) {
+            buttonEl.style.backgroundColor = target.active === false ? "#dc2626" : "#16a34a";      
+            const circle = buttonEl.querySelector("span");
+            if (circle) circle.style.left = target.active === false ? "3px" : "19px";
+          }      
+          showPopup && showPopup("popup-danger", "Erro ao alterar estado: " + err.message);      
+        } finally {
+          if (buttonEl) buttonEl.disabled = false;
+        }
+      }
+      async function moveItem(code, delta) {
+        const list = [...(STATE.items[STATE.tab] || [])];
+        const idx = list.findIndex(r => String(r.code).toUpperCase() === String(code).toUpperCase());
+        const swapIdx = idx + delta;
+        if (idx < 0 || swapIdx < 0 || swapIdx >= list.length) return;
+        const tmp = list[idx];
+        list[idx] = list[swapIdx];
+        list[swapIdx] = tmp;
+        const tableMap = {types: "reg_employee_shift_types", markings: "reg_employee_shift_markings", groups: "reg_employee_groups"};
+        const corp = getCorp();
+        try {
+          await Promise.all(list.map((item, i) => {
+            const order = (i + 1) * 10;
+            item.sort_order = order;
+            return fetch(
+              `${SUPABASE_URL}/rest/v1/${tableMap[STATE.tab]}?corp_oper_nr=eq.${encodeURIComponent(corp)}&code=eq.${encodeURIComponent(item.code)}`, {
+                method: "PATCH",
+                headers: {...getSupabaseHeaders(), "Content-Type": "application/json", "Prefer": "return=minimal"},
+                body: JSON.stringify({ sort_order: order })
+              }
+            );
+          }));
+          STATE.items[STATE.tab] = list;
+          invalidateScaleCaches();
+          renderTable();
+        } catch (err) {
+          showPopup && showPopup("popup-danger", "Erro ao reordenar: " + err.message);
+        }
+      }
+      async function loadDefaultModel() {
+        const corp = getCorp();
+        if (!corp) return;
+        const tableMap = {types: "reg_employee_shift_types", markings: "reg_employee_shift_markings", groups: "reg_employee_groups"};
+        const rows = (DEFAULT_MODELS[STATE.tab] || []).map(r => ({ ...r, corp_oper_nr: corp }));
+        try {
+          const res = await fetch(
+            `${SUPABASE_URL}/rest/v1/${tableMap[STATE.tab]}?on_conflict=corp_oper_nr,code`, {
+              method: "POST",
+              headers: {...getSupabaseHeaders(), "Content-Type": "application/json", "Prefer": "resolution=ignore-duplicates,return=minimal"},
+              body: JSON.stringify(rows)
+            }
+          );
+          if (!res.ok) throw new Error(await res.text());
+          invalidateScaleCaches();
+          await loadAllData();
+          showPopup && showPopup("popup-success", "Modelo padrão: foram acrescentados os registos em falta. Os que já existiam não foram alterados.");
+        } catch (err) {
+          showPopup && showPopup("popup-danger", "Erro ao carregar modelo padrão: " + err.message);
+            }
+      }
+      ensurePageContainer();
+      patchWelcomeMenu();
+      document.addEventListener("click", e => {
+        const trigger = e.target.closest(`[data-page="${PAGE_ID}"]`);
+        if (trigger) {
+          e.preventDefault();
+          openShiftConfigPage();
+        }
+      });
+    })();
     /* ================================
-    FASE 02 - EMPLOYEE EXTRA HOURS CONTROL
+    FASE 03 - EMPLOYEE EXTRA HOURS CONTROL
     =============================== */
     function maskTimeExtraHours(event) {
       const cell = event.target;
@@ -2287,7 +3238,7 @@
         const lastDay = new Date(year, month, 0).getDate();
         const monthEnd = `${year}-${String(month).padStart(2, "0")}-${lastDay}`;
         const [empRes, hoursRes] = await Promise.all([
-          fetch(`${SUPABASE_URL}/rest/v1/reg_employees?select=n_int,abv_name&corp_oper_nr=eq.${corpOperNr}&function=not.in.(COM,SEC)` + `&or=(entry_date.is.null,entry_date.lte.${monthEnd})&or=(exit_date.is.null,exit_date.gte.${monthStart})`, {
+          fetch(`${SUPABASE_URL}/rest/v1/reg_employees?select=n_int,abv_name&corp_oper_nr=eq.${corpOperNr}` + `&and=(or(function.is.null,function.not.in.(COM,SEC)),or(entry_date.is.null,entry_date.lte.${monthEnd}),or(exit_date.is.null,exit_date.gte.${monthStart}))`, {
             headers: getSupabaseHeaders()
           }),
           fetch(`${SUPABASE_URL}/rest/v1/reg_employees_extra_hours?corp_oper_nr=eq.${corpOperNr}&year=eq.${year}&month=eq.${month}`, {
@@ -2313,7 +3264,7 @@
     }    
     document.getElementById("employees-extra-save-btn")?.addEventListener("click", saveExtraHours);
     /* ================================
-    FASE 03 - GENERAL DATA
+    FASE 04 - GENERAL DATA
     ================================ */
     function createEmployeePersonalGraphic() {
       const cardBody = document.querySelector("#individual-records .major-card-body");
@@ -2395,9 +3346,6 @@
       yearSelect.addEventListener("change", triggerUpdate);
       loadEmployeesForGraphic();
       triggerUpdate();
-      select.addEventListener("change", triggerUpdate);
-      yearSelect.addEventListener("change", triggerUpdate);
-      loadEmployeesForGraphic();
     }
     async function loadEmployeesForGraphic() {
       try {
@@ -3006,7 +3954,7 @@
       });
     });
     /* ================================
-    FASE 04 - EMPLOYEE HOLIDAY MANAGEMENT
+    FASE 05 - EMPLOYEE HOLIDAY MANAGEMENT
     =============================== */
     /* ================================ CREATE EMPLOYEE VACATIONS MANAGER =============================== */
     let employeesForHolidays = [];
@@ -4694,7 +5642,7 @@
       });
     }
     /* ================================
-    FASE 05 - SHIFT ALLOWANCE MANAGEMENT
+    FASE 06 - SHIFT ALLOWANCE MANAGEMENT
     =============================== */
     async function createEmployeeShiftAllowance() {
       const cardBody = document.querySelector("#eligibility-subs-shift .major-card-body");
@@ -5039,7 +5987,7 @@
       });
     });
     /* ================================
-    FASE 06 - SALARY PROCESSING MAP
+    FASE 07 - SALARY PROCESSING MAP
     =============================== */
     async function createSalaryProcessingMap() {
       const cardBody = document.querySelector("#salary-processing-map .major-card-body");
@@ -5616,7 +6564,7 @@
       });
     });
     /* ================================
-    FASE 07 - ANNUAL FRAMEWORK EIPs
+    FASE 08 - ANNUAL FRAMEWORK EIPs
     =============================== */
     async function createEIPAnnualShiftMap() {
       const cardBody = document.querySelector("#annual-eip-shift-map .major-card-body");
@@ -5934,7 +6882,7 @@
       });
     });
     /* ================================
-    FASE 08 - EMPLOYEE REGISTRATIONS
+    FASE 09 - EMPLOYEE REGISTRATIONS
     =============================== */
     async function createEmployeeRegistration() {
       const cardBody = document.querySelector("#employee-registration .major-card-body");
@@ -6411,7 +7359,7 @@
       });
     });
     /* ================================
-    FASE 09 - DASHBOARD
+    FASE 10 - DASHBOARD
     =============================== */
     async function createRHDashboard() {
       const cardBody = document.querySelector("#dashboard-rh .major-card-body");
@@ -6711,4 +7659,4 @@
           createRHDashboard();
         }
       });
-    });
+    });    

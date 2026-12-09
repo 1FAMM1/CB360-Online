@@ -297,7 +297,7 @@
         yearSelect.value = targetYear;
       }, 0);
     }
-    document.querySelectorAll(".sidebar-submenu-button").forEach((btn) => {
+    document.querySelectorAll(".sidebar-submenu-button, .sidebar-sub-submenu-button").forEach((btn) => {
       btn.addEventListener("click", () => {
         const page = btn.dataset.page;
         const pageConfigs = {
@@ -7659,4 +7659,4 @@
           createRHDashboard();
         }
       });
-    });    
+    });

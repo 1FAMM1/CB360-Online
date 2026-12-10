@@ -111,6 +111,39 @@
           #ccLb .lb-cap:empty {display: none;}
           #ccLb .lb-load {position: absolute; color: #c9ced6; font-size: 13px;}
           #page-central-chat .cc-m audio {max-width: 260px; display: block;}
+          /* vídeo, velocidade do áudio, menções, sondagens e mensagem fixada */
+          #page-central-chat .cc-m video {max-width: 320px; max-height: 260px; border-radius: 8px; display: block; background: #000;}
+          #page-central-chat .cc-aud {display: flex; align-items: center; gap: 6px;}
+          #page-central-chat .cc-speed {border: 1px solid rgba(0,0,0,.12); background: #fff; border-radius: 999px; font-size: 11px; font-weight: 800; padding: 2px 8px; cursor: pointer; color: #2c3e50; min-width: 38px;}
+          #page-central-chat .cc-ment {color: #1565c0; font-weight: 700;}
+          #page-central-chat .cc-m.me .cc-ment {color: #0d47a1;}
+          #page-central-chat .cc-poll {min-width: 240px; max-width: 320px;}
+          #page-central-chat .cc-poll-q {font-weight: 800; display: flex; gap: 6px; align-items: flex-start; margin-bottom: 2px;}
+          #page-central-chat .cc-poll-q .material-icons {font-size: 18px; color: #c62828;}
+          #page-central-chat .cc-poll-s {font-size: 11px; color: #6c757d; margin-bottom: 6px;}
+          #page-central-chat .cc-popt {position: relative; display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 1px solid #dfe3e7; background: #fff; border-radius: 8px; padding: 7px 10px; margin: 4px 0; font: inherit; font-size: 12.5px; color: #2c3e50; cursor: pointer; overflow: hidden;}
+          #page-central-chat .cc-popt:hover {border-color: #c62828;}
+          #page-central-chat .cc-popt.mine {border-color: #43a047;}
+          #page-central-chat .cc-popt .pb {position: absolute; left: 0; top: 0; bottom: 0; background: rgba(76,175,80,.18); transition: width .25s;}
+          #page-central-chat .cc-popt .material-icons {font-size: 17px; position: relative; color: #6c757d;}
+          #page-central-chat .cc-popt.mine .material-icons {color: #2e7d32;}
+          #page-central-chat .cc-popt .pt {position: relative; flex: 1;}
+          #page-central-chat .cc-popt .pc {position: relative; font-weight: 800; font-size: 12px;}
+          #page-central-chat .cc-poll-t {font-size: 11px; color: #6c757d; margin-top: 4px;}
+          #page-central-chat .cc-pin {display: flex; align-items: center; gap: 8px; padding: 7px 16px; background: #fff8e1; border-bottom: 1px solid #ffe082; color: #7a5b00; font-size: 12.5px; cursor: pointer;}
+          #page-central-chat .cc-pin[hidden] {display: none;}
+          #page-central-chat .cc-pin .material-icons {font-size: 17px;}
+          #page-central-chat .cc-pin span.t {flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+          #page-central-chat .cc-pin button {border: 0; background: none; color: inherit; cursor: pointer; display: inline-flex; padding: 2px; border-radius: 50%;}
+          #page-central-chat .cc-pin button:hover {background: rgba(0,0,0,.06);}
+          #page-central-chat .cc-row.cc-pinned .cc-m {box-shadow: 0 0 0 2px rgba(255,193,7,.55);}
+          #page-central-chat .cc-mb {position: absolute; left: 14px; bottom: 66px; z-index: 9; background: #fff; border: 1px solid #e3e6ea; border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.16); max-height: 240px; overflow-y: auto; min-width: 260px;}
+          #page-central-chat .cc-mb[hidden] {display: none;}
+          #page-central-chat .cc-mb div {display: flex; align-items: center; gap: 8px; padding: 7px 12px; font-size: 12.5px; cursor: pointer;}
+          #page-central-chat .cc-mb div.sel, #page-central-chat .cc-mb div:hover {background: #fdf6f5;}
+          #page-central-chat .cc-mb small {margin-left: auto; color: #8a949c;}
+          #ccLb .lb-pdf {flex: 1; min-height: 0; width: 100%; border: 0; background: #525659;}
+          #ccLb .lb-pdf[hidden] {display: none;}
           #page-central-chat .cc-m.del {color: #8a949c; font-style: italic;}
           #page-central-chat .cc-inem {white-space: normal; min-width: 280px;}
           #page-central-chat .cc-inem-h {display: flex; align-items: center; gap: 6px; font-weight: 700; color: #c62828; margin-bottom: 4px;}
@@ -387,12 +420,12 @@
           S.photos = new Map(rows.map(e => [short(e.n_int), e.photo_url || '']));
         } catch (e) {console.warn('[CHAT INTERNO] elementos:', e);}
       }
-      async function push(nint, text) {
+      async function push(nint, text, mentions) {
         const tk = sessionStorage.getItem('authToken') || localStorage.getItem('authToken');
         try {
           const r = await fetch(PUSH_API, {
             method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${tk}`},
-            body: JSON.stringify({recipient_nint: isG(nint) ? String(nint) : Number(nint), sender_name: 'Central', chat_as: 'central', message_text: text})});
+            body: JSON.stringify({recipient_nint: isG(nint) ? String(nint) : Number(nint), sender_name: 'Central', chat_as: 'central', message_text: text, mentions: mentions && mentions.length ? mentions : undefined})});
           if (!r.ok) return false;
           const j = await r.json().catch(() => ({}));
           return Number(j.total_enviados || 0) > 0;
@@ -604,7 +637,7 @@
           if (!path) return;
           blobOf(path).then(u => {
             if (el.tagName === 'A') el.href = u;
-            else { el.src = u; if (el.tagName === 'AUDIO') { try { el.load(); } catch (_) {} } }
+            else { el.src = u; if (el.tagName === 'AUDIO' || el.tagName === 'VIDEO') { try { el.load(); } catch (_) {} } }
           }).catch(e => { console.warn('[CHAT INTERNO] anexo:', path, e); el.classList.add('cc-broken'); });
         });
       }
@@ -618,10 +651,36 @@
         switch (m.message_type) {
           case 'inem': return inemCard(m);
           case 'image': return m.file_url ? `<a data-ccf="${f}" href="#" target="_blank" rel="noopener"><img data-ccf="${f}" alt="Foto"></a>${cap}` : '📷 Foto';
-          case 'audio': return m.file_url ? `<audio controls preload="none" data-ccf="${f}"></audio>` : '🎤 Áudio';
-          case 'file': return m.file_url ? `${m.preview_url ? `<img data-ccf="${esc(m.preview_url)}" alt="" class="cc-prev">` : ''}<a class="cc-file" data-ccf="${f}" href="#" target="_blank" rel="noopener" download="${esc(m.file_name || 'ficheiro')}">📎 ${hl(esc(m.file_name || 'Ficheiro'))}</a>${cap}` : '📎 Ficheiro';
-          default: return hl(esc(m.message || ''));
+          case 'audio': return m.file_url ? `<div class="cc-aud"><audio controls preload="none" data-ccf="${f}"></audio><button type="button" class="cc-speed" data-speed="1" title="Velocidade">1x</button></div>` : '🎤 Áudio';
+          case 'poll': return `<div class="cc-poll" data-poll="${m.id}">${pollHTML(m)}</div>`;
+          case 'file':
+            if (m.file_url && /\.(mp4|m4v|mov|webm|3gp|3gpp|mkv)$/i.test(m.file_name || '')) return `<video controls preload="metadata" data-ccf="${f}"></video>${cap}`;
+            return m.file_url ? `${m.preview_url ? `<img data-ccf="${esc(m.preview_url)}" alt="" class="cc-prev">` : ''}<a class="cc-file" data-ccf="${f}" href="#" target="_blank" rel="noopener" download="${esc(m.file_name || 'ficheiro')}">📎 ${hl(esc(m.file_name || 'Ficheiro'))}</a>${cap}` : '📎 Ficheiro';
+          default: return hl(mentions(esc(m.message || '')));
         }
+      }
+      /* @menções: o nome a azul (nomes dos elementos da corporação) */
+      function mentions(html) {
+        if (!html || html.indexOf('@') < 0) return html;
+        const names = S.elems.map(e => esc(e.name)).filter(Boolean).sort((a, b) => b.length - a.length);
+        if (!names.length) return html;
+        const rx = new RegExp(`@(${names.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\wÀ-ÿ])`, 'g');
+        return html.replace(rx, (a, nm) => `<span class="cc-ment">@${nm}</span>`);
+      }
+      /* sondagens (SQL 109/110): a Central vota como «Central» */
+      function pollHTML(m) {
+        const p = m.payload || {}, opts = Array.isArray(p.options) ? p.options : [], votes = p.votes || {};
+        const mine = new Set(votes['9999'] || []);
+        const counts = opts.map((_, i) => Object.values(votes).filter(v => Array.isArray(v) && v.includes(i)).length);
+        const voters = Object.keys(votes).filter(k => (votes[k] || []).length).length, max = Math.max(1, ...counts);
+        const who = i => Object.keys(votes).filter(k => (votes[k] || []).includes(i)).map(k => k === '9999' ? 'Central' : elemName(k)).join(', ');
+        return `<div class="cc-poll-q">${MI('poll')}<span>${esc(p.question || m.message || 'Sondagem')}</span></div>
+          <div class="cc-poll-s">${p.multi ? 'Uma ou mais opções' : 'Uma opção'}</div>
+          ${opts.map((o, i) => `<button type="button" class="cc-popt${mine.has(i) ? ' mine' : ''}" data-vote="${m.id}" data-opt="${i}" title="${esc(who(i)) || 'Ainda sem votos'}">
+            <span class="pb" style="width:${voters ? Math.round(counts[i] / max * 100) : 0}%"></span>
+            ${MI(mine.has(i) ? (p.multi ? 'check_box' : 'radio_button_checked') : (p.multi ? 'check_box_outline_blank' : 'radio_button_unchecked'))}
+            <span class="pt">${esc(o)}</span><span class="pc">${counts[i]}</span></button>`).join('')}
+          <div class="cc-poll-t">${voters} ${voters === 1 ? 'pessoa votou' : 'pessoas votaram'} · passe o rato numa opção para ver quem</div>`;
       }
       function reactionsHTML(m) {
         if (m.deleted) return '';
@@ -654,14 +713,17 @@
               <button type="button" id="ccFindDn" title="Seguinte (mais recente) · Shift+Enter">${MI('keyboard_arrow_down')}</button>
               <button type="button" id="ccFindX" title="Fechar (Esc)">${MI('close')}</button>
             </div>
+            <div class="cc-pin" id="ccPin" hidden></div>
             <div class="cc-msgs" id="ccMsgs"></div>
             <div class="cc-drop" id="ccDrop" hidden>Largue aqui para anexar</div>
+            <div class="cc-mb" id="ccMb" hidden></div>
             <div class="cc-replybar" id="ccReplyBar" hidden></div>
             <div class="cc-files" id="ccFiles" hidden></div>
             <div class="cc-qr" id="ccQr" hidden></div>
             <div class="cc-comp" id="ccComp">
               <textarea id="ccText" maxlength="4000" placeholder="Escrever como Central… (/ para respostas rápidas)"></textarea>
               <button type="button" class="cc-ico" id="ccQuick" title="Respostas rápidas"><span class="material-icons">bolt</span></button>
+              <button type="button" class="cc-ico" id="ccPollBtn" title="Nova sondagem"><span class="material-icons">poll</span></button>
               <input type="file" id="ccFileIn" multiple hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv">
               <button type="button" class="cc-ico" id="ccAttach" title="Anexar fotos ou ficheiros"><span class="material-icons">attach_file</span></button>
               <button type="button" class="cc-ico" id="ccMic" title="Gravar áudio"><span class="material-icons">mic</span></button>
@@ -674,11 +736,21 @@
           hydratePhotos(main);
           const ta = $('ccText');
           ta.addEventListener('keydown', e => {
+            if (mbKey(e)) return;
             if (qrKey(e)) return;
             if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } if (e.key === 'Escape') setReply(null);
           });
           ta.addEventListener('input', () => { growText(); typingInput(); qrFromText(); });
           $('ccQuick').addEventListener('click', () => qrOpen($('ccQr').hidden ? '' : null));
+          $('ccPollBtn').addEventListener('click', () => openPollEditor());
+          ta.addEventListener('input', () => mbShow());
+          ta.addEventListener('blur', () => setTimeout(mbHide, 150));
+          $('ccPin').addEventListener('click', e => {
+            if (e.target.closest('[data-unpin]')) return S.pinned && pinMsg(S.pinned.id, false);
+            const el = S.pinned && $('ccm-' + S.pinned.id);
+            if (el) { el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.add('cc-flash'); setTimeout(() => el.classList.remove('cc-flash'), 1200); }
+            else popup('popup-info', 'A mensagem fixada é mais antiga do que as 200 mostradas.');
+          });
           ta.addEventListener('paste', e => {
             const fs = [...(e.clipboardData?.files || [])];
             if (fs.length) { e.preventDefault(); addFiles(fs); }
@@ -727,9 +799,10 @@
           const acts = m.deleted || String(m.id).startsWith('tmp') ? '' : `<div class="cc-acts">
               <button type="button" data-act="reply" data-id="${m.id}" title="Responder">${MI('reply')}</button>
               <button type="button" data-act="react" data-id="${m.id}" title="Reagir">${MI('add_reaction')}</button>
+              <button type="button" data-act="pin" data-id="${m.id}" title="${String(S.pinned?.id) === String(m.id) ? 'Desafixar' : 'Fixar no topo'}">${MI('push_pin')}</button>
               ${m.message_type !== 'inem' ? `<button type="button" data-act="fwd" data-id="${m.id}" title="Reencaminhar">${MI('forward')}</button>` : ''}
               ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">${MI('delete')}</button>` : ''}</div>`;
-          return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted && m.payload && typeof m.payload === 'object' ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${from}${m.is_forwarded && !m.deleted ? `<div class="cc-fwd">${MI('forward')}Reencaminhada</div>` : ''}${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
+          return `${sep}<div class="cc-row${me ? ' me' : ''}${String(S.pinned?.id) === String(m.id) ? ' cc-pinned' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted && m.payload && typeof m.payload === 'object' ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${from}${m.is_forwarded && !m.deleted ? `<div class="cc-fwd">${MI('forward')}Reencaminhada</div>` : ''}${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
         }).join('') : `
           <div class="cc-est">
             ${grp ? avG('big') : av(n, 'big')}
@@ -844,6 +917,7 @@
           <div class="lb-stage"><span class="lb-load">A carregar…</span><img alt="Foto">
             <button type="button" class="lb-nav lb-prev" title="Anterior (←)">${MI('chevron_left')}</button>
             <button type="button" class="lb-nav lb-next" title="Seguinte (→)">${MI('chevron_right')}</button></div>
+          <iframe class="lb-pdf" hidden title="PDF"></iframe>
           <div class="lb-cap"></div>`;
         document.body.appendChild(ov);
         ov.querySelector('.lb-x').onclick = lbClose;
@@ -892,11 +966,47 @@
         LB.list = lbPhotos();
         LB.i = Math.max(0, LB.list.findIndex(m => String(m.id) === String(id)));
         if (!LB.list.length) return;
-        lbEl().hidden = false;
+        const ov = lbEl();
+        ov.hidden = false;
+        const fr = ov.querySelector('.lb-pdf');
+        if (fr) { fr.hidden = true; fr.removeAttribute('src'); }
+        ov.querySelector('.lb-stage').hidden = false;
         lbShow();
       }
-      function lbClose() { const ov = $('ccLb'); if (ov) { ov.hidden = true; ov.classList.remove('zoom'); } }
+      function lbClose() {
+        const ov = $('ccLb');
+        if (!ov) return;
+        ov.hidden = true; ov.classList.remove('zoom');
+        const fr = ov.querySelector('.lb-pdf');
+        if (fr && !fr.hidden) { fr.hidden = true; fr.removeAttribute('src'); ov.querySelector('.lb-stage').hidden = false; }
+      }
+      /* PDF dentro da página (o leitor do próprio browser), no mesmo visualizador das fotos */
+      function pdfOpen(url, name) {
+        const ov = lbEl();
+        ov.hidden = false;
+        ov.classList.remove('zoom');
+        ov.querySelector('.lb-stage').hidden = true;
+        ov.querySelector('.lb-cap').textContent = '';
+        ov.querySelector('.lb-n').textContent = '';
+        ov.querySelector('.lb-who b').textContent = name || 'Documento PDF';
+        ov.querySelector('.lb-who small').textContent = '';
+        const dl = ov.querySelector('.lb-dl'), tab = ov.querySelector('.lb-tab');
+        dl.href = url; dl.download = name || 'documento.pdf'; tab.href = url;
+        const fr = ov.querySelector('.lb-pdf');
+        fr.hidden = false; fr.src = url;
+      }
       async function onMsgClick(e) {
+        const vb = e.target.closest('[data-vote]');
+        if (vb) return votePoll(vb.dataset.vote, Number(vb.dataset.opt));
+        const sp = e.target.closest('[data-speed]');
+        if (sp) {
+          const a = sp.parentNode.querySelector('audio'), next = {1: 1.5, 1.5: 2, 2: 1}[Number(sp.dataset.speed)] || 1;
+          sp.dataset.speed = next; sp.textContent = `${String(next).replace('.', ',')}x`;
+          if (a) { a.playbackRate = next; a.defaultPlaybackRate = next; }
+          return;
+        }
+        const pdf = e.target.closest('a.cc-file');
+        if (pdf && /\.pdf$/i.test(pdf.getAttribute('download') || '') && pdf.href && !pdf.href.endsWith('#')) { e.preventDefault(); return pdfOpen(pdf.href, pdf.getAttribute('download')); }
         const ph = e.target.closest('a[data-ccf] > img');
         if (ph) { const b = ph.closest('[id^="ccm-"]'); if (b) { e.preventDefault(); return lbOpen(b.id.slice(4)); } }
         const q = e.target.closest('[data-goto]');
@@ -909,6 +1019,7 @@
         if (!m) return;
         closePickers();
         if (b.dataset.act === 'reply') return setReply(m);
+        if (b.dataset.act === 'pin') return pinMsg(m.id, String(S.pinned?.id) !== String(m.id));
         if (b.dataset.act === 'fwd') return openForward(m);
         if (b.dataset.act === 'react') {
           const p = document.createElement('div');
@@ -1054,10 +1165,14 @@
             ? await rpc('cb360_chat_central_group_messages', {p_ref: n, p_limit: 200})
             : await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: 200})) || [];
           if (S.open !== n) return;
-          const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.reads || 0}:${r.deleted ? 1 : 0}:${r.ack_at || ''}:${r.is_forwarded ? 1 : 0}:${JSON.stringify(r.reactions || {})}`).join(',');   /* ack_at: o "Recebido" também redesenha */
+          const pin = await rpc('cb360_chat_central_pinned', {p_ref: n}).then(x => (x || [])[0] || null).catch(() => null);
+          if (S.open !== n) return;
+          const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.reads || 0}:${r.deleted ? 1 : 0}:${r.ack_at || ''}:${r.is_forwarded ? 1 : 0}:${JSON.stringify(r.reactions || {})}:${r.message_type === 'poll' ? JSON.stringify((r.payload || {}).votes || {}) : ''}`).join(',') + `|pin:${pin ? pin.id : ''}`;
+          S.pinned = pin;   /* ack_at: o "Recebido" também redesenha */
           const changed = sig !== S.lastSig;
           S.msgs = rows; S.lastSig = sig;
           if ((changed || !quiet) && !document.querySelector('#page-central-chat .cc-picker, #page-central-chat .cc-confirm')) renderChat(quiet);
+          drawPin();
           if (isG(n)) {
             if (S.gunread[n]) {
               await rpc('cb360_chat_shared_mark_read', {p_ref: n, p_as_central: true});
@@ -1079,9 +1194,9 @@
           if (!quiet) $('ccMain').innerHTML = '<div class="cc-empty" style="margin:auto">Não foi possível abrir a conversa.</div>';
         }
       }
-      function afterSend(n, ids, pushText) {
+      function afterSend(n, ids, pushText, ment) {
         ids = ids.filter(Boolean);
-        if (ids.length) push(n, pushText.length > 120 ? pushText.slice(0, 117) + '…' : pushText)
+        if (ids.length) push(n, pushText.length > 120 ? pushText.slice(0, 117) + '…' : pushText, ment)
           .then(ok => ok && !isG(n) && rpc('cb360_chat_central_push_sent', {p_ids: ids})).catch(() => {});
         Promise.all([loadConvs(), loadGroups()]).then(() => { renderList(); if (S.open === n) openChat(n, true); }).catch(() => {});
       }
@@ -1259,7 +1374,7 @@
               renderChat(false);
             }
             setReply(null);
-            afterSend(n, [row?.id], text);
+            afterSend(n, [row?.id], text, takeMentions(text));
           } else {
             btn.innerHTML = 'A enviar…';
             const ids = [];
@@ -1520,6 +1635,133 @@
           if (fail) popup('popup-danger', `Reencaminhada para ${ok}; falhou para ${fail}.`);
           else popup('popup-success', ok === 1 ? 'Mensagem reencaminhada.' : `Mensagem reencaminhada para ${ok} destinos.`);
         });
+      }
+      /* ===== MENSAGEM FIXADA (SQL 109/110) ===== */
+      function drawPin() {
+        const bar = $('ccPin');
+        if (!bar) return;
+        const p = S.pinned;
+        bar.hidden = !p;
+        if (!p) { bar.innerHTML = ''; return; }
+        const t = p.message_type === 'poll' ? `📊 ${(p.payload && p.payload.question) || p.message}` : p.message_type === 'image' ? '📷 Foto' : p.message_type === 'audio' ? '🎤 Áudio'
+          : p.message_type === 'file' ? `📎 ${p.file_name || 'Ficheiro'}` : p.message_type === 'inem' ? '🚨 Saída INEM' : (p.message || '');
+        bar.innerHTML = `${MI('push_pin')}<span class="t"><b>${esc(p.sender_name || '')}:</b> ${esc(t)}</span><button type="button" data-unpin="1" title="Desafixar">${MI('close')}</button>`;
+      }
+      async function pinMsg(id, pin) {
+        try { await rpc('cb360_chat_pin_message', {p_id: Number(id), p_pin: pin, p_as_central: true}); }
+        catch (e) { return popup('popup-danger', 'Não foi possível ' + (pin ? 'fixar' : 'desafixar') + ': ' + e.message); }
+        if (S.open) openChat(S.open, true);
+      }
+      /* ===== SONDAGENS (SQL 109/110) ===== */
+      async function votePoll(id, idx) {
+        const m = S.msgs.find(x => String(x.id) === String(id));
+        if (!m) return;
+        const p = m.payload || {}, cur = new Set((p.votes || {})['9999'] || []);
+        let next;
+        if (p.multi) { if (cur.has(idx)) cur.delete(idx); else cur.add(idx); next = [...cur]; }
+        else next = cur.has(idx) ? [] : [idx];
+        try {
+          const votes = await rpc('cb360_chat_poll_vote', {p_id: Number(id), p_options: next, p_as_central: true});
+          m.payload = {...p, votes: votes || {}};
+          document.querySelectorAll(`#page-central-chat [data-poll="${id}"]`).forEach(el => { el.innerHTML = pollHTML(m); });
+        } catch (e) { popup('popup-danger', 'Não foi possível votar: ' + e.message); }
+      }
+      function openPollEditor() {
+        const n = S.open;
+        if (!n) return;
+        page.querySelector('.cc-gm-ov')?.remove();
+        const ov = document.createElement('div');
+        ov.className = 'cc-gm-ov';
+        ov.innerHTML = `
+          <div class="cc-gm">
+            <div class="cc-gm-h"><b>${MI('poll')} Nova sondagem</b><button type="button" class="cc-btn sec" data-x="1">${MI('close')}</button></div>
+            <div class="cc-gm-b">
+              <label class="l">Pergunta</label>
+              <input type="text" id="ccPlQ" maxlength="200" placeholder="Ex.: Quem pode reforçar no sábado?">
+              <label class="l">Opções (2 a 12)</label>
+              <div id="ccPlOpts" style="display:flex;flex-direction:column;gap:6px"></div>
+              <button type="button" class="cc-btn sec" id="ccPlAdd" style="align-self:flex-start">${MI('add')}Adicionar opção</button>
+              <label class="cc-gm-sw"><input type="checkbox" id="ccPlMulti"><div><b>Várias respostas</b><span>Cada pessoa pode escolher mais de uma opção.</span></div></label>
+            </div>
+            <div class="cc-gm-f">
+              <button type="button" class="cc-btn sec" data-x="1" style="margin-left:auto">Cancelar</button>
+              <button type="button" class="cc-btn" data-go="1">${MI('send')}Enviar</button>
+            </div>
+          </div>`;
+        page.querySelector('.wsms-card').style.position = 'relative';
+        page.querySelector('.wsms-card').appendChild(ov);
+        const box = $('ccPlOpts');
+        const renum = () => [...box.children].forEach((r, i) => { r.querySelector('input').placeholder = `Opção ${i + 1}`; r.querySelector('button').style.visibility = box.children.length > 2 ? '' : 'hidden'; $('ccPlAdd').style.display = box.children.length >= 12 ? 'none' : ''; });
+        const add = () => {
+          if (box.children.length >= 12) return;
+          const r = document.createElement('div');
+          r.style.cssText = 'display:flex;gap:6px;align-items:center';
+          r.innerHTML = `<input type="text" maxlength="100" style="flex:1">${'<button type="button" class="cc-btn sec" title="Tirar">' + MI('close') + '</button>'}`;
+          r.querySelector('button').onclick = () => { if (box.children.length > 2) { r.remove(); renum(); } };
+          box.appendChild(r); renum();
+        };
+        add(); add();
+        $('ccPlAdd').onclick = () => { add(); box.lastChild.querySelector('input').focus(); };
+        $('ccPlQ').focus();
+        ov.addEventListener('click', async e => {
+          if (e.target === ov || e.target.closest('[data-x]')) return ov.remove();
+          const go = e.target.closest('[data-go]');
+          if (!go || go.disabled) return;
+          const q = $('ccPlQ').value.trim(), opts = [...box.querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean);
+          if (!q) return popup('popup-danger', 'Escreva a pergunta.');
+          if (opts.length < 2) return popup('popup-danger', 'Escreva pelo menos duas opções.');
+          go.disabled = true;
+          try {
+            const id = await rpc('cb360_chat_central_poll_send', {p_ref: n, p_question: q, p_options: opts, p_multi: $('ccPlMulti').checked});
+            ov.remove();
+            afterSend(n, [id], `📊 Sondagem: ${q}`);
+          } catch (err) { go.disabled = false; popup('popup-danger', 'Não foi possível enviar a sondagem: ' + err.message); }
+        });
+      }
+      /* ===== MENÇÕES @ nos grupos: lista dos membros ao escrever "@" ===== */
+      const MB = {sel: 0, rows: [], picked: []};
+      function mbQuery() {
+        const ta = $('ccText');
+        if (!ta || !isG(S.open)) return null;
+        const pos = ta.selectionStart ?? ta.value.length, m = ta.value.slice(0, pos).match(/(^|\s)@([^\s@]{0,30})$/);
+        return m ? {q: m[2], start: pos - m[2].length - 1, end: pos} : null;
+      }
+      function mbHide() { const b = $('ccMb'); if (b) b.hidden = true; MB.rows = []; }
+      function mbShow() {
+        const b = $('ccMb'), mq = mbQuery();
+        if (!b || !mq) return mbHide();
+        const g = gOf(S.open), q = norm(mq.q);
+        MB.rows = ((g && g.members) || []).map(short).filter(x => x !== '9999').map(x => ({n: x, name: elemName(x)}))
+          .filter(x => !q || norm(`${x.name} ${x.n}`).includes(q)).slice(0, 30);
+        if (!MB.rows.length) return mbHide();
+        MB.sel = Math.min(MB.sel, MB.rows.length - 1);
+        b.innerHTML = MB.rows.map((x, i) => `<div data-i="${i}" class="${i === MB.sel ? 'sel' : ''}">${MI('alternate_email')}${esc(x.name)}<small>${esc(x.n)}</small></div>`).join('');
+        b.hidden = false;
+        b.onmousedown = e => e.preventDefault();
+        b.onclick = e => { const d = e.target.closest('[data-i]'); if (d) mbPick(MB.rows[Number(d.dataset.i)]); };
+      }
+      function mbPick(x) {
+        const ta = $('ccText'), mq = mbQuery();
+        if (!ta || !mq || !x) return mbHide();
+        ta.value = ta.value.slice(0, mq.start) + `@${x.name} ` + ta.value.slice(mq.end);
+        const c = mq.start + x.name.length + 2;
+        ta.setSelectionRange(c, c); ta.focus(); growText();
+        if (!MB.picked.some(y => y.n === x.n)) MB.picked.push(x);
+        mbHide();
+      }
+      function mbKey(e) {
+        const b = $('ccMb');
+        if (!b || b.hidden || !MB.rows.length) return false;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); MB.sel = (MB.sel + (e.key === 'ArrowDown' ? 1 : -1) + MB.rows.length) % MB.rows.length; mbShow(); return true; }
+        if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); mbPick(MB.rows[MB.sel]); return true; }
+        if (e.key === 'Escape') { e.preventDefault(); mbHide(); return true; }
+        return false;
+      }
+      /* menções que ficaram no texto: notificadas mesmo com o grupo silenciado */
+      function takeMentions(text) {
+        const out = MB.picked.filter(x => String(text || '').includes(`@${x.name}`)).map(x => x.n);
+        MB.picked = [];
+        return out;
       }
       /* ===== COMUNIDADES (SQL 106): nome, descrição, grupos (os que a Central gere) e administradores ===== */
       function openCommunityEditor(id) {

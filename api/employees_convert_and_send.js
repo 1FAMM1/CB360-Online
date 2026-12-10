@@ -709,6 +709,7 @@ function makeRowXml(rowNum, emp) {
       function padNumber(num, length) {return String(num).padStart(length, "0");}
       worksheet.getCell("F7").value = String(employeeName);
       worksheet.getCell("Q7").value = padNumber(nInt, 3);
+      applyCorpLogo(workbook, worksheet, req.body.corpLogoData, {height: 75});
       periods.forEach((p, i) => {
         if (i > 2) return;
         const row = 11 + (i * 2);
@@ -731,6 +732,40 @@ function makeRowXml(rowNum, emp) {
       res.setHeader("Content-Type", "application/pdf");
       return res.status(200).send(pdfBuffer);
     }
+    /* ─── CABEÇALHO DA CORPORAÇÃO NOS MODELOS ──────────────────────────────────────
+       Os modelos trazem o logótipo, o nome, a morada e o NIF de Faro; aqui passam a ser os da corporação que emite.
+       corpLogoData: logótipo em base64 (o browser envia-o); corpDoc: {association, address, cp, locality, nif}.
+       Sem dados (pedido antigo), o modelo fica como está. */
+    function imageSize(buf) {
+      if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) return {w: buf.readUInt32BE(16), h: buf.readUInt32BE(20)};   /* PNG */
+      for (let i = 2; i + 9 < buf.length;) {                                                                                       /* JPEG: procura o SOF */
+        if (buf[i] !== 0xFF) { i++; continue; }
+        const m = buf[i + 1], len = buf.readUInt16BE(i + 2);
+        if (m >= 0xC0 && m <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(m)) return {w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5)};
+        i += 2 + len;
+      }
+      return {w: 1, h: 1};
+    }
+    function applyCorpLogo(workbook, ws, corpLogoData, {maxCol = 4, height = 80, tl} = {}) {
+      const lm = String(corpLogoData || "").match(/^data:image\/(png|jpe?g);base64,(.+)$/i);
+      if (!lm) return;
+      const old = ws.getImages().find(i => i.range.tl.nativeCol < maxCol);
+      const at = tl || (old ? {col: old.range.tl.nativeCol + (old.range.tl.nativeColOff || 0) / 9525 / 64, row: old.range.tl.nativeRow + (old.range.tl.nativeRowOff || 0) / 9525 / 20} : {col: 1, row: 1});
+      if (old) ws._media = ws._media.filter(m => !(m.type === "image" && m.imageId === old.imageId));   /* tira o logótipo de Faro */
+      const buffer = Buffer.from(lm[2], "base64"), sz = imageSize(buffer);
+      const id = workbook.addImage({buffer, extension: /png/i.test(lm[1]) ? "png" : "jpeg"});
+      ws.addImage(id, {tl: at, ext: {width: Math.round(height * sz.w / Math.max(sz.h, 1)), height}, editAs: "oneCell"});
+    }
+    function applyCorpHeader(ws, corpDoc, {nameCell, addrCell, nifCell}) {
+      if (!corpDoc || !corpDoc.association) return;
+      const nameFont = {...(ws.getCell(nameCell).font || {}), bold: true};
+      const m = String(corpDoc.association).trim().match(/^(.*\S)\s+[-–]\s+(.+)$/);   /* "… de Faro - Cruz Lusa": a designação a vermelho, como no modelo */
+      ws.getCell(nameCell).value = m ? {richText: [{text: m[1] + " ", font: nameFont}, {text: `"${m[2]}"`, font: {...nameFont, color: {argb: "FFFF0000"}}}]}
+                                     : String(corpDoc.association).trim();
+      ws.getCell(addrCell).value = [corpDoc.address, corpDoc.cp, corpDoc.locality].map(x => String(x || "").trim()).filter(Boolean).join(" | ");
+      const nif = String(corpDoc.nif || "").replace(/\D/g, "");
+      ws.getCell(nifCell).value = nif ? `Nif: ${nif.length === 9 ? nif.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3") : nif}` : null;
+    }
     async function handleVacationMap(req, res) {
       const { year, employees } = req.body;
       const templateResponse = await fetch(TEMPLATES.vacation_map);
@@ -738,6 +773,8 @@ function makeRowXml(rowNum, emp) {
       await workbook.xlsx.load(await templateResponse.arrayBuffer());
       const worksheet = workbook.worksheets[0];
       worksheet.getCell("B6").value = `MAPA DE FÉRIAS - ${year}`;
+      applyCorpHeader(worksheet, req.body.corpDoc, {nameCell: "C2", addrCell: "C3", nifCell: "C4"});
+      applyCorpLogo(workbook, worksheet, req.body.corpLogoData, {height: 80});
       const ROW_START = 10;
       const ROW_END = 49;
       employees.forEach((emp, index) => {

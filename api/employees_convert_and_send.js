@@ -257,7 +257,7 @@ function makeRowXml(rowNum, emp) {
         if (!mode || !VALID_MODES.includes(mode)) {
           return res.status(400).json({error: "Modo inválido."});
         }
-        if (mode === "monthly_scales") return await handleMonthlyScales(req, res);
+        if (mode === "monthly_scales") return await (Array.isArray(req.body.groups) && req.body.groups.length ? handleMonthlyScalesDynamic(req, res) : handleMonthlyScales(req, res));
         if (mode === "point_sheet") return await handlePointSheet(req, res);
         if (mode === "shift_allowance") return await handleShiftAllowance(req, res);
         if (mode === "detailed_shift_allowance") return await handleDetailedShiftAllowance(req, res);
@@ -421,6 +421,135 @@ function makeRowXml(rowNum, emp) {
         return res.status(200).send(Buffer.from(buffer));
       }
       const pdfBuffer = await workbookToPdfBuffer(workbook, `Escala_${month}_${year}`);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="Escala_Profissionais_${MONTH_NAMES[month - 1]}_${year}.pdf"`);
+      return res.status(200).send(pdfBuffer);
+    }
+    /* ─── ESCALA MENSAL GERADA PELA CONFIGURAÇÃO DA CORPORAÇÃO ─────────────────────
+       Mesmo aspeto do modelo (employees_template.xlsx), mas as secções vêm dos grupos configurados (Configuração de Turnos),
+       com as linhas que cada grupo tiver, e a legenda vem das marcações e turnos "Mostrar na legenda" da corporação.
+       Logótipo da corporação: corpLogoData (o browser envia-o em base64); o do CB360 vem do modelo. */
+    async function handleMonthlyScalesDynamic(req, res) {
+      const {year, month, employees, workingHours, format = "xlsx", groups = [], legend = {}, corpLogoData = ""} = req.body;
+      if (!year || !month || !Array.isArray(employees) || workingHours === undefined) return res.status(400).json({error: "Dados incompletos"});
+      if (format === "pdf" && (!CLIENT_ID || !CLIENT_SECRET)) return res.status(500).json({error: "Chaves Adobe não configuradas"});
+      const FONT = "Aptos Narrow";
+      const GREY = "D9D9D9", GREY_HEAD = "E7E6E6", LINE = "BFBFBF";
+      const FIRST_DAY = 7, LAST_COL = 38;   /* G..AK = dias 1..31; AL = total */
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const holidayMap = getHolidayMapForMonth(year, month, parseMunicipalHoliday(req.body));
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Escala", {views: [{showGridLines: false}]});
+      const widths = {1: 2.86, 2: 7.86, 3: 21.43, 4: 8.57, 5: 4.29, 6: 4.29, 38: 9.14, 39: 2.86};
+      for (let c = 1; c <= 39; c++) ws.getColumn(c).width = widths[c] || 3.57;
+      for (let d = 1; d <= 31; d++) ws.getColumn(FIRST_DAY + d - 1).hidden = d > daysInMonth;
+      const thin = {style: "thin", color: {argb: "FF" + LINE}};
+      const box = {top: thin, left: thin, bottom: thin, right: thin};
+      const hex = h => normalizeHex6(h || "FFFFFF");
+      const style = (cell, {v, bold = false, size = 10, fill = null, color = null, h = "center", wrap = false, border = true, shrink = false} = {}) => {
+        if (v !== undefined) cell.value = v;
+        cell.font = {name: FONT, size, bold, color: {argb: "FF" + (color ? hex(color) : (fill && isDarkHex(fill) ? "FFFFFF" : "000000"))}};
+        cell.alignment = {horizontal: h, vertical: "middle", wrapText: wrap, shrinkToFit: shrink && !wrap};
+        if (fill) cell.fill = {type: "pattern", pattern: "solid", fgColor: {argb: "FF" + hex(fill)}};
+        if (border) cell.border = box;
+      };
+      const merge = (r1, c1, r2, c2) => { if (r1 !== r2 || c1 !== c2) ws.mergeCells(r1, c1, r2, c2); };
+      const borderRange = (r1, c1, r2, c2) => { for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) ws.getCell(r, c).border = box; };
+      /* cabeçalho */
+      [1, 2, 6].forEach(r => { ws.getRow(r).height = 3.75; });
+      ws.getRow(4).height = 11.25; ws.getRow(5).height = 11.25; ws.getRow(7).height = 7.5; ws.getRow(8).height = 7.5; ws.getRow(9).height = 15;
+      merge(4, 2, 5, LAST_COL); style(ws.getCell(4, 2), {v: "ESCALA DE PROFISSIONAIS", size: 20, border: false});
+      merge(7, 2, 8, LAST_COL); style(ws.getCell(7, 2), {v: `${MONTH_NAMES[month - 1]} ${year}`, size: 15, border: false});
+      /* logótipos: corporação (esquerda) e CB360 (direita, do modelo) */
+      try {
+        const lm = String(corpLogoData || "").match(/^data:image\/(png|jpe?g);base64,(.+)$/i);
+        if (lm) ws.addImage(wb.addImage({buffer: Buffer.from(lm[2], "base64"), extension: /png/i.test(lm[1]) ? "png" : "jpeg"}), {tl: {col: 1.2, row: 1}, ext: {width: 78, height: 78}});
+      } catch (e) { console.warn("Logótipo da corporação:", e.message); }
+      try {
+        const t = await fetch(TEMPLATES.monthly_scales);
+        if (t.ok) {
+          const tw = new ExcelJS.Workbook();
+          await tw.xlsx.load(await t.arrayBuffer());
+          const img = tw.worksheets[0].getImages().find(i => i.range.tl.nativeCol >= 30);
+          const media = img && tw.model.media.find(m => m.index === img.imageId) || (img && tw.getImage(img.imageId));
+          if (media && media.buffer) ws.addImage(wb.addImage({buffer: media.buffer, extension: media.extension || "png"}), {tl: {col: 36.2, row: 1}, ext: {width: 78, height: 78}});
+        }
+      } catch (e) { console.warn("Logótipo CB360:", e.message); }
+      /* cabeçalho da tabela */
+      merge(10, 2, 11, 2); style(ws.getCell(10, 2), {v: "Nº Interno", bold: true, fill: GREY_HEAD, wrap: true});
+      merge(10, 3, 11, 3); style(ws.getCell(10, 3), {v: "Nome", bold: true, fill: GREY_HEAD});
+      merge(10, 4, 11, 4); style(ws.getCell(10, 4), {v: "Função", bold: true, fill: GREY_HEAD});
+      merge(10, 5, 11, 6); style(ws.getCell(10, 5), {v: "Eq.", bold: true, fill: GREY_HEAD});
+      merge(10, LAST_COL, 11, LAST_COL); style(ws.getCell(10, LAST_COL), {v: "Total Mensal", bold: true, fill: GREY_HEAD, wrap: true});
+      borderRange(10, 2, 11, 6); borderRange(10, LAST_COL, 11, LAST_COL);
+      for (let d = 1; d <= 31; d++) {
+        const c = FIRST_DAY + d - 1;
+        let bg = GREY_HEAD, wd = "", dn = "";
+        if (d <= daysInMonth) {
+          const w = new Date(year, month - 1, d, 12).getDay(), hol = holidayMap.get(d);
+          wd = WEEKDAY_NAMES[w]; dn = d;
+          bg = hol ? (hol.optional ? HOLIDAY_OPTIONAL_COLOR : HOLIDAY_COLOR) : (w === 0 || w === 6 ? WEEKEND_COLOR : GREY_HEAD);
+        }
+        style(ws.getCell(10, c), {v: wd, bold: true, size: 9, fill: bg, color: "000000"});
+        style(ws.getCell(11, c), {v: dn, bold: true, fill: bg, color: "000000"});
+      }
+      /* secções: um grupo configurado = uma secção, com as suas linhas; sem grupo -> OUTROS */
+      const order = groups.map(g => String(g.code));
+      const sections = groups.map(g => ({title: String(g.title || g.code).toUpperCase(), list: employees.filter(e => String(e.group || "") === String(g.code))}));
+      const others = employees.filter(e => !order.includes(String(e.group || "")));
+      if (others.length) sections.push({title: "OUTROS", list: others});
+      let r = 12;
+      sections.forEach(sec => {
+        if (!sec.list.length) return;
+        merge(r, 2, r, LAST_COL); style(ws.getCell(r, 2), {v: sec.title, bold: true, fill: GREY});
+        borderRange(r, 2, r, LAST_COL);
+        r++;
+        sec.list.forEach(emp => {
+          style(ws.getCell(r, 2), {v: /^\d+$/.test(String(emp.n_int || "")) ? Number(emp.n_int) : (emp.n_int || "")});
+          style(ws.getCell(r, 3), {v: emp.abv_name || ""});
+          style(ws.getCell(r, 4), {v: emp.function || ""});
+          merge(r, 5, r, 6); style(ws.getCell(r, 5), {v: emp.team || ""}); ws.getCell(r, 6).border = box;
+          for (let d = 0; d < 31; d++) {
+            const cell = ws.getCell(r, FIRST_DAY + d);
+            if (d >= daysInMonth) { style(cell, {v: ""}); continue; }
+            const shift = String(emp.shifts?.[d] || "");
+            const bg = hex(emp.cellColors?.[d] || "FFFFFF");
+            const fg = shift && emp.cellTextColors?.[d] ? hex(emp.cellTextColors[d]) : null;
+            style(cell, {v: shift, bold: true, fill: bg === "FFFFFF" ? null : bg, color: fg});
+          }
+          style(ws.getCell(r, LAST_COL), {v: emp.total ?? ""});
+          r++;
+        });
+      });
+      /* rodapé: texto legal e carga mensal (esquerda), legenda (meio), assinatura (direita) */
+      ws.getRow(r).height = 3.75; r++;
+      const items = [...(legend.markings || []), ...(legend.shifts || [])].filter(i => i && (i.code || i.label));
+      const PER_ROW = 4, nRows = Math.max(4, Math.ceil(items.length / PER_ROW));
+      const top = r, rowsUsed = [];
+      for (let i = 0; i < nRows; i++) { rowsUsed.push(r); ws.getRow(r).height = 15; if (i < nRows - 1) ws.getRow(r + 1).height = 3.75; r += 2; }
+      const last = rowsUsed[rowsUsed.length - 1];
+      items.forEach((it, i) => {
+        const row = rowsUsed[Math.floor(i / PER_ROW)], c = 7 + (i % PER_ROW) * 6;
+        style(ws.getCell(row, c), {v: it.showCode === false ? "" : (it.code || ""), bold: true, fill: it.bg || "FFFFFF", color: it.color || null});
+        merge(row, c + 1, row, c + 4); style(ws.getCell(row, c + 1), {v: String(it.label || "").toUpperCase(), bold: true, size: 8, shrink: true});
+        borderRange(row, c + 1, row, c + 4);
+      });
+      merge(rowsUsed[0], 2, rowsUsed[1], 5);
+      style(ws.getCell(rowsUsed[0], 2), {v: "Instrumento de regulamentação aplicável à Lei Geral do Trabalho; Horário em Regime Regular.", fill: GREY_HEAD, h: "left", wrap: true});
+      borderRange(rowsUsed[0], 2, rowsUsed[1], 5);
+      merge(rowsUsed[2], 2, rowsUsed[2], 5); style(ws.getCell(rowsUsed[2], 2), {v: "Carga Mensal, pelo decreto lei (Lei n.º 7/2009) do CT", bold: true, fill: "E2EFDA"}); borderRange(rowsUsed[2], 2, rowsUsed[2], 5);
+      merge(rowsUsed[3], 2, rowsUsed[3], 5); style(ws.getCell(rowsUsed[3], 2), {v: `${workingHours} Horas`, bold: true, size: 11, fill: "FCE4D6"}); borderRange(rowsUsed[3], 2, rowsUsed[3], 5);
+      merge(top, 31, top, LAST_COL); style(ws.getCell(top, 31), {v: "O Comandante", size: 11});
+      merge(top + 1, 31, last, LAST_COL); borderRange(top, 31, last, LAST_COL);
+      ws.pageSetup = {orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+                      margins: {left: 0.25, right: 0.25, top: 0.5, bottom: 0.25, header: 0, footer: 0}, printArea: `A1:AM${last + 1}`};
+      if (format !== "pdf") {
+        const buffer = await wb.xlsx.writeBuffer();
+        res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        res.setHeader("Content-Disposition", `attachment; filename="Escala_Profissionais_${MONTH_NAMES[month - 1]}_${year}.xlsx"`);
+        return res.status(200).send(Buffer.from(buffer));
+      }
+      const pdfBuffer = await workbookToPdfBuffer(wb, `Escala_${month}_${year}`);
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Content-Disposition", `attachment; filename="Escala_Profissionais_${MONTH_NAMES[month - 1]}_${year}.pdf"`);
       return res.status(200).send(pdfBuffer);

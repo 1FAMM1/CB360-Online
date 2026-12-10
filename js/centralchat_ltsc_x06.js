@@ -141,6 +141,36 @@
           #page-central-chat img.cc-broken {display: none;}
           #page-central-chat .cc-main {position: relative;}
           #page-central-chat .cc-drop {position: absolute; inset: 60px 10px 10px; border: 2px dashed #c62828; border-radius: 12px; background: rgba(253,236,234,.92); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #c62828; z-index: 6; pointer-events: none;}
+          /* respostas rápidas */
+          #page-central-chat .cc-qr {position: absolute; left: 14px; right: 14px; bottom: 66px; z-index: 8; background: #fff; border: 1px solid #e3e6ea; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.16); display: flex; flex-direction: column; max-height: 300px;}
+          #page-central-chat .cc-qr[hidden] {display: none;}
+          #page-central-chat .cc-qr-h {display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #eef0f2; font-size: 11px; font-weight: 700; color: #5b6670; text-transform: uppercase; letter-spacing: .04em;}
+          #page-central-chat .cc-qr-h span {flex: 1;}
+          #page-central-chat .cc-qr-h small {text-transform: none; letter-spacing: 0; font-weight: 500; color: #8a949c;}
+          #page-central-chat .cc-qr-l {overflow-y: auto; min-height: 0; flex: 1;}
+          #page-central-chat .cc-qr-it {display: flex; align-items: center; gap: 6px; padding: 0 6px 0 12px; border-bottom: 1px solid #f4f5f7;}
+          #page-central-chat .cc-qr-it:last-child {border-bottom: 0;}
+          #page-central-chat .cc-qr-it.sel, #page-central-chat .cc-qr-it:hover {background: #fdf6f5;}
+          #page-central-chat .cc-qr-it > button.t {flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 9px 0; font: inherit; font-size: 12.5px; color: #2c3e50; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+          #page-central-chat .cc-qr-it > button.e, #page-central-chat .cc-qr-h button {border: 0; background: none; width: 28px; height: 28px; border-radius: 50%; color: #8a949c; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none;}
+          #page-central-chat .cc-qr-it > button.e:hover, #page-central-chat .cc-qr-h button:hover {background: #eceff2; color: #c62828;}
+          #page-central-chat .cc-qr-it > button.e .material-icons, #page-central-chat .cc-qr-h button .material-icons {font-size: 18px;}
+          #page-central-chat .cc-qr-f {border-top: 1px solid #eef0f2; padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #8a949c;}
+          #page-central-chat .cc-qr-f button {border: 0; background: none; color: #c62828; font-weight: 700; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;}
+          #page-central-chat .cc-qr-f button .material-icons {font-size: 16px;}
+          #page-central-chat .cc-comp .cc-ico.on {background: #fdecea; color: #c62828; border-color: #f1b9b3;}
+          #page-central-chat .cc-qm-row {display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-bottom: 1px solid #f1f3f5;}
+          #page-central-chat .cc-qm-row:last-child {border-bottom: 0;}
+          #page-central-chat .cc-qm-row input {flex: 1; min-width: 0; height: 32px; border: 1px solid transparent; border-radius: 6px; padding: 0 8px; font: inherit; font-size: 12.5px; color: #2c3e50; background: none;}
+          #page-central-chat .cc-qm-row input:hover {border-color: #e3e6ea;}
+          #page-central-chat .cc-qm-row input:focus {outline: none; border-color: #c0392b; background: #fff; box-shadow: 0 0 0 2px rgba(192,57,43,.12);}
+          #page-central-chat .cc-qm-row button {border: 0; background: none; width: 28px; height: 28px; border-radius: 50%; color: #8a949c; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none;}
+          #page-central-chat .cc-qm-row button:hover:not([disabled]) {background: #eceff2; color: #2c3e50;}
+          #page-central-chat .cc-qm-row button.d:hover {color: #c62828;}
+          #page-central-chat .cc-qm-row button[disabled] {opacity: .3; cursor: default;}
+          #page-central-chat .cc-qm-row button .material-icons {font-size: 18px;}
+          #page-central-chat .cc-qm-add {display: flex; gap: 8px;}
+          #page-central-chat .cc-qm-add input {flex: 1;}
           #page-central-chat .cc-replybar {display: flex; align-items: center; gap: 10px; margin: 8px 14px 0; padding: 6px 10px; border-left: 3px solid #c62828; background: #f4f6f8; border-radius: 6px; font-size: 12px;}
           #page-central-chat .cc-replybar div {flex: 1; min-width: 0; display: flex; flex-direction: column;} #page-central-chat .cc-replybar b {color: #c62828; font-size: 11.5px;}
           #page-central-chat .cc-replybar span {color: #5b6670; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
@@ -554,7 +584,7 @@
         const atBottom = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 60 : true;
         if (!box || main.dataset.view !== `chat:${n}`) {
           main.dataset.view = `chat:${n}`;
-          S.reply = null; S.files = []; S.find = null; stopRec(true);
+          S.reply = null; S.files = []; S.find = null; QR.slash = false; stopRec(true);
           main.innerHTML = `
             <div class="cc-head">${grp ? avG() : av(n)}<div><b>${esc(c.name)}</b>${grp ? `<br><small>${gMembers(grp)} membros · as mensagens saem como «Central»</small>` : `<br><small id="ccSeen">${esc(seenText(n))}</small>`}</div>
               <div class="cc-head-acts"><button type="button" class="cc-ico" id="ccFindBtn" title="Procurar na conversa (Ctrl+F)">${MI('search')}</button>
@@ -570,8 +600,10 @@
             <div class="cc-drop" id="ccDrop" hidden>Largue aqui para anexar</div>
             <div class="cc-replybar" id="ccReplyBar" hidden></div>
             <div class="cc-files" id="ccFiles" hidden></div>
+            <div class="cc-qr" id="ccQr" hidden></div>
             <div class="cc-comp" id="ccComp">
-              <textarea id="ccText" maxlength="4000" placeholder="Escrever como Central…"></textarea>
+              <textarea id="ccText" maxlength="4000" placeholder="Escrever como Central… (/ para respostas rápidas)"></textarea>
+              <button type="button" class="cc-ico" id="ccQuick" title="Respostas rápidas"><span class="material-icons">bolt</span></button>
               <input type="file" id="ccFileIn" multiple hidden accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv">
               <button type="button" class="cc-ico" id="ccAttach" title="Anexar fotos ou ficheiros"><span class="material-icons">attach_file</span></button>
               <button type="button" class="cc-ico" id="ccMic" title="Gravar áudio"><span class="material-icons">mic</span></button>
@@ -583,8 +615,12 @@
           box = $('ccMsgs');
           hydratePhotos(main);
           const ta = $('ccText');
-          ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } if (e.key === 'Escape') setReply(null); });
-          ta.addEventListener('input', () => { growText(); typingInput(); });
+          ta.addEventListener('keydown', e => {
+            if (qrKey(e)) return;
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } if (e.key === 'Escape') setReply(null);
+          });
+          ta.addEventListener('input', () => { growText(); typingInput(); qrFromText(); });
+          $('ccQuick').addEventListener('click', () => qrOpen($('ccQr').hidden ? '' : null));
           ta.addEventListener('paste', e => {
             const fs = [...(e.clipboardData?.files || [])];
             if (fs.length) { e.preventDefault(); addFiles(fs); }
@@ -989,6 +1025,159 @@
         if (ids.length) push(n, pushText.length > 120 ? pushText.slice(0, 117) + '…' : pushText)
           .then(ok => ok && !isG(n) && rpc('cb360_chat_central_push_sent', {p_ids: ids})).catch(() => {});
         Promise.all([loadConvs(), loadGroups()]).then(() => { renderList(); if (S.open === n) openChat(n, true); }).catch(() => {});
+      }
+      /* ===== RESPOSTAS RÁPIDAS (SQL 101): frases da corporação; clique envia, lápis põe na caixa para editar; "/" na caixa filtra ===== */
+      const QR = {list: null, sel: 0, q: '', slash: false};
+      const QR_SUG = ['Recebido.', 'Confirmem a receção, por favor.', 'Contactem a Central, por favor.', 'Confirmem a chegada ao local.',
+                      'Informem quando estiverem disponíveis.', 'Obrigado.'];
+      const QR_URL = `${SUPABASE_URL}/rest/v1/chat_quick_replies`;
+      async function qrLoad(force) {
+        if (QR.list && !force) return QR.list;
+        const r = await fetch(`${QR_URL}?select=id,reply_text,sort_order&corp_oper_nr=eq.${encodeURIComponent(corp())}&order=sort_order,id`, {headers: getSupabaseHeaders()});
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        QR.list = await r.json();
+        return QR.list;
+      }
+      async function qrReq(method, q, body) {
+        const r = await fetch(`${QR_URL}${q}`, {method, headers: {...getSupabaseHeaders(), 'Content-Type': 'application/json', Prefer: 'return=representation'}, body: body ? JSON.stringify(body) : undefined});
+        const t = await r.text();
+        if (!r.ok) throw new Error(t || 'HTTP ' + r.status);
+        const d = t ? JSON.parse(t) : [];
+        if (!d.length) throw new Error('Sem permissão');
+        return d;
+      }
+      const qrHits = () => { const q = norm(QR.q); return (QR.list || []).filter(x => !q || norm(x.reply_text).includes(q)); };
+      function qrDraw() {
+        const box = $('ccQr');
+        if (!box || box.hidden) return;
+        const rows = qrHits();
+        QR.sel = Math.min(QR.sel, Math.max(0, rows.length - 1));
+        box.innerHTML = `<div class="cc-qr-h"><span>Respostas rápidas</span><small>clique envia · ${MI('edit')} põe na caixa</small><button type="button" data-qx="1" title="Fechar (Esc)">${MI('close')}</button></div>
+          <div class="cc-qr-l">${QR.list === null ? '<div class="cc-empty">A carregar…</div>'
+            : rows.map((x, i) => `<div class="cc-qr-it${i === QR.sel ? ' sel' : ''}" data-i="${i}"><button type="button" class="t" data-qs="${x.id}" title="${esc(x.reply_text)}">${esc(x.reply_text)}</button><button type="button" class="e" data-qe="${x.id}" title="Pôr na caixa para editar antes de enviar">${MI('edit')}</button></div>`).join('')
+              || `<div class="cc-empty">${QR.list.length ? 'Nenhuma resposta com esse texto.' : 'Ainda não há respostas rápidas.'}</div>`}</div>
+          <div class="cc-qr-f"><span>${QR.slash ? '↑ ↓ escolher · Enter envia · Tab põe na caixa' : ''}</span><button type="button" data-qm="1">${MI('tune')}Gerir respostas</button></div>`;
+        box.querySelector('.sel')?.scrollIntoView({block: 'nearest'});
+      }
+      function qrOpen(q, slash) {
+        const box = $('ccQr');
+        if (!box) return;
+        if (q === null) return qrClose();
+        QR.q = q || ''; QR.slash = !!slash; QR.sel = 0;
+        box.hidden = false; $('ccQuick')?.classList.add('on');
+        qrDraw();
+        qrLoad().then(qrDraw).catch(e => { console.warn('[CHAT INTERNO] respostas rápidas:', e); box.querySelector('.cc-qr-l').innerHTML = '<div class="cc-empty">Não foi possível carregar as respostas rápidas.</div>'; });
+        if (!box.dataset.wired) {
+          box.dataset.wired = '1';
+          box.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });   /* não tira o foco da caixa */
+          box.addEventListener('click', e => {
+            if (e.target.closest('[data-qx]')) return qrClose();
+            if (e.target.closest('[data-qm]')) { qrClose(); return openQuickManager(); }
+            const sBtn = e.target.closest('[data-qs]'), eBtn = e.target.closest('[data-qe]');
+            const it = (QR.list || []).find(x => String(x.id) === (sBtn || eBtn)?.dataset[sBtn ? 'qs' : 'qe']);
+            if (it) qrUse(it, !!sBtn);
+          });
+        }
+      }
+      function qrClose() { const box = $('ccQr'); if (box) { box.hidden = true; box.innerHTML = ''; } $('ccQuick')?.classList.remove('on'); QR.slash = false; }
+      function qrUse(it, now) {
+        const ta = $('ccText');
+        if (!ta) return;
+        qrClose();
+        ta.value = it.reply_text; growText();
+        if (now) send(); else { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+      }
+      function qrFromText() {   /* "/texto" no início da caixa abre a lista filtrada */
+        const v = $('ccText')?.value || '';
+        if (/^\/[^\n]*$/.test(v)) { if ($('ccQr').hidden || !QR.slash) qrOpen(v.slice(1), true); else { QR.q = v.slice(1); QR.sel = 0; qrDraw(); } }
+        else if (QR.slash) qrClose();
+      }
+      function qrKey(e) {
+        const box = $('ccQr');
+        if (!box || box.hidden) return false;
+        const rows = qrHits();
+        if (e.key === 'Escape') { e.preventDefault(); qrClose(); return true; }
+        if (!QR.slash) return false;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); QR.sel = Math.max(0, Math.min(rows.length - 1, QR.sel + (e.key === 'ArrowDown' ? 1 : -1))); qrDraw(); return true; }
+        if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') {
+          if (!rows[QR.sel]) return false;
+          e.preventDefault(); qrUse(rows[QR.sel], e.key === 'Enter'); return true;
+        }
+        return false;
+      }
+      function openQuickManager() {
+        page.querySelector('.cc-gm-ov')?.remove();
+        const ov = document.createElement('div');
+        ov.className = 'cc-gm-ov';
+        ov.innerHTML = `
+          <div class="cc-gm">
+            <div class="cc-gm-h"><b>Respostas rápidas</b><button type="button" class="cc-btn sec" data-x="1">${MI('close')}</button></div>
+            <div class="cc-gm-b">
+              <label class="l">Respostas da corporação</label>
+              <div class="cc-gm-list" id="ccQmList"><div class="cc-empty">A carregar…</div></div>
+              <div class="cc-gm-n">Clique no texto para o alterar (grava ao sair do campo). As setas mudam a ordem.</div>
+              <label class="l">Nova resposta</label>
+              <div class="cc-qm-add"><input type="text" id="ccQmNew" maxlength="500" placeholder="Ex.: Dirijam-se ao quartel."><button type="button" class="cc-btn" data-add="1">${MI('add')}Adicionar</button></div>
+            </div>
+            <div class="cc-gm-f"><button type="button" class="cc-btn sec" data-x="1" style="margin-left:auto">Fechar</button></div>
+          </div>`;
+        page.querySelector('.wsms-card').style.position = 'relative';
+        page.querySelector('.wsms-card').appendChild(ov);
+        const L = () => QR.list || [];
+        const draw = () => {
+          $('ccQmList').innerHTML = L().map((x, i) => `<div class="cc-qm-row" data-id="${x.id}"><input type="text" maxlength="500" value="${esc(x.reply_text)}">
+              <button type="button" data-mv="-1" title="Subir" ${i === 0 ? 'disabled' : ''}>${MI('arrow_upward')}</button>
+              <button type="button" data-mv="1" title="Descer" ${i === L().length - 1 ? 'disabled' : ''}>${MI('arrow_downward')}</button>
+              <button type="button" class="d" data-rm="1" title="Apagar">${MI('delete')}</button></div>`).join('')
+            || `<div class="cc-empty">Ainda não há respostas rápidas.<br><br><button type="button" class="cc-btn" data-sug="1">${MI('auto_awesome')}Adicionar as sugeridas</button></div>`;
+        };
+        const fail = (what, err) => { console.error('[CHAT INTERNO] respostas rápidas:', what, err); popup('popup-danger', /permiss/i.test(err.message) ? 'Sem permissão para alterar as respostas rápidas.' : `Não foi possível ${what}.`); };
+        const add = async texts => {
+          let next = L().reduce((m, x) => Math.max(m, x.sort_order || 0), 0);
+          const rows = await qrReq('POST', '', texts.map(t => ({corp_oper_nr: corp(), reply_text: t, sort_order: ++next})));
+          QR.list = L().concat(rows); draw();
+        };
+        qrLoad(true).then(draw).catch(e => { $('ccQmList').innerHTML = '<div class="cc-empty">Não foi possível carregar.</div>'; console.warn(e); });
+        $('ccQmNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ov.querySelector('[data-add]').click(); } });
+        $('ccQmList').addEventListener('change', async e => {
+          const inp = e.target.closest('.cc-qm-row input');
+          if (!inp) return;
+          const row = inp.closest('.cc-qm-row'), it = L().find(x => String(x.id) === row.dataset.id), t = inp.value.trim();
+          if (!it) return;
+          if (!t) { inp.value = it.reply_text; return popup('popup-danger', 'A resposta não pode ficar vazia (use o caixote para apagar).'); }
+          if (t === it.reply_text) return;
+          try { await qrReq('PATCH', `?id=eq.${it.id}`, {reply_text: t}); it.reply_text = t; popup('popup-success', 'Resposta guardada.'); }
+          catch (err) { inp.value = it.reply_text; fail('guardar a resposta', err); }
+        });
+        ov.addEventListener('click', async e => {
+          if (e.target === ov || e.target.closest('[data-x]')) return ov.remove();
+          if (e.target.closest('[data-sug]')) { try { await add(QR_SUG); } catch (err) { fail('adicionar as sugeridas', err); } return; }
+          if (e.target.closest('[data-add]')) {
+            const t = $('ccQmNew').value.trim();
+            if (!t) return $('ccQmNew').focus();
+            if (L().some(x => norm(x.reply_text) === norm(t))) return popup('popup-danger', 'Essa resposta já existe.');
+            try { await add([t]); $('ccQmNew').value = ''; $('ccQmNew').focus(); } catch (err) { fail('adicionar a resposta', err); }
+            return;
+          }
+          const row = e.target.closest('.cc-qm-row');
+          if (!row) return;
+          const i = L().findIndex(x => String(x.id) === row.dataset.id), it = L()[i];
+          const mv = e.target.closest('[data-mv]'), rm = e.target.closest('[data-rm]');
+          if (rm) {
+            if (rm.dataset.sure !== '1') { rm.dataset.sure = '1'; rm.title = 'Clique outra vez para apagar'; rm.style.color = '#c62828'; return; }
+            try { await qrReq('DELETE', `?id=eq.${it.id}`); QR.list = L().filter(x => x !== it); draw(); } catch (err) { fail('apagar a resposta', err); }
+            return;
+          }
+          if (mv && !mv.disabled) {
+            const j = i + Number(mv.dataset.mv), other = L()[j];
+            if (!other) return;
+            const list = L().slice(); list[i] = other; list[j] = it;
+            try {
+              await Promise.all(list.map((x, k) => x.sort_order === k + 1 ? null : qrReq('PATCH', `?id=eq.${x.id}`, {sort_order: k + 1}).then(() => { x.sort_order = k + 1; })));
+              QR.list = list; draw();
+            } catch (err) { fail('mudar a ordem', err); qrLoad(true).then(draw).catch(() => {}); }
+          }
+        });
       }
       async function send() {
         typingSend(false);

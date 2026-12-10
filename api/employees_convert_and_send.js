@@ -460,9 +460,10 @@ function makeRowXml(rowNum, emp) {
       const merge = (r1, c1, r2, c2, boxed = true) => { if (r1 !== r2 || c1 !== c2) { ws.mergeCells(r1, c1, r2, c2); if (boxed) merged.push([r1, c1, r2, c2]); } };
       /* células unidas: contorno completo em todas as células do bloco (o PDF desenha o contorno a partir delas) */
       const boxMerged = () => merged.forEach(([r1, c1, r2, c2]) => { for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) ws.getCell(r, c).border = full; });
+      const thinIn = {style: "thin", color: {argb: "FFD0D0D0"}};   /* linhas interiores mais claras; o contorno fica no cinzento normal */
       const borderRange = (r1, c1, r2, c2) => {
         for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) {
-          const b = {right: thin, bottom: thin};
+          const b = {right: c === c2 ? thin : thinIn, bottom: r === r2 ? thin : thinIn};
           if (c === c1) b.left = thin;
           if (r === r1) b.top = thin;
           ws.getCell(r, c).border = b;

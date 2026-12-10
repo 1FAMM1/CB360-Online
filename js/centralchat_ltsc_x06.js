@@ -290,7 +290,6 @@
           #page-central-chat .cc-av.grp .material-icons {font-size: 19px;}
           #page-central-chat .cc-av.big.grp .material-icons {font-size: 32px;}
           #page-central-chat .cc-from {font-size: 11.5px; font-weight: 700; color: #c62828; margin-bottom: 2px; white-space: normal;}
-          #page-central-chat .cc-newgrp {display: flex; justify-content: flex-end; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #eef0f2;}
           /* comunidades (SQL 106) */
           #page-central-chat .cc-av.com {background: linear-gradient(135deg, #c62828, #7f0000); color: #fff; border-radius: 10px;}
           #page-central-chat .cc-av.com .material-icons {font-size: 19px;}
@@ -371,7 +370,19 @@
           #page-central-chat .cc-older:hover {color: #c62828; border-color: #c62828;}
           #page-central-chat .cc-older .material-icons {font-size: 16px;}
           /* filtros da lista */
-          #page-central-chat .cc-filt {display: flex; flex-wrap: wrap; gap: 5px; padding: 0 10px 8px;}
+          #page-central-chat .cc-filt {display: flex; gap: 5px; padding: 0 10px 8px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth;}   /* uma linha; desliza com a roda do rato */
+          #page-central-chat .cc-filt::-webkit-scrollbar {display: none;}
+          #page-central-chat .cc-srow {display: flex; gap: 6px; align-items: center; margin: 0 10px 8px; position: relative;}
+          #page-central-chat .cc-srow .cc-search {margin: 0; flex: 1; min-width: 0;}
+          #page-central-chat .cc-srow[data-tab="inem"] .cc-add {display: none;}
+          #page-central-chat .cc-add {flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #d5dbe1; background: #fff; color: #c62828; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;}
+          #page-central-chat .cc-add:hover, #page-central-chat .cc-add.on {background: #c62828; border-color: #c62828; color: #fff;}
+          #page-central-chat .cc-add .material-icons {font-size: 21px;}
+          #page-central-chat .cc-add-menu {position: absolute; right: 0; top: 38px; z-index: 12; background: #fff; border: 1px solid #e3e6ea; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.16); padding: 4px 0; min-width: 200px; display: flex; flex-direction: column;}
+          #page-central-chat .cc-add-menu[hidden] {display: none;}
+          #page-central-chat .cc-add-menu button {display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 9px 14px; font: inherit; font-size: 12.5px; color: #2c3e50; cursor: pointer; text-align: left;}
+          #page-central-chat .cc-add-menu button:hover {background: #fdf6f5;}
+          #page-central-chat .cc-add-menu .material-icons {font-size: 18px; color: #c62828;}
           #page-central-chat .cc-filt[hidden] {display: none;}
           #page-central-chat .cc-fc {flex: none; display: inline-flex; align-items: center; gap: 4px; border: 1px solid #d5dbe1; background: #fff; border-radius: 999px; height: 26px; padding: 0 9px; font: inherit; font-size: 11px; font-weight: 600; color: #5b6670; cursor: pointer; white-space: nowrap;}
           #page-central-chat .cc-fc .material-icons {font-size: 15px;}
@@ -430,7 +441,14 @@
                 <button type="button" class="cc-tab on" data-tab="chat">Conversas <em id="ccUnread" hidden>0</em></button>
                 <button type="button" class="cc-tab" data-tab="inem">Saídas INEM</button>
               </div>
-              <input type="search" class="cc-search" id="ccSearch" placeholder="Procurar nº ou nome" autocomplete="off">
+              <div class="cc-srow">
+                <input type="search" class="cc-search" id="ccSearch" placeholder="Procurar nº ou nome" autocomplete="off">
+                <button type="button" class="cc-add" id="ccAdd" title="Novo grupo ou comunidade"><span class="material-icons">add</span></button>
+                <div class="cc-add-menu" id="ccAddMenu" hidden>
+                  <button type="button" data-newgrp="1"><span class="material-icons">group_add</span>Novo grupo</button>
+                  <button type="button" data-newcom="1"><span class="material-icons">diversity_3</span>Nova comunidade</button>
+                </div>
+              </div>
               <div class="cc-filt" id="ccFilt"></div>
               <div class="cc-list" id="ccList"><div class="cc-empty">A carregar…</div></div>
               <div class="cc-period" id="ccPeriod" hidden>
@@ -628,8 +646,8 @@
         }
       });
       /* ===== FILTROS DA LISTA (SQL 113): não lidas na lista; o resto pesquisa nas conversas da Central e nos seus grupos ===== */
-      const FILTS = [['unread', 'mark_chat_unread', 'Não lidas'], ['image', 'photo', 'Fotos'], ['video', 'videocam', 'Vídeos'], ['link', 'link', 'Links'],
-                     ['audio', 'mic', 'Áudios'], ['document', 'description', 'Documentos'], ['poll', 'poll', 'Sondagens'], ['starred', 'star', 'Com estrela']];
+      const FILTS = [['unread', 'mark_chat_unread', 'Não lidas'], ['starred', 'star', 'Com estrela'], ['image', 'photo', 'Fotos'], ['video', 'videocam', 'Vídeos'],
+                     ['document', 'description', 'Documentos'], ['link', 'link', 'Links'], ['audio', 'mic', 'Áudios'], ['poll', 'poll', 'Sondagens']];
       function drawFilt() {
         const box = $('ccFilt');
         if (!box) return;
@@ -691,7 +709,6 @@
           const have = new Set(S.convs.map(c => short(c.n_int)));
           const extra = only ? [] : S.elems.filter(e => !have.has(short(e.n_int)) && hit(e));
           const gl = S.groups.filter(g => !g.community_id && !g.is_announce && (!q || norm(g.name).includes(q)) && (!only || S.gunread[g.ref]));
-          const newGrp = `<div class="cc-newgrp"><button type="button" class="cc-btn sec" data-newcom="1">${MI('diversity_3')}Nova comunidade</button><button type="button" class="cc-btn sec" data-newgrp="1">${MI('group_add')}Novo grupo</button></div>`;
           const gRow = (g, sub) => {
             const ty = gTypers(g.ref), un = S.gunread[g.ref] || 0;
             return `
@@ -739,10 +756,10 @@
           const rest = items.filter(x => !isPin(x.ref) && !isArch(x.ref));
           const archUnread = arch.reduce((a, x) => a + ((S.convs.find(c => short(c.n_int) === x.ref) || {}).unread || S.gunread[x.ref] || 0), 0);
           if (!items.length && !extra.length) {
-            list.innerHTML = (q || only ? '' : newGrp) + `<div class="cc-empty">${only ? 'Não há conversas por ler.' : q ? 'Nenhum elemento encontrado.' : 'Ainda não há conversas com a Central.<br>Procure um elemento para começar.'}</div>`;
+            list.innerHTML = `<div class="cc-empty">${only ? 'Não há conversas por ler.' : q ? 'Nenhum elemento encontrado.' : 'Ainda não há conversas com a Central.<br>Procure um elemento para começar.'}</div>`;
             return;
           }
-          let html = (q || only ? '' : newGrp);
+          let html = '';
           if (pinned.length) html += `<div class="cc-sep">Fixadas</div>` + pinned.map(x => x.html).join('');
           let sec = null;
           rest.forEach(x => {
@@ -2255,6 +2272,8 @@
         $('ccSearch').placeholder = S.tab === 'chat' ? 'Procurar nº ou nome' : 'Procurar CODU, local, situação ou elemento';
         $('ccPeriod').hidden = S.tab !== 'inem';
         $('ccFilt').hidden = S.tab !== 'chat';
+        page.querySelector('.cc-srow').dataset.tab = S.tab;
+        addMenu(false);
         $('ccMain').dataset.view = '';
         $('ccMain').innerHTML = `<div class="cc-empty" style="margin:auto">${S.tab === 'chat' ? 'Escolha uma conversa à esquerda.' : 'Escolha uma saída à esquerda.'}</div>`;
         S.open = null; S.openInem = null;
@@ -2275,6 +2294,22 @@
         else if (k.dataset.go === 'inem') page.querySelector('.cc-tab[data-tab="inem"]')?.click();
       });
       $('ccFilt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setFilt(b.dataset.f); });
+      /* botão + ao lado da pesquisa: Novo grupo / Nova comunidade */
+      const addMenu = on => { $('ccAddMenu').hidden = !on; $('ccAdd').classList.toggle('on', on); };
+      $('ccAdd').addEventListener('click', e => { e.stopPropagation(); addMenu($('ccAddMenu').hidden); });
+      $('ccAddMenu').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        addMenu(false);
+        if (b.dataset.newgrp) openGroupEditor(null); else openCommunityEditor(null);
+      });
+      document.addEventListener('click', e => { if (!$('ccAddMenu').hidden && !e.target.closest('#ccAddMenu, #ccAdd')) addMenu(false); });
+      /* filtros numa linha: a roda do rato desliza para os lados */
+      $('ccFilt').addEventListener('wheel', e => {
+        const f = $('ccFilt');
+        if (f.scrollWidth <= f.clientWidth || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+        e.preventDefault(); f.scrollLeft += e.deltaY;
+      }, {passive: false});
       $('ccList').addEventListener('click', e => {
         const cm = e.target.closest('[data-cm]');
         if (cm) {
@@ -2287,8 +2322,6 @@
         if (e.target.closest('[data-arch]')) { S.showArch = !S.showArch; return renderList(); }
         const fr = e.target.closest('.cc-it[data-msg]');
         if (fr) { const id = fr.dataset.msg; return openChat(fr.dataset.n).then(() => gotoMsg(id)); }
-        if (e.target.closest('[data-newgrp]')) return openGroupEditor(null);
-        if (e.target.closest('[data-newcom]')) return openCommunityEditor(null);
         const it = e.target.closest('.cc-it');
         if (!it || it.classList.contains('cc-out')) return;
         if (it.dataset.n) openChat(it.dataset.n);

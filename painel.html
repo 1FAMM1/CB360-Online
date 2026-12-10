@@ -10,7 +10,7 @@
     * {box-sizing: border-box; margin: 0; padding: 0;}
     html, body {width: 100%; height: 100%; background: #000; overflow: hidden; font-family: "Segoe UI", Inter, Roboto, Arial, Helvetica, sans-serif; color: var(--txt);}
     body.idle {cursor: none;}
-    #stage {position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; background: var(--bg); overflow: hidden;}
+    #stage {position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; background: var(--bg); overflow: hidden; opacity: 0;}   /* só aparece depois de ajustado ao ecrã (fit); opacity e não visibility, que os painéis ativos reporiam */
     /* luz do ecrã (consola): camada em 'screen' que clareia sobretudo os tons escuros; brancos e cores dos estados quase não mudam */
     #luz {position: absolute; inset: 0; z-index: 9999; pointer-events: none; background: rgb(70, 110, 170); mix-blend-mode: screen; opacity: 0; transition: opacity .6s;}
     html, body, body * {cursor: default !important;}
@@ -564,6 +564,7 @@
     function fit() {
       const s = Math.min(innerWidth / 1920, innerHeight / 1080);
       stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+      stage.style.opacity = '1';
     }
     addEventListener('resize', fit); fit();
     /* ---------- cabeçalho, logo e relógio ---------- */

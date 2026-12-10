@@ -372,6 +372,14 @@
           /* filtros da lista */
           #page-central-chat .cc-filt {display: flex; gap: 5px; padding: 0 10px 8px; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth;}   /* uma linha; desliza com a roda do rato */
           #page-central-chat .cc-filt::-webkit-scrollbar {display: none;}
+          #page-central-chat .cc-fwrap {position: relative;}
+          #page-central-chat .cc-fwrap[hidden] {display: none;}
+          #page-central-chat .cc-fnav {position: absolute; top: 0; height: 26px; width: 30px; border: 0; padding: 0; cursor: pointer; z-index: 2; display: flex; align-items: center; color: #5b6670;}
+          #page-central-chat .cc-fnav[hidden] {display: none;}
+          #page-central-chat .cc-fnav.l {left: 10px; justify-content: flex-start; background: linear-gradient(90deg, #fafbfc 55%, rgba(250,251,252,0));}
+          #page-central-chat .cc-fnav.r {right: 10px; justify-content: flex-end; background: linear-gradient(270deg, #fafbfc 55%, rgba(250,251,252,0));}
+          #page-central-chat .cc-fnav .material-icons {font-size: 20px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); display: inline-flex; align-items: center; justify-content: center;}
+          #page-central-chat .cc-fnav:hover .material-icons {color: #c62828;}
           #page-central-chat .cc-srow {display: flex; gap: 6px; align-items: center; margin: 0 10px 8px; position: relative;}
           #page-central-chat .cc-srow .cc-search {margin: 0; flex: 1; min-width: 0;}
           #page-central-chat .cc-srow[data-tab="inem"] .cc-add {display: none;}
@@ -449,7 +457,11 @@
                   <button type="button" data-newcom="1"><span class="material-icons">diversity_3</span>Nova comunidade</button>
                 </div>
               </div>
-              <div class="cc-filt" id="ccFilt"></div>
+              <div class="cc-fwrap" id="ccFwrap">
+                <button type="button" class="cc-fnav l" id="ccFl" title="Anteriores" hidden><span class="material-icons">chevron_left</span></button>
+                <div class="cc-filt" id="ccFilt"></div>
+                <button type="button" class="cc-fnav r" id="ccFr" title="Seguintes" hidden><span class="material-icons">chevron_right</span></button>
+              </div>
               <div class="cc-list" id="ccList"><div class="cc-empty">A carregar…</div></div>
               <div class="cc-period" id="ccPeriod" hidden>
                 <label>De<input type="date" id="ccFrom"></label><label>Até<input type="date" id="ccTo"></label>
@@ -656,6 +668,7 @@
         if (box.dataset.sig === sig) return;
         box.dataset.sig = sig;
         box.innerHTML = FILTS.map(([k, ic, t]) => `<button type="button" class="cc-fc${S.filt === k ? ' on' : ''}" data-f="${k}">${MI(ic)}${t}${k === 'unread' && unread ? `<em>${unread}</em>` : ''}</button>`).join('');
+        requestAnimationFrame(() => box.dispatchEvent(new Event('scroll')));   /* acerta as setas */
       }
       async function setFilt(k) {
         S.filt = S.filt === k ? '' : k;
@@ -2271,7 +2284,7 @@
         page.querySelectorAll('.cc-tab').forEach(x => x.classList.toggle('on', x === b));
         $('ccSearch').placeholder = S.tab === 'chat' ? 'Procurar nº ou nome' : 'Procurar CODU, local, situação ou elemento';
         $('ccPeriod').hidden = S.tab !== 'inem';
-        $('ccFilt').hidden = S.tab !== 'chat';
+        $('ccFwrap').hidden = S.tab !== 'chat';
         page.querySelector('.cc-srow').dataset.tab = S.tab;
         addMenu(false);
         $('ccMain').dataset.view = '';
@@ -2310,6 +2323,16 @@
         if (f.scrollWidth <= f.clientWidth || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
         e.preventDefault(); f.scrollLeft += e.deltaY;
       }, {passive: false});
+      /* setas de cada lado: só aparecem quando há filtros escondidos desse lado */
+      const fNav = () => {
+        const f = $('ccFilt');
+        $('ccFl').hidden = f.scrollLeft <= 2;
+        $('ccFr').hidden = f.scrollLeft + f.clientWidth >= f.scrollWidth - 2;
+      };
+      $('ccFilt').addEventListener('scroll', fNav);
+      window.addEventListener('resize', fNav);
+      $('ccFl').addEventListener('click', () => { $('ccFilt').scrollLeft -= 160; });
+      $('ccFr').addEventListener('click', () => { $('ccFilt').scrollLeft += 160; });
       $('ccList').addEventListener('click', e => {
         const cm = e.target.closest('[data-cm]');
         if (cm) {

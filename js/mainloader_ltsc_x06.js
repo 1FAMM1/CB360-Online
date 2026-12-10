@@ -140,10 +140,7 @@
         ["fa-comment-dots", "Comunicações WSMS", "Mensagens operacionais com formato único, enviadas automaticamente às entidades.", "page-wsms", "Comunicação WSMS"],
         ["fa-gears", "Utilitários", "Níveis EPE e PPI, FNI, relatórios de ocorrência e notificações às equipas.", "page-utilities", "Utilitários"],
         ["fa-database", "Data Center", "Dados da corporação, elementos, veículos, acessos e configuração de emails.", "page-data", "Data Center"],
-        /* 'page-main': o cartão e o botão do menu (data-page="page-main") abrem aqui as duas opções e o submenu do lado esquerdo */
-        ["fa-tv", "Painel Digital", "Informação operacional em ecrã: lançamento do painel e controlo remoto do que é apresentado.", "page-main", "Painel Digital", [
-          ["fa-display", "Lançar Painel Digital", "Abre o painel numa janela própria, pronta a arrastar para o ecrã/TV (F11 para ecrã inteiro).", "page-panel-launch", "Painel Digital"],
-          ["fa-sliders", "Controlo do Painel Digital", "Fixa um painel no ecrã ou mantém a rotação automática, à distância.", "page-panel-control", "Controlo Painel Digital"]]],
+        ["fa-tv", "Painel Digital", "Informação operacional em ecrã: lançamento do painel e controlo remoto do que é apresentado.", "page-panel", "Painel Digital"],
         ["fa-comments", "Chat Interno", "Conversas da Central com os elementos, saídas INEM e quem leu cada uma.", "page-central-chat", "Chat Interno"]
       ];
       const HOME_PILLARS = [

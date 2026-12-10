@@ -54,7 +54,8 @@
         #inem-entries .inem-filter label {font-weight: bold; font-size: 13px;}
         #inem-entries .inem-filter input {padding: 5px 8px; border-radius: 6px; border: 1px solid #c8c8c8; font-size: 13px; height: 32px; box-sizing: border-box;}
         #inem-entries .inem-filter input[type=date] {cursor: pointer;}
-        #inem-entries .inem-filter #inem-filter-codu {width: 100px;}
+        #inem-entries .inem-filter #inem-filter-codu {width: 170px;}
+        #inem-entries .inem-filter input:focus {border-color: #c0392b !important; box-shadow: 0 0 0 2px rgba(192,57,43,.12) !important; outline: none;}
         #inem-entries .inem-search {height: 32px; padding: 0 16px; border-radius: 6px; border: none; background: #c0392b; color: #fff; font-weight: bold; cursor: pointer; font-size: 12.5px;}
         #inem-entries .inem-search:hover {background: #a93226;}
         #inem-entries .inem-wrap {overflow: auto; width: 100%; max-height: 500px; scrollbar-width: none; border-radius: 10px; border: 1px solid #e3e7eb; box-shadow: 0 1px 3px rgba(0,0,0,0.05); background: #fff;}

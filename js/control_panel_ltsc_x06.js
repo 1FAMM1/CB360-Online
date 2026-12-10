@@ -1,6 +1,17 @@
     /* =======================================================================
     PAINEL DIGITAL · CONSOLA DE CONTROLO (CB360)
     ======================================================================= */
+    /* página de apresentação do módulo (igual às dos outros módulos) */
+    (function () {
+      const pg = document.getElementById('page-panel');
+      if (!pg || typeof cb360Welcome !== 'function') return;
+      pg.innerHTML = cb360Welcome({title: "BEM-VINDO AO PAINEL DIGITAL",
+        intro: "O <strong>PAINEL DIGITAL</strong> mostra a informação operacional num ecrã ou TV da corporação: força mínima, disponibilidades, veículos, ocorrências ativas, avisos e tarefas do dia, em <strong>rotação automática</strong> e sempre atualizados.",
+        items: [
+          ["fa-display", "Lançar Painel Digital", "Abre o painel numa janela própria, pronta a arrastar para o ecrã/TV (F11 para ecrã inteiro).", "page-panel-launch", "Painel Digital"],
+          ["fa-sliders", "Controlo do Painel Digital", "Fixa um painel no ecrã ou mantém a rotação automática, à distância.", "page-panel-control", "Controlo Painel Digital"]
+        ]});
+    })();
     (function () {
       const page = document.getElementById('page-panel-control');
       if (!page || page.dataset.panelControlInitialized === 'true') return;

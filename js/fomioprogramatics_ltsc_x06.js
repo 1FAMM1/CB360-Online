@@ -94,6 +94,7 @@
         #page-scales #months-container > div > div:first-child {margin-bottom: 0 !important;}
         #page-scales #months-container label {font-size: 11px; font-weight: 800 !important; color: #6c757d; text-transform: uppercase; letter-spacing: .4px;}
         #page-scales #months-container select {height: 30px; padding: 0 10px !important; border: 1px solid #c8c8c8 !important; border-radius: 8px !important; font-weight: 700; color: #2c3e50;}
+        #page-scales #months-container select:focus {border-color: #c0392b !important; box-shadow: 0 0 0 2px rgba(192,57,43,.12) !important; outline: none;}
         #page-scales #months-container > div > div:last-child {display: grid !important; grid-template-columns: repeat(6, 104px); gap: 6px !important; max-width: none !important; justify-content: center;}
         #page-scales #months-container .btn {width: auto !important; height: 34px !important; margin: 0 !important; border-radius: 999px !important; background: #f4f6f8 !important; color: #2c3e50 !important;
                      border: 1px solid #dfe3e7 !important; box-shadow: none !important; font-size: 12px !important; font-weight: 800 !important; letter-spacing: .3px; transform: none !important;

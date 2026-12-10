@@ -741,7 +741,11 @@
           if (el && S.open === n) { el.textContent = seenText(n); el.style.color = seenText(n) === 'online' ? '#16a34a' : ''; }
         } catch (e) { console.warn('[CHAT INTERNO] visto por último:', e.message); }
       }
-      setInterval(() => { if (S.open && !isG(S.open) && page.classList.contains('active')) { SEEN.delete(S.open); loadSeen(S.open); } }, 30000);
+      const reSeen = () => { if (S.open && !isG(S.open) && page.classList.contains('active') && !document.hidden) { SEEN.delete(S.open); loadSeen(S.open); } };
+      setInterval(reSeen, 30000);   /* reserva (ex.: app fechada à força, sem avisar que saiu) */
+      /* SQL 100: sinal "cb360-seen" quando um elemento entra ou sai da Mobile -> atualiza logo */
+      let seenRT = null;
+      function startSeenRT() { if (!seenRT && window.cb360RT) seenRT = window.cb360RT.on('seen', reSeen); }
       /* envio como Central: conversa (nº) ou grupo ('g<id>') */
       async function sendRow(n, args) {
         const rows = isG(n)
@@ -1155,7 +1159,7 @@
           const b = document.querySelector('.sidebar [data-page="page-central-chat"]');
           if (b && !b.disabled) b.click();
         });
-        setTimeout(() => { refreshBadge().then(() => { if (S.allowed) { watchNew(); startRT(); } }); }, 300);
+        setTimeout(() => { refreshBadge().then(() => { if (S.allowed) { watchNew(); startRT(); startSeenRT(); } }); }, 300);
         setInterval(() => { if (!document.hidden && !rtOk()) { refreshBadge(); watchNew(); } }, 30000);
       }
       function startRT() {

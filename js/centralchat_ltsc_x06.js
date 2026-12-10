@@ -279,6 +279,18 @@
           #page-central-chat .cc-gm-sec {padding: 6px 10px; font-size: 10.5px; font-weight: 700; color: #5b6670; text-transform: uppercase; letter-spacing: .04em; background: #fafbfc; border-bottom: 1px solid #f1f3f5;}
           #page-central-chat .cc-tyn {font-size: 11px; font-weight: 700; color: #c62828; margin-right: 4px;}
           #page-central-chat .cc-gm-ov {position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 16px;}
+          /* administradores de grupo e grupos de avisos (SQL 104) */
+          #page-central-chat .cc-gm-it .cc-adm {margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #8a949c; border: 1px solid #e3e6ea; border-radius: 999px; padding: 2px 8px 2px 4px; cursor: pointer; user-select: none; background: #fff;}
+          #page-central-chat .cc-gm-it .cc-adm input {width: 13px; height: 13px;}
+          #page-central-chat .cc-gm-it .cc-adm.on {color: #c62828; border-color: #f1b9b3; background: #fdecea;}
+          #page-central-chat .cc-gm-it .cc-adm.off {visibility: hidden;}
+          #page-central-chat .cc-gm-it small {margin-left: 8px;}
+          #page-central-chat .cc-gm-sw {display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border: 1px solid #e3e6ea; border-radius: 8px; cursor: pointer; background: #fafbfc;}
+          #page-central-chat .cc-gm-sw input {accent-color: #c62828; width: 16px; height: 16px; margin-top: 1px;}
+          #page-central-chat .cc-gm-sw b {display: block; font-size: 12.5px; color: #2c3e50;}
+          #page-central-chat .cc-gm-sw span {font-size: 11.5px; color: #6c757d;}
+          #page-central-chat .cc-tag {display: inline-flex; align-items: center; gap: 2px; font-size: 10px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: #8a6d00; background: #fff3cd; border-radius: 4px; padding: 0 5px; vertical-align: 1px;}
+          #page-central-chat .cc-tag .material-icons {font-size: 12px;}
           #page-central-chat .cc-gm {background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.25); width: 100%; max-width: 460px; max-height: 100%; display: flex; flex-direction: column; overflow: hidden;}
           #page-central-chat .cc-gm-h {display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #eef0f2;}
           #page-central-chat .cc-gm-h::before {content: ''; width: 4px; height: 16px; border-radius: 3px; background: #c62828; flex: none;}
@@ -483,7 +495,7 @@
             <div class="cc-it${S.open === g.ref ? ' on' : ''}" data-n="${esc(g.ref)}">
               ${avG()}
               <div class="cc-it-b"><div class="cc-it-t"><b>${esc(g.name)}</b></div>
-                <div class="cc-it-s">${ty ? `<span class="cc-typ">${esc(ty)} a escrever…</span>` : `<span>${gMembers(g)} membros</span>`}${un ? `<em class="cc-badge">${un}</em>` : ''}</div></div>
+                <div class="cc-it-s">${ty ? `<span class="cc-typ">${esc(ty)} a escrever…</span>` : `<span>${g.only_admins_write ? `<i class="cc-tag">${MI('campaign')}Avisos</i> ` : ''}${gMembers(g)} membros</span>`}${un ? `<em class="cc-badge">${un}</em>` : ''}</div></div>
             </div>`;
           }).join('') : '';
           if (!convs.length && !extra.length && !gl.length) {
@@ -594,7 +606,7 @@
           main.dataset.view = `chat:${n}`;
           S.reply = null; S.files = []; S.find = null; QR.slash = false; stopRec(true);
           main.innerHTML = `
-            <div class="cc-head">${grp ? avG() : av(n)}<div><b>${esc(c.name)}</b>${grp ? `<br><small>${gMembers(grp)} membros · as mensagens saem como «Central»</small>` : `<br><small id="ccSeen">${esc(seenText(n))}</small>`}</div>
+            <div class="cc-head">${grp ? avG() : av(n)}<div><b>${esc(c.name)}</b>${grp ? `<br><small>${grp.only_admins_write ? `<i class="cc-tag">${MI('campaign')}Grupo de avisos</i> só os administradores escrevem · ` : ''}${gMembers(grp)} membros · ${(grp.admins || []).length} admin. · as mensagens saem como «Central»</small>` : `<br><small id="ccSeen">${esc(seenText(n))}</small>`}</div>
               <div class="cc-head-acts"><button type="button" class="cc-ico" id="ccFindBtn" title="Procurar na conversa (Ctrl+F)">${MI('search')}</button>
               ${grp ? `<button type="button" class="cc-btn sec cc-head-act" data-editgrp="${esc(n)}">${MI('group')}Editar grupo</button>` : ''}</div></div>
             <div class="cc-find" id="ccFind" hidden>
@@ -1472,6 +1484,7 @@
       function openGroupEditor(ref) {
         const g = ref ? gOf(ref) : null;
         const sel = new Set((g?.members || []).map(short).filter(n => n !== '9999'));
+        const adm = new Set((g?.admins || []).map(short).filter(n => n !== '9999'));   /* a Central é sempre administradora */
         page.querySelector('.cc-gm-ov')?.remove();
         const ov = document.createElement('div');
         ov.className = 'cc-gm-ov';
@@ -1481,7 +1494,8 @@
             <div class="cc-gm-b">
               <label class="l">Nome do grupo</label>
               <input type="text" id="ccGmName" maxlength="60" value="${esc(g ? g.name : '')}" placeholder="Ex.: Equipa EIP 01">
-              <label class="l">Membros</label>
+              <label class="cc-gm-sw"><input type="checkbox" id="ccGmAv" ${g?.only_admins_write ? 'checked' : ''}><div><b>Grupo de avisos</b><span>Só os administradores escrevem; os outros membros leem e reagem.</span></div></label>
+              <label class="l">Membros e administradores</label>
               <input type="search" id="ccGmQ" placeholder="Procurar nº ou nome" autocomplete="off">
               <div class="cc-gm-list" id="ccGmList"></div>
               <div class="cc-gm-n" id="ccGmN"></div>
@@ -1498,18 +1512,39 @@
           const q = norm($('ccGmQ').value);
           const rows = S.elems.filter(e => !q || norm(`${e.n_int} ${e.name}`).includes(q));
           $('ccGmList').innerHTML = rows.map(e => `
-            <label class="cc-gm-it"><input type="checkbox" data-n="${esc(e.n_int)}" ${sel.has(short(e.n_int)) ? 'checked' : ''}>${av(e.n_int)}<span>${esc(e.name)}</span><small>${esc(e.n_int)}</small></label>`).join('')
+            <label class="cc-gm-it"><input type="checkbox" data-n="${esc(e.n_int)}" ${sel.has(short(e.n_int)) ? 'checked' : ''}>${av(e.n_int)}<span>${esc(e.name)}</span>
+              <span class="cc-adm ${!sel.has(short(e.n_int)) ? 'off' : adm.has(short(e.n_int)) ? 'on' : ''}" title="Administrador do grupo: gere o grupo e escreve nos avisos"><input type="checkbox" data-adm="${esc(e.n_int)}" ${adm.has(short(e.n_int)) ? 'checked' : ''}>Admin</span><small>${esc(e.n_int)}</small></label>`).join('')
             || '<div class="cc-empty">Nenhum elemento encontrado.</div>';
           hydratePhotos($('ccGmList'));
-          $('ccGmN').textContent = `${sel.size} elemento${sel.size === 1 ? '' : 's'} escolhido${sel.size === 1 ? '' : 's'} · a Central fica sempre no grupo`;
+          $('ccGmN').textContent = gmCount();
         };
+        const gmCount = () => { const a = [...adm].filter(n => sel.has(n)).length; return `${sel.size} elemento${sel.size === 1 ? '' : 's'} · ${a} administrador${a === 1 ? '' : 'es'} além da Central · a Central fica sempre no grupo e é administradora`; };
         draw();
         $('ccGmQ').addEventListener('input', draw);
+        $('ccGmList').addEventListener('click', e => {   /* o "Admin" não pode marcar/desmarcar o membro */
+          const pill = e.target.closest('.cc-adm');
+          if (!pill || e.target.matches('input[data-adm]')) return;
+          e.preventDefault();
+          const ab = pill.querySelector('input[data-adm]');
+          ab.checked = !ab.checked;
+          ab.dispatchEvent(new Event('change', {bubbles: true}));
+        });
         $('ccGmList').addEventListener('change', e => {
+          const ab = e.target.closest('input[data-adm]');
+          if (ab) {
+            const k = short(ab.dataset.adm);
+            if (ab.checked) adm.add(k); else adm.delete(k);
+            ab.parentNode.classList.toggle('on', ab.checked);
+            $('ccGmN').textContent = gmCount();
+            return;
+          }
           const cb = e.target.closest('input[data-n]');
           if (!cb) return;
-          if (cb.checked) sel.add(short(cb.dataset.n)); else sel.delete(short(cb.dataset.n));
-          $('ccGmN').textContent = `${sel.size} elemento${sel.size === 1 ? '' : 's'} escolhido${sel.size === 1 ? '' : 's'} · a Central fica sempre no grupo`;
+          const k = short(cb.dataset.n);
+          if (cb.checked) sel.add(k); else { sel.delete(k); adm.delete(k); }
+          const pill = cb.parentNode.querySelector('.cc-adm');
+          if (pill) { pill.className = `cc-adm ${!cb.checked ? 'off' : adm.has(k) ? 'on' : ''}`; pill.querySelector('input').checked = adm.has(k); }
+          $('ccGmN').textContent = gmCount();
         });
         const close = () => ov.remove();
         ov.addEventListener('click', async e => {
@@ -1519,8 +1554,10 @@
             if (!name) return popup('popup-danger', 'Escreva o nome do grupo.');
             if (!sel.size) return popup('popup-danger', 'Escolha pelo menos um elemento.');
             const members = S.elems.filter(x => sel.has(short(x.n_int))).map(x => String(x.n_int));
+            const admins = S.elems.filter(x => sel.has(short(x.n_int)) && adm.has(short(x.n_int))).map(x => String(x.n_int));
             try {
-              const gid = await rpc('cb360_chat_group_save', {p_id: g ? g.id : null, p_name: name, p_members: members, p_as_central: true});
+              const gid = await rpc('cb360_chat_group_save', {p_id: g ? g.id : null, p_name: name, p_members: members, p_as_central: true,
+                                                               p_admins: admins, p_only_admins: $('ccGmAv').checked});
               close();
               await loadGroups();
               const nref = 'g' + gid;

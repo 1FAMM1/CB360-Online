@@ -342,6 +342,31 @@
     let globalDraggedRow = null;
     let _bxHidden = false;
     let __scalesPrefetch = null;
+    /* dados da corporação para os documentos gerados (escala, mapa e marcação de férias):
+       logótipo = corporation_data.doc_logo_url (a cores, SQL 112) ou, se vazio, o do cabeçalho do Online; vai em base64
+       (o servidor não precisa de acesso ao armazenamento). Se algo falhar, o documento sai sem esse dado. */
+    async function getDocCorp() {
+      let d = {};
+      try {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/corporation_data?select=corporation,cb_name,corp_address,corp_cp,corp_localitie,corp_fiscal_nr,doc_logo_url&corp_oper_nr=eq.${encodeURIComponent(sessionStorage.getItem("currentCorpOperNr") || "")}&limit=1`, {headers: getSupabaseHeaders()});
+        if (r.ok) d = (await r.json())[0] || {};
+      } catch (e) { console.warn("Documentos: dados da corporação não lidos:", e.message); }
+      const logoUrl = String(d.doc_logo_url || "").trim() || document.querySelector(".cb-logo img")?.src || "";
+      let corpLogoData = "";
+      try {
+        if (logoUrl) {
+          const lr = await fetch(logoUrl);
+          if (lr.ok) {
+            const lb = await lr.blob();
+            if (/^image\/(png|jpe?g)$/i.test(lb.type) && lb.size < 3 * 1024 * 1024) {
+              corpLogoData = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result || "")); fr.onerror = () => res(""); fr.readAsDataURL(lb); });
+            }
+          }
+        }
+      } catch (e) { console.warn("Documentos: logótipo não carregado:", e.message); }
+      return {corpLogoData, corpDoc: {association: d.corporation || d.cb_name || "", address: d.corp_address || "", cp: d.corp_cp || "",
+                                      locality: d.corp_localitie || "", nif: d.corp_fiscal_nr || ""}};
+    }
     function toLocalYMD(date) {
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     }
@@ -2051,26 +2076,7 @@
               return {code: t.code, label: times ? (/\d{1,2}:\d{2}/.test(desc) ? desc : `${desc} (${times})`) : desc, bg: t.bg_color || "#FFFFFF", color: t.text_color || "#000000"};
             })
         };
-        /* logótipo dos documentos: corporation_data.doc_logo_url (a cores, SQL 112); se estiver vazio, o do cabeçalho do Online */
-        let corpLogoUrl = "";
-        try {
-          const cr = await fetch(`${SUPABASE_URL}/rest/v1/corporation_data?select=doc_logo_url&corp_oper_nr=eq.${encodeURIComponent(sessionStorage.getItem("currentCorpOperNr") || "")}&limit=1`, {headers: getSupabaseHeaders()});
-          if (cr.ok) corpLogoUrl = String((await cr.json())[0]?.doc_logo_url || "").trim();
-        } catch (e) { console.warn("Escala: logótipo dos documentos não lido:", e.message); }
-        if (!corpLogoUrl) corpLogoUrl = document.querySelector(".cb-logo img")?.src || "";
-        /* o logótipo vai já em base64 (o servidor não precisa de acesso ao armazenamento); se falhar, a escala sai sem ele */
-        let corpLogoData = "";
-        try {
-          if (corpLogoUrl) {
-            const lr = await fetch(corpLogoUrl);
-            if (lr.ok) {
-              const lb = await lr.blob();
-              if (/^image\/(png|jpe?g)$/i.test(lb.type) && lb.size < 3 * 1024 * 1024) {
-                corpLogoData = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result || "")); fr.onerror = () => res(""); fr.readAsDataURL(lb); });
-              }
-            }
-          }
-        } catch (e) { console.warn("Escala: logótipo não carregado:", e.message); }
+        const {corpLogoData} = await getDocCorp();
         updateLoadingPopup(`A gerar escala em ${format === "pdf" ? "PDF" : "Excel"}...`);
         const response = await fetch("https://cb360-online.vercel.app/api/employees_convert_and_send", {
           method:"POST", headers:{"Content-Type":"application/json"},
@@ -4602,7 +4608,7 @@
         const response = await fetch("https://cb360-online.vercel.app/api/employees_convert_and_send", {
           method: "POST",
           headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({mode: "vacation_form", employeeName, nInt, periods})
+          body: JSON.stringify({mode: "vacation_form", employeeName, nInt, periods, ...(await getDocCorp())})
         });
         if (!response.ok) throw new Error("Erro ao gerar PDF");
         const blob = await response.blob();
@@ -4824,7 +4830,7 @@
         const response = await fetch("https://cb360-online.vercel.app/api/employees_convert_and_send", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode: "vacation_map", year, employees: employeesFormatted })
+          body: JSON.stringify({mode: "vacation_map", year, employees: employeesFormatted, ...(await getDocCorp())})
         });
         if (!response.ok) throw new Error("Erro na resposta da API");
         const blob = await response.blob();

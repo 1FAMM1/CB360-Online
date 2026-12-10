@@ -444,7 +444,9 @@ function makeRowXml(rowNum, emp) {
       for (let c = 1; c <= 39; c++) ws.getColumn(c).width = widths[c] || 3.57;
       for (let d = 1; d <= 31; d++) ws.getColumn(FIRST_DAY + d - 1).hidden = d > daysInMonth;
       const thin = {style: "thin", color: {argb: "FF" + LINE}};
-      const box = {top: thin, left: thin, bottom: thin, right: thin};
+      /* linhas de 1 px: cada célula desenha só a direita e a de baixo; a esquerda e a de cima só no limite de cada bloco
+         (com as quatro, as linhas interiores saíam a dobrar no PDF) */
+      const box = {right: thin, bottom: thin};
       const hex = h => normalizeHex6(h || "FFFFFF");
       const style = (cell, {v, bold = false, size = 10, fill = null, color = null, h = "center", wrap = false, border = true, shrink = false} = {}) => {
         if (v !== undefined) cell.value = v;
@@ -454,7 +456,14 @@ function makeRowXml(rowNum, emp) {
         if (border) cell.border = box;
       };
       const merge = (r1, c1, r2, c2) => { if (r1 !== r2 || c1 !== c2) ws.mergeCells(r1, c1, r2, c2); };
-      const borderRange = (r1, c1, r2, c2) => { for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) ws.getCell(r, c).border = box; };
+      const borderRange = (r1, c1, r2, c2) => {
+        for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) {
+          const b = {right: thin, bottom: thin};
+          if (c === c1) b.left = thin;
+          if (r === r1) b.top = thin;
+          ws.getCell(r, c).border = b;
+        }
+      };
       /* cabeçalho */
       [1, 2, 6].forEach(r => { ws.getRow(r).height = 3.75; });
       ws.getRow(4).height = 11.25; ws.getRow(5).height = 11.25; ws.getRow(7).height = 7.5; ws.getRow(8).height = 7.5; ws.getRow(9).height = 15;
@@ -521,6 +530,7 @@ function makeRowXml(rowNum, emp) {
           r++;
         });
       });
+      borderRange(10, 2, r - 1, LAST_COL);   /* tabela inteira: grelha de 1 px com contorno */
       /* rodapé: texto legal e carga mensal (esquerda), legenda (meio), assinatura (direita) */
       ws.getRow(r).height = 3.75; r++;
       const items = [...(legend.markings || []), ...(legend.shifts || [])].filter(i => i && (i.code || i.label));
@@ -532,12 +542,12 @@ function makeRowXml(rowNum, emp) {
         const row = rowsUsed[Math.floor(i / PER_ROW)], c = 7 + (i % PER_ROW) * 6;
         style(ws.getCell(row, c), {v: it.showCode === false ? "" : (it.code || ""), bold: true, fill: it.bg || "FFFFFF", color: it.color || null});
         merge(row, c + 1, row, c + 4); style(ws.getCell(row, c + 1), {v: String(it.label || "").toUpperCase(), bold: true, size: 8, shrink: true});
-        borderRange(row, c + 1, row, c + 4);
+        borderRange(row, c, row, c + 4);
       });
       merge(rowsUsed[0], 2, rowsUsed[1], 5);
       style(ws.getCell(rowsUsed[0], 2), {v: "Instrumento de regulamentação aplicável à Lei Geral do Trabalho; Horário em Regime Regular.", fill: GREY_HEAD, h: "left", wrap: true});
       borderRange(rowsUsed[0], 2, rowsUsed[1], 5);
-      merge(rowsUsed[2], 2, rowsUsed[2], 5); style(ws.getCell(rowsUsed[2], 2), {v: "Carga Mensal, pelo decreto lei (Lei n.º 7/2009) do CT", bold: true, fill: "E2EFDA"}); borderRange(rowsUsed[2], 2, rowsUsed[2], 5);
+      merge(rowsUsed[2], 2, rowsUsed[2], 5); style(ws.getCell(rowsUsed[2], 2), {v: "Carga Mensal, pelo decreto lei (Lei n.º 7/2009) do CT", bold: true, fill: "E2EFDA", shrink: true}); borderRange(rowsUsed[2], 2, rowsUsed[2], 5);
       merge(rowsUsed[3], 2, rowsUsed[3], 5); style(ws.getCell(rowsUsed[3], 2), {v: `${workingHours} Horas`, bold: true, size: 11, fill: "FCE4D6"}); borderRange(rowsUsed[3], 2, rowsUsed[3], 5);
       merge(top, 31, top, LAST_COL); style(ws.getCell(top, 31), {v: "O Comandante", size: 11});
       merge(top + 1, 31, last, LAST_COL); borderRange(top, 31, last, LAST_COL);

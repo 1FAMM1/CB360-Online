@@ -546,7 +546,7 @@
     async function sb(table, query) {
       if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) throw new Error('Configuração do Supabase incompleta.');
       if (!CONFIG.corp) throw new Error('Número operacional da corporação não definido.');
-      const url = CONFIG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + encodeURIComponent(table) + '?' + query;
+      const url = CONFIG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + table.split('/').map(encodeURIComponent).join('/') + '?' + query;   /* aceita 'rpc/<função>' */
       const r = await fetch(url, {
         method: 'GET',
         headers: {'apikey': CONFIG.supabaseKey, 'Authorization': 'Bearer ' + CONFIG.supabaseKey, 'Content-Type': 'application/json', 'Accept': 'application/json', 'x-my-corpo': String(CONFIG.corp), 'x-painel-key': CONFIG.painelKey}
@@ -1175,7 +1175,7 @@
     }
     poll(loadTeams);
     /* =====================================================================
-    2 - DISPONIBILIDADE DE ELEMENTOS  (vista painel_elems_disp, grelha 17 x 8)
+    2 - DISPONIBILIDADE DE ELEMENTOS  (função painel_elems_disp, SQL 97; grelha 17 x 8)
     ===================================================================== */
     function renderDisp(rows) {
       const list = rows.map(r => ({n: String(r.n_int == null ? '' : r.n_int).trim(), sit: String(r.situation || '').toLowerCase().trim()}))
@@ -1187,7 +1187,7 @@
       }).join('');
     }
     async function loadDisp() {
-      try {renderDisp(await sb('painel_elems_disp', 'select=n_int,situation'));}
+      try {renderDisp(await sb('rpc/painel_elems_disp', 'select=n_int,situation'));}
       catch (e) {console.error('[DISPONIBILIDADE]', e);}
     }
     poll(loadDisp);

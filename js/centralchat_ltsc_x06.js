@@ -117,7 +117,7 @@
           #page-central-chat .cc-speed {border: 1px solid rgba(0,0,0,.12); background: #fff; border-radius: 999px; font-size: 11px; font-weight: 800; padding: 2px 8px; cursor: pointer; color: #2c3e50; min-width: 38px;}
           #page-central-chat .cc-ment {color: #1565c0; font-weight: 700;}
           #page-central-chat .cc-m.me .cc-ment {color: #0d47a1;}
-          #page-central-chat .cc-poll {min-width: 240px; max-width: 320px;}
+          #page-central-chat .cc-poll {min-width: 250px; max-width: 330px; white-space: normal;}
           #page-central-chat .cc-poll-q {font-weight: 800; display: flex; gap: 6px; align-items: flex-start; margin-bottom: 2px;}
           #page-central-chat .cc-poll-q .material-icons {font-size: 18px; color: #c62828;}
           #page-central-chat .cc-poll-s {font-size: 11px; color: #6c757d; margin-bottom: 6px;}
@@ -355,6 +355,67 @@
           #page-central-chat .cc-gm-n {font-size: 11.5px; color: #6c757d;}
           #page-central-chat .cc-gm-f {display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid #eef0f2;}
           #page-central-chat .cc-gm-f .cc-gm-del {margin-right: auto; border: 0; background: none; color: #c62828; font-weight: 700; font-size: 12px; cursor: pointer;}
+          /* editar, estrela e histórico (SQL 113) */
+          #page-central-chat .cc-m .cc-meta {flex-wrap: wrap;}
+          #page-central-chat .cc-edt {flex-basis: 100%; text-align: right; font-style: italic; font-size: 10px; color: #9aa3ab; margin-top: -1px;}
+          #page-central-chat .cc-star {font-size: 14px !important; color: #f5b301;}
+          #page-central-chat .cc-acts > button.on {color: #f5b301;}
+          #page-central-chat .cc-editbar {display: flex; align-items: center; gap: 10px; margin: 8px 14px 0; padding: 6px 10px; border-left: 3px solid #f5b301; background: #fff8e1; border-radius: 6px; font-size: 12px;}
+          #page-central-chat .cc-editbar[hidden] {display: none;}
+          #page-central-chat .cc-editbar div {flex: 1; min-width: 0; display: flex; flex-direction: column;}
+          #page-central-chat .cc-editbar b {color: #8a6d00; font-size: 11.5px;}
+          #page-central-chat .cc-editbar span {color: #5b6670; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+          #page-central-chat .cc-editbar button {border: 0; background: none; cursor: pointer; color: #8a949c;}
+          #page-central-chat .cc-editbar .material-icons {font-size: 16px;}
+          #page-central-chat .cc-older {align-self: center; border: 1px solid #d5dbe1; background: #fff; color: #5b6670; border-radius: 999px; padding: 4px 14px; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; margin: 2px 0 6px;}
+          #page-central-chat .cc-older:hover {color: #c62828; border-color: #c62828;}
+          #page-central-chat .cc-older .material-icons {font-size: 16px;}
+          /* filtros da lista */
+          #page-central-chat .cc-filt {display: flex; flex-wrap: wrap; gap: 5px; padding: 0 10px 8px;}
+          #page-central-chat .cc-filt[hidden] {display: none;}
+          #page-central-chat .cc-fc {flex: none; display: inline-flex; align-items: center; gap: 4px; border: 1px solid #d5dbe1; background: #fff; border-radius: 999px; height: 26px; padding: 0 9px; font: inherit; font-size: 11px; font-weight: 600; color: #5b6670; cursor: pointer; white-space: nowrap;}
+          #page-central-chat .cc-fc .material-icons {font-size: 15px;}
+          #page-central-chat .cc-fc:hover {border-color: #c62828; color: #c62828;}
+          #page-central-chat .cc-fc.on {background: #c62828; border-color: #c62828; color: #fff;}
+          #page-central-chat .cc-fc em {font-style: normal; background: #c62828; color: #fff; border-radius: 999px; padding: 0 5px; font-size: 10px; line-height: 15px;}
+          #page-central-chat .cc-fc.on em {background: #fff; color: #c62828;}
+          #page-central-chat .cc-fr-ico {font-size: 14px !important; vertical-align: -3px; color: #8a949c;}
+          /* fixar e arquivar conversas (no browser) */
+          #page-central-chat .cc-it {position: relative;}
+          #page-central-chat .cc-it-m {position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: #fff; width: 26px; height: 26px; border-radius: 50%; color: #5b6670; cursor: pointer; display: none; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.15);}
+          #page-central-chat .cc-it:hover .cc-it-m, #page-central-chat .cc-it-m.open {display: inline-flex;}
+          #page-central-chat .cc-it-m .material-icons {font-size: 17px;}
+          #page-central-chat .cc-pin-ico {font-size: 13px !important; color: #8a949c; transform: rotate(45deg);}
+          #page-central-chat .cc-cm {position: absolute; right: 8px; top: calc(50% + 14px); z-index: 9; background: #fff; border: 1px solid #e3e6ea; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.16); padding: 4px 0; min-width: 190px; display: flex; flex-direction: column;}
+          #page-central-chat .cc-cm button {display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 8px 14px; font: inherit; font-size: 12.5px; color: #2c3e50; cursor: pointer; text-align: left;}
+          #page-central-chat .cc-cm button:hover {background: #fdf6f5;}
+          #page-central-chat .cc-cm .material-icons {font-size: 18px; color: #c62828;}
+          #page-central-chat .cc-arch-row {display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #eef0f2; cursor: pointer; font-size: 12.5px; font-weight: 700; color: #5b6670; background: #fafbfc;}
+          #page-central-chat .cc-arch-row:hover {background: #f1f3f5;}
+          #page-central-chat .cc-arch-row .material-icons {font-size: 19px; color: #8a949c;}
+          #page-central-chat .cc-arch-row span {flex: 1;}
+          /* sondagens como na Mobile: fotos de quem votou e "Ver votos" */
+          #page-central-chat .cc-poll .cc-popt {display: block; border: 0; background: none; padding: 6px 0 2px; margin: 0; border-radius: 0;}
+          #page-central-chat .cc-poll .cc-popt:hover .pt {color: #c62828;}
+          #page-central-chat .cc-poll .cc-popt .pr {display: flex; align-items: center; gap: 8px;}
+          #page-central-chat .cc-poll .cc-popt .pr > .material-icons {font-size: 18px; flex: none;}
+          #page-central-chat .cc-poll .cc-popt .pt {flex: 1; min-width: 0;}
+          #page-central-chat .cc-poll .cc-popt .pc {flex: none; min-width: 12px; text-align: right;}
+          #page-central-chat .cc-pavs {display: flex; flex: none;}
+          #page-central-chat .cc-pavs .cc-av {width: 20px; height: 20px; font-size: 8px; margin-left: -6px; box-shadow: 0 0 0 1.5px #fff;}
+          #page-central-chat .cc-m.me .cc-pavs .cc-av {box-shadow: 0 0 0 1.5px #fdecea;}
+          #page-central-chat .cc-pavs .cc-av:first-child {margin-left: 0;}
+          #page-central-chat .cc-av.cen {background: #c62828; color: #fff;}
+          #page-central-chat .cc-ptrack {height: 5px; border-radius: 3px; background: rgba(0,0,0,.08); margin: 4px 0 0 26px; overflow: hidden;}
+          #page-central-chat .cc-ptrack i {display: block; height: 100%; border-radius: 3px; background: #43a047; transition: width .25s;}
+          #page-central-chat .cc-poll-foot {margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(0,0,0,.08); text-align: center; white-space: normal;}
+          #page-central-chat .cc-poll-see {border: 0; background: none; font: inherit; font-size: 12px; font-weight: 800; color: #c62828; cursor: pointer; padding: 4px 8px;}
+          #page-central-chat .cc-pv-opt {display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px 4px; font-weight: 700; font-size: 12.5px; color: #2c3e50; border-top: 1px solid #f1f3f5;}
+          #page-central-chat .cc-pv-opt:first-child {border-top: 0;}
+          #page-central-chat .cc-pv-opt small {color: #8a949c; font-weight: 600; white-space: nowrap;}
+          #page-central-chat .cc-pv-it {display: flex; align-items: center; gap: 10px; padding: 4px 2px; font-size: 12.5px; color: #2c3e50;}
+          #page-central-chat .cc-pv-it .cc-av {width: 28px; height: 28px; font-size: 10px;}
+          #page-central-chat .cc-pv-none {padding: 2px 2px 6px; font-size: 12px; color: #8a949c;}
         `;
         document.head.appendChild(st);
       }
@@ -370,6 +431,7 @@
                 <button type="button" class="cc-tab" data-tab="inem">Saídas INEM</button>
               </div>
               <input type="search" class="cc-search" id="ccSearch" placeholder="Procurar nº ou nome" autocomplete="off">
+              <div class="cc-filt" id="ccFilt"></div>
               <div class="cc-list" id="ccList"><div class="cc-empty">A carregar…</div></div>
               <div class="cc-period" id="ccPeriod" hidden>
                 <label>De<input type="date" id="ccFrom"></label><label>Até<input type="date" id="ccTo"></label>
@@ -383,7 +445,8 @@
         </div>
       `;
       const S = {tab: 'chat', convs: [], elems: [], open: null, msgs: [], inem: [], openInem: null, q: '', busy: false, allowed: null, lastSig: '', reply: null, files: [], fileUrls: [], rec: null,
-                 groups: [], gunread: {}};
+                 groups: [], gunread: {}, filt: '', found: null, older: [], hasMore: false, edit: null, showArch: false};
+      const PAGE_FIRST = 200, PAGE_OLDER = 100;
       /* grupos do chat (SQL 93/95): a Central fala nos grupos de que é membro; S.open = 'g<id>' */
       const isG = n => /^g\d+$/.test(String(n || ''));
       const gOf = n => S.groups.find(g => g.ref === n) || null;
@@ -524,6 +587,89 @@
           </div>
         `;
       }
+      /* ===== FIXAR / ARQUIVAR CONVERSAS: guardado neste browser, por corporação (como na Mobile, por aparelho) ===== */
+      const CV_KEY = () => `cb360.cc.conv.${corp()}`;
+      function convStore() {
+        try { const v = JSON.parse(localStorage.getItem(CV_KEY()) || '{}'); return {pins: Array.isArray(v.pins) ? v.pins : [], arch: Array.isArray(v.arch) ? v.arch : []}; }
+        catch { return {pins: [], arch: []}; }
+      }
+      function convSave(v) { try { localStorage.setItem(CV_KEY(), JSON.stringify(v)); } catch {} }
+      function convToggle(ref, what) {
+        const v = convStore();
+        const key = what === 'pin' ? 'pins' : 'arch', other = what === 'pin' ? 'arch' : 'pins';
+        if (v[key].includes(ref)) v[key] = v[key].filter(x => x !== ref);
+        else { if (key === 'pins' && v.pins.length >= 5) { popup('popup-danger', 'No máximo 5 conversas fixadas.'); return; } v[key].unshift(ref); v[other] = v[other].filter(x => x !== ref); }
+        convSave(v);
+        renderList();
+      }
+      function convMenu(btn) {
+        page.querySelectorAll('.cc-cm').forEach(x => x.remove());
+        page.querySelectorAll('.cc-it-m.open').forEach(x => x.classList.remove('open'));
+        const ref = btn.dataset.cm, v = convStore(), it = btn.closest('.cc-it');
+        const m = document.createElement('div');
+        m.className = 'cc-cm';
+        const arch = v.arch.includes(ref);
+        m.innerHTML = (arch ? '' : `<button type="button" data-do="pin">${MI('push_pin')}${v.pins.includes(ref) ? 'Desafixar conversa' : 'Fixar conversa'}</button>`)
+          + `<button type="button" data-do="arch">${MI(arch ? 'unarchive' : 'archive')}${arch ? 'Desarquivar conversa' : 'Arquivar conversa'}</button>`;
+        it.appendChild(m);
+        btn.classList.add('open');
+        m.addEventListener('click', e => {
+          e.stopPropagation();
+          const b = e.target.closest('[data-do]');
+          if (!b) return;
+          m.remove();
+          convToggle(ref, b.dataset.do);
+        });
+      }
+      document.addEventListener('click', e => {
+        if (!e.target.closest('#page-central-chat .cc-cm, #page-central-chat .cc-it-m')) {
+          page.querySelectorAll('.cc-cm').forEach(x => x.remove());
+          page.querySelectorAll('.cc-it-m.open').forEach(x => x.classList.remove('open'));
+        }
+      });
+      /* ===== FILTROS DA LISTA (SQL 113): não lidas na lista; o resto pesquisa nas conversas da Central e nos seus grupos ===== */
+      const FILTS = [['unread', 'mark_chat_unread', 'Não lidas'], ['image', 'photo', 'Fotos'], ['video', 'videocam', 'Vídeos'], ['link', 'link', 'Links'],
+                     ['audio', 'mic', 'Áudios'], ['document', 'description', 'Documentos'], ['poll', 'poll', 'Sondagens'], ['starred', 'star', 'Com estrela']];
+      function drawFilt() {
+        const box = $('ccFilt');
+        if (!box) return;
+        const unread = S.convs.reduce((a, c) => a + (c.unread ? 1 : 0), 0) + Object.values(S.gunread).filter(n => n > 0).length;
+        const sig = S.filt + '|' + unread;
+        if (box.dataset.sig === sig) return;
+        box.dataset.sig = sig;
+        box.innerHTML = FILTS.map(([k, ic, t]) => `<button type="button" class="cc-fc${S.filt === k ? ' on' : ''}" data-f="${k}">${MI(ic)}${t}${k === 'unread' && unread ? `<em>${unread}</em>` : ''}</button>`).join('');
+      }
+      async function setFilt(k) {
+        S.filt = S.filt === k ? '' : k;
+        S.found = null;
+        renderList();
+        if (S.filt && S.filt !== 'unread') await loadFound();
+      }
+      async function loadFound() {
+        const k = S.filt;
+        if (!k || k === 'unread') return;
+        try { const rows = await rpc('cb360_chat_central_find', {p_type: k, p_limit: 150}) || []; if (S.filt === k) { S.found = rows; renderList(); } }
+        catch (e) { console.error('[CHAT INTERNO] filtro:', e); if (S.filt === k) { S.found = []; renderList(); popup('popup-danger', 'Não foi possível aplicar o filtro.'); } }
+      }
+      function renderFound(list, q) {
+        if (S.found == null) { list.innerHTML = '<div class="cc-empty">A procurar…</div>'; return; }
+        const nameOf = r => isG(r) ? ((gOf(r) || {}).name || (S.comms || []).find(c => c.announce_ref === r)?.name || 'Grupo') : elemName(r);
+        const ic = {image: 'photo', audio: 'mic', poll: 'poll', file: 'description', text: 'chat'};
+        const txt = m => m.message_type === 'image' ? 'Foto' : m.message_type === 'audio' ? 'Áudio' : m.message_type === 'poll' ? (m.message || 'Sondagem')
+          : m.message_type === 'file' ? (m.file_name || 'Ficheiro') : m.message_type === 'inem' ? 'Saída INEM' : (m.message || '');
+        const rows = S.found.filter(m => !q || norm(`${nameOf(m.chat_ref)} ${m.sender_name || ''} ${txt(m)}`).includes(q));
+        const label = (FILTS.find(f => f[0] === S.filt) || [])[2] || '';
+        if (!rows.length) { list.innerHTML = `<div class="cc-empty">Sem resultados em «${esc(label)}».</div>`; return; }
+        list.innerHTML = rows.map(m => {
+          const vid = m.message_type === 'file' && /\.(mp4|m4v|mov|webm|3gp|3gpp|mkv)$/i.test(m.file_name || '');
+          return `
+          <div class="cc-it" data-n="${esc(m.chat_ref)}" data-msg="${m.id}">
+            ${isG(m.chat_ref) ? avG() : av(m.chat_ref)}
+            <div class="cc-it-b"><div class="cc-it-t"><b>${esc(nameOf(m.chat_ref))}</b><small>${esc(when(m.created_at))}</small></div>
+              <div class="cc-it-s"><span>${MI(vid ? 'videocam' : ic[m.message_type] || 'chat').replace('material-icons', 'material-icons cc-fr-ico')} ${m.from_central ? 'Central: ' : isG(m.chat_ref) ? esc(m.sender_name || '') + ': ' : ''}${esc(txt(m))}</span></div></div>
+          </div>`;
+        }).join('');
+      }
       function renderList() {
         setTimeout(() => hydratePhotos($('ccList')), 0);
         const list = $('ccList');
@@ -534,31 +680,39 @@
         if (S.tab === 'chat' && !S.open) showEmpty();
         else if (S.tab === 'inem' && !S.openInem) showEmptyInem();
         if (S.tab === 'chat') {
+          drawFilt();
+          if (S.filt && S.filt !== 'unread') return renderFound(list, q);
+          const CV = convStore(), only = S.filt === 'unread';
+          const isPin = r => CV.pins.includes(r), isArch = r => CV.arch.includes(r);
+          const menuBtn = r => `<button type="button" class="cc-it-m" data-cm="${esc(r)}" title="Opções da conversa">${MI('more_vert')}</button>`;
+          const pinIco = r => isPin(r) ? `<span class="material-icons cc-pin-ico" title="Fixada">push_pin</span>` : '';
           const hit = x => !q || norm(`${x.n_int} ${x.name}`).includes(q);
-          const convs = S.convs.filter(hit);
+          const convs = S.convs.filter(c => hit(c) && (!only || c.unread));
           const have = new Set(S.convs.map(c => short(c.n_int)));
-          const extra = S.elems.filter(e => !have.has(short(e.n_int)) && hit(e));
-          const gl = S.groups.filter(g => !g.community_id && !g.is_announce && (!q || norm(g.name).includes(q)));
+          const extra = only ? [] : S.elems.filter(e => !have.has(short(e.n_int)) && hit(e));
+          const gl = S.groups.filter(g => !g.community_id && !g.is_announce && (!q || norm(g.name).includes(q)) && (!only || S.gunread[g.ref]));
           const newGrp = `<div class="cc-newgrp"><button type="button" class="cc-btn sec" data-newcom="1">${MI('diversity_3')}Nova comunidade</button><button type="button" class="cc-btn sec" data-newgrp="1">${MI('group_add')}Novo grupo</button></div>`;
           const gRow = (g, sub) => {
             const ty = gTypers(g.ref), un = S.gunread[g.ref] || 0;
             return `
             <div class="cc-it${sub ? ' cc-sub' : ''}${S.open === g.ref ? ' on' : ''}" data-n="${esc(g.ref)}">
               ${avG()}
-              <div class="cc-it-b"><div class="cc-it-t"><b>${esc(g.name)}</b></div>
+              <div class="cc-it-b"><div class="cc-it-t"><b>${esc(g.name)}</b>${sub ? '' : pinIco(g.ref)}</div>
                 <div class="cc-it-s">${ty ? `<span class="cc-typ">${esc(ty)} a escrever…</span>` : `<span>${g.only_admins_write ? `<i class="cc-tag">${MI('campaign')}Avisos</i> ` : ''}${gMembers(g)} membros</span>`}${un ? `<em class="cc-badge">${un}</em>` : ''}</div></div>
+              ${sub ? '' : menuBtn(g.ref)}
             </div>`;
           };
-          const gHtml = gl.length ? `<div class="cc-sep">Grupos</div>` + gl.map(g => gRow(g)).join('') : '';
           /* comunidades: a linha da comunidade abre os avisos; por baixo, os grupos (os outros aparecem esbatidos) */
-          const cl = (S.comms || []).filter(c => !q || norm(c.name + ' ' + (c.groups || []).map(x => x.name).join(' ')).includes(q));
-          const cHtml = cl.length ? `<div class="cc-sep">Comunidades</div>` + cl.map(c => {
+          const cl = (S.comms || []).filter(c => (!q || norm(c.name + ' ' + (c.groups || []).map(x => x.name).join(' ')).includes(q))
+                                                && (!only || S.gunread[c.announce_ref] || (c.groups || []).some(x => S.gunread[x.ref])));
+          const cBlock = c => {
             const un = S.gunread[c.announce_ref] || 0, gs = c.groups || [];
             return `
             <div class="cc-it cc-com${S.open === c.announce_ref ? ' on' : ''}" data-n="${esc(c.announce_ref)}">
               ${avC()}
-              <div class="cc-it-b"><div class="cc-it-t"><b>${esc(c.name)}</b></div>
+              <div class="cc-it-b"><div class="cc-it-t"><b>${esc(c.name)}</b>${pinIco(c.announce_ref)}</div>
                 <div class="cc-it-s"><span><i class="cc-tag">${MI('campaign')}Avisos</i> ${gs.length} grupo${gs.length === 1 ? '' : 's'} · ${c.members} membros</span>${un ? `<em class="cc-badge">${un}</em>` : ''}</div></div>
+              ${menuBtn(c.announce_ref)}
             </div>` + gs.map(x => {
               const g = S.groups.find(y => y.ref === x.ref);
               return g ? gRow(g, true) : `
@@ -567,21 +721,44 @@
               <div class="cc-it-b"><div class="cc-it-t"><b>${esc(x.name)}</b></div><div class="cc-it-s"><span>${x.members} membros · não é membro</span></div></div>
             </div>`;
             }).join('');
-          }).join('') : '';
-          if (!convs.length && !extra.length && !gl.length && !cl.length) {
-            list.innerHTML = (q ? '' : newGrp) + `<div class="cc-empty">${q ? 'Nenhum elemento encontrado.' : 'Ainda não há conversas com a Central.<br>Procure um elemento para começar.'}</div>`;
-            return;
-          }
-          list.innerHTML = (q ? '' : newGrp) + convs.map(c => `
+          };
+          const cRow = c => `
             <div class="cc-it${S.open === short(c.n_int) ? ' on' : ''}" data-n="${esc(short(c.n_int))}">
               ${av(c.n_int)}
-              <div class="cc-it-b"><div class="cc-it-t"><b>${esc(c.name)}</b><small>${esc(when(c.last_at))}</small></div>
+              <div class="cc-it-b"><div class="cc-it-t"><b>${esc(c.name)}</b>${pinIco(short(c.n_int))}<small>${esc(when(c.last_at))}</small></div>
                 <div class="cc-it-s">${TY.who.has(short(c.n_int)) ? '<span class="cc-typ">a escrever…</span>' : `<span>${c.last_from_central ? 'Central: ' : ''}${esc(lastText(c))}</span>`}${c.unread ? `<em class="cc-badge">${c.unread}</em>` : ''}</div></div>
-            </div>`).join('') + cHtml + gHtml + (extra.length ? `<div class="cc-sep">${convs.length || gl.length || cl.length ? 'Outros elementos' : 'Elementos'}</div>` : '') + extra.map(e => `
+              ${menuBtn(short(c.n_int))}
+            </div>`;
+          /* cada conversa como {ref, html}: as fixadas sobem, as arquivadas saem para "Arquivadas" */
+          const items = [
+            ...convs.map(c => ({ref: short(c.n_int), sec: '', html: cRow(c)})),
+            ...cl.map(c => ({ref: c.announce_ref, sec: 'Comunidades', html: cBlock(c)})),
+            ...gl.map(g => ({ref: g.ref, sec: 'Grupos', html: gRow(g)}))];
+          const pinned = CV.pins.map(r => items.find(x => x.ref === r)).filter(x => x && !isArch(x.ref));
+          const arch = items.filter(x => isArch(x.ref));
+          const rest = items.filter(x => !isPin(x.ref) && !isArch(x.ref));
+          const archUnread = arch.reduce((a, x) => a + ((S.convs.find(c => short(c.n_int) === x.ref) || {}).unread || S.gunread[x.ref] || 0), 0);
+          if (!items.length && !extra.length) {
+            list.innerHTML = (q || only ? '' : newGrp) + `<div class="cc-empty">${only ? 'Não há conversas por ler.' : q ? 'Nenhum elemento encontrado.' : 'Ainda não há conversas com a Central.<br>Procure um elemento para começar.'}</div>`;
+            return;
+          }
+          let html = (q || only ? '' : newGrp);
+          if (pinned.length) html += `<div class="cc-sep">Fixadas</div>` + pinned.map(x => x.html).join('');
+          let sec = null;
+          rest.forEach(x => {
+            if (x.sec !== sec) { if (x.sec) html += `<div class="cc-sep">${x.sec}</div>`; else if (pinned.length) html += `<div class="cc-sep">Conversas</div>`; sec = x.sec; }
+            html += x.html;
+          });
+          if (extra.length) html += `<div class="cc-sep">${items.length ? 'Outros elementos' : 'Elementos'}</div>` + extra.map(e => `
             <div class="cc-it${S.open === short(e.n_int) ? ' on' : ''}" data-n="${esc(short(e.n_int))}">
               ${av(e.n_int)}
               <div class="cc-it-b"><div class="cc-it-t"><b>${esc(e.name)}</b></div><div class="cc-it-s cc-new"><span>Nova conversa</span></div></div>
             </div>`).join('');
+          if (arch.length) {
+            html += `<div class="cc-arch-row" data-arch="1">${MI(S.showArch ? 'unarchive' : 'archive')}<span>${S.showArch ? 'Esconder arquivadas' : 'Arquivadas'} (${arch.length})</span>${archUnread ? `<em class="cc-badge">${archUnread}</em>` : ''}</div>`;
+            if (S.showArch) html += arch.map(x => x.html).join('');
+          }
+          list.innerHTML = html;
           return;
         }
         const groups = groupInem(S.inem).filter(g => !q || norm(`${g.payload.codu} ${g.payload.local || ''} ${g.payload.localidade || ''} ${g.payload.situacao || ''} ${g.to.map(t => t.recipient_name + ' ' + t.recipient_nint).join(' ')}`).includes(q));
@@ -667,20 +844,47 @@
         const rx = new RegExp(`@(${names.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\wÀ-ÿ])`, 'g');
         return html.replace(rx, (a, nm) => `<span class="cc-ment">@${nm}</span>`);
       }
-      /* sondagens (SQL 109/110): a Central vota como «Central» */
-      function pollHTML(m) {
+      /* sondagens (SQL 109/110): a Central vota como «Central»; fotos de quem votou e "Ver votos" (como na Mobile) */
+      function pollTally(m) {
         const p = m.payload || {}, opts = Array.isArray(p.options) ? p.options : [], votes = p.votes || {};
+        const byOpt = opts.map((_, i) => Object.keys(votes).filter(k => Array.isArray(votes[k]) && votes[k].includes(i)));
+        const voters = Object.keys(votes).filter(k => (votes[k] || []).length).length;
+        return {p, opts, votes, byOpt, voters};
+      }
+      const pollAv = k => short(k) === '9999' ? `<div class="cc-av cen" title="Central">C</div>` : av(k).replace('<div class="cc-av"', `<div class="cc-av" title="${esc(elemName(k))}"`);
+      function pollHTML(m) {
+        const {p, opts, votes, byOpt, voters} = pollTally(m);
         const mine = new Set(votes['9999'] || []);
-        const counts = opts.map((_, i) => Object.values(votes).filter(v => Array.isArray(v) && v.includes(i)).length);
-        const voters = Object.keys(votes).filter(k => (votes[k] || []).length).length, max = Math.max(1, ...counts);
-        const who = i => Object.keys(votes).filter(k => (votes[k] || []).includes(i)).map(k => k === '9999' ? 'Central' : elemName(k)).join(', ');
         return `<div class="cc-poll-q">${MI('poll')}<span>${esc(p.question || m.message || 'Sondagem')}</span></div>
-          <div class="cc-poll-s">${p.multi ? 'Uma ou mais opções' : 'Uma opção'}</div>
-          ${opts.map((o, i) => `<button type="button" class="cc-popt${mine.has(i) ? ' mine' : ''}" data-vote="${m.id}" data-opt="${i}" title="${esc(who(i)) || 'Ainda sem votos'}">
-            <span class="pb" style="width:${voters ? Math.round(counts[i] / max * 100) : 0}%"></span>
-            ${MI(mine.has(i) ? (p.multi ? 'check_box' : 'radio_button_checked') : (p.multi ? 'check_box_outline_blank' : 'radio_button_unchecked'))}
-            <span class="pt">${esc(o)}</span><span class="pc">${counts[i]}</span></button>`).join('')}
-          <div class="cc-poll-t">${voters} ${voters === 1 ? 'pessoa votou' : 'pessoas votaram'} · passe o rato numa opção para ver quem</div>`;
+          <div class="cc-poll-s">${p.multi ? 'Escolha uma ou mais opções' : 'Escolha uma opção'}</div>
+          ${opts.map((o, i) => `<button type="button" class="cc-popt${mine.has(i) ? ' mine' : ''}" data-vote="${m.id}" data-opt="${i}">
+            <div class="pr">${MI(mine.has(i) ? (p.multi ? 'check_box' : 'check_circle') : (p.multi ? 'check_box_outline_blank' : 'radio_button_unchecked'))}
+            <span class="pt">${esc(o)}</span><span class="cc-pavs">${byOpt[i].slice(-3).reverse().map(pollAv).join('')}</span><span class="pc">${byOpt[i].length}</span></div>
+            <div class="cc-ptrack"><i style="width:${voters ? Math.round(byOpt[i].length / voters * 100) : 0}%"></i></div></button>`).join('')}
+          <div class="cc-poll-foot">${voters ? `<button type="button" class="cc-poll-see" data-pollsee="${m.id}">Ver votos</button>` : '<span class="cc-poll-t">Ainda ninguém votou</span>'}</div>`;
+      }
+      function openPollVotes(id) {
+        const m = S.msgs.find(x => String(x.id) === String(id));
+        if (!m) return;
+        const {p, opts, byOpt, voters} = pollTally(m);
+        page.querySelector('.cc-gm-ov')?.remove();
+        const ov = document.createElement('div');
+        ov.className = 'cc-gm-ov';
+        ov.dataset.pollv = String(id);
+        ov.innerHTML = `
+          <div class="cc-gm">
+            <div class="cc-gm-h"><b>${esc(p.question || m.message || 'Sondagem')}</b><button type="button" class="cc-btn sec" data-x="1">${MI('close')}</button></div>
+            <div class="cc-gm-b" style="overflow-y:auto">
+              ${opts.map((o, i) => `<div class="cc-pv-opt"><span>${esc(o)}</span><small>${byOpt[i].length} ${byOpt[i].length === 1 ? 'voto' : 'votos'}</small></div>`
+                + (byOpt[i].length ? byOpt[i].map(k => `<div class="cc-pv-it">${pollAv(k)}<span>${esc(short(k) === '9999' ? 'Central' : elemName(k))}</span></div>`).join('')
+                                   : '<div class="cc-pv-none">Sem votos</div>')).join('')}
+              <div class="cc-gm-n" style="text-align:center;margin-top:6px">${voters} ${voters === 1 ? 'pessoa votou' : 'pessoas votaram'}</div>
+            </div>
+          </div>`;
+        page.querySelector('.wsms-card').style.position = 'relative';
+        page.querySelector('.wsms-card').appendChild(ov);
+        hydratePhotos(ov);
+        ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) ov.remove(); });
       }
       function reactionsHTML(m) {
         if (m.deleted) return '';
@@ -700,7 +904,7 @@
         const atBottom = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 60 : true;
         if (!box || main.dataset.view !== `chat:${n}`) {
           main.dataset.view = `chat:${n}`;
-          S.reply = null; S.files = []; S.find = null; QR.slash = false; stopRec(true);
+          S.reply = null; S.edit = null; S.files = []; S.find = null; QR.slash = false; stopRec(true);
           main.innerHTML = `
             <div class="cc-head">${grp ? (grp.is_announce ? avC() : avG()) : av(n)}<div><b>${esc(c.name)}</b>${grp ? `<br><small>${grp.is_announce ? `<i class="cc-tag">${MI('diversity_3')}Comunidade · avisos</i> só os administradores escrevem · ` : grp.only_admins_write ? `<i class="cc-tag">${MI('campaign')}Grupo de avisos</i> só os administradores escrevem · ` : ''}${grp.community_id && !grp.is_announce && comById(grp.community_id) ? `comunidade ${esc(comById(grp.community_id).name)} · ` : ''}${gMembers(grp)} membros · ${(grp.admins || []).length} admin. · as mensagens saem como «Central»</small>` : `<br><small id="ccSeen">${esc(seenText(n))}</small>`}</div>
               <div class="cc-head-acts"><button type="button" class="cc-ico" id="ccFindBtn" title="Procurar na conversa (Ctrl+F)">${MI('search')}</button>
@@ -718,6 +922,7 @@
             <div class="cc-drop" id="ccDrop" hidden>Largue aqui para anexar</div>
             <div class="cc-mb" id="ccMb" hidden></div>
             <div class="cc-replybar" id="ccReplyBar" hidden></div>
+            <div class="cc-editbar" id="ccEditBar" hidden></div>
             <div class="cc-files" id="ccFiles" hidden></div>
             <div class="cc-qr" id="ccQr" hidden></div>
             <div class="cc-comp" id="ccComp">
@@ -738,7 +943,7 @@
           ta.addEventListener('keydown', e => {
             if (mbKey(e)) return;
             if (qrKey(e)) return;
-            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } if (e.key === 'Escape') setReply(null);
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } if (e.key === 'Escape') { if (S.edit) setEdit(null); else setReply(null); }
           });
           ta.addEventListener('input', () => { growText(); typingInput(); qrFromText(); });
           $('ccQuick').addEventListener('click', () => qrOpen($('ccQr').hidden ? '' : null));
@@ -749,7 +954,8 @@
             if (e.target.closest('[data-unpin]')) return S.pinned && pinMsg(S.pinned.id, false);
             const el = S.pinned && $('ccm-' + S.pinned.id);
             if (el) { el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.add('cc-flash'); setTimeout(() => el.classList.remove('cc-flash'), 1200); }
-            else popup('popup-info', 'A mensagem fixada é mais antiga do que as 200 mostradas.');
+            else if (S.hasMore) gotoMsg(S.pinned.id);
+            else popup('popup-info', 'Não foi possível encontrar a mensagem fixada.');
           });
           ta.addEventListener('paste', e => {
             const fs = [...(e.clipboardData?.files || [])];
@@ -780,7 +986,7 @@
         }
         let lastDay = '';
         const me205 = myNint();
-        box.innerHTML = S.msgs.length ? S.msgs.map(m => {
+        box.innerHTML = (S.hasMore && S.msgs.length ? `<button type="button" class="cc-older" data-older="1">${MI('history')}Carregar mensagens anteriores</button>` : '') + (S.msgs.length ? S.msgs.map(m => {
           const d = dayLabel(m.created_at);
           const sep = d !== lastDay ? `<div class="cc-day">${esc(d)}</div>` : '';
           lastDay = d;
@@ -790,9 +996,11 @@
           const isRead = grp ? (others > 0 && (m.reads || 0) >= others) : !!m.read_at;
           const tickTitle = grp ? `Lida por ${m.reads || 0} de ${others}` : (m.read_at ? 'Lida às ' + esc(when(m.read_at)) : 'Enviada');
           const ackd = m.message_type === 'inem' && m.ack_at ? `<span class="cc-ackd" title="Confirmou a receção (botão Recebido na Mobile)">${MI('verified')}Recebido ${esc(lisbon(new Date(m.ack_at)).hm)}</span>` : '';
+          const star = m.starred && !m.deleted ? `<span class="material-icons cc-star" title="Com estrela">star</span>` : '';
+          const edt = m.edited_at && !m.deleted ? `<span class="cc-edt" title="Editada às ${esc(lisbon(new Date(m.edited_at)).hm)}">editada</span>` : '';
           const meta = me
-            ? `${ackd}<span class="cc-by">${esc(m.sent_by_name || (m.sent_by_nint ? 'Nº ' + m.sent_by_nint : 'Central'))}</span><span>${esc(lisbon(new Date(m.created_at)).hm)}</span><span class="material-icons cc-tick${isRead ? ' read' : ''}" title="${tickTitle}">${isRead || (grp && (m.reads || 0) > 0) ? 'done_all' : 'done'}</span>`
-            : `<span>${esc(lisbon(new Date(m.created_at)).hm)}</span>`;
+            ? `${ackd}${star}<span class="cc-by">${esc(m.sent_by_name || (m.sent_by_nint ? 'Nº ' + m.sent_by_nint : 'Central'))}</span><span>${esc(lisbon(new Date(m.created_at)).hm)}</span><span class="material-icons cc-tick${isRead ? ' read' : ''}" title="${tickTitle}">${isRead || (grp && (m.reads || 0) > 0) ? 'done_all' : 'done'}</span>${edt}`
+            : `${star}<span>${esc(lisbon(new Date(m.created_at)).hm)}</span>${edt}`;
           const from = grp && !me ? `<div class="cc-from">${esc(m.sender_name || ('Nº ' + (m.sender_nint || '')))}</div>` : '';
           const quote = m.reply_to_id ? `<div class="cc-quote" data-goto="${m.reply_to_id}"><b>${esc(m.reply_from_central ? 'Central' : (m.reply_name || 'Elemento'))}</b><span>${esc(m.reply_text || '')}</span></div>` : '';
           const canDel = me && !m.deleted && m.message_type !== 'inem' && String(m.sent_by_nint || '').replace(/^0+/, '') === me205;
@@ -801,6 +1009,8 @@
               <button type="button" data-act="react" data-id="${m.id}" title="Reagir">${MI('add_reaction')}</button>
               <button type="button" data-act="pin" data-id="${m.id}" title="${String(S.pinned?.id) === String(m.id) ? 'Desafixar' : 'Fixar no topo'}">${MI('push_pin')}</button>
               ${m.message_type !== 'inem' ? `<button type="button" data-act="fwd" data-id="${m.id}" title="Reencaminhar">${MI('forward')}</button>` : ''}
+              <button type="button" data-act="star" data-id="${m.id}" class="${m.starred ? 'on' : ''}" title="${m.starred ? 'Tirar a estrela' : 'Marcar com estrela'}">${MI(m.starred ? 'star' : 'star_border')}</button>
+              ${canDel && (!m.message_type || m.message_type === 'text') ? `<button type="button" data-act="edit" data-id="${m.id}" title="Editar">${MI('edit')}</button>` : ''}
               ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">${MI('delete')}</button>` : ''}</div>`;
           return `${sep}<div class="cc-row${me ? ' me' : ''}${String(S.pinned?.id) === String(m.id) ? ' cc-pinned' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted && m.payload && typeof m.payload === 'object' ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${from}${m.is_forwarded && !m.deleted ? `<div class="cc-fwd">${MI('forward')}Reencaminhada</div>` : ''}${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
         }).join('') : `
@@ -813,7 +1023,7 @@
               <span>${MI('mic')}Áudio</span>
               <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> envia</span>
             </div>
-          </div>`;
+          </div>`);
         hydrate(box);
         hydratePhotos(box);
         typingBubble();
@@ -886,6 +1096,80 @@
           bar.querySelector('button').onclick = () => setReply(null);
           $('ccText')?.focus();
         }
+      }
+      /* ===== EDITAR (SQL 113): só texto, só quem a enviou; o texto vai para a caixa e Enviar grava ===== */
+      function setEdit(m) {
+        S.edit = m || null;
+        const bar = $('ccEditBar'), ta = $('ccText');
+        if (!bar || !ta) return;
+        bar.hidden = !m;
+        if (m) {
+          setReply(null);
+          bar.innerHTML = `<div><b>A editar mensagem</b><span>${esc((m.message || '').slice(0, 140))}</span></div><button type="button" title="Cancelar (Esc)">${MI('close')}</button>`;
+          bar.querySelector('button').onclick = () => setEdit(null);
+          ta.value = m.message || '';
+          growText();
+          ta.focus();
+          ta.setSelectionRange(ta.value.length, ta.value.length);
+          $('ccSend').innerHTML = MI('check') + 'Guardar';
+        } else {
+          bar.innerHTML = '';
+          ta.value = ''; growText();
+          $('ccSend').innerHTML = SEND_ICO + 'Enviar';
+        }
+      }
+      async function saveEdit() {
+        const m = S.edit, ta = $('ccText'), text = (ta?.value || '').trim();
+        if (!m) return;
+        if (!text) return popup('popup-danger', 'A mensagem não pode ficar vazia.');
+        if (text === (m.message || '').trim()) return setEdit(null);
+        S.busy = true; $('ccSend').disabled = true;
+        try {
+          const at = await rpc('cb360_chat_central_edit', {p_id: Number(m.id), p_text: text});
+          m.message = text; m.edited_at = at || new Date().toISOString();
+          setEdit(null);
+          S.lastSig = ''; renderChat(true);
+        } catch (e) { console.error('[CHAT INTERNO] editar:', e); popup('popup-danger', 'Não foi possível editar: ' + e.message); }
+        finally { S.busy = false; $('ccSend').disabled = false; }
+      }
+      /* ===== ESTRELA DA CENTRAL (SQL 113): partilhada pelos operadores ===== */
+      async function starMsg(m) {
+        const on = !m.starred;
+        try { await rpc('cb360_chat_central_star', {p_id: Number(m.id), p_star: on}); m.starred = on; S.lastSig = ''; renderChat(true); if (S.filt === 'starred') loadFound(); }
+        catch (e) { console.error('[CHAT INTERNO] estrela:', e); popup('popup-danger', 'Não foi possível marcar a estrela.'); }
+      }
+      /* ===== HISTÓRICO: mensagens mais antigas, aos blocos de 100 ===== */
+      async function loadOlder() {
+        const n = S.open, first = S.msgs.find(x => !String(x.id).startsWith('tmp'));
+        if (!n || !first || S.loadingOlder) return false;
+        S.loadingOlder = true;
+        const btn = page.querySelector('.cc-older');
+        if (btn) { btn.disabled = true; btn.lastChild.textContent = 'A carregar…'; }
+        try {
+          const rows = (isG(n)
+            ? await rpc('cb360_chat_central_group_messages', {p_ref: n, p_limit: PAGE_OLDER, p_before: Number(first.id)})
+            : await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: PAGE_OLDER, p_before: Number(first.id)})) || [];
+          if (S.open !== n) return false;
+          const have = new Set(S.msgs.map(x => String(x.id)));
+          const add = rows.filter(r => !have.has(String(r.id)));
+          S.older = [...add, ...S.older];
+          S.msgs = [...add, ...S.msgs];
+          S.hasMore = rows.length >= PAGE_OLDER;
+          const box = $('ccMsgs'), h = box ? box.scrollHeight : 0, top = box ? box.scrollTop : 0;
+          S.lastSig = '';
+          renderChat(true);
+          if (box) box.scrollTop = box.scrollHeight - h + top;   /* fica no mesmo sítio */
+          return add.length > 0;
+        } catch (e) { console.error('[CHAT INTERNO] anteriores:', e); popup('popup-danger', 'Não foi possível carregar as mensagens anteriores.'); return false; }
+        finally { S.loadingOlder = false; }
+      }
+      /* abre a mensagem (filtros, mensagem fixada): carrega mais antigas até a encontrar */
+      async function gotoMsg(id) {
+        for (let i = 0; i < 15 && !$('ccm-' + id) && S.hasMore; i++) { if (!(await loadOlder())) break; }
+        const el = $('ccm-' + id);
+        if (!el) return popup('popup-info', 'Não foi possível encontrar a mensagem.');
+        el.scrollIntoView({block: 'center', behavior: 'smooth'});
+        el.classList.add('cc-flash'); setTimeout(() => el.classList.remove('cc-flash'), 1600);
       }
       function closePickers() {
         document.querySelectorAll('#page-central-chat .cc-picker, #page-central-chat .cc-confirm').forEach(x => x.remove());
@@ -996,6 +1280,9 @@
         fr.hidden = false; fr.src = url;
       }
       async function onMsgClick(e) {
+        if (e.target.closest('[data-older]')) return loadOlder();
+        const ps = e.target.closest('[data-pollsee]');
+        if (ps) return openPollVotes(ps.dataset.pollsee);
         const vb = e.target.closest('[data-vote]');
         if (vb) return votePoll(vb.dataset.vote, Number(vb.dataset.opt));
         const sp = e.target.closest('[data-speed]');
@@ -1018,9 +1305,11 @@
         const m = S.msgs.find(x => String(x.id) === String(b.dataset.id));
         if (!m) return;
         closePickers();
-        if (b.dataset.act === 'reply') return setReply(m);
+        if (b.dataset.act === 'reply') { if (S.edit) setEdit(null); return setReply(m); }
         if (b.dataset.act === 'pin') return pinMsg(m.id, String(S.pinned?.id) !== String(m.id));
         if (b.dataset.act === 'fwd') return openForward(m);
+        if (b.dataset.act === 'edit') return setEdit(m);
+        if (b.dataset.act === 'star') return starMsg(m);
         if (b.dataset.act === 'react') {
           const p = document.createElement('div');
           p.className = 'cc-picker';
@@ -1157,21 +1446,27 @@
       async function openChat(n, quiet) {
         if (!quiet) lbClose();
         S.open = n; S.openInem = null;
-        if (!quiet) { S.msgs = []; S.lastSig = ''; }
+        if (!quiet) { S.msgs = []; S.lastSig = ''; S.older = []; S.hasMore = false; }
         renderList();
         loadSeen(n);
         try {
           const rows = (isG(n)
-            ? await rpc('cb360_chat_central_group_messages', {p_ref: n, p_limit: 200})
-            : await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: 200})) || [];
+            ? await rpc('cb360_chat_central_group_messages', {p_ref: n, p_limit: PAGE_FIRST})
+            : await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: PAGE_FIRST})) || [];
           if (S.open !== n) return;
+          if (!quiet || !S.older.length) S.hasMore = rows.length >= PAGE_FIRST;
+          /* as mais antigas já carregadas ficam (só as que não estão no bloco recente) */
+          const recent = new Set(rows.map(r => String(r.id)));
+          S.older = S.older.filter(r => !recent.has(String(r.id)) && (!rows.length || new Date(r.created_at) <= new Date(rows[0].created_at)));
           const pin = await rpc('cb360_chat_central_pinned', {p_ref: n}).then(x => (x || [])[0] || null).catch(() => null);
           if (S.open !== n) return;
-          const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.reads || 0}:${r.deleted ? 1 : 0}:${r.ack_at || ''}:${r.is_forwarded ? 1 : 0}:${JSON.stringify(r.reactions || {})}:${r.message_type === 'poll' ? JSON.stringify((r.payload || {}).votes || {}) : ''}`).join(',') + `|pin:${pin ? pin.id : ''}`;
+          const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.reads || 0}:${r.deleted ? 1 : 0}:${r.ack_at || ''}:${r.is_forwarded ? 1 : 0}:${r.edited_at || ''}:${r.starred ? 1 : 0}:${JSON.stringify(r.reactions || {})}:${r.message_type === 'poll' ? JSON.stringify((r.payload || {}).votes || {}) : ''}`).join(',') + `|pin:${pin ? pin.id : ''}|old:${S.older.length}|more:${S.hasMore ? 1 : 0}`;
           S.pinned = pin;   /* ack_at: o "Recebido" também redesenha */
           const changed = sig !== S.lastSig;
-          S.msgs = rows; S.lastSig = sig;
+          S.msgs = [...S.older, ...rows]; S.lastSig = sig;
           if ((changed || !quiet) && !document.querySelector('#page-central-chat .cc-picker, #page-central-chat .cc-confirm')) renderChat(quiet);
+          const pv = page.querySelector('.cc-gm-ov[data-pollv]');   /* "Ver votos" aberto: atualiza */
+          if (pv && changed) openPollVotes(pv.dataset.pollv);
           drawPin();
           if (isG(n)) {
             if (S.gunread[n]) {
@@ -1355,6 +1650,7 @@
       }
       async function send() {
         typingSend(false);
+        if (S.edit) return saveEdit();
         const ta = $('ccText'), btn = $('ccSend');
         const text = (ta?.value || '').trim();
         const files = (S.files || []).slice();
@@ -1366,6 +1662,7 @@
             const row = await sendRow(n, {p_text: text, p_type: 'text', p_reply_to: reply});
             ta.value = ''; growText();
             if (row?.id && S.open === n) {   /* aparece logo na conversa */
+              S.lastSig = '';
               const q = S.reply;
               S.msgs.push({id: row.id, from_central: true, message: text, message_type: 'text', sent_by_nint: sessionStorage.getItem('currentNInt') || '',
                            sent_by_name: 'Eu', read_at: null, created_at: row.created_at || new Date().toISOString(), deleted: false, reactions: {},
@@ -1550,6 +1847,7 @@
         try {
           await Promise.all([loadConvs(), loadGroups(), loadInem(), loadElems(), loadInemToday()]);
           renderList();
+          if (S.tab === 'chat' && S.filt && S.filt !== 'unread') loadFound();
           if (S.tab === 'chat' && S.open) await openChat(S.open, true);
           if (S.tab === 'inem' && S.openInem && !S.busy) renderInem();
           refreshBadge();
@@ -1663,7 +1961,8 @@
         try {
           const votes = await rpc('cb360_chat_poll_vote', {p_id: Number(id), p_options: next, p_as_central: true});
           m.payload = {...p, votes: votes || {}};
-          document.querySelectorAll(`#page-central-chat [data-poll="${id}"]`).forEach(el => { el.innerHTML = pollHTML(m); });
+          document.querySelectorAll(`#page-central-chat [data-poll="${id}"]`).forEach(el => { el.innerHTML = pollHTML(m); hydratePhotos(el); });
+          if (page.querySelector(`.cc-gm-ov[data-pollv="${id}"]`)) openPollVotes(id);
         } catch (e) { popup('popup-danger', 'Não foi possível votar: ' + e.message); }
       }
       function openPollEditor() {
@@ -1955,6 +2254,7 @@
         page.querySelectorAll('.cc-tab').forEach(x => x.classList.toggle('on', x === b));
         $('ccSearch').placeholder = S.tab === 'chat' ? 'Procurar nº ou nome' : 'Procurar CODU, local, situação ou elemento';
         $('ccPeriod').hidden = S.tab !== 'inem';
+        $('ccFilt').hidden = S.tab !== 'chat';
         $('ccMain').dataset.view = '';
         $('ccMain').innerHTML = `<div class="cc-empty" style="margin:auto">${S.tab === 'chat' ? 'Escolha uma conversa à esquerda.' : 'Escolha uma saída à esquerda.'}</div>`;
         S.open = null; S.openInem = null;
@@ -1974,7 +2274,19 @@
         }
         else if (k.dataset.go === 'inem') page.querySelector('.cc-tab[data-tab="inem"]')?.click();
       });
+      $('ccFilt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) setFilt(b.dataset.f); });
       $('ccList').addEventListener('click', e => {
+        const cm = e.target.closest('[data-cm]');
+        if (cm) {
+          e.stopPropagation();
+          if (!cm.classList.contains('open')) return convMenu(cm);
+          page.querySelectorAll('.cc-cm').forEach(x => x.remove());
+          return cm.classList.remove('open');
+        }
+        if (e.target.closest('.cc-cm')) return;
+        if (e.target.closest('[data-arch]')) { S.showArch = !S.showArch; return renderList(); }
+        const fr = e.target.closest('.cc-it[data-msg]');
+        if (fr) { const id = fr.dataset.msg; return openChat(fr.dataset.n).then(() => gotoMsg(id)); }
         if (e.target.closest('[data-newgrp]')) return openGroupEditor(null);
         if (e.target.closest('[data-newcom]')) return openCommunityEditor(null);
         const it = e.target.closest('.cc-it');

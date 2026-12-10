@@ -2051,7 +2051,13 @@
               return {code: t.code, label: times ? (/\d{1,2}:\d{2}/.test(desc) ? desc : `${desc} (${times})`) : desc, bg: t.bg_color || "#FFFFFF", color: t.text_color || "#000000"};
             })
         };
-        const corpLogoUrl = document.querySelector(".cb-logo img")?.src || "";
+        /* logótipo dos documentos: corporation_data.doc_logo_url (a cores, SQL 112); se estiver vazio, o do cabeçalho do Online */
+        let corpLogoUrl = "";
+        try {
+          const cr = await fetch(`${SUPABASE_URL}/rest/v1/corporation_data?select=doc_logo_url&corp_oper_nr=eq.${encodeURIComponent(sessionStorage.getItem("currentCorpOperNr") || "")}&limit=1`, {headers: getSupabaseHeaders()});
+          if (cr.ok) corpLogoUrl = String((await cr.json())[0]?.doc_logo_url || "").trim();
+        } catch (e) { console.warn("Escala: logótipo dos documentos não lido:", e.message); }
+        if (!corpLogoUrl) corpLogoUrl = document.querySelector(".cb-logo img")?.src || "";
         /* o logótipo vai já em base64 (o servidor não precisa de acesso ao armazenamento); se falhar, a escala sai sem ele */
         let corpLogoData = "";
         try {

@@ -81,6 +81,29 @@
           #page-central-chat .cc-m .cc-by {color: #a33; font-weight: 600;}
           #page-central-chat .cc-tick {font-size: 16px !important; line-height: 1; color: #9aa3ab; display: inline-flex;} #page-central-chat .cc-tick.read {color: #0aa5e8;}
           #page-central-chat .cc-m img {max-width: 240px; max-height: 240px; border-radius: 8px; display: block;}
+          #page-central-chat .cc-m a[data-ccf] > img {cursor: zoom-in;}
+          /* fotos em grande (visualizador) */
+          #ccLb {position: fixed; inset: 0; z-index: 99995; background: rgba(12,14,18,.94); display: flex; flex-direction: column; color: #fff; font-family: inherit; user-select: none;}
+          #ccLb[hidden] {display: none;}
+          #ccLb .lb-top {display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: rgba(0,0,0,.35);}
+          #ccLb .lb-who {flex: 1; min-width: 0; line-height: 1.25;}
+          #ccLb .lb-who b {display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+          #ccLb .lb-who small {font-size: 12px; color: #c9ced6;}
+          #ccLb .lb-n {font-size: 13px; color: #c9ced6; font-weight: 600;}
+          #ccLb .lb-top button, #ccLb .lb-top a {background: none; border: 0; color: #fff; cursor: pointer; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;}
+          #ccLb .lb-top button:hover, #ccLb .lb-top a:hover {background: rgba(255,255,255,.14);}
+          #ccLb .lb-stage {flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;}
+          #ccLb .lb-stage img {max-width: calc(100% - 140px); max-height: calc(100% - 24px); object-fit: contain; border-radius: 4px; box-shadow: 0 8px 40px rgba(0,0,0,.5); cursor: zoom-in;}
+          #ccLb.zoom .lb-stage {overflow: auto; display: block; text-align: center;}
+          #ccLb.zoom .lb-stage img {max-width: none; max-height: none; cursor: zoom-out; margin: 12px auto;}
+          #ccLb .lb-nav {position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2;}
+          #ccLb .lb-nav:hover {background: rgba(255,255,255,.25);}
+          #ccLb .lb-nav[disabled] {opacity: .25; cursor: default;}
+          #ccLb .lb-nav .material-icons {font-size: 32px;}
+          #ccLb .lb-prev {left: 16px;} #ccLb .lb-next {right: 16px;}
+          #ccLb .lb-cap {padding: 10px 16px 16px; text-align: center; font-size: 14px; color: #e9ecef; white-space: pre-wrap; max-height: 20vh; overflow: auto;}
+          #ccLb .lb-cap:empty {display: none;}
+          #ccLb .lb-load {position: absolute; color: #c9ced6; font-size: 13px;}
           #page-central-chat .cc-m audio {max-width: 260px; display: block;}
           #page-central-chat .cc-m.del {color: #8a949c; font-style: italic;}
           #page-central-chat .cc-inem {white-space: normal; min-width: 280px;}
@@ -623,7 +646,81 @@
           if (m) { m.reactions = r || {}; S.lastSig = ''; renderChat(true); }
         } catch (e) { console.error('[CHAT INTERNO] reagir:', e); popup('popup-danger', 'Não foi possível reagir.'); }
       }
+      /* ===== FOTOS EM GRANDE: clicar numa foto abre-a no ecrã todo, com setas para as outras fotos da conversa ===== */
+      const LB = {list: [], i: 0};
+      const lbPhotos = () => S.msgs.filter(m => m.message_type === 'image' && m.file_url && !m.deleted);
+      function lbWho(m) {
+        if (m.from_central) return 'Central' + (m.sent_by_name ? ` (${m.sent_by_name})` : '');
+        if (isG(S.open)) return m.sender_name || ('Nº ' + (m.sender_nint || ''));
+        return S.convs.find(x => short(x.n_int) === S.open)?.name || 'Elemento';
+      }
+      function lbEl() {
+        let ov = $('ccLb');
+        if (ov) return ov;
+        ov = document.createElement('div');
+        ov.id = 'ccLb'; ov.hidden = true;
+        ov.innerHTML = `<div class="lb-top"><div class="lb-who"><b></b><small></small></div><span class="lb-n"></span>
+            <a class="lb-dl" href="#" title="Descarregar">${MI('download')}</a>
+            <a class="lb-tab" href="#" target="_blank" rel="noopener" title="Abrir num separador novo">${MI('open_in_new')}</a>
+            <button type="button" class="lb-x" title="Fechar (Esc)">${MI('close')}</button></div>
+          <div class="lb-stage"><span class="lb-load">A carregar…</span><img alt="Foto">
+            <button type="button" class="lb-nav lb-prev" title="Anterior (←)">${MI('chevron_left')}</button>
+            <button type="button" class="lb-nav lb-next" title="Seguinte (→)">${MI('chevron_right')}</button></div>
+          <div class="lb-cap"></div>`;
+        document.body.appendChild(ov);
+        ov.querySelector('.lb-x').onclick = lbClose;
+        ov.querySelector('.lb-prev').onclick = e => { e.stopPropagation(); lbGo(-1); };
+        ov.querySelector('.lb-next').onclick = e => { e.stopPropagation(); lbGo(1); };
+        ov.querySelector('.lb-stage img').onclick = e => { e.stopPropagation(); ov.classList.toggle('zoom'); };
+        ov.querySelector('.lb-stage').onclick = e => { if (e.target.classList.contains('lb-stage') && !ov.classList.contains('zoom')) lbClose(); };
+        document.addEventListener('keydown', e => {
+          if (ov.hidden) return;
+          if (e.key === 'Escape') { e.preventDefault(); lbClose(); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); lbGo(-1); }
+          else if (e.key === 'ArrowRight') { e.preventDefault(); lbGo(1); }
+        });
+        return ov;
+      }
+      function lbShow() {
+        const ov = lbEl(), m = LB.list[LB.i];
+        if (!m) return lbClose();
+        const img = ov.querySelector('.lb-stage img'), load = ov.querySelector('.lb-load'), dl = ov.querySelector('.lb-dl'), tab = ov.querySelector('.lb-tab');
+        const L = lisbon(new Date(m.created_at));
+        ov.classList.remove('zoom');
+        ov.querySelector('.lb-who b').textContent = lbWho(m);
+        ov.querySelector('.lb-who small').textContent = `${dayLabel(m.created_at)} às ${L.hm}`;
+        ov.querySelector('.lb-n').textContent = LB.list.length > 1 ? `${LB.i + 1} de ${LB.list.length}` : '';
+        ov.querySelector('.lb-cap').textContent = m.message && !/^Enviou uma foto/.test(m.message) ? m.message : '';
+        ov.querySelector('.lb-prev').disabled = LB.i === 0;
+        ov.querySelector('.lb-next').disabled = LB.i >= LB.list.length - 1;
+        ov.querySelectorAll('.lb-nav').forEach(b => { b.hidden = LB.list.length < 2; });
+        img.style.visibility = 'hidden'; load.hidden = false; load.textContent = 'A carregar…';
+        dl.removeAttribute('href'); tab.removeAttribute('href');
+        const path = pathOf(m.file_url), want = m.id;
+        if (!path) { load.textContent = 'Foto indisponível.'; return; }
+        blobOf(path).then(u => {
+          if (LB.list[LB.i]?.id !== want) return;
+          img.onload = () => { img.style.visibility = ''; load.hidden = true; };
+          img.src = u; dl.href = u; tab.href = u;
+          dl.download = m.file_name || `foto_${L.iso}_${L.hm.replace(':', 'h')}.jpg`;
+        }).catch(() => { load.textContent = 'Não foi possível abrir a foto.'; });
+      }
+      function lbGo(d) {
+        const j = LB.i + d;
+        if (j < 0 || j >= LB.list.length) return;
+        LB.i = j; lbShow();
+      }
+      function lbOpen(id) {
+        LB.list = lbPhotos();
+        LB.i = Math.max(0, LB.list.findIndex(m => String(m.id) === String(id)));
+        if (!LB.list.length) return;
+        lbEl().hidden = false;
+        lbShow();
+      }
+      function lbClose() { const ov = $('ccLb'); if (ov) { ov.hidden = true; ov.classList.remove('zoom'); } }
       async function onMsgClick(e) {
+        const ph = e.target.closest('a[data-ccf] > img');
+        if (ph) { const b = ph.closest('[id^="ccm-"]'); if (b) { e.preventDefault(); return lbOpen(b.id.slice(4)); } }
         const q = e.target.closest('[data-goto]');
         if (q) { const el = $('ccm-' + q.dataset.goto); if (el) { el.scrollIntoView({block: 'center', behavior: 'smooth'}); el.classList.add('cc-flash'); setTimeout(() => el.classList.remove('cc-flash'), 1200); } return; }
         const rb = e.target.closest('[data-react]');
@@ -764,6 +861,7 @@
         } catch (e) { console.error('[CHAT INTERNO] áudio:', e); popup('popup-danger', 'Não foi possível enviar o áudio.'); }
       }
       async function openChat(n, quiet) {
+        if (!quiet) lbClose();
         S.open = n; S.openInem = null;
         if (!quiet) { S.msgs = []; S.lastSig = ''; }
         renderList();

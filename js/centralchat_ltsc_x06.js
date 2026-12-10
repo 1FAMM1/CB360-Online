@@ -1002,7 +1002,7 @@
             ? await rpc('cb360_chat_central_group_messages', {p_ref: n, p_limit: 200})
             : await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: 200})) || [];
           if (S.open !== n) return;
-          const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.reads || 0}:${r.deleted ? 1 : 0}:${JSON.stringify(r.reactions || {})}`).join(',');
+          const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.reads || 0}:${r.deleted ? 1 : 0}:${r.ack_at || ''}:${JSON.stringify(r.reactions || {})}`).join(',');   /* ack_at: o "Recebido" também redesenha */
           const changed = sig !== S.lastSig;
           S.msgs = rows; S.lastSig = sig;
           if ((changed || !quiet) && !document.querySelector('#page-central-chat .cc-picker, #page-central-chat .cc-confirm')) renderChat(quiet);

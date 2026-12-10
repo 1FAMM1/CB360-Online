@@ -2511,6 +2511,10 @@
               ${field("Horas Feriado", `<input type="number" step="0.5" id="f-hours-holiday" class="sc-in" value="${hv(item.hours_holiday)}" placeholder="= base">`)}
               ${field("Véspera Feriado", `<input type="number" step="0.5" id="f-hours-before" class="sc-in" value="${hv(item.hours_before_holiday)}" placeholder="= base">`)}
             </div>
+            <div class="sc-row c2">
+              ${field("Início do Turno", `<input type="time" id="f-start-time" class="sc-in" value="${esc(String(item.start_time || "").slice(0, 5))}">`)}
+              ${field("Fim do Turno", `<input type="time" id="f-end-time" class="sc-in" value="${esc(String(item.end_time || "").slice(0, 5))}">`)}
+            </div>
             ${checks([["f-show-menu", "Mostrar no menu", item.show_in_menu !== false], ["f-show-legend", "Mostrar na legenda", item.show_in_legend !== false]])}
           `;
         } else if (STATE.tab === "markings") {
@@ -2653,6 +2657,7 @@
             table: "reg_employee_shift_types",
             code,
             row: {corp_oper_nr: corp, code, description, category: String(document.getElementById("f-category")?.value || "").trim().toLowerCase() || null, hours, hours_holiday: optHours("f-hours-holiday"), hours_before_holiday: optHours("f-hours-before"),
+                  start_time: document.getElementById("f-start-time")?.value || null, end_time: document.getElementById("f-end-time")?.value || null,
                   bg_color: bgColor, text_color: textColor, show_in_menu: !!document.getElementById("f-show-menu")?.checked, show_in_legend: !!document.getElementById("f-show-legend")?.checked, sort_order: sortOrder, active}};}
         if (STATE.tab === "markings") {
           const description = String(document.getElementById("f-description")?.value || "").trim();

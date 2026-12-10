@@ -222,7 +222,23 @@
           #page-central-chat .cc-av.big.grp .material-icons {font-size: 32px;}
           #page-central-chat .cc-from {font-size: 11.5px; font-weight: 700; color: #c62828; margin-bottom: 2px; white-space: normal;}
           #page-central-chat .cc-newgrp {display: flex; justify-content: flex-end; padding: 8px 10px; border-bottom: 1px solid #eef0f2;}
-          #page-central-chat .cc-head .cc-head-act {margin-left: auto;}
+          #page-central-chat .cc-head .cc-head-acts {margin-left: auto; display: flex; align-items: center; gap: 6px;}
+          #page-central-chat .cc-head .cc-ico {border: 0; background: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; color: #5b6670; display: inline-flex; align-items: center; justify-content: center;}
+          #page-central-chat .cc-head .cc-ico:hover, #page-central-chat .cc-head .cc-ico.on {background: #f1f3f5; color: #c62828;}
+          /* procurar na conversa */
+          #page-central-chat .cc-find {display: flex; align-items: center; gap: 6px; padding: 6px 16px; border-bottom: 1px solid #e3e6ea; background: #fafbfc;}
+          #page-central-chat .cc-find[hidden] {display: none;}
+          #page-central-chat .cc-find input {flex: 1; min-width: 0; height: 32px; border: 1px solid #d5dbe1; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 12.5px; color: #2c3e50;}
+          #page-central-chat .cc-find input:focus {outline: none; border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192,57,43,.12);}
+          #page-central-chat .cc-find .cc-find-n {font-size: 12px; color: #6c757d; min-width: 64px; text-align: right; white-space: nowrap;}
+          #page-central-chat .cc-find button {border: 0; background: none; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; color: #5b6670; display: inline-flex; align-items: center; justify-content: center;}
+          #page-central-chat .cc-find button:hover:not([disabled]) {background: #eceff2;}
+          #page-central-chat .cc-find button[disabled] {opacity: .35; cursor: default;}
+          #page-central-chat .cc-m mark {background: #ffe58a; color: inherit; border-radius: 2px; padding: 0 1px;}
+          #page-central-chat .cc-row.cc-hit-cur .cc-m {box-shadow: 0 0 0 3px rgba(240,173,0,.6);}
+          /* reencaminhar */
+          #page-central-chat .cc-fw-prev {background: #f6f7f9; border: 1px solid #e3e6ea; border-left: 3px solid #c62828; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; color: #2c3e50; white-space: pre-wrap; max-height: 90px; overflow: auto;}
+          #page-central-chat .cc-gm-sec {padding: 6px 10px; font-size: 10.5px; font-weight: 700; color: #5b6670; text-transform: uppercase; letter-spacing: .04em; background: #fafbfc; border-bottom: 1px solid #f1f3f5;}
           #page-central-chat .cc-tyn {font-size: 11px; font-weight: 700; color: #c62828; margin-right: 4px;}
           #page-central-chat .cc-gm-ov {position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 16px;}
           #page-central-chat .cc-gm {background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.25); width: 100%; max-width: 460px; max-height: 100%; display: flex; flex-direction: column; overflow: hidden;}
@@ -511,13 +527,13 @@
       const MAX_FILE = 20 * 1024 * 1024;
       function body(m) {
         if (m.deleted) return 'Mensagem apagada';
-        const f = esc(m.file_url || ''), cap = m.message && !/^(Enviou uma foto|Enviou um áudio|Ficheiro: |Documento PDF: )/.test(m.message) ? `<div class="cc-cap">${esc(m.message)}</div>` : '';
+        const f = esc(m.file_url || ''), cap = m.message && !/^(Enviou uma foto|Enviou um áudio|Ficheiro: |Documento PDF: )/.test(m.message) ? `<div class="cc-cap">${hl(esc(m.message))}</div>` : '';
         switch (m.message_type) {
           case 'inem': return inemCard(m);
           case 'image': return m.file_url ? `<a data-ccf="${f}" href="#" target="_blank" rel="noopener"><img data-ccf="${f}" alt="Foto"></a>${cap}` : '📷 Foto';
           case 'audio': return m.file_url ? `<audio controls preload="none" data-ccf="${f}"></audio>` : '🎤 Áudio';
-          case 'file': return m.file_url ? `${m.preview_url ? `<img data-ccf="${esc(m.preview_url)}" alt="" class="cc-prev">` : ''}<a class="cc-file" data-ccf="${f}" href="#" target="_blank" rel="noopener" download="${esc(m.file_name || 'ficheiro')}">📎 ${esc(m.file_name || 'Ficheiro')}</a>${cap}` : '📎 Ficheiro';
-          default: return esc(m.message || '');
+          case 'file': return m.file_url ? `${m.preview_url ? `<img data-ccf="${esc(m.preview_url)}" alt="" class="cc-prev">` : ''}<a class="cc-file" data-ccf="${f}" href="#" target="_blank" rel="noopener" download="${esc(m.file_name || 'ficheiro')}">📎 ${hl(esc(m.file_name || 'Ficheiro'))}</a>${cap}` : '📎 Ficheiro';
+          default: return hl(esc(m.message || ''));
         }
       }
       function reactionsHTML(m) {
@@ -538,10 +554,18 @@
         const atBottom = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 60 : true;
         if (!box || main.dataset.view !== `chat:${n}`) {
           main.dataset.view = `chat:${n}`;
-          S.reply = null; S.files = []; stopRec(true);
+          S.reply = null; S.files = []; S.find = null; stopRec(true);
           main.innerHTML = `
             <div class="cc-head">${grp ? avG() : av(n)}<div><b>${esc(c.name)}</b>${grp ? `<br><small>${gMembers(grp)} membros · as mensagens saem como «Central»</small>` : `<br><small id="ccSeen">${esc(seenText(n))}</small>`}</div>
-              ${grp ? `<button type="button" class="cc-btn sec cc-head-act" data-editgrp="${esc(n)}">${MI('group')}Editar grupo</button>` : ''}</div>
+              <div class="cc-head-acts"><button type="button" class="cc-ico" id="ccFindBtn" title="Procurar na conversa (Ctrl+F)">${MI('search')}</button>
+              ${grp ? `<button type="button" class="cc-btn sec cc-head-act" data-editgrp="${esc(n)}">${MI('group')}Editar grupo</button>` : ''}</div></div>
+            <div class="cc-find" id="ccFind" hidden>
+              <input type="search" id="ccFindQ" placeholder="Procurar nesta conversa (texto, ficheiros, saídas INEM)" autocomplete="off">
+              <span class="cc-find-n" id="ccFindN"></span>
+              <button type="button" id="ccFindUp" title="Anterior (mais antiga) · Enter">${MI('keyboard_arrow_up')}</button>
+              <button type="button" id="ccFindDn" title="Seguinte (mais recente) · Shift+Enter">${MI('keyboard_arrow_down')}</button>
+              <button type="button" id="ccFindX" title="Fechar (Esc)">${MI('close')}</button>
+            </div>
             <div class="cc-msgs" id="ccMsgs"></div>
             <div class="cc-drop" id="ccDrop" hidden>Largue aqui para anexar</div>
             <div class="cc-replybar" id="ccReplyBar" hidden></div>
@@ -566,6 +590,15 @@
             if (fs.length) { e.preventDefault(); addFiles(fs); }
           });
           $('ccSend').addEventListener('click', send);
+          $('ccFindBtn').addEventListener('click', () => findOpen(!S.find));
+          $('ccFindX').addEventListener('click', () => findOpen(false));
+          $('ccFindUp').addEventListener('click', () => findGo(-1));
+          $('ccFindDn').addEventListener('click', () => findGo(1));
+          $('ccFindQ').addEventListener('input', () => findRun());
+          $('ccFindQ').addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); findGo(e.shiftKey ? 1 : -1); }
+            if (e.key === 'Escape') { e.preventDefault(); findOpen(false); }
+          });
           $('ccAttach').addEventListener('click', () => $('ccFileIn').click());
           $('ccFileIn').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
           $('ccMic').addEventListener('click', startRec);
@@ -599,6 +632,7 @@
           const acts = m.deleted || String(m.id).startsWith('tmp') ? '' : `<div class="cc-acts">
               <button type="button" data-act="reply" data-id="${m.id}" title="Responder">${MI('reply')}</button>
               <button type="button" data-act="react" data-id="${m.id}" title="Reagir">${MI('add_reaction')}</button>
+              ${m.message_type !== 'inem' ? `<button type="button" data-act="fwd" data-id="${m.id}" title="Reencaminhar">${MI('forward')}</button>` : ''}
               ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">${MI('delete')}</button>` : ''}</div>`;
           return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${from}${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
         }).join('') : `
@@ -616,6 +650,55 @@
         hydratePhotos(box);
         typingBubble();
         if (!keepScroll || atBottom) box.scrollTop = box.scrollHeight;
+        findMark(false);
+      }
+      /* ===== PROCURAR NA CONVERSA (últimas 200 mensagens carregadas) ===== */
+      function findText(m) {
+        if (m.deleted) return '';
+        const p = m.payload || {};
+        const cap = m.message && !/^(Enviou uma foto|Enviou um áudio|Ficheiro: |Documento PDF: )/.test(m.message) ? m.message : '';
+        return [m.message_type === 'text' || !m.message_type ? m.message : cap, m.file_name,
+                m.message_type === 'inem' ? [p.codu, p.local, p.ponto_ref, p.vitima, p.situacao, p.obs, p.tipo].join(' ') : ''].filter(Boolean).join(' ');
+      }
+      function hl(html) {   /* destaca o termo procurado num texto já escapado */
+        const q = S.find && S.find.q;
+        if (!q) return html;
+        const rx = new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+        return html.replace(/(<[^>]*>)|([^<]+)/g, (all, tag, txt) => tag || txt.replace(rx, x => `<mark>${x}</mark>`));
+      }
+      function findOpen(on) {
+        const bar = $('ccFind');
+        if (!bar) return;
+        bar.hidden = !on;
+        $('ccFindBtn')?.classList.toggle('on', !!on);
+        if (on) { S.find = S.find || {q: '', hits: [], i: -1}; $('ccFindQ').focus(); $('ccFindQ').select(); }
+        else { const had = S.find && S.find.q; S.find = null; $('ccFindQ').value = ''; $('ccFindN').textContent = ''; if (had) renderChat(true); }
+      }
+      function findRun() {
+        if (!S.find) return;
+        const raw = $('ccFindQ').value.trim();
+        const q = norm(raw);
+        S.find.q = raw.length >= 2 ? raw : '';
+        S.find.hits = S.find.q ? S.msgs.filter(m => !String(m.id).startsWith('tmp') && norm(findText(m)).includes(q)).map(m => String(m.id)) : [];
+        S.find.i = S.find.hits.length - 1;   /* começa na mais recente */
+        renderChat(true);
+        findMark(true);
+      }
+      function findGo(d) {
+        const f = S.find;
+        if (!f || !f.hits.length) return;
+        f.i = Math.min(f.hits.length - 1, Math.max(0, f.i + d));
+        findMark(true);
+      }
+      function findMark(scroll) {
+        const f = S.find, n = $('ccFindN');
+        if (!f || !n) return;
+        document.querySelectorAll('#page-central-chat .cc-hit-cur').forEach(x => x.classList.remove('cc-hit-cur'));
+        n.textContent = !f.q ? '' : f.hits.length ? `${f.i + 1} de ${f.hits.length}` : 'Sem resultados';
+        $('ccFindUp').disabled = !f.hits.length || f.i <= 0;
+        $('ccFindDn').disabled = !f.hits.length || f.i >= f.hits.length - 1;
+        const el = f.hits.length ? $('ccm-' + f.hits[f.i]) : null;
+        if (el) { el.classList.add('cc-hit-cur'); if (scroll) el.scrollIntoView({block: 'center', behavior: 'smooth'}); }
       }
       function growText() {
         const ta = $('ccText');
@@ -731,6 +814,7 @@
         if (!m) return;
         closePickers();
         if (b.dataset.act === 'reply') return setReply(m);
+        if (b.dataset.act === 'fwd') return openForward(m);
         if (b.dataset.act === 'react') {
           const p = document.createElement('div');
           p.className = 'cc-picker';
@@ -839,7 +923,11 @@
         } catch (e) { console.warn('[CHAT INTERNO] visto por último:', e.message); }
       }
       const reSeen = () => { if (S.open && !isG(S.open) && page.classList.contains('active') && !document.hidden) { SEEN.delete(S.open); loadSeen(S.open); } };
-      setInterval(reSeen, 30000);   /* reserva (ex.: app fechada à força, sem avisar que saiu) */
+      setInterval(reSeen, 30000);
+      /* Ctrl+F com uma conversa aberta: procura dentro dela (em vez do procurar do browser) */
+      document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'f' && page.classList.contains('active') && S.tab === 'chat' && S.open && $('ccFind') && $('ccLb')?.hidden !== false) { e.preventDefault(); findOpen(true); }
+      });   /* reserva (ex.: app fechada à força, sem avisar que saiu) */
       /* SQL 100: sinal "cb360-seen" quando um elemento entra ou sai da Mobile -> atualiza logo */
       let seenRT = null;
       function startSeenRT() { if (!seenRT && window.cb360RT) seenRT = window.cb360RT.on('seen', reSeen); }
@@ -1111,6 +1199,73 @@
         const b = e.target.closest('[data-editgrp]');
         if (b) openGroupEditor(b.dataset.editgrp);
       });
+      /* ===== REENCAMINHAR: envia a mesma mensagem (texto, foto, áudio ou ficheiro) como «Central» a elementos e grupos ===== */
+      const fwText = m => m.message_type === 'image' ? '📷 Foto' : m.message_type === 'audio' ? '🎤 Áudio' : m.message_type === 'file' ? '📎 ' + (m.file_name || 'Ficheiro') : (m.message || '');
+      function openForward(m) {
+        const MAXT = 20, sel = new Set();
+        page.querySelector('.cc-gm-ov')?.remove();
+        const ov = document.createElement('div');
+        ov.className = 'cc-gm-ov';
+        const cap = m.message && m.message_type !== 'text' && !/^(Enviou uma foto|Enviou um áudio|Ficheiro: |Documento PDF: )/.test(m.message) ? '\n' + m.message : '';
+        ov.innerHTML = `
+          <div class="cc-gm">
+            <div class="cc-gm-h"><b>Reencaminhar mensagem</b><button type="button" class="cc-btn sec" data-x="1">${MI('close')}</button></div>
+            <div class="cc-gm-b">
+              <div class="cc-fw-prev">${esc((fwText(m) + cap).slice(0, 400))}</div>
+              <label class="l">Enviar para</label>
+              <input type="search" id="ccFwQ" placeholder="Procurar nº, nome ou grupo" autocomplete="off">
+              <div class="cc-gm-list" id="ccFwList"></div>
+              <div class="cc-gm-n" id="ccFwN"></div>
+            </div>
+            <div class="cc-gm-f">
+              <button type="button" class="cc-btn sec" data-x="1" style="margin-left:auto">Cancelar</button>
+              <button type="button" class="cc-btn" data-go="1" disabled>${MI('forward')}Reencaminhar</button>
+            </div>
+          </div>`;
+        page.querySelector('.wsms-card').style.position = 'relative';
+        page.querySelector('.wsms-card').appendChild(ov);
+        const cnt = () => {
+          $('ccFwN').textContent = sel.size ? `${sel.size} destino${sel.size === 1 ? '' : 's'} · sai como «Central», com notificação no telemóvel` : `Escolha até ${MAXT} destinos.`;
+          ov.querySelector('[data-go]').disabled = !sel.size;
+        };
+        const draw = () => {
+          const q = norm($('ccFwQ').value);
+          const gs = S.groups.filter(g => !q || norm(g.name).includes(q));
+          const es = S.elems.filter(e => !q || norm(`${e.n_int} ${e.name}`).includes(q));
+          const it = (ref, avh, name, small) => `<label class="cc-gm-it"><input type="checkbox" data-ref="${esc(ref)}" ${sel.has(ref) ? 'checked' : ''}>${avh}<span>${esc(name)}</span><small>${esc(small)}</small></label>`;
+          $('ccFwList').innerHTML = (gs.length ? `<div class="cc-gm-sec">Grupos</div>` + gs.map(g => it(g.ref, avG(), g.name, `${gMembers(g)} membros`)).join('') : '')
+            + (es.length ? `<div class="cc-gm-sec">Elementos</div>` + es.map(e => it(short(e.n_int), av(e.n_int), e.name, e.n_int)).join('') : '')
+            || '<div class="cc-empty">Nada encontrado.</div>';
+          hydratePhotos($('ccFwList'));
+          cnt();
+        };
+        draw();
+        $('ccFwQ').addEventListener('input', draw);
+        $('ccFwQ').focus();
+        $('ccFwList').addEventListener('change', e => {
+          const cb = e.target.closest('input[data-ref]');
+          if (!cb) return;
+          if (cb.checked && sel.size >= MAXT) { cb.checked = false; return popup('popup-danger', `No máximo ${MAXT} destinos de cada vez.`); }
+          if (cb.checked) sel.add(cb.dataset.ref); else sel.delete(cb.dataset.ref);
+          cnt();
+        });
+        ov.addEventListener('click', async e => {
+          if (e.target === ov || e.target.closest('[data-x]')) return ov.remove();
+          const go = e.target.closest('[data-go]');
+          if (!go || go.disabled) return;
+          go.disabled = true; go.lastChild.textContent = 'A enviar…';
+          const type = ['image', 'audio', 'file'].includes(m.message_type) && m.file_url ? m.message_type : 'text';
+          const args = type === 'text' ? {p_text: m.message || '', p_type: 'text'} : {p_text: m.message || '', p_type: type, p_file_url: m.file_url, p_file_name: m.file_name || null};
+          let ok = 0, fail = 0;
+          for (const ref of sel) {
+            try { const row = await sendRow(ref, args); ok++; afterSend(ref, [row?.id], fwText(m)); }
+            catch (err) { fail++; console.error('[CHAT INTERNO] reencaminhar:', ref, err); }
+          }
+          ov.remove();
+          if (fail) popup('popup-danger', `Reencaminhada para ${ok}; falhou para ${fail}.`);
+          else popup('popup-success', ok === 1 ? 'Mensagem reencaminhada.' : `Mensagem reencaminhada para ${ok} destinos.`);
+        });
+      }
       function openGroupEditor(ref) {
         const g = ref ? gOf(ref) : null;
         const sel = new Set((g?.members || []).map(short).filter(n => n !== '9999'));

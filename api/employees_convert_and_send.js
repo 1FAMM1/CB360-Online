@@ -434,7 +434,7 @@ function makeRowXml(rowNum, emp) {
       if (!year || !month || !Array.isArray(employees) || workingHours === undefined) return res.status(400).json({error: "Dados incompletos"});
       if (format === "pdf" && (!CLIENT_ID || !CLIENT_SECRET)) return res.status(500).json({error: "Chaves Adobe não configuradas"});
       const FONT = "Aptos Narrow";
-      const GREY = "D9D9D9", GREY_HEAD = "E7E6E6", LINE = "BFBFBF";
+      const GREY = "D9D9D9", GREY_HEAD = "E7E6E6", LINE = "8C8C8C";   /* linha cinzenta mais escura: no PDF fica uma linha fina e nítida (a clara parecia uma faixa larga) */
       const FIRST_DAY = 7, LAST_COL = 38;   /* G..AK = dias 1..31; AL = total */
       const daysInMonth = new Date(year, month, 0).getDate();
       const holidayMap = getHolidayMapForMonth(year, month, parseMunicipalHoliday(req.body));
@@ -455,7 +455,11 @@ function makeRowXml(rowNum, emp) {
         if (fill) cell.fill = {type: "pattern", pattern: "solid", fgColor: {argb: "FF" + hex(fill)}};
         if (border) cell.border = box;
       };
-      const merge = (r1, c1, r2, c2) => { if (r1 !== r2 || c1 !== c2) ws.mergeCells(r1, c1, r2, c2); };
+      const full = {top: thin, left: thin, bottom: thin, right: thin};
+      const merged = [];
+      const merge = (r1, c1, r2, c2) => { if (r1 !== r2 || c1 !== c2) { ws.mergeCells(r1, c1, r2, c2); merged.push([r1, c1, r2, c2]); } };
+      /* células unidas: contorno completo em todas as células do bloco (o PDF desenha o contorno a partir delas) */
+      const boxMerged = () => merged.forEach(([r1, c1, r2, c2]) => { for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) ws.getCell(r, c).border = full; });
       const borderRange = (r1, c1, r2, c2) => {
         for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) {
           const b = {right: thin, bottom: thin};
@@ -553,6 +557,7 @@ function makeRowXml(rowNum, emp) {
       merge(top + 1, 31, last, LAST_COL); borderRange(top, 31, last, LAST_COL);
       ws.pageSetup = {orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
                       margins: {left: 0.25, right: 0.25, top: 0.5, bottom: 0.25, header: 0, footer: 0}, printArea: `A1:AM${last + 1}`};
+      boxMerged();
       if (format !== "pdf") {
         const buffer = await wb.xlsx.writeBuffer();
         res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");

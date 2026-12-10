@@ -554,11 +554,16 @@ function makeRowXml(rowNum, emp) {
       borderRange(rowsUsed[0], 2, rowsUsed[1], 5);
       merge(rowsUsed[2], 2, rowsUsed[2], 5); style(ws.getCell(rowsUsed[2], 2), {v: "Carga Mensal, pelo decreto lei (Lei n.º 7/2009) do CT", bold: true, fill: "E2EFDA", shrink: true}); borderRange(rowsUsed[2], 2, rowsUsed[2], 5);
       merge(rowsUsed[3], 2, rowsUsed[3], 5); style(ws.getCell(rowsUsed[3], 2), {v: `${workingHours} Horas`, bold: true, size: 11, fill: "FCE4D6"}); borderRange(rowsUsed[3], 2, rowsUsed[3], 5);
-      merge(top, 31, top, LAST_COL); style(ws.getCell(top, 31), {v: "O Comandante", size: 11});
-      merge(top + 1, 31, last, LAST_COL); borderRange(top, 31, last, LAST_COL);
+      merge(top, 31, top, LAST_COL, false); style(ws.getCell(top, 31), {v: "O Comandante", size: 11});
+      merge(top + 1, 31, last, LAST_COL, false);
+      const boxComandante = () => {   /* só o contorno: sem linha entre "O Comandante" e o espaço da assinatura (células fundidas partilham o estilo da 1.ª) */
+        ws.getCell(top, 31).border = {left: thin, right: thin, top: thin};
+        ws.getCell(top + 1, 31).border = {left: thin, right: thin, bottom: thin};
+      };
       ws.pageSetup = {orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
                       margins: {left: 0.25, right: 0.25, top: 0.5, bottom: 0.25, header: 0, footer: 0}, printArea: `A1:AM${last + 1}`};
       boxMerged();
+      boxComandante();
       if (format !== "pdf") {
         const buffer = await wb.xlsx.writeBuffer();
         res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");

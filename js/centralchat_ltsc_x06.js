@@ -273,6 +273,8 @@
           #page-central-chat .cc-m mark {background: #ffe58a; color: inherit; border-radius: 2px; padding: 0 1px;}
           #page-central-chat .cc-row.cc-hit-cur .cc-m {box-shadow: 0 0 0 3px rgba(240,173,0,.6);}
           /* reencaminhar */
+          #page-central-chat .cc-fwd {display: flex; align-items: center; gap: 3px; font-size: 11px; font-style: italic; color: #8a949c; margin-bottom: 3px;}
+          #page-central-chat .cc-fwd .material-icons {font-size: 14px;}
           #page-central-chat .cc-fw-prev {background: #f6f7f9; border: 1px solid #e3e6ea; border-left: 3px solid #c62828; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; color: #2c3e50; white-space: pre-wrap; max-height: 90px; overflow: auto;}
           #page-central-chat .cc-gm-sec {padding: 6px 10px; font-size: 10.5px; font-weight: 700; color: #5b6670; text-transform: uppercase; letter-spacing: .04em; background: #fafbfc; border-bottom: 1px solid #f1f3f5;}
           #page-central-chat .cc-tyn {font-size: 11px; font-weight: 700; color: #c62828; margin-right: 4px;}
@@ -677,7 +679,7 @@
               <button type="button" data-act="react" data-id="${m.id}" title="Reagir">${MI('add_reaction')}</button>
               ${m.message_type !== 'inem' ? `<button type="button" data-act="fwd" data-id="${m.id}" title="Reencaminhar">${MI('forward')}</button>` : ''}
               ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">${MI('delete')}</button>` : ''}</div>`;
-          return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${from}${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
+          return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${from}${m.is_forwarded && !m.deleted ? `<div class="cc-fwd">${MI('forward')}Reencaminhada</div>` : ''}${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
         }).join('') : `
           <div class="cc-est">
             ${grp ? avG('big') : av(n, 'big')}
@@ -1002,7 +1004,7 @@
             ? await rpc('cb360_chat_central_group_messages', {p_ref: n, p_limit: 200})
             : await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: 200})) || [];
           if (S.open !== n) return;
-          const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.reads || 0}:${r.deleted ? 1 : 0}:${r.ack_at || ''}:${JSON.stringify(r.reactions || {})}`).join(',');   /* ack_at: o "Recebido" também redesenha */
+          const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.reads || 0}:${r.deleted ? 1 : 0}:${r.ack_at || ''}:${r.is_forwarded ? 1 : 0}:${JSON.stringify(r.reactions || {})}`).join(',');   /* ack_at: o "Recebido" também redesenha */
           const changed = sig !== S.lastSig;
           S.msgs = rows; S.lastSig = sig;
           if ((changed || !quiet) && !document.querySelector('#page-central-chat .cc-picker, #page-central-chat .cc-confirm')) renderChat(quiet);
@@ -1453,10 +1455,15 @@
           const type = ['image', 'audio', 'file'].includes(m.message_type) && m.file_url ? m.message_type : 'text';
           const args = type === 'text' ? {p_text: m.message || '', p_type: 'text'} : {p_text: m.message || '', p_type: type, p_file_url: m.file_url, p_file_name: m.file_name || null};
           let ok = 0, fail = 0;
+          const sent = [];
           for (const ref of sel) {
-            try { const row = await sendRow(ref, args); ok++; afterSend(ref, [row?.id], fwText(m)); }
+            try { const row = await sendRow(ref, args); ok++; sent.push([ref, row?.id]); }
             catch (err) { fail++; console.error('[CHAT INTERNO] reencaminhar:', ref, err); }
           }
+          /* SQL 103: etiqueta "Reencaminhada" (a Mobile mostra a seta; o Online o texto) */
+          const ids = sent.map(x => Number(x[1])).filter(Boolean);
+          if (ids.length) await rpc('cb360_chat_central_mark_forwarded', {p_ids: ids}).catch(e => console.warn('[CHAT INTERNO] marcar reencaminhada:', e));
+          sent.forEach(([ref, id]) => afterSend(ref, [id], fwText(m)));
           ov.remove();
           if (fail) popup('popup-danger', `Reencaminhada para ${ok}; falhou para ${fail}.`);
           else popup('popup-success', ok === 1 ? 'Mensagem reencaminhada.' : `Mensagem reencaminhada para ${ok} destinos.`);

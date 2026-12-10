@@ -271,7 +271,7 @@
       async function loadElems() {
         if (S.elems.length) return;
         try {
-          const r = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?select=n_int,abv_name,full_name,type_quad,photo_url&corp_oper_nr=eq.${encodeURIComponent(corp())}&elem_state=is.true&order=n_int`, {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?select=n_int,abv_name,full_name,type_quad,photo_url&corp_oper_nr=eq.${encodeURIComponent(corp())}&or=(elem_state.is.true,allow_inactive_access.is.true)&order=n_int`, {
             headers: getSupabaseHeaders()
           });
           const rows = r.ok ? await r.json() : [];

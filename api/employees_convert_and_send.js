@@ -434,7 +434,7 @@ function makeRowXml(rowNum, emp) {
       if (!year || !month || !Array.isArray(employees) || workingHours === undefined) return res.status(400).json({error: "Dados incompletos"});
       if (format === "pdf" && (!CLIENT_ID || !CLIENT_SECRET)) return res.status(500).json({error: "Chaves Adobe não configuradas"});
       const FONT = "Aptos Narrow";
-      const GREY = "D9D9D9", GREY_HEAD = "E7E6E6", LINE = "8C8C8C";   /* linha cinzenta mais escura: no PDF fica uma linha fina e nítida (a clara parecia uma faixa larga) */
+      const GREY = "D9D9D9", GREY_HEAD = "E7E6E6", LINE = "A6A6A6";   /* cinzento médio (o mais escuro do modelo antigo): linha fina e clara */
       const FIRST_DAY = 7, LAST_COL = 38;   /* G..AK = dias 1..31; AL = total */
       const daysInMonth = new Date(year, month, 0).getDate();
       const holidayMap = getHolidayMapForMonth(year, month, parseMunicipalHoliday(req.body));
@@ -457,7 +457,7 @@ function makeRowXml(rowNum, emp) {
       };
       const full = {top: thin, left: thin, bottom: thin, right: thin};
       const merged = [];
-      const merge = (r1, c1, r2, c2) => { if (r1 !== r2 || c1 !== c2) { ws.mergeCells(r1, c1, r2, c2); merged.push([r1, c1, r2, c2]); } };
+      const merge = (r1, c1, r2, c2, boxed = true) => { if (r1 !== r2 || c1 !== c2) { ws.mergeCells(r1, c1, r2, c2); if (boxed) merged.push([r1, c1, r2, c2]); } };
       /* células unidas: contorno completo em todas as células do bloco (o PDF desenha o contorno a partir delas) */
       const boxMerged = () => merged.forEach(([r1, c1, r2, c2]) => { for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) ws.getCell(r, c).border = full; });
       const borderRange = (r1, c1, r2, c2) => {
@@ -471,8 +471,8 @@ function makeRowXml(rowNum, emp) {
       /* cabeçalho */
       [1, 2, 6].forEach(r => { ws.getRow(r).height = 3.75; });
       ws.getRow(4).height = 11.25; ws.getRow(5).height = 11.25; ws.getRow(7).height = 7.5; ws.getRow(8).height = 7.5; ws.getRow(9).height = 15;
-      merge(4, 2, 5, LAST_COL); style(ws.getCell(4, 2), {v: "ESCALA DE PROFISSIONAIS", size: 20, border: false});
-      merge(7, 2, 8, LAST_COL); style(ws.getCell(7, 2), {v: `${MONTH_NAMES[month - 1]} ${year}`, size: 15, border: false});
+      merge(4, 2, 5, LAST_COL, false); style(ws.getCell(4, 2), {v: "ESCALA DE PROFISSIONAIS", size: 20, border: false});
+      merge(7, 2, 8, LAST_COL, false); style(ws.getCell(7, 2), {v: `${MONTH_NAMES[month - 1]} ${year}`, size: 15, border: false});
       /* logótipos: corporação (esquerda) e CB360 (direita, do modelo) */
       try {
         const lm = String(corpLogoData || "").match(/^data:image\/(png|jpe?g);base64,(.+)$/i);

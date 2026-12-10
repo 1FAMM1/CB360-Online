@@ -257,7 +257,20 @@
           #page-central-chat .cc-av.grp .material-icons {font-size: 19px;}
           #page-central-chat .cc-av.big.grp .material-icons {font-size: 32px;}
           #page-central-chat .cc-from {font-size: 11.5px; font-weight: 700; color: #c62828; margin-bottom: 2px; white-space: normal;}
-          #page-central-chat .cc-newgrp {display: flex; justify-content: flex-end; padding: 8px 10px; border-bottom: 1px solid #eef0f2;}
+          #page-central-chat .cc-newgrp {display: flex; justify-content: flex-end; gap: 6px; padding: 8px 10px; border-bottom: 1px solid #eef0f2;}
+          /* comunidades (SQL 106) */
+          #page-central-chat .cc-av.com {background: linear-gradient(135deg, #c62828, #7f0000); color: #fff; border-radius: 10px;}
+          #page-central-chat .cc-av.com .material-icons {font-size: 19px;}
+          #page-central-chat .cc-it.cc-com {background: #fbf4f3;}
+          #page-central-chat .cc-it.cc-com.on {background: #fdecea;}
+          #page-central-chat .cc-it.cc-sub {padding-left: 30px; position: relative;}
+          #page-central-chat .cc-it.cc-sub::before {content: ''; position: absolute; left: 18px; top: 0; bottom: 0; border-left: 2px solid #f1d4d0;}
+          #page-central-chat .cc-it.cc-sub .cc-av {width: 30px; height: 30px;}
+          #page-central-chat .cc-it.cc-out {opacity: .55; cursor: default;}
+          #page-central-chat .cc-it.cc-out:hover {background: none;}
+          #page-central-chat .cc-gm-ta {min-height: 54px; border: 1px solid #d5dbe1; border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 12.5px; color: #2c3e50; resize: vertical; width: 100%; box-sizing: border-box;}
+          #page-central-chat .cc-gm-ta:focus {outline: none; border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192,57,43,.12);}
+          #page-central-chat .cc-gm-it.dis {opacity: .5; cursor: default;}
           #page-central-chat .cc-head .cc-head-acts {margin-left: auto; display: flex; align-items: center; gap: 6px;}
           #page-central-chat .cc-head .cc-ico {border: 0; background: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; color: #5b6670; display: inline-flex; align-items: center; justify-content: center;}
           #page-central-chat .cc-head .cc-ico:hover, #page-central-chat .cc-head .cc-ico.on {background: #f1f3f5; color: #c62828;}
@@ -342,10 +355,15 @@
       const isG = n => /^g\d+$/.test(String(n || ''));
       const gOf = n => S.groups.find(g => g.ref === n) || null;
       const avG = (cls = '') => `<div class="cc-av grp${cls ? ' ' + cls : ''}"><span class="material-icons">groups</span></div>`;
+      const avC = (cls = '') => `<div class="cc-av com${cls ? ' ' + cls : ''}"><span class="material-icons">diversity_3</span></div>`;
+      const comOf = ref => (S.comms || []).find(c => c.announce_ref === ref) || null;   /* grupo de avisos -> comunidade */
+      const comById = id => (S.comms || []).find(c => String(c.id) === String(id)) || null;
       const gMembers = g => (g && Array.isArray(g.members) ? g.members.length : 0);
       async function loadGroups() {
-        const [gs, un] = await Promise.all([rpc('cb360_chat_groups_mine', {p_as_central: true}), rpc('cb360_chat_unread_shared', {p_as_central: true})]);
+        const [gs, un, cs] = await Promise.all([rpc('cb360_chat_groups_mine', {p_as_central: true}), rpc('cb360_chat_unread_shared', {p_as_central: true}),
+                                                rpc('cb360_chat_communities_mine', {p_as_central: true}).catch(() => [])]);
         S.groups = gs || [];
+        S.comms = cs || [];
         S.gunread = {};
         (un || []).forEach(r => { S.gunread[r.chat] = r.unread || 0; });
       }
@@ -487,18 +505,37 @@
           const convs = S.convs.filter(hit);
           const have = new Set(S.convs.map(c => short(c.n_int)));
           const extra = S.elems.filter(e => !have.has(short(e.n_int)) && hit(e));
-          const gl = S.groups.filter(g => !q || norm(g.name).includes(q));
-          const newGrp = `<div class="cc-newgrp"><button type="button" class="cc-btn sec" data-newgrp="1">${MI('group_add')}Novo grupo</button></div>`;
-          const gHtml = gl.length ? `<div class="cc-sep">Grupos</div>` + gl.map(g => {
+          const gl = S.groups.filter(g => !g.community_id && !g.is_announce && (!q || norm(g.name).includes(q)));
+          const newGrp = `<div class="cc-newgrp"><button type="button" class="cc-btn sec" data-newcom="1">${MI('diversity_3')}Nova comunidade</button><button type="button" class="cc-btn sec" data-newgrp="1">${MI('group_add')}Novo grupo</button></div>`;
+          const gRow = (g, sub) => {
             const ty = gTypers(g.ref), un = S.gunread[g.ref] || 0;
             return `
-            <div class="cc-it${S.open === g.ref ? ' on' : ''}" data-n="${esc(g.ref)}">
+            <div class="cc-it${sub ? ' cc-sub' : ''}${S.open === g.ref ? ' on' : ''}" data-n="${esc(g.ref)}">
               ${avG()}
               <div class="cc-it-b"><div class="cc-it-t"><b>${esc(g.name)}</b></div>
                 <div class="cc-it-s">${ty ? `<span class="cc-typ">${esc(ty)} a escrever…</span>` : `<span>${g.only_admins_write ? `<i class="cc-tag">${MI('campaign')}Avisos</i> ` : ''}${gMembers(g)} membros</span>`}${un ? `<em class="cc-badge">${un}</em>` : ''}</div></div>
             </div>`;
+          };
+          const gHtml = gl.length ? `<div class="cc-sep">Grupos</div>` + gl.map(g => gRow(g)).join('') : '';
+          /* comunidades: a linha da comunidade abre os avisos; por baixo, os grupos (os outros aparecem esbatidos) */
+          const cl = (S.comms || []).filter(c => !q || norm(c.name + ' ' + (c.groups || []).map(x => x.name).join(' ')).includes(q));
+          const cHtml = cl.length ? `<div class="cc-sep">Comunidades</div>` + cl.map(c => {
+            const un = S.gunread[c.announce_ref] || 0, gs = c.groups || [];
+            return `
+            <div class="cc-it cc-com${S.open === c.announce_ref ? ' on' : ''}" data-n="${esc(c.announce_ref)}">
+              ${avC()}
+              <div class="cc-it-b"><div class="cc-it-t"><b>${esc(c.name)}</b></div>
+                <div class="cc-it-s"><span><i class="cc-tag">${MI('campaign')}Avisos</i> ${gs.length} grupo${gs.length === 1 ? '' : 's'} · ${c.members} membros</span>${un ? `<em class="cc-badge">${un}</em>` : ''}</div></div>
+            </div>` + gs.map(x => {
+              const g = S.groups.find(y => y.ref === x.ref);
+              return g ? gRow(g, true) : `
+            <div class="cc-it cc-sub cc-out" title="A Central não é membro deste grupo">
+              ${avG()}
+              <div class="cc-it-b"><div class="cc-it-t"><b>${esc(x.name)}</b></div><div class="cc-it-s"><span>${x.members} membros · não é membro</span></div></div>
+            </div>`;
+            }).join('');
           }).join('') : '';
-          if (!convs.length && !extra.length && !gl.length) {
+          if (!convs.length && !extra.length && !gl.length && !cl.length) {
             list.innerHTML = (q ? '' : newGrp) + `<div class="cc-empty">${q ? 'Nenhum elemento encontrado.' : 'Ainda não há conversas com a Central.<br>Procure um elemento para começar.'}</div>`;
             return;
           }
@@ -507,7 +544,7 @@
               ${av(c.n_int)}
               <div class="cc-it-b"><div class="cc-it-t"><b>${esc(c.name)}</b><small>${esc(when(c.last_at))}</small></div>
                 <div class="cc-it-s">${TY.who.has(short(c.n_int)) ? '<span class="cc-typ">a escrever…</span>' : `<span>${c.last_from_central ? 'Central: ' : ''}${esc(lastText(c))}</span>`}${c.unread ? `<em class="cc-badge">${c.unread}</em>` : ''}</div></div>
-            </div>`).join('') + gHtml + (extra.length ? `<div class="cc-sep">${convs.length || gl.length ? 'Outros elementos' : 'Elementos'}</div>` : '') + extra.map(e => `
+            </div>`).join('') + cHtml + gHtml + (extra.length ? `<div class="cc-sep">${convs.length || gl.length || cl.length ? 'Outros elementos' : 'Elementos'}</div>` : '') + extra.map(e => `
             <div class="cc-it${S.open === short(e.n_int) ? ' on' : ''}" data-n="${esc(short(e.n_int))}">
               ${av(e.n_int)}
               <div class="cc-it-b"><div class="cc-it-t"><b>${esc(e.name)}</b></div><div class="cc-it-s cc-new"><span>Nova conversa</span></div></div>
@@ -606,9 +643,10 @@
           main.dataset.view = `chat:${n}`;
           S.reply = null; S.files = []; S.find = null; QR.slash = false; stopRec(true);
           main.innerHTML = `
-            <div class="cc-head">${grp ? avG() : av(n)}<div><b>${esc(c.name)}</b>${grp ? `<br><small>${grp.only_admins_write ? `<i class="cc-tag">${MI('campaign')}Grupo de avisos</i> só os administradores escrevem · ` : ''}${gMembers(grp)} membros · ${(grp.admins || []).length} admin. · as mensagens saem como «Central»</small>` : `<br><small id="ccSeen">${esc(seenText(n))}</small>`}</div>
+            <div class="cc-head">${grp ? (grp.is_announce ? avC() : avG()) : av(n)}<div><b>${esc(c.name)}</b>${grp ? `<br><small>${grp.is_announce ? `<i class="cc-tag">${MI('diversity_3')}Comunidade · avisos</i> só os administradores escrevem · ` : grp.only_admins_write ? `<i class="cc-tag">${MI('campaign')}Grupo de avisos</i> só os administradores escrevem · ` : ''}${grp.community_id && !grp.is_announce && comById(grp.community_id) ? `comunidade ${esc(comById(grp.community_id).name)} · ` : ''}${gMembers(grp)} membros · ${(grp.admins || []).length} admin. · as mensagens saem como «Central»</small>` : `<br><small id="ccSeen">${esc(seenText(n))}</small>`}</div>
               <div class="cc-head-acts"><button type="button" class="cc-ico" id="ccFindBtn" title="Procurar na conversa (Ctrl+F)">${MI('search')}</button>
-              ${grp ? `<button type="button" class="cc-btn sec cc-head-act" data-editgrp="${esc(n)}">${MI('group')}Editar grupo</button>` : ''}</div></div>
+              ${grp && grp.is_announce ? (comOf(n)?.can_manage ? `<button type="button" class="cc-btn sec cc-head-act" data-editcom="${esc(comOf(n).id)}">${MI('diversity_3')}Editar comunidade</button>` : '')
+                : grp && grp.can_manage ? `<button type="button" class="cc-btn sec cc-head-act" data-editgrp="${esc(n)}">${MI('group')}Editar grupo</button>` : ''}</div></div>
             <div class="cc-find" id="ccFind" hidden>
               <input type="search" id="ccFindQ" placeholder="Procurar nesta conversa (texto, ficheiros, saídas INEM)" autocomplete="off">
               <span class="cc-find-n" id="ccFindN"></span>
@@ -691,7 +729,7 @@
               <button type="button" data-act="react" data-id="${m.id}" title="Reagir">${MI('add_reaction')}</button>
               ${m.message_type !== 'inem' ? `<button type="button" data-act="fwd" data-id="${m.id}" title="Reencaminhar">${MI('forward')}</button>` : ''}
               ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">${MI('delete')}</button>` : ''}</div>`;
-          return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${from}${m.is_forwarded && !m.deleted ? `<div class="cc-fwd">${MI('forward')}Reencaminhada</div>` : ''}${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
+          return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted && m.payload && typeof m.payload === 'object' ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${from}${m.is_forwarded && !m.deleted ? `<div class="cc-fwd">${MI('forward')}Reencaminhada</div>` : ''}${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
         }).join('') : `
           <div class="cc-est">
             ${grp ? avG('big') : av(n, 'big')}
@@ -1408,6 +1446,8 @@
       $('ccMain').addEventListener('click', e => {
         const b = e.target.closest('[data-editgrp]');
         if (b) openGroupEditor(b.dataset.editgrp);
+        const bc = e.target.closest('[data-editcom]');
+        if (bc) openCommunityEditor(bc.dataset.editcom);
       });
       /* ===== REENCAMINHAR: envia a mesma mensagem (texto, foto, áudio ou ficheiro) como «Central» a elementos e grupos ===== */
       const fwText = m => m.message_type === 'image' ? '📷 Foto' : m.message_type === 'audio' ? '🎤 Áudio' : m.message_type === 'file' ? '📎 ' + (m.file_name || 'Ficheiro') : (m.message || '');
@@ -1479,6 +1519,91 @@
           ov.remove();
           if (fail) popup('popup-danger', `Reencaminhada para ${ok}; falhou para ${fail}.`);
           else popup('popup-success', ok === 1 ? 'Mensagem reencaminhada.' : `Mensagem reencaminhada para ${ok} destinos.`);
+        });
+      }
+      /* ===== COMUNIDADES (SQL 106): nome, descrição, grupos (os que a Central gere) e administradores ===== */
+      function openCommunityEditor(id) {
+        const c = id ? comById(id) : null;
+        const ann = c ? S.groups.find(g => g.ref === c.announce_ref) : null;
+        const selG = new Set((c?.groups || []).map(x => String(x.id)));
+        const adm = new Set((c?.admins || []).map(short).filter(n => n !== '9999'));
+        page.querySelector('.cc-gm-ov')?.remove();
+        const ov = document.createElement('div');
+        ov.className = 'cc-gm-ov';
+        ov.innerHTML = `
+          <div class="cc-gm">
+            <div class="cc-gm-h"><b>${c ? 'Editar comunidade' : 'Nova comunidade'}</b><button type="button" class="cc-btn sec" data-x="1">${MI('close')}</button></div>
+            <div class="cc-gm-b" style="overflow-y:auto">
+              <label class="l">Nome da comunidade</label>
+              <input type="text" id="ccCmName" maxlength="60" value="${esc(c ? c.name : '')}" placeholder="Ex.: Corpo Ativo">
+              <label class="l">Descrição (opcional)</label>
+              <textarea class="cc-gm-ta" id="ccCmDesc" maxlength="300" placeholder="Para que serve a comunidade">${esc(c?.description || '')}</textarea>
+              <label class="l">Grupos da comunidade</label>
+              <div class="cc-gm-list" id="ccCmGroups" style="max-height:180px;min-height:60px"></div>
+              ${c ? `<label class="l">Administradores (escrevem nos avisos e gerem a comunidade)</label>
+              <input type="search" id="ccCmQ" placeholder="Procurar nº ou nome" autocomplete="off">
+              <div class="cc-gm-list" id="ccCmAdm" style="max-height:180px;min-height:60px"></div>` : ''}
+              <div class="cc-gm-n" id="ccCmN">${c ? '' : 'Todos os membros dos grupos escolhidos entram nos avisos da comunidade. Depois de criar, pode escolher mais administradores.'}</div>
+            </div>
+            <div class="cc-gm-f">
+              ${c ? '<button type="button" class="cc-gm-del" data-del="1">Apagar comunidade</button>' : ''}
+              <button type="button" class="cc-btn sec" data-x="1" style="${c ? '' : 'margin-left:auto'}">Cancelar</button>
+              <button type="button" class="cc-btn" data-save="1">${MI('save')}Guardar</button>
+            </div>
+          </div>`;
+        page.querySelector('.wsms-card').style.position = 'relative';
+        page.querySelector('.wsms-card').appendChild(ov);
+        /* grupos possíveis: os da comunidade e os que a Central gere sem comunidade */
+        const opts = S.groups.filter(g => !g.is_announce && g.can_manage && (!g.community_id || (c && String(g.community_id) === String(c.id))))
+          .map(g => ({id: String(g.id), name: g.name, n: gMembers(g), ok: true}));
+        (c?.groups || []).forEach(x => { if (!opts.some(o => o.id === String(x.id))) opts.push({id: String(x.id), name: x.name, n: x.members, ok: false}); });
+        $('ccCmGroups').innerHTML = opts.map(o => `<label class="cc-gm-it${o.ok ? '' : ' dis'}" ${o.ok ? '' : 'title="A Central não gere este grupo: fica na comunidade"'}><input type="checkbox" data-g="${esc(o.id)}" ${selG.has(o.id) ? 'checked' : ''} ${o.ok ? '' : 'disabled'}>${avG()}<span>${esc(o.name)}</span><small>${o.n} membros</small></label>`).join('')
+          || '<div class="cc-empty">Não há grupos que a Central gira. Crie primeiro os grupos.</div>';
+        hydratePhotos($('ccCmGroups'));
+        $('ccCmGroups').addEventListener('change', e => { const cb = e.target.closest('input[data-g]'); if (cb) { if (cb.checked) selG.add(cb.dataset.g); else selG.delete(cb.dataset.g); } });
+        if (c) {
+          const people = ((ann && ann.members) || []).map(short).filter(n => n !== '9999');
+          const drawA = () => {
+            const q = norm($('ccCmQ').value);
+            const rows = people.map(n => ({n, name: elemName(n)})).filter(x => !q || norm(`${x.n} ${x.name}`).includes(q));
+            $('ccCmAdm').innerHTML = rows.map(x => `<label class="cc-gm-it"><input type="checkbox" data-a="${esc(x.n)}" ${adm.has(x.n) ? 'checked' : ''}>${av(x.n)}<span>${esc(x.name)}</span><small>${esc(x.n)}</small></label>`).join('')
+              || '<div class="cc-empty">Sem membros.</div>';
+            hydratePhotos($('ccCmAdm'));
+            $('ccCmN').textContent = `${adm.size} administrador${adm.size === 1 ? '' : 'es'} além da Central`;
+          };
+          drawA();
+          $('ccCmQ').addEventListener('input', drawA);
+          $('ccCmAdm').addEventListener('change', e => { const cb = e.target.closest('input[data-a]'); if (!cb) return; if (cb.checked) adm.add(cb.dataset.a); else adm.delete(cb.dataset.a); $('ccCmN').textContent = `${adm.size} administrador${adm.size === 1 ? '' : 'es'} além da Central`; });
+        }
+        const close = () => ov.remove();
+        ov.addEventListener('click', async e => {
+          if (e.target === ov || e.target.closest('[data-x]')) return close();
+          if (e.target.closest('[data-save]')) {
+            const name = $('ccCmName').value.trim();
+            if (!name) return popup('popup-danger', 'Escreva o nome da comunidade.');
+            try {
+              const cid = await rpc('cb360_chat_community_save', {p_id: c ? c.id : null, p_name: name, p_description: $('ccCmDesc').value.trim(),
+                p_groups: [...selG].map(Number), p_admins: c ? [...adm] : null, p_as_central: true});
+              close();
+              await loadGroups();
+              const nc = comById(cid);
+              nc && S.tab === 'chat' ? openChat(nc.announce_ref) : renderList();
+              popup('popup-success', c ? 'Comunidade atualizada.' : 'Comunidade criada.');
+            } catch (err) { console.error('[CHAT INTERNO] comunidade:', err); popup('popup-danger', 'Não foi possível guardar a comunidade: ' + err.message); }
+            return;
+          }
+          const del = e.target.closest('[data-del]');
+          if (del && c) {
+            if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'Confirmar: apagar a comunidade?'; return; }
+            try {
+              await rpc('cb360_chat_community_archive', {p_id: c.id, p_as_central: true});
+              close();
+              await loadGroups();
+              if (S.open === c.announce_ref) { S.open = null; $('ccMain').dataset.view = ''; }
+              renderList();
+              popup('popup-success', 'Comunidade apagada. Os grupos continuam a existir.');
+            } catch (err) { console.error('[CHAT INTERNO] apagar comunidade:', err); popup('popup-danger', 'Não foi possível apagar a comunidade.'); }
+          }
         });
       }
       function openGroupEditor(ref) {
@@ -1609,8 +1734,9 @@
       });
       $('ccList').addEventListener('click', e => {
         if (e.target.closest('[data-newgrp]')) return openGroupEditor(null);
+        if (e.target.closest('[data-newcom]')) return openCommunityEditor(null);
         const it = e.target.closest('.cc-it');
-        if (!it) return;
+        if (!it || it.classList.contains('cc-out')) return;
         if (it.dataset.n) openChat(it.dataset.n);
         else if (it.dataset.g) { S.openInem = it.dataset.g; S.open = null; renderList(); renderInem(); }
       });

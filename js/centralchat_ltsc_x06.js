@@ -67,6 +67,12 @@
           #page-central-chat .cc-sep {padding: 8px 12px 4px; font-size: 10.5px; font-weight: 700; color: #8a949c; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid #eef0f2; background: #f4f6f8;}
           #page-central-chat .cc-new {color: #1565c0; font-size: 11.5px;}
           #page-central-chat .cc-reads {font-size: 11px; font-weight: 600;}
+          #page-central-chat .cc-ack {font-size: 11px; font-weight: 700; color: #2e7d32; font-style: normal; white-space: nowrap; display: inline-flex; align-items: center; gap: 1px; flex: none;}
+          #page-central-chat .cc-ack .material-icons {font-size: 13px;}
+          #page-central-chat .cc-ackd {color: #2e7d32; font-weight: 700; display: inline-flex; align-items: center; gap: 2px;}
+          #page-central-chat .cc-ackd .material-icons {font-size: 13px;}
+          #page-central-chat .cc-who .st.ack {color: #1b5e20;}
+          #page-central-chat .cc-who .st .material-icons {font-size: 14px; vertical-align: -3px;}
           #page-central-chat .cc-reads.all {color: #2e7d32;} #page-central-chat .cc-reads.part {color: #b26a00;} #page-central-chat .cc-reads.none {color: #c62828;}
           #page-central-chat .cc-empty {padding: 30px 16px; text-align: center; color: #8a949c; font-size: 12.5px;}
           #page-central-chat .cc-main {display: flex; flex-direction: column; min-height: 0; min-width: 0;}
@@ -500,7 +506,7 @@
           return;
         }
         list.innerHTML = groups.map(g => {
-          const read = g.to.filter(t => t.read_at).length, n = g.to.length;
+          const read = g.to.filter(t => t.read_at).length, n = g.to.length, ack = g.to.filter(t => t.ack_at).length;
           const cls = read === n ? 'all' : read ? 'part' : 'none';
           const p = g.payload;
           return `
@@ -508,7 +514,7 @@
               <div class="cc-av" style="background:#fdecea;color:#c62828">🚨</div>
               <div class="cc-it-b"><div class="cc-it-t"><b>${esc(p.tipo || 'INEM')}${p.codu ? ' · ' + esc(p.codu) : ''}${p.teste ? ' · TESTE' : ''}</b><small>${esc(when(g.created_at))}</small></div>
                 <div class="cc-it-s"><span>${esc([p.localidade || String(p.local || '').split(' - ').pop(), p.prioridade ? 'P' + String(p.prioridade).replace(/^P/, '') : ''].filter(Boolean).join(' · '))}</span>
-                  <em class="cc-reads ${cls}">${read === n ? '✓✓' : '✓'} ${read} de ${n}</em></div></div>
+                  <em class="cc-reads ${cls}" title="Leram">${read === n ? '✓✓' : '✓'} ${read} de ${n}</em>${ack ? `<em class="cc-ack" title="Confirmaram a receção (Recebido)">${MI('verified')}${ack}/${n}</em>` : ''}</div></div>
             </div>
           `;
         }).join('');
@@ -659,8 +665,9 @@
           const others = grp ? Math.max((m.members || gMembers(grp)) - 1, 0) : 0;
           const isRead = grp ? (others > 0 && (m.reads || 0) >= others) : !!m.read_at;
           const tickTitle = grp ? `Lida por ${m.reads || 0} de ${others}` : (m.read_at ? 'Lida às ' + esc(when(m.read_at)) : 'Enviada');
+          const ackd = m.message_type === 'inem' && m.ack_at ? `<span class="cc-ackd" title="Confirmou a receção (botão Recebido na Mobile)">${MI('verified')}Recebido ${esc(lisbon(new Date(m.ack_at)).hm)}</span>` : '';
           const meta = me
-            ? `<span class="cc-by">${esc(m.sent_by_name || (m.sent_by_nint ? 'Nº ' + m.sent_by_nint : 'Central'))}</span><span>${esc(lisbon(new Date(m.created_at)).hm)}</span><span class="material-icons cc-tick${isRead ? ' read' : ''}" title="${tickTitle}">${isRead || (grp && (m.reads || 0) > 0) ? 'done_all' : 'done'}</span>`
+            ? `${ackd}<span class="cc-by">${esc(m.sent_by_name || (m.sent_by_nint ? 'Nº ' + m.sent_by_nint : 'Central'))}</span><span>${esc(lisbon(new Date(m.created_at)).hm)}</span><span class="material-icons cc-tick${isRead ? ' read' : ''}" title="${tickTitle}">${isRead || (grp && (m.reads || 0) > 0) ? 'done_all' : 'done'}</span>`
             : `<span>${esc(lisbon(new Date(m.created_at)).hm)}</span>`;
           const from = grp && !me ? `<div class="cc-from">${esc(m.sender_name || ('Nº ' + (m.sender_nint || '')))}</div>` : '';
           const quote = m.reply_to_id ? `<div class="cc-quote" data-goto="${m.reply_to_id}"><b>${esc(m.reply_from_central ? 'Central' : (m.reply_name || 'Elemento'))}</b><span>${esc(m.reply_text || '')}</span></div>` : '';
@@ -1230,18 +1237,18 @@
         const g = groupInem(S.inem).find(x => x.key === S.openInem);
         if (!g) { showEmptyInem(); return; }
         main.dataset.view = `inem:${g.key}`;
-        const read = g.to.filter(t => t.read_at).length;
+        const read = g.to.filter(t => t.read_at).length, ack = g.to.filter(t => t.ack_at).length;
         const missing = g.to.filter(t => !t.read_at);
         main.innerHTML = `
           <div class="cc-head"><div class="cc-av" style="background:#fdecea;color:#c62828">🚨</div>
             <div><b>${esc(g.payload.tipo || 'INEM')}${g.payload.codu ? ' · CODU ' + esc(g.payload.codu) : ''}</b><br>
-            <small>Enviada ${esc(when(g.created_at))}${g.byN ? ' por ' + esc(g.byN) + (g.by && g.by !== g.byN ? ' ' + esc(g.by) : '') : ''} · ${read} de ${g.to.length} leram</small></div></div>
+            <small>Enviada ${esc(when(g.created_at))}${g.byN ? ' por ' + esc(g.byN) + (g.by && g.by !== g.byN ? ' ' + esc(g.by) : '') : ''} · ${read} de ${g.to.length} leram · ${ack} de ${g.to.length} confirmaram</small></div></div>
           <div class="cc-pane">
             <div class="cc-m cc-inem" style="max-width:520px;align-self:stretch">${inemCard({payload: g.payload, message: ''})}</div>
             <div class="cc-box"><h4>Quem recebeu</h4>
               ${g.to.map(t => `
                 <div class="cc-who">${av(t.recipient_nint, t.read_at ? 'ok' : 'wait')}<span>${esc(t.recipient_name || t.recipient_nint)}</span>
-                  <div class="st ${t.read_at ? 'ok' : 'wait'}">${t.read_at ? `✓✓ lida ${esc(when(t.read_at))}` : '✓ por ler'}
+                  <div class="st ${t.ack_at ? 'ack' : t.read_at ? 'ok' : 'wait'}">${t.ack_at ? `${MI('verified')} Recebido ${esc(when(t.ack_at))}` : t.read_at ? `✓✓ lida ${esc(when(t.read_at))} · sem confirmação` : '✓ por ler'}
                     <small>${t.push_sent_at ? 'push enviada ' + esc(when(t.push_sent_at)) : 'push não enviada'}</small></div></div>`).join('')}
               ${missing.length ? `<div style="margin-top:10px"><button type="button" class="cc-btn sec" id="ccRepush">${MI('notifications_active')}Reenviar push a quem não leu (${missing.length})</button></div>` : ''}
             </div>

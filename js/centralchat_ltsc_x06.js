@@ -517,7 +517,7 @@
           main.dataset.view = `chat:${n}`;
           S.reply = null; S.files = []; stopRec(true);
           main.innerHTML = `
-            <div class="cc-head">${grp ? avG() : av(n)}<div><b>${esc(c.name)}</b>${grp ? `<br><small>${gMembers(grp)} membros · as mensagens saem como «Central»</small>` : ''}</div>
+            <div class="cc-head">${grp ? avG() : av(n)}<div><b>${esc(c.name)}</b>${grp ? `<br><small>${gMembers(grp)} membros · as mensagens saem como «Central»</small>` : `<br><small id="ccSeen">${esc(seenText(n))}</small>`}</div>
               ${grp ? `<button type="button" class="cc-btn sec cc-head-act" data-editgrp="${esc(n)}">${MI('group')}Editar grupo</button>` : ''}</div>
             <div class="cc-msgs" id="ccMsgs"></div>
             <div class="cc-drop" id="ccDrop" hidden>Largue aqui para anexar</div>
@@ -717,6 +717,31 @@
         S.rec.cancel = !!cancel;
         try { S.rec.rec.stop(); } catch (_) {}
       }
+      /* "visto por último" (SQL 98): no cabeçalho das conversas com elementos; "online" se a app esteve aberta nos últimos 2 min */
+      const SEEN = new Map();   /* nº -> {at, t} */
+      function seenLabel(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Date.now() - d.getTime() < 120000) return 'online';
+        const L = lisbon(d), N = lisbon(new Date()), Y = lisbon(new Date(Date.now() - 864e5));
+        if (L.iso === N.iso) return `visto por último hoje às ${L.hm}`;
+        if (L.iso === Y.iso) return `visto por último ontem às ${L.hm}`;
+        return `visto por último a ${L.dm} às ${L.hm}`;
+      }
+      function seenText(n) { const v = SEEN.get(n); return v ? seenLabel(v.at) : ''; }
+      async function loadSeen(n) {
+        if (!n || isG(n)) return;
+        const v = SEEN.get(n);
+        if (v && Date.now() - v.t < 30000) return;
+        try {
+          const rows = await rpc('cb360_chat_last_seen_get', {p_nint: n, p_as_central: true});
+          const r = (rows || [])[0];
+          SEEN.set(n, {at: r && !r.hidden ? r.last_seen_at : null, t: Date.now()});
+          const el = $('ccSeen');
+          if (el && S.open === n) { el.textContent = seenText(n); el.style.color = seenText(n) === 'online' ? '#16a34a' : ''; }
+        } catch (e) { console.warn('[CHAT INTERNO] visto por último:', e.message); }
+      }
+      setInterval(() => { if (S.open && !isG(S.open) && page.classList.contains('active')) { SEEN.delete(S.open); loadSeen(S.open); } }, 60000);
       /* envio como Central: conversa (nº) ou grupo ('g<id>') */
       async function sendRow(n, args) {
         const rows = isG(n)
@@ -738,6 +763,7 @@
         S.open = n; S.openInem = null;
         if (!quiet) { S.msgs = []; S.lastSig = ''; }
         renderList();
+        loadSeen(n);
         try {
           const rows = (isG(n)
             ? await rpc('cb360_chat_central_group_messages', {p_ref: n, p_limit: 200})

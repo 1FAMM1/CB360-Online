@@ -717,31 +717,31 @@
         S.rec.cancel = !!cancel;
         try { S.rec.rec.stop(); } catch (_) {}
       }
-      /* "visto por último" (SQL 98): no cabeçalho das conversas com elementos; "online" se a app esteve aberta nos últimos 2 min */
-      const SEEN = new Map();   /* nº -> {at, t} */
-      function seenLabel(iso) {
+      /* "visto por último" (SQL 98/99): no cabeçalho das conversas com elementos; "online" = tem a app aberta (a base de dados diz) */
+      const SEEN = new Map();   /* nº -> {at, on, t} */
+      function seenLabel(iso, on) {
+        if (on) return 'online';
         if (!iso) return '';
         const d = new Date(iso);
-        if (Date.now() - d.getTime() < 120000) return 'online';
         const L = lisbon(d), N = lisbon(new Date()), Y = lisbon(new Date(Date.now() - 864e5));
         if (L.iso === N.iso) return `visto por último hoje às ${L.hm}`;
         if (L.iso === Y.iso) return `visto por último ontem às ${L.hm}`;
         return `visto por último a ${L.dm} às ${L.hm}`;
       }
-      function seenText(n) { const v = SEEN.get(n); return v ? seenLabel(v.at) : ''; }
+      function seenText(n) { const v = SEEN.get(n); return v ? seenLabel(v.at, v.on) : ''; }
       async function loadSeen(n) {
         if (!n || isG(n)) return;
         const v = SEEN.get(n);
-        if (v && Date.now() - v.t < 30000) return;
+        if (v && Date.now() - v.t < 15000) return;
         try {
           const rows = await rpc('cb360_chat_last_seen_get', {p_nint: n, p_as_central: true});
           const r = (rows || [])[0];
-          SEEN.set(n, {at: r && !r.hidden ? r.last_seen_at : null, t: Date.now()});
+          SEEN.set(n, {at: r && !r.hidden ? r.last_seen_at : null, on: !!(r && !r.hidden && r.online), t: Date.now()});
           const el = $('ccSeen');
           if (el && S.open === n) { el.textContent = seenText(n); el.style.color = seenText(n) === 'online' ? '#16a34a' : ''; }
         } catch (e) { console.warn('[CHAT INTERNO] visto por último:', e.message); }
       }
-      setInterval(() => { if (S.open && !isG(S.open) && page.classList.contains('active')) { SEEN.delete(S.open); loadSeen(S.open); } }, 60000);
+      setInterval(() => { if (S.open && !isG(S.open) && page.classList.contains('active')) { SEEN.delete(S.open); loadSeen(S.open); } }, 30000);
       /* envio como Central: conversa (nº) ou grupo ('g<id>') */
       async function sendRow(n, args) {
         const rows = isG(n)

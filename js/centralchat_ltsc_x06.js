@@ -194,6 +194,32 @@
           #page-central-chat .cc-who .st.ok {color: #2e7d32;} #page-central-chat .cc-who .st.wait {color: #b26a00;}
           #page-central-chat .cc-who .st small {display: block; font-weight: 400; color: #8a949c;}
           #page-central-chat .cc-av.ok {background: #e8f5e9; color: #1b5e20;} #page-central-chat .cc-av.wait {background: #fff3e0; color: #8a4b00;}
+          #page-central-chat .cc-av.grp {background: linear-gradient(135deg, #455a64, #263238); color: #fff;}
+          #page-central-chat .cc-av.grp .material-icons {font-size: 19px;}
+          #page-central-chat .cc-av.big.grp .material-icons {font-size: 32px;}
+          #page-central-chat .cc-from {font-size: 11.5px; font-weight: 700; color: #c62828; margin-bottom: 2px; white-space: normal;}
+          #page-central-chat .cc-newgrp {display: flex; justify-content: flex-end; padding: 8px 10px; border-bottom: 1px solid #eef0f2;}
+          #page-central-chat .cc-head .cc-head-act {margin-left: auto;}
+          #page-central-chat .cc-tyn {font-size: 11px; font-weight: 700; color: #c62828; margin-right: 4px;}
+          #page-central-chat .cc-gm-ov {position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 16px;}
+          #page-central-chat .cc-gm {background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.25); width: 100%; max-width: 460px; max-height: 100%; display: flex; flex-direction: column; overflow: hidden;}
+          #page-central-chat .cc-gm-h {display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #eef0f2;}
+          #page-central-chat .cc-gm-h::before {content: ''; width: 4px; height: 16px; border-radius: 3px; background: #c62828; flex: none;}
+          #page-central-chat .cc-gm-h b {flex: 1; font-size: 13.5px; color: #2c3e50;}
+          #page-central-chat .cc-gm-b {padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1;}
+          #page-central-chat .cc-gm-b label.l {font-size: 10.5px; font-weight: 700; color: #5b6670; text-transform: uppercase; letter-spacing: .04em;}
+          #page-central-chat .cc-gm-b input[type="text"], #page-central-chat .cc-gm-b input[type="search"] {height: 34px; border: 1px solid #d5dbe1; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 12.5px; color: #2c3e50; width: 100%; box-sizing: border-box;}
+          #page-central-chat .cc-gm-b input:focus {outline: none; border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192,57,43,.12);}
+          #page-central-chat .cc-gm-list {border: 1px solid #e3e6ea; border-radius: 8px; overflow-y: auto; max-height: 320px; min-height: 120px;}
+          #page-central-chat .cc-gm-it {display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-bottom: 1px solid #f1f3f5; font-size: 12.5px; cursor: pointer;}
+          #page-central-chat .cc-gm-it:last-child {border-bottom: 0;}
+          #page-central-chat .cc-gm-it:hover {background: #fdf6f5;}
+          #page-central-chat .cc-gm-it input {accent-color: #c62828; width: 16px; height: 16px;}
+          #page-central-chat .cc-gm-it .cc-av {width: 28px; height: 28px; font-size: 10px;}
+          #page-central-chat .cc-gm-it small {margin-left: auto; color: #8a949c;}
+          #page-central-chat .cc-gm-n {font-size: 11.5px; color: #6c757d;}
+          #page-central-chat .cc-gm-f {display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid #eef0f2;}
+          #page-central-chat .cc-gm-f .cc-gm-del {margin-right: auto; border: 0; background: none; color: #c62828; font-weight: 700; font-size: 12px; cursor: pointer;}
         `;
         document.head.appendChild(st);
       }
@@ -221,7 +247,19 @@
             <button class="btn wsms-btn-green" id="ccReload" type="button"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>ATUALIZAR</button></span></div>
         </div>
       `;
-      const S = {tab: 'chat', convs: [], elems: [], open: null, msgs: [], inem: [], openInem: null, q: '', busy: false, allowed: null, lastSig: '', reply: null, files: [], fileUrls: [], rec: null};
+      const S = {tab: 'chat', convs: [], elems: [], open: null, msgs: [], inem: [], openInem: null, q: '', busy: false, allowed: null, lastSig: '', reply: null, files: [], fileUrls: [], rec: null,
+                 groups: [], gunread: {}};
+      /* grupos do chat (SQL 93/95): a Central fala nos grupos de que é membro; S.open = 'g<id>' */
+      const isG = n => /^g\d+$/.test(String(n || ''));
+      const gOf = n => S.groups.find(g => g.ref === n) || null;
+      const avG = (cls = '') => `<div class="cc-av grp${cls ? ' ' + cls : ''}"><span class="material-icons">groups</span></div>`;
+      const gMembers = g => (g && Array.isArray(g.members) ? g.members.length : 0);
+      async function loadGroups() {
+        const [gs, un] = await Promise.all([rpc('cb360_chat_groups_mine', {p_as_central: true}), rpc('cb360_chat_unread_shared', {p_as_central: true})]);
+        S.groups = gs || [];
+        S.gunread = {};
+        (un || []).forEach(r => { S.gunread[r.chat] = r.unread || 0; });
+      }
       async function rpc(fn, body) {
         const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {method: 'POST', headers: {...getSupabaseHeaders(), 'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
         const text = await r.text();
@@ -247,7 +285,7 @@
         try {
           const r = await fetch(PUSH_API, {
             method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${tk}`},
-            body: JSON.stringify({recipient_nint: Number(nint), sender_name: 'Central', chat_as: 'central', message_text: text})});
+            body: JSON.stringify({recipient_nint: isG(nint) ? String(nint) : Number(nint), sender_name: 'Central', chat_as: 'central', message_text: text})});
           if (!r.ok) return false;
           const j = await r.json().catch(() => ({}));
           return Number(j.total_enviados || 0) > 0;
@@ -301,7 +339,7 @@
       function showEmpty() {
         const main = $('ccMain');
         const today = lisbon(new Date()).iso;
-        const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0);
+        const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0) + Object.values(S.gunread).reduce((a, n) => a + (n || 0), 0);
         const convsToday = S.convs.filter(c => c.last_at && lisbon(new Date(c.last_at)).iso === today).length;
         const inemToday = S.inemToday == null ? '–' : groupInem(S.inemToday).length;
         const sig = 'empty:' + [greeting(), corp(), unread, convsToday, inemToday].join('|');
@@ -350,7 +388,7 @@
         setTimeout(() => hydratePhotos($('ccList')), 0);
         const list = $('ccList');
         const q = norm(S.q);
-        const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0);
+        const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0) + Object.values(S.gunread).reduce((a, n) => a + (n || 0), 0);
         const u = $('ccUnread');
         u.hidden = !unread; u.textContent = unread;
         if (S.tab === 'chat' && !S.open) showEmpty();
@@ -360,16 +398,27 @@
           const convs = S.convs.filter(hit);
           const have = new Set(S.convs.map(c => short(c.n_int)));
           const extra = S.elems.filter(e => !have.has(short(e.n_int)) && hit(e));
-          if (!convs.length && !extra.length) {
-            list.innerHTML = `<div class="cc-empty">${q ? 'Nenhum elemento encontrado.' : 'Ainda não há conversas com a Central.<br>Procure um elemento para começar.'}</div>`;
+          const gl = S.groups.filter(g => !q || norm(g.name).includes(q));
+          const newGrp = `<div class="cc-newgrp"><button type="button" class="cc-btn sec" data-newgrp="1">${MI('group_add')}Novo grupo</button></div>`;
+          const gHtml = gl.length ? `<div class="cc-sep">Grupos</div>` + gl.map(g => {
+            const ty = gTypers(g.ref), un = S.gunread[g.ref] || 0;
+            return `
+            <div class="cc-it${S.open === g.ref ? ' on' : ''}" data-n="${esc(g.ref)}">
+              ${avG()}
+              <div class="cc-it-b"><div class="cc-it-t"><b>${esc(g.name)}</b></div>
+                <div class="cc-it-s">${ty ? `<span class="cc-typ">${esc(ty)} a escrever…</span>` : `<span>${gMembers(g)} membros</span>`}${un ? `<em class="cc-badge">${un}</em>` : ''}</div></div>
+            </div>`;
+          }).join('') : '';
+          if (!convs.length && !extra.length && !gl.length) {
+            list.innerHTML = (q ? '' : newGrp) + `<div class="cc-empty">${q ? 'Nenhum elemento encontrado.' : 'Ainda não há conversas com a Central.<br>Procure um elemento para começar.'}</div>`;
             return;
           }
-          list.innerHTML = convs.map(c => `
+          list.innerHTML = (q ? '' : newGrp) + convs.map(c => `
             <div class="cc-it${S.open === short(c.n_int) ? ' on' : ''}" data-n="${esc(short(c.n_int))}">
               ${av(c.n_int)}
               <div class="cc-it-b"><div class="cc-it-t"><b>${esc(c.name)}</b><small>${esc(when(c.last_at))}</small></div>
                 <div class="cc-it-s">${TY.who.has(short(c.n_int)) ? '<span class="cc-typ">a escrever…</span>' : `<span>${c.last_from_central ? 'Central: ' : ''}${esc(lastText(c))}</span>`}${c.unread ? `<em class="cc-badge">${c.unread}</em>` : ''}</div></div>
-            </div>`).join('') + (extra.length ? `<div class="cc-sep">${convs.length ? 'Outros elementos' : 'Elementos'}</div>` : '') + extra.map(e => `
+            </div>`).join('') + gHtml + (extra.length ? `<div class="cc-sep">${convs.length || gl.length ? 'Outros elementos' : 'Elementos'}</div>` : '') + extra.map(e => `
             <div class="cc-it${S.open === short(e.n_int) ? ' on' : ''}" data-n="${esc(short(e.n_int))}">
               ${av(e.n_int)}
               <div class="cc-it-b"><div class="cc-it-t"><b>${esc(e.name)}</b></div><div class="cc-it-s cc-new"><span>Nova conversa</span></div></div>
@@ -460,14 +509,16 @@
       function renderChat(keepScroll) {
         const main = $('ccMain');
         const n = S.open;
-        const c = S.convs.find(x => short(x.n_int) === n) || S.elems.find(x => short(x.n_int) === n) || {name: n};
+        const grp = isG(n) ? gOf(n) : null;
+        const c = grp ? {name: grp.name} : (S.convs.find(x => short(x.n_int) === n) || S.elems.find(x => short(x.n_int) === n) || {name: n});
         let box = $('ccMsgs');
         const atBottom = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 60 : true;
         if (!box || main.dataset.view !== `chat:${n}`) {
           main.dataset.view = `chat:${n}`;
           S.reply = null; S.files = []; stopRec(true);
           main.innerHTML = `
-            <div class="cc-head">${av(n)}<div><b>${esc(c.name)}</b></div></div>
+            <div class="cc-head">${grp ? avG() : av(n)}<div><b>${esc(c.name)}</b>${grp ? `<br><small>${gMembers(grp)} membros · as mensagens saem como «Central»</small>` : ''}</div>
+              ${grp ? `<button type="button" class="cc-btn sec cc-head-act" data-editgrp="${esc(n)}">${MI('group')}Editar grupo</button>` : ''}</div>
             <div class="cc-msgs" id="ccMsgs"></div>
             <div class="cc-drop" id="ccDrop" hidden>Largue aqui para anexar</div>
             <div class="cc-replybar" id="ccReplyBar" hidden></div>
@@ -512,21 +563,26 @@
           const sep = d !== lastDay ? `<div class="cc-day">${esc(d)}</div>` : '';
           lastDay = d;
           const me = m.from_central;
+          /* grupo: lida quando todos os outros membros leram */
+          const others = grp ? Math.max((m.members || gMembers(grp)) - 1, 0) : 0;
+          const isRead = grp ? (others > 0 && (m.reads || 0) >= others) : !!m.read_at;
+          const tickTitle = grp ? `Lida por ${m.reads || 0} de ${others}` : (m.read_at ? 'Lida às ' + esc(when(m.read_at)) : 'Enviada');
           const meta = me
-            ? `<span class="cc-by">${esc(m.sent_by_name || (m.sent_by_nint ? 'Nº ' + m.sent_by_nint : 'Central'))}</span><span>${esc(lisbon(new Date(m.created_at)).hm)}</span><span class="material-icons cc-tick${m.read_at ? ' read' : ''}" title="${m.read_at ? 'Lida às ' + esc(when(m.read_at)) : 'Enviada'}">${m.read_at ? 'done_all' : 'done'}</span>`
+            ? `<span class="cc-by">${esc(m.sent_by_name || (m.sent_by_nint ? 'Nº ' + m.sent_by_nint : 'Central'))}</span><span>${esc(lisbon(new Date(m.created_at)).hm)}</span><span class="material-icons cc-tick${isRead ? ' read' : ''}" title="${tickTitle}">${isRead || (grp && (m.reads || 0) > 0) ? 'done_all' : 'done'}</span>`
             : `<span>${esc(lisbon(new Date(m.created_at)).hm)}</span>`;
+          const from = grp && !me ? `<div class="cc-from">${esc(m.sender_name || ('Nº ' + (m.sender_nint || '')))}</div>` : '';
           const quote = m.reply_to_id ? `<div class="cc-quote" data-goto="${m.reply_to_id}"><b>${esc(m.reply_from_central ? 'Central' : (m.reply_name || 'Elemento'))}</b><span>${esc(m.reply_text || '')}</span></div>` : '';
           const canDel = me && !m.deleted && m.message_type !== 'inem' && String(m.sent_by_nint || '').replace(/^0+/, '') === me205;
           const acts = m.deleted || String(m.id).startsWith('tmp') ? '' : `<div class="cc-acts">
               <button type="button" data-act="reply" data-id="${m.id}" title="Responder">${MI('reply')}</button>
               <button type="button" data-act="react" data-id="${m.id}" title="Reagir">${MI('add_reaction')}</button>
               ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">${MI('delete')}</button>` : ''}</div>`;
-          return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
+          return `${sep}<div class="cc-row${me ? ' me' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${from}${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
         }).join('') : `
           <div class="cc-est">
-            ${av(n, 'big')}
-            <p class="cc-est-t">Ainda não há mensagens com ${esc(c.name)}</p>
-            <p class="cc-est-s">A primeira mensagem chega-lhe como «Central», com notificação no telemóvel.</p>
+            ${grp ? avG('big') : av(n, 'big')}
+            <p class="cc-est-t">${grp ? `Ainda não há mensagens no grupo ${esc(c.name)}` : `Ainda não há mensagens com ${esc(c.name)}`}</p>
+            <p class="cc-est-s">${grp ? 'A mensagem chega a todos os membros como «Central», com notificação no telemóvel.' : 'A primeira mensagem chega-lhe como «Central», com notificação no telemóvel.'}</p>
             <div class="cc-est-f">
               <span>${MI('attach_file')}Fotos e ficheiros (também arrastar)</span>
               <span>${MI('mic')}Áudio</span>
@@ -661,12 +717,19 @@
         S.rec.cancel = !!cancel;
         try { S.rec.rec.stop(); } catch (_) {}
       }
+      /* envio como Central: conversa (nº) ou grupo ('g<id>') */
+      async function sendRow(n, args) {
+        const rows = isG(n)
+          ? await rpc('cb360_chat_central_group_send', {p_ref: n, ...args})
+          : await rpc('cb360_chat_central_send', {p_nint: n, ...args});
+        return (rows || [])[0];
+      }
       async function sendAudio(file) {
         const n = S.open;
         if (!n) return;
         try {
           const url = await upload(file, n);
-          const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: '', p_type: 'audio', p_file_url: url, p_file_name: file.name, p_reply_to: S.reply ? Number(S.reply.id) : null}) || [])[0];
+          const row = await sendRow(n, {p_text: '', p_type: 'audio', p_file_url: url, p_file_name: file.name, p_reply_to: S.reply ? Number(S.reply.id) : null});
           setReply(null);
           afterSend(n, [row?.id], '🎤 Áudio');
         } catch (e) { console.error('[CHAT INTERNO] áudio:', e); popup('popup-danger', 'Não foi possível enviar o áudio.'); }
@@ -676,12 +739,23 @@
         if (!quiet) { S.msgs = []; S.lastSig = ''; }
         renderList();
         try {
-          const rows = await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: 200}) || [];
+          const rows = (isG(n)
+            ? await rpc('cb360_chat_central_group_messages', {p_ref: n, p_limit: 200})
+            : await rpc('cb360_chat_central_messages', {p_nint: n, p_limit: 200})) || [];
           if (S.open !== n) return;
-          const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.deleted ? 1 : 0}:${JSON.stringify(r.reactions || {})}`).join(',');
+          const sig = rows.map(r => `${r.id}:${r.read_at ? 1 : 0}:${r.reads || 0}:${r.deleted ? 1 : 0}:${JSON.stringify(r.reactions || {})}`).join(',');
           const changed = sig !== S.lastSig;
           S.msgs = rows; S.lastSig = sig;
           if ((changed || !quiet) && !document.querySelector('#page-central-chat .cc-picker, #page-central-chat .cc-confirm')) renderChat(quiet);
+          if (isG(n)) {
+            if (S.gunread[n]) {
+              await rpc('cb360_chat_shared_mark_read', {p_ref: n, p_as_central: true});
+              S.gunread[n] = 0;
+              renderList();
+              refreshBadge();
+            }
+            return;
+          }
           const conv = S.convs.find(x => short(x.n_int) === n);
           if (rows.some(r => !r.from_central && !r.read_at) || conv?.unread) {
             await rpc('cb360_chat_central_mark_read', {p_nint: n});
@@ -697,8 +771,8 @@
       function afterSend(n, ids, pushText) {
         ids = ids.filter(Boolean);
         if (ids.length) push(n, pushText.length > 120 ? pushText.slice(0, 117) + '…' : pushText)
-          .then(ok => ok && rpc('cb360_chat_central_push_sent', {p_ids: ids})).catch(() => {});
-        loadConvs().then(() => { renderList(); if (S.open === n) openChat(n, true); }).catch(() => {});
+          .then(ok => ok && !isG(n) && rpc('cb360_chat_central_push_sent', {p_ids: ids})).catch(() => {});
+        Promise.all([loadConvs(), loadGroups()]).then(() => { renderList(); if (S.open === n) openChat(n, true); }).catch(() => {});
       }
       async function send() {
         typingSend(false);
@@ -710,12 +784,13 @@
         const n = S.open, reply = S.reply ? Number(S.reply.id) : null;
         try {
           if (!files.length) {
-            const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: text, p_type: 'text', p_reply_to: reply}) || [])[0];
+            const row = await sendRow(n, {p_text: text, p_type: 'text', p_reply_to: reply});
             ta.value = ''; growText();
             if (row?.id && S.open === n) {   /* aparece logo na conversa */
               const q = S.reply;
               S.msgs.push({id: row.id, from_central: true, message: text, message_type: 'text', sent_by_nint: sessionStorage.getItem('currentNInt') || '',
                            sent_by_name: 'Eu', read_at: null, created_at: row.created_at || new Date().toISOString(), deleted: false, reactions: {},
+                           reads: 0, members: isG(n) ? gMembers(gOf(n)) : 0,
                            reply_to_id: q ? q.id : null, reply_from_central: q ? q.from_central : null, reply_name: q ? (q.from_central ? 'Central' : '') : null, reply_text: q ? (q.message || '') : null});
               renderChat(false);
             }
@@ -728,8 +803,8 @@
               const f = files[i];
               const url = await upload(f, n);
               const type = /^image\//.test(f.type) ? 'image' : 'file';
-              const row = (await rpc('cb360_chat_central_send', {p_nint: n, p_text: i === 0 ? text : '', p_type: type, p_file_url: url,
-                                                                 p_file_name: f.name || `imagem.${(f.type.split('/')[1] || 'png')}`, p_reply_to: i === 0 ? reply : null}) || [])[0];
+              const row = await sendRow(n, {p_text: i === 0 ? text : '', p_type: type, p_file_url: url,
+                                            p_file_name: f.name || `imagem.${(f.type.split('/')[1] || 'png')}`, p_reply_to: i === 0 ? reply : null});
               ids.push(row?.id);
             }
             ta.value = ''; growText(); S.files = []; drawFiles(); setReply(null);
@@ -794,6 +869,7 @@
               .on('broadcast', {event: 'typing'}, ({payload}) => {
                 const d = payload || {};
                 if (String(d.to || '') === '9999') showTyping(short(d.nint), !!d.isTyping);   /* só quem escreve à Central */
+                else if (isG(d.to) && gOf(String(d.to)) && short(d.nint) !== '9999') showGTyping(String(d.to), short(d.nint), !!d.isTyping);
               })
               .subscribe();
           } catch (e) { console.warn('[CHAT INTERNO] a escrever:', e); }
@@ -819,11 +895,31 @@
         if (S.tab === 'chat') renderList();
         typingBubble();
       }
+      /* grupos: quem está a escrever em cada grupo */
+      TY.g = new Map();   /* ref -> Map(nº -> timer) */
+      const elemName = n => (S.elems.find(e => short(e.n_int) === short(n)) || {}).name || ('Nº ' + n);
+      function gTypers(ref) {
+        const m = TY.g.get(ref);
+        if (!m || !m.size) return '';
+        const names = [...m.keys()].map(elemName);
+        return names.length > 2 ? `${names.slice(0, 2).join(', ')} e outros` : names.join(', ');
+      }
+      function showGTyping(ref, n, on) {
+        if (!TY.g.has(ref)) TY.g.set(ref, new Map());
+        const m = TY.g.get(ref);
+        clearTimeout(m.get(n));
+        m.delete(n);
+        if (on) m.set(n, setTimeout(() => showGTyping(ref, n, false), 6000));
+        if (S.tab === 'chat') renderList();
+        typingBubble();
+      }
       function typingBubble() {
         const box = $('ccMsgs');
         let b = $('ccTyping');
-        if (box && S.open && TY.who.has(S.open)) {
-          if (!b) { b = document.createElement('div'); b.id = 'ccTyping'; b.className = 'cc-row'; b.innerHTML = '<div class="cc-m cc-typing"><i></i><i></i><i></i></div>'; }
+        const gNames = isG(S.open) ? gTypers(S.open) : '';
+        if (box && S.open && (TY.who.has(S.open) || gNames)) {
+          if (!b) { b = document.createElement('div'); b.id = 'ccTyping'; b.className = 'cc-row'; }
+          b.innerHTML = `<div class="cc-m cc-typing">${gNames ? `<span class="cc-tyn">${esc(gNames)}</span>` : ''}<i></i><i></i><i></i></div>`;
           const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
           box.appendChild(b);
           if (atBottom) box.scrollTop = box.scrollHeight;
@@ -873,7 +969,7 @@
         if (!corp() || typeof getSupabaseHeaders !== 'function') return;
         S.lastLoad = Date.now();
         try {
-          await Promise.all([loadConvs(), loadInem(), loadElems(), loadInemToday()]);
+          await Promise.all([loadConvs(), loadGroups(), loadInem(), loadElems(), loadInemToday()]);
           renderList();
           if (S.tab === 'chat' && S.open) await openChat(S.open, true);
           if (S.tab === 'inem' && S.openInem && !S.busy) renderInem();
@@ -882,6 +978,85 @@
           console.error('[CHAT INTERNO]', e);
           if (!quiet) $('ccList').innerHTML = `<div class="cc-empty">${/acesso/i.test(e.message) ? 'Sem acesso ao Chat Interno.' : 'Não foi possível carregar o Chat Interno.'}</div>`;
         }
+      }
+      $('ccMain').addEventListener('click', e => {
+        const b = e.target.closest('[data-editgrp]');
+        if (b) openGroupEditor(b.dataset.editgrp);
+      });
+      function openGroupEditor(ref) {
+        const g = ref ? gOf(ref) : null;
+        const sel = new Set((g?.members || []).map(short).filter(n => n !== '9999'));
+        page.querySelector('.cc-gm-ov')?.remove();
+        const ov = document.createElement('div');
+        ov.className = 'cc-gm-ov';
+        ov.innerHTML = `
+          <div class="cc-gm">
+            <div class="cc-gm-h"><b>${g ? 'Editar grupo' : 'Novo grupo'}</b><button type="button" class="cc-btn sec" data-x="1">${MI('close')}</button></div>
+            <div class="cc-gm-b">
+              <label class="l">Nome do grupo</label>
+              <input type="text" id="ccGmName" maxlength="60" value="${esc(g ? g.name : '')}" placeholder="Ex.: Equipa EIP 01">
+              <label class="l">Membros</label>
+              <input type="search" id="ccGmQ" placeholder="Procurar nº ou nome" autocomplete="off">
+              <div class="cc-gm-list" id="ccGmList"></div>
+              <div class="cc-gm-n" id="ccGmN"></div>
+            </div>
+            <div class="cc-gm-f">
+              ${g ? '<button type="button" class="cc-gm-del" data-del="1">Apagar grupo</button>' : ''}
+              <button type="button" class="cc-btn sec" data-x="1" style="${g ? '' : 'margin-left:auto'}">Cancelar</button>
+              <button type="button" class="cc-btn" data-save="1">${MI('save')}Guardar</button>
+            </div>
+          </div>`;
+        page.querySelector('.wsms-card').style.position = 'relative';
+        page.querySelector('.wsms-card').appendChild(ov);
+        const draw = () => {
+          const q = norm($('ccGmQ').value);
+          const rows = S.elems.filter(e => !q || norm(`${e.n_int} ${e.name}`).includes(q));
+          $('ccGmList').innerHTML = rows.map(e => `
+            <label class="cc-gm-it"><input type="checkbox" data-n="${esc(e.n_int)}" ${sel.has(short(e.n_int)) ? 'checked' : ''}>${av(e.n_int)}<span>${esc(e.name)}</span><small>${esc(e.n_int)}</small></label>`).join('')
+            || '<div class="cc-empty">Nenhum elemento encontrado.</div>';
+          hydratePhotos($('ccGmList'));
+          $('ccGmN').textContent = `${sel.size} elemento${sel.size === 1 ? '' : 's'} escolhido${sel.size === 1 ? '' : 's'} · a Central fica sempre no grupo`;
+        };
+        draw();
+        $('ccGmQ').addEventListener('input', draw);
+        $('ccGmList').addEventListener('change', e => {
+          const cb = e.target.closest('input[data-n]');
+          if (!cb) return;
+          if (cb.checked) sel.add(short(cb.dataset.n)); else sel.delete(short(cb.dataset.n));
+          $('ccGmN').textContent = `${sel.size} elemento${sel.size === 1 ? '' : 's'} escolhido${sel.size === 1 ? '' : 's'} · a Central fica sempre no grupo`;
+        });
+        const close = () => ov.remove();
+        ov.addEventListener('click', async e => {
+          if (e.target === ov || e.target.closest('[data-x]')) return close();
+          if (e.target.closest('[data-save]')) {
+            const name = $('ccGmName').value.trim();
+            if (!name) return popup('popup-danger', 'Escreva o nome do grupo.');
+            if (!sel.size) return popup('popup-danger', 'Escolha pelo menos um elemento.');
+            const members = S.elems.filter(x => sel.has(short(x.n_int))).map(x => String(x.n_int));
+            try {
+              const gid = await rpc('cb360_chat_group_save', {p_id: g ? g.id : null, p_name: name, p_members: members, p_as_central: true});
+              close();
+              await loadGroups();
+              const nref = 'g' + gid;
+              S.tab === 'chat' ? openChat(nref) : renderList();
+              popup('popup-success', g ? 'Grupo atualizado.' : 'Grupo criado.');
+            } catch (err) { console.error('[CHAT INTERNO] grupo:', err); popup('popup-danger', 'Não foi possível guardar o grupo: ' + err.message); }
+            return;
+          }
+          const del = e.target.closest('[data-del]');
+          if (del && g) {
+            if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'Confirmar: apagar para todos?'; return; }
+            try {
+              await rpc('cb360_chat_group_archive', {p_id: g.id, p_as_central: true});
+              close();
+              await loadGroups();
+              if (S.open === g.ref) { S.open = null; $('ccMain').dataset.view = ''; }
+              renderList();
+              popup('popup-success', 'Grupo apagado.');
+            } catch (err) { console.error('[CHAT INTERNO] apagar grupo:', err); popup('popup-danger', 'Não foi possível apagar o grupo.'); }
+          }
+        });
+        setTimeout(() => $('ccGmName').focus(), 30);
       }
       page.querySelector('.cc-tabs').addEventListener('click', e => {
         const b = e.target.closest('[data-tab]');
@@ -902,10 +1077,15 @@
       $('ccMain').addEventListener('click', e => {
         const k = e.target.closest('[data-go]');
         if (!k) return;
-        if (k.dataset.go === 'unread') { const c = S.convs.find(x => x.unread > 0); if (c) openChat(short(c.n_int)); }
+        if (k.dataset.go === 'unread') {
+          const c = S.convs.find(x => x.unread > 0);
+          if (c) openChat(short(c.n_int));
+          else { const g = S.groups.find(x => S.gunread[x.ref] > 0); if (g) openChat(g.ref); }
+        }
         else if (k.dataset.go === 'inem') page.querySelector('.cc-tab[data-tab="inem"]')?.click();
       });
       $('ccList').addEventListener('click', e => {
+        if (e.target.closest('[data-newgrp]')) return openGroupEditor(null);
         const it = e.target.closest('.cc-it');
         if (!it) return;
         if (it.dataset.n) openChat(it.dataset.n);
@@ -970,12 +1150,18 @@
         if (S.allowed === false || !corp()) return;
         try {
           const before = new Map(seen.unread);
-          await loadConvs();
+          await Promise.all([loadConvs(), loadGroups()]);
           const pageOn = page.classList.contains('active') && !document.hidden;
           S.convs.forEach(c => {
             const n = short(c.n_int), u = c.unread || 0;
             if (seen.ready && u > (before.get(n) || 0) && !c.last_from_central && !(pageOn && S.tab === 'chat' && S.open === n)) toast(c);
             seen.unread.set(n, u);
+          });
+          S.groups.forEach(g => {
+            const u = S.gunread[g.ref] || 0;
+            if (seen.ready && u > (before.get(g.ref) || 0) && !(pageOn && S.tab === 'chat' && S.open === g.ref))
+              toast({n_int: g.ref, name: g.name, group: true, last_text: 'Nova mensagem no grupo', last_type: 'text', last_at: new Date().toISOString()});
+            seen.unread.set(g.ref, u);
           });
           seen.ready = true;
           if (page.classList.contains('active')) renderList();
@@ -1028,8 +1214,8 @@
         const t = document.createElement('div');
         t.className = 'cc-toast';
         t.title = 'Abrir a conversa no Chat Interno';
-        t.innerHTML = `<div class="cc-t-av">${esc(n)}</div>
-          <div class="cc-t-txt"><b>💬 ${esc(c.name || 'Nº ' + n)} → Central</b><span>${esc(lastText(c))}</span><small>Chat Interno · ${esc(when(c.last_at))}</small></div>
+        t.innerHTML = `<div class="cc-t-av">${c.group ? '<span class="material-icons" style="font-size:18px">groups</span>' : esc(n)}</div>
+          <div class="cc-t-txt"><b>💬 ${esc(c.name || 'Nº ' + n)}${c.group ? ' (grupo)' : ' → Central'}</b><span>${esc(lastText(c))}</span><small>Chat Interno · ${esc(when(c.last_at))}</small></div>
           <div class="cc-t-x" title="Fechar">✕</div><div class="cc-t-bar" style="animation-duration:${MS}ms"></div>`;
         const ph = S.photos && S.photos.get(n);
         if (ph) photoBlob(ph).then(u => { t.querySelector('.cc-t-av').innerHTML = `<img src="${u}" alt="">`; }).catch(() => {});

@@ -941,10 +941,12 @@
         `${SUPABASE_URL}/rest/v1/reg_employee_shift_types` +
         `?select=code,description,hours,hours_holiday,hours_before_holiday,bg_color,text_color,category,sort_order,show_in_legend,show_in_menu,active` +
         `&corp_oper_nr=eq.${encodeURIComponent(corpOperNr)}` +
-        `&active=eq.true&order=sort_order.asc`;    
-      const response = await fetch(url, {
+        `&active=eq.true&order=sort_order.asc`;
+      /* com o horário (SQL 108) para a legenda da escala; sem essas colunas, carrega como antes */
+      let response = await fetch(url.replace("show_in_menu,active", "show_in_menu,active,start_time,end_time"), {
         headers: getSupabaseHeaders()
-      });    
+      });
+      if (!response.ok) response = await fetch(url, {headers: getSupabaseHeaders()});
       if (!response.ok) {
         throw new Error("Erro ao carregar tipos de turno: " + await response.text());
       }    
@@ -2035,10 +2037,39 @@
         const daysInMonth = new Date(year, month, 0).getDate();
         const employees = _collectEmployeeData(rows, daysInMonth, true);
         const {workingHours} = calculateWorkingHours(year, month);
+        /* escala gerada pela configuração da corporação: secções = grupos, legenda = marcações e turnos "Mostrar na legenda" */
+        try { await loadEmployeeGroups(); } catch (e) { console.warn("Escala: grupos não carregados:", e.message); }
+        employees.forEach(emp => { const g = EMP_GROUPS.length ? getGroupByTeam(emp.team) : null; emp.group = g ? g.code : null; });
+        const hhmm = t => String(t || "").slice(0, 5);
+        const legend = {
+          markings: (SHIFT_MARKINGS || []).filter(m => m.show_in_legend !== false && m.active !== false)
+            .map(m => ({code: "", showCode: false, label: m.description || m.code, bg: m.bg_color || "#FFFFFF", color: m.text_color || "#000000"})),
+          shifts: (SHIFT_TYPES || []).filter(t => t.show_in_legend !== false && t.active !== false)
+            .map(t => {
+              const times = t.start_time && t.end_time ? `${hhmm(t.start_time)} - ${hhmm(t.end_time)}` : "";
+              const desc = String(t.description || t.code || "");
+              return {code: t.code, label: times ? (/\d{1,2}:\d{2}/.test(desc) ? desc : `${desc} (${times})`) : desc, bg: t.bg_color || "#FFFFFF", color: t.text_color || "#000000"};
+            })
+        };
+        const corpLogoUrl = document.querySelector(".cb-logo img")?.src || "";
+        /* o logótipo vai já em base64 (o servidor não precisa de acesso ao armazenamento); se falhar, a escala sai sem ele */
+        let corpLogoData = "";
+        try {
+          if (corpLogoUrl) {
+            const lr = await fetch(corpLogoUrl);
+            if (lr.ok) {
+              const lb = await lr.blob();
+              if (/^image\/(png|jpe?g)$/i.test(lb.type) && lb.size < 3 * 1024 * 1024) {
+                corpLogoData = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result || "")); fr.onerror = () => res(""); fr.readAsDataURL(lb); });
+              }
+            }
+          }
+        } catch (e) { console.warn("Escala: logótipo não carregado:", e.message); }
         updateLoadingPopup(`A gerar escala em ${format === "pdf" ? "PDF" : "Excel"}...`);
         const response = await fetch("https://cb360-online.vercel.app/api/employees_convert_and_send", {
           method:"POST", headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({mode:"monthly_scales", year, month, employees, workingHours, format, municipalHoliday: sessionStorage.getItem("municipalHoliday") || "", municipalHolidayName: sessionStorage.getItem("municipalHolidayName") || ""})
+          body:JSON.stringify({mode:"monthly_scales", year, month, employees, workingHours, format, municipalHoliday: sessionStorage.getItem("municipalHoliday") || "", municipalHolidayName: sessionStorage.getItem("municipalHolidayName") || "",
+                               groups: EMP_GROUPS.map(g => ({code: g.code, title: g.title})), legend, corpLogoData})
         });
         if (!response.ok) throw new Error(`Erro API: ${response.status} ${await response.text().catch(() => "")}`);
         const url = URL.createObjectURL(await response.blob());

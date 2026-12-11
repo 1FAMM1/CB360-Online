@@ -113,7 +113,24 @@
           #page-central-chat .cc-m audio {max-width: 260px; display: block;}
           /* vídeo, velocidade do áudio, menções, sondagens e mensagem fixada */
           #page-central-chat .cc-m video {max-width: 320px; max-height: 260px; border-radius: 8px; display: block; background: #000;}
-          #page-central-chat .cc-aud {display: flex; align-items: center; gap: 6px;}
+          /* áudio como na Mobile/WhatsApp: play, ondas (as ouvidas a azul, com a bolinha), tempo, velocidade e a foto de quem enviou com o micro */
+          #page-central-chat .cc-aud {display: flex; align-items: center; gap: 8px; width: 290px; max-width: 100%; white-space: normal;}
+          #page-central-chat .cc-aud audio {display: none;}
+          #page-central-chat .cc-aplay {flex: none; width: 34px; height: 34px; border: 0; background: none; padding: 0; cursor: pointer; color: #5b6670; display: flex; align-items: center; justify-content: center;}
+          #page-central-chat .cc-aplay .material-icons {font-size: 32px;}
+          #page-central-chat .cc-aplay:hover {color: #c62828;}
+          #page-central-chat .cc-aw-col {flex: none; width: 170px; display: flex; flex-direction: column; gap: 2px;}
+          #page-central-chat .cc-aw {position: relative; height: 28px; width: 170px; cursor: pointer;}
+          #page-central-chat .cc-aw-bars {position: absolute; left: 0; top: 0; height: 100%; width: 170px; display: flex; align-items: center; gap: 2px;}
+          #page-central-chat .cc-aw-bars i {flex: 1; min-width: 2px; border-radius: 2px; background: #8a949c; opacity: .45;}
+          #page-central-chat .cc-aw-play {position: absolute; left: 0; top: 0; bottom: 0; width: 0; overflow: hidden; transition: width .1s linear;}
+          #page-central-chat .cc-aw-play .cc-aw-bars i {background: #34b7f1; opacity: 1;}
+          #page-central-chat .cc-aw-dot {position: absolute; top: 50%; left: var(--p, 0%); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #34b7f1; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .1s linear;}
+          #page-central-chat .cc-aw-i {display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #8a949c;}
+          #page-central-chat .cc-atime {font-variant-numeric: tabular-nums;}
+          #page-central-chat .cc-aw-av {position: relative; flex: none; width: 40px; height: 40px; margin-left: 6px;}
+          #page-central-chat .cc-aw-av .cc-av {width: 40px; height: 40px;}
+          #page-central-chat .cc-aw-mic {position: absolute; left: -7px; bottom: -3px; font-size: 18px !important; color: #34b7f1;}
           #page-central-chat .cc-speed {border: 1px solid rgba(0,0,0,.12); background: #fff; border-radius: 999px; font-size: 11px; font-weight: 800; padding: 2px 8px; cursor: pointer; color: #2c3e50; min-width: 38px;}
           #page-central-chat .cc-ment {color: #1565c0; font-weight: 700;}
           #page-central-chat .cc-m.me .cc-ment {color: #0d47a1;}
@@ -885,7 +902,14 @@
         switch (m.message_type) {
           case 'inem': return inemCard(m);
           case 'image': return m.file_url ? `<a data-ccf="${f}" href="#" target="_blank" rel="noopener"><img data-ccf="${f}" alt="Foto"></a>${cap}` : '📷 Foto';
-          case 'audio': return m.file_url ? `<div class="cc-aud"><audio controls preload="none" data-ccf="${f}"></audio><button type="button" class="cc-speed" data-speed="1" title="Velocidade">1x</button></div>` : '🎤 Áudio';
+          case 'audio': {
+            if (!m.file_url) return '🎤 Áudio';
+            const bars = waveBars(m.id), who = m.from_central ? '9999' : (m.sender_nint || S.open);
+            return `<div class="cc-aud"><button type="button" class="cc-aplay" data-aplay="1" title="Ouvir">${MI('play_arrow')}</button>
+              <div class="cc-aw-col"><div class="cc-aw" data-aseek="1"><div class="cc-aw-bars">${bars}</div><div class="cc-aw-play"><div class="cc-aw-bars">${bars}</div></div><span class="cc-aw-dot"></span></div>
+              <div class="cc-aw-i"><span class="cc-atime">0:00</span><button type="button" class="cc-speed" data-speed="1" title="Velocidade">1x</button></div></div>
+              <div class="cc-aw-av">${pollAv(who)}<span class="material-icons cc-aw-mic">mic</span></div><audio preload="metadata" data-ccf="${f}"></audio></div>`;
+          }
           case 'poll': return `<div class="cc-poll" data-poll="${m.id}">${pollHTML(m)}</div>`;
           case 'file':
             if (m.file_url && /\.(mp4|m4v|mov|webm|3gp|3gpp|mkv)$/i.test(m.file_name || '')) return `<video controls preload="metadata" data-ccf="${f}"></video>${cap}`;
@@ -894,6 +918,53 @@
           case 'loc_req': return `<span class="cc-locreq">${MI('my_location')}Pedido de localização enviado</span>`;
           default: return linkify(hl(mentions(esc(m.message || ''))));
         }
+      }
+      /* ===== ÁUDIO (balão como na Mobile) ===== */
+      function waveBars(seed) {   /* alturas fixas por mensagem */
+        let h = 0;
+        for (const c of 'audio-' + String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+        let out = '';
+        for (let i = 0; i < 32; i++) { h = (h * 1103515245 + 12345) >>> 0; out += `<i style="height:${25 + ((h >>> 16) % 76)}%"></i>`; }
+        return out;
+      }
+      const audFmt = t => `${Math.floor(t / 60)}:${pad(Math.floor(t % 60))}`;
+      /* áudios webm gravados no telemóvel chegam sem duração: obriga o browser a calculá-la */
+      function audFixDuration(a) {
+        return new Promise(res => {
+          if (isFinite(a.duration) && a.duration > 0) return res();
+          if (a.readyState < 1) { a.addEventListener('loadedmetadata', () => audFixDuration(a).then(res), {once: true}); return; }
+          const end = () => { clearTimeout(t); a.removeEventListener('durationchange', chk); try { a.currentTime = 0; } catch (_) {} res(); };
+          const chk = () => { if (isFinite(a.duration)) end(); };
+          const t = setTimeout(end, 4000);
+          a.addEventListener('durationchange', chk);
+          a.currentTime = 1e101;
+        });
+      }
+      function audDraw(a) {
+        const w = a.closest('.cc-aud');
+        if (!w) return;
+        const d = isFinite(a.duration) ? a.duration : 0, p = d ? Math.min(a.currentTime / d * 100, 100) : 0;
+        w.querySelector('.cc-aw-play').style.width = p + '%';
+        w.querySelector('.cc-aw').style.setProperty('--p', p + '%');
+        w.querySelector('.cc-atime').textContent = audFmt(a.paused && !a.currentTime ? d : a.currentTime);
+        w.querySelector('.cc-aplay').innerHTML = MI(a.paused ? 'play_arrow' : 'pause');
+      }
+      async function audToggle(btn) {
+        const a = btn.closest('.cc-aud')?.querySelector('audio');
+        if (!a) return;
+        if (!a.src) return popup('popup-info', 'O áudio ainda está a carregar.');
+        if (a.paused) {
+          page.querySelectorAll('.cc-aud audio').forEach(x => { if (x !== a && !x.paused) x.pause(); });
+          if (!isFinite(a.duration)) await audFixDuration(a);
+          a.play().catch(e => console.warn('[CHAT INTERNO] áudio:', e));
+        } else a.pause();
+      }
+      async function audSeek(e, box) {
+        const a = box.closest('.cc-aud')?.querySelector('audio');
+        if (!a || !a.src) return;
+        const r = box.getBoundingClientRect(), x = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
+        if (!isFinite(a.duration)) await audFixDuration(a);
+        if (isFinite(a.duration)) { a.currentTime = x * a.duration; audDraw(a); }
       }
       /* links clicáveis; o primeiro ganha pré-visualização (preenchida depois por lpHydrate) */
       const LP_API = 'https://cb-360-app.vercel.app/api/linkPreview';
@@ -1116,6 +1187,14 @@
           zone.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drop.hidden = true; } });
           zone.addEventListener('drop', e => { if (drop.hidden) return; e.preventDefault(); depth = 0; drop.hidden = true; addFiles([...(e.dataTransfer?.files || [])]); });
           box.addEventListener('click', onMsgClick);
+          /* eventos dos áudios (não sobem na página: apanhados na fase de captura) */
+          ['timeupdate', 'play', 'pause', 'ended', 'loadedmetadata'].forEach(ev => box.addEventListener(ev, e => {
+            const a = e.target;
+            if (!(a instanceof HTMLAudioElement) || !a.closest('.cc-aud')) return;
+            if (ev === 'loadedmetadata' && !a.dataset.meta) { a.dataset.meta = '1'; audFixDuration(a).then(() => audDraw(a)); return; }
+            if (ev === 'ended') { a.currentTime = 0; }
+            audDraw(a);
+          }, true));
         }
         let lastDay = '';
         const me205 = myNint();
@@ -1420,9 +1499,13 @@
         if (ps) return openPollVotes(ps.dataset.pollsee);
         const vb = e.target.closest('[data-vote]');
         if (vb) return votePoll(vb.dataset.vote, Number(vb.dataset.opt));
+        const ap = e.target.closest('[data-aplay]');
+        if (ap) return audToggle(ap);
+        const sk = e.target.closest('[data-aseek]');
+        if (sk) return audSeek(e, sk);
         const sp = e.target.closest('[data-speed]');
         if (sp) {
-          const a = sp.parentNode.querySelector('audio'), next = {1: 1.5, 1.5: 2, 2: 1}[Number(sp.dataset.speed)] || 1;
+          const a = sp.closest('.cc-aud')?.querySelector('audio'), next = {1: 1.5, 1.5: 2, 2: 1}[Number(sp.dataset.speed)] || 1;
           sp.dataset.speed = next; sp.textContent = `${String(next).replace('.', ',')}x`;
           if (a) { a.playbackRate = next; a.defaultPlaybackRate = next; }
           return;

@@ -412,6 +412,34 @@
           #page-central-chat .cc-arch-row:hover {background: #f1f3f5;}
           #page-central-chat .cc-arch-row .material-icons {font-size: 19px; color: #8a949c;}
           #page-central-chat .cc-arch-row span {flex: 1;}
+          /* localização (SQL 116): mapa OpenStreetMap + "Abrir no mapa"; pedido de localização */
+          #page-central-chat .cc-loc {width: 260px; max-width: 100%; white-space: normal;}
+          #page-central-chat .cc-loc-map {position: relative; display: block; width: 100%; height: 140px; border-radius: 8px; overflow: hidden; background: #dfe6ea;}
+          #page-central-chat .cc-loc-map img {position: absolute; width: 256px; height: 256px; max-width: none;}
+          #page-central-chat .cc-loc-pin {position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); font-size: 32px !important; color: #e53935; text-shadow: 0 2px 4px rgba(0,0,0,.35);}
+          #page-central-chat .cc-loc-osm {position: absolute; right: 4px; bottom: 2px; font-size: 9px; color: #333; background: rgba(255,255,255,.75); padding: 0 4px; border-radius: 3px;}
+          #page-central-chat .cc-loc-i {display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 11.5px;}
+          #page-central-chat .cc-loc-i a {color: #c62828; font-weight: 700;}
+          #page-central-chat .cc-locreq {display: inline-flex; align-items: center; gap: 6px; font-weight: 700;}
+          #page-central-chat .cc-locreq .material-icons {color: #e53935; font-size: 18px;}
+          /* links: clicáveis e com pré-visualização */
+          #page-central-chat .cc-m a.cc-link {color: #1565c0; word-break: break-all;}
+          #page-central-chat .cc-lp {display: block; margin-top: 6px; border-radius: 8px; overflow: hidden; background: rgba(0,0,0,.05); border: 1px solid rgba(0,0,0,.06); text-decoration: none; color: inherit; max-width: 320px; white-space: normal;}
+          #page-central-chat .cc-lp:empty {display: none;}
+          #page-central-chat .cc-lp img {display: block; width: 100%; max-height: 150px; object-fit: cover;}
+          #page-central-chat .cc-lp div {padding: 6px 9px 8px; display: flex; flex-direction: column; gap: 2px;}
+          #page-central-chat .cc-lp b {font-size: 12.5px; color: #2c3e50;}
+          #page-central-chat .cc-lp span {font-size: 11.5px; color: #5b6670; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
+          #page-central-chat .cc-lp small {font-size: 10.5px; color: #8a949c;}
+          /* info da mensagem (quem leu) */
+          #page-central-chat .cc-mi-sec {display: flex; align-items: center; gap: 6px; padding: 8px 2px 4px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #8a949c; border-top: 1px solid #f1f3f5;}
+          #page-central-chat .cc-mi-sec:first-child {border-top: 0;}
+          #page-central-chat .cc-mi-sec .material-icons {font-size: 16px;}
+          #page-central-chat .cc-mi-sec.read .material-icons {color: #34b7f1;}
+          #page-central-chat .cc-mi-it {display: flex; align-items: center; gap: 10px; padding: 4px 2px; font-size: 12.5px; color: #2c3e50;}
+          #page-central-chat .cc-mi-it .cc-av {width: 28px; height: 28px; font-size: 10px;}
+          #page-central-chat .cc-mi-it span {flex: 1; min-width: 0;}
+          #page-central-chat .cc-mi-it small {color: #8a949c; font-variant-numeric: tabular-nums;}
           /* sondagens como na Mobile: fotos de quem votou e "Ver votos" */
           #page-central-chat .cc-poll .cc-popt {display: block; border: 0; background: none; padding: 6px 0 2px; margin: 0; border-radius: 0;}
           #page-central-chat .cc-poll .cc-popt:hover .pt {color: #c62828;}
@@ -862,8 +890,83 @@
           case 'file':
             if (m.file_url && /\.(mp4|m4v|mov|webm|3gp|3gpp|mkv)$/i.test(m.file_name || '')) return `<video controls preload="metadata" data-ccf="${f}"></video>${cap}`;
             return m.file_url ? `${m.preview_url ? `<img data-ccf="${esc(m.preview_url)}" alt="" class="cc-prev">` : ''}<a class="cc-file" data-ccf="${f}" href="#" target="_blank" rel="noopener" download="${esc(m.file_name || 'ficheiro')}">📎 ${hl(esc(m.file_name || 'Ficheiro'))}</a>${cap}` : '📎 Ficheiro';
-          default: return hl(mentions(esc(m.message || '')));
+          case 'location': return locHTML(m.payload);
+          case 'loc_req': return `<span class="cc-locreq">${MI('my_location')}Pedido de localização enviado</span>`;
+          default: return linkify(hl(mentions(esc(m.message || ''))));
         }
+      }
+      /* links clicáveis; o primeiro ganha pré-visualização (preenchida depois por lpHydrate) */
+      const LP_API = 'https://cb-360-app.vercel.app/api/linkPreview';
+      function linkify(html) {
+        let first = '';
+        const out = html.replace(/(<[^>]*>)|\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/gi, (all, tag) => {
+          if (tag) return tag;
+          if (!first) first = all.replace(/&amp;/g, '&');
+          return `<a class="cc-link" href="${all}" target="_blank" rel="noopener">${all}</a>`;
+        });
+        return first ? out + `<a class="cc-lp" data-lp="${esc(first)}" href="${esc(first)}" target="_blank" rel="noopener"></a>` : out;
+      }
+      const lpPending = {};
+      function lpHydrate(root) {
+        root.querySelectorAll('a.cc-lp[data-lp]:empty').forEach(async a => {
+          const url = a.dataset.lp, key = 'cb360.lp.' + url;
+          const draw = d => {
+            if (!d || !(d.title || d.description)) return a.remove();
+            a.innerHTML = (d.image ? `<img src="${esc(d.image)}" alt="" loading="lazy" onerror="this.remove()">` : '')
+              + `<div>${d.title ? `<b>${esc(d.title)}</b>` : ''}${d.description ? `<span>${esc(d.description)}</span>` : ''}<small>${esc(d.site || '')}</small></div>`;
+          };
+          try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < 7 * 864e5) return draw(c.d); } catch {}
+          const tk = sessionStorage.getItem('authToken') || localStorage.getItem('authToken');
+          lpPending[url] = lpPending[url] || fetch(LP_API, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${tk}`}, body: JSON.stringify({url})})
+            .then(r => r.ok ? r.json() : null).catch(() => null);
+          const d = await lpPending[url];
+          try { localStorage.setItem(key, JSON.stringify({t: Date.now(), d})); } catch {}
+          draw(d);
+        });
+      }
+      /* mapa da localização: até 4 quadrados do OpenStreetMap à volta do ponto (zoom 16) */
+      function locHTML(p) {
+        const lat = Number(p && p.lat), lng = Number(p && p.lng);
+        if (!isFinite(lat) || !isFinite(lng)) return '📍 Localização';
+        const z = 16, n = 2 ** z, W = 260, H = 140;
+        const X = (lng + 180) / 360 * n * 256;
+        const Y = (1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * n * 256;
+        const L = X - W / 2, T = Y - H / 2;
+        let tiles = '';
+        for (let tx = Math.floor(L / 256); tx <= Math.floor((L + W - 1) / 256); tx++)
+          for (let ty = Math.floor(T / 256); ty <= Math.floor((T + H - 1) / 256); ty++)
+            tiles += `<img src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" alt="" loading="lazy" style="left:${Math.round(tx * 256 - L)}px;top:${Math.round(ty * 256 - T)}px">`;
+        const url = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+        const acc = isFinite(Number(p.acc)) && Number(p.acc) > 0 ? ` · ± ${Math.round(Number(p.acc))} m` : '';
+        return `<div class="cc-loc"><a class="cc-loc-map" href="${url}" target="_blank" rel="noopener">${tiles}<span class="material-icons cc-loc-pin">location_on</span><span class="cc-loc-osm">© OpenStreetMap</span></a>
+          <div class="cc-loc-i"><span>📍 ${lat.toFixed(5)}, ${lng.toFixed(5)}${acc}</span><a href="${url}" target="_blank" rel="noopener">Abrir no mapa</a></div></div>`;
+      }
+      /* info da mensagem (SQL 116): quem leu e a que horas / quem ainda não leu */
+      async function openMsgInfo(m) {
+        page.querySelector('.cc-gm-ov')?.remove();
+        const ov = document.createElement('div');
+        ov.className = 'cc-gm-ov';
+        ov.innerHTML = `<div class="cc-gm"><div class="cc-gm-h"><b>Info da mensagem</b><button type="button" class="cc-btn sec" data-x="1">${MI('close')}</button></div><div class="cc-gm-b" style="overflow-y:auto"><div class="cc-gm-n">A carregar…</div></div></div>`;
+        page.querySelector('.wsms-card').style.position = 'relative';
+        page.querySelector('.wsms-card').appendChild(ov);
+        ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) ov.remove(); });
+        const b = ov.querySelector('.cc-gm-b');
+        try {
+          const rows = await rpc('cb360_chat_msg_readers', {p_id: Number(m.id), p_as_central: true}) || [];
+          const it = r => `<div class="cc-mi-it">${pollAv(r.n_int)}<span>${esc(r.name || r.n_int)}</span>${r.read_at ? `<small>${esc(when(r.read_at))}</small>` : ''}</div>`;
+          const lidas = rows.filter(r => r.read_at), nao = rows.filter(r => !r.read_at);
+          b.innerHTML = `<div class="cc-mi-sec read">${MI('done_all')}Lida por ${lidas.length}</div>` + (lidas.length ? lidas.map(it).join('') : '<div class="cc-gm-n">Ainda ninguém leu.</div>')
+            + (nao.length ? `<div class="cc-mi-sec">${MI('done')}Por ler · ${nao.length}</div>` + nao.map(it).join('') : '');
+          hydratePhotos(ov);
+        } catch (e) { console.error('[CHAT INTERNO] info:', e); b.innerHTML = '<div class="cc-gm-n">Não foi possível obter a informação.</div>'; }
+      }
+      /* pedir a localização a um elemento (SQL 116): mensagem + notificação; a Mobile mostra o botão "Enviar a minha localização" */
+      async function askLocation(n) {
+        try {
+          await rpc('cb360_chat_central_loc_request', {p_nint: n});
+          push(n, '📍 A Central pede a sua localização');
+          S.lastSig = ''; openChat(n, true);
+        } catch (e) { console.error('[CHAT INTERNO] pedir localização:', e); popup('popup-danger', 'Não foi possível pedir a localização.'); }
       }
       /* @menções: o nome a azul (nomes dos elementos da corporação) */
       function mentions(html) {
@@ -936,7 +1039,7 @@
           S.reply = null; S.edit = null; S.files = []; S.find = null; QR.slash = false; stopRec(true);
           main.innerHTML = `
             <div class="cc-head">${grp ? (grp.is_announce ? avC() : avG()) : av(n)}<div><b>${esc(c.name)}</b>${grp ? `<br><small>${grp.is_announce ? `<i class="cc-tag">${MI('diversity_3')}Comunidade · avisos</i> só os administradores escrevem · ` : grp.only_admins_write ? `<i class="cc-tag">${MI('campaign')}Grupo de avisos</i> só os administradores escrevem · ` : ''}${grp.community_id && !grp.is_announce && comById(grp.community_id) ? `comunidade ${esc(comById(grp.community_id).name)} · ` : ''}${gMembers(grp)} membros · ${(grp.admins || []).length} admin. · as mensagens saem como «Central»</small>` : `<br><small id="ccSeen">${esc(seenText(n))}</small>`}</div>
-              <div class="cc-head-acts"><button type="button" class="cc-ico" id="ccFindBtn" title="Procurar na conversa (Ctrl+F)">${MI('search')}</button>
+              <div class="cc-head-acts">${grp ? '' : `<button type="button" class="cc-ico" id="ccLocBtn" title="Pedir a localização a ${esc(c.name)}">${MI('my_location')}</button>`}<button type="button" class="cc-ico" id="ccFindBtn" title="Procurar na conversa (Ctrl+F)">${MI('search')}</button>
               ${grp && grp.is_announce ? (comOf(n)?.can_manage ? `<button type="button" class="cc-btn sec cc-head-act" data-editcom="${esc(comOf(n).id)}">${MI('diversity_3')}Editar comunidade</button>` : '')
                 : grp && grp.can_manage ? `<button type="button" class="cc-btn sec cc-head-act" data-editgrp="${esc(n)}">${MI('group')}Editar grupo</button>` : ''}</div></div>
             <div class="cc-find" id="ccFind" hidden>
@@ -992,6 +1095,7 @@
           });
           $('ccSend').addEventListener('click', send);
           $('ccFindBtn').addEventListener('click', () => findOpen(!S.find));
+          $('ccLocBtn')?.addEventListener('click', () => askLocation(n));
           $('ccFindX').addEventListener('click', () => findOpen(false));
           $('ccFindUp').addEventListener('click', () => findGo(-1));
           $('ccFindDn').addEventListener('click', () => findGo(1));
@@ -1040,6 +1144,7 @@
               ${m.message_type !== 'inem' ? `<button type="button" data-act="fwd" data-id="${m.id}" title="Reencaminhar">${MI('forward')}</button>` : ''}
               <button type="button" data-act="star" data-id="${m.id}" class="${m.starred ? 'on' : ''}" title="${m.starred ? 'Tirar a estrela' : 'Marcar com estrela'}">${MI(m.starred ? 'star' : 'star_border')}</button>
               ${canDel && (!m.message_type || m.message_type === 'text') ? `<button type="button" data-act="edit" data-id="${m.id}" title="Editar">${MI('edit')}</button>` : ''}
+              ${me ? `<button type="button" data-act="info" data-id="${m.id}" title="Info da mensagem (quem leu)">${MI('info')}</button>` : ''}
               ${canDel ? `<button type="button" data-act="del" data-id="${m.id}" title="Apagar">${MI('delete')}</button>` : ''}</div>`;
           return `${sep}<div class="cc-row${me ? ' me' : ''}${String(S.pinned?.id) === String(m.id) ? ' cc-pinned' : ''}" id="ccm-${m.id}"><div class="cc-m${me ? ' me' : ''}${m.message_type === 'inem' && !m.deleted && m.payload && typeof m.payload === 'object' ? ' cc-inem' : ''}${m.deleted ? ' del' : ''}">${from}${m.is_forwarded && !m.deleted ? `<div class="cc-fwd">${MI('forward')}Reencaminhada</div>` : ''}${quote}${body(m)}<div class="cc-meta">${meta}</div>${reactionsHTML(m)}</div>${acts}</div>`;
         }).join('') : `
@@ -1054,6 +1159,7 @@
             </div>
           </div>`);
         hydrate(box);
+        lpHydrate(box);
         hydratePhotos(box);
         typingBubble();
         if (!keepScroll || atBottom) box.scrollTop = box.scrollHeight;
@@ -1339,6 +1445,7 @@
         if (b.dataset.act === 'fwd') return openForward(m);
         if (b.dataset.act === 'edit') return setEdit(m);
         if (b.dataset.act === 'star') return starMsg(m);
+        if (b.dataset.act === 'info') return openMsgInfo(m);
         if (b.dataset.act === 'react') {
           const p = document.createElement('div');
           p.className = 'cc-picker';
@@ -1359,7 +1466,19 @@
           };
         }
       }
-      function addFiles(list) {
+      const VIDEO_MAX_S = 120;
+      const isVideoFile = f => /^video\//.test(f.type || '') || /\.(mp4|m4v|mov|webm|3gp|3gpp|mkv)$/i.test(f.name || '');
+      const videoSecs = f => new Promise(res => {
+        const v = document.createElement('video'), url = URL.createObjectURL(f);
+        const end = d => { URL.revokeObjectURL(url); res(d); };
+        v.preload = 'metadata'; v.onloadedmetadata = () => end(v.duration); v.onerror = () => end(0); setTimeout(() => end(0), 5000);
+        v.src = url;
+      });
+      async function addFiles(list) {
+        const long = [];
+        for (const f of list.filter(isVideoFile)) { const d = await videoSecs(f); if (isFinite(d) && d > VIDEO_MAX_S) long.push(f); }
+        if (long.length) popup('popup-danger', `Vídeo demasiado longo (máx. 2 minutos): ${long.map(f => esc(f.name)).join(', ')}`);
+        list = list.filter(f => !long.includes(f));
         const ok = list.filter(f => f && f.size);
         const big = ok.filter(f => f.size > MAX_FILE);
         if (big.length) popup('popup-danger', `Ficheiro demasiado grande (máx. 20 MB): ${big.map(f => esc(f.name)).join(', ')}`);
@@ -1381,7 +1500,24 @@
         }).join('');
         box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.files.splice(+b.dataset.rm, 1); drawFiles(); });
       }
+      /* fotos reduzidas antes de enviar (até 1600 px, JPEG): poupa o armazenamento; GIF e ficheiros pequenos ficam como estão */
+      async function shrinkImage(file) {
+        if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type || '') || file.size <= 300 * 1024) return file;
+        try {
+          const bmp = await createImageBitmap(file);
+          const k = Math.min(1600 / bmp.width, 1600 / bmp.height, 1);
+          const cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(bmp.width * k)); cv.height = Math.max(1, Math.round(bmp.height * k));
+          const cx = cv.getContext('2d');
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);   /* PNG transparente: fundo branco no JPEG */
+          cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+          const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.8));
+          if (!blob || blob.size >= file.size) return file;
+          return new File([blob], (file.name || 'imagem').replace(/\.[^.]+$/, '') + '.jpg', {type: 'image/jpeg'});
+        } catch { return file; }
+      }
       async function upload(file, n) {
+        file = await shrinkImage(file);
         const ext = ((file.name || '').match(/\.([a-z0-9]{1,6})$/i) || [, (file.type.split('/')[1] || 'bin').replace(/[^a-z0-9]/gi, '')])[1].toLowerCase();
         const base = (file.name || 'imagem').replace(/\.[^.]+$/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9_-]+/gi, '_').slice(0, 40) || 'ficheiro';
         const path = `${corp()}/9999/${n}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${base}.${ext}`;

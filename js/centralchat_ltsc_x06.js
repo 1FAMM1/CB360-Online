@@ -922,6 +922,7 @@
             return m.file_url ? `${m.preview_url ? `<img data-ccf="${esc(m.preview_url)}" alt="" class="cc-prev">` : ''}<a class="cc-file" data-ccf="${f}" href="#" target="_blank" rel="noopener" download="${esc(m.file_name || 'ficheiro')}">📎 ${hl(esc(m.file_name || 'Ficheiro'))}</a>${cap}` : '📎 Ficheiro';
           case 'location': return locHTML(m.payload);
           case 'loc_req': return `<span class="cc-locreq">${MI('my_location')}Pedido de localização enviado</span>`;
+          case 'image_once': return `<span class="cc-locreq">${MI('looks_one')}Foto · ver uma vez (abre-se só na Mobile)</span>`;
           case 'contact': {   /* contacto partilhado na Mobile: elemento da corporação ou outro número */
             const p = m.payload || {}, nm = String(p.name || 'Contacto'), tel = String(p.phone || '').replace(/[^\d+]/g, '');
             const ini = nm.replace(/^[A-ZÀ-Ü0-9ª.º]{1,5}\s+-\s+/, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';

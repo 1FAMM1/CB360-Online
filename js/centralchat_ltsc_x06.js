@@ -437,6 +437,12 @@
           #page-central-chat .cc-loc-osm {position: absolute; right: 4px; bottom: 2px; font-size: 9px; color: #333; background: rgba(255,255,255,.75); padding: 0 4px; border-radius: 3px;}
           #page-central-chat .cc-loc-i {display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 11.5px;}
           #page-central-chat .cc-loc-i a {color: #c62828; font-weight: 700;}
+          #page-central-chat .fmt-code {font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; background: rgba(127,127,127,.18); padding: 0 4px; border-radius: 4px;}
+          #page-central-chat .cc-ct {width: 250px; max-width: 100%; white-space: normal; display: flex; align-items: center; gap: 10px;}
+          #page-central-chat .cc-ct-av {width: 42px; height: 42px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; background: #607d8b;}
+          #page-central-chat .cc-ct b {display: block;}
+          #page-central-chat .cc-ct small {display: block; opacity: .8; font-size: 12px;}
+          #page-central-chat .cc-ct a {color: inherit; font-weight: 700;}
           #page-central-chat .cc-locreq {display: inline-flex; align-items: center; gap: 6px; font-weight: 700;}
           #page-central-chat .cc-locreq .material-icons {color: #e53935; font-size: 18px;}
           /* links: clicáveis e com pré-visualização */
@@ -916,7 +922,13 @@
             return m.file_url ? `${m.preview_url ? `<img data-ccf="${esc(m.preview_url)}" alt="" class="cc-prev">` : ''}<a class="cc-file" data-ccf="${f}" href="#" target="_blank" rel="noopener" download="${esc(m.file_name || 'ficheiro')}">📎 ${hl(esc(m.file_name || 'Ficheiro'))}</a>${cap}` : '📎 Ficheiro';
           case 'location': return locHTML(m.payload);
           case 'loc_req': return `<span class="cc-locreq">${MI('my_location')}Pedido de localização enviado</span>`;
-          default: return linkify(hl(mentions(esc(m.message || ''))));
+          case 'contact': {   /* contacto partilhado na Mobile: elemento da corporação ou outro número */
+            const p = m.payload || {}, nm = String(p.name || 'Contacto'), tel = String(p.phone || '').replace(/[^\d+]/g, '');
+            const ini = nm.replace(/^[A-ZÀ-Ü0-9ª.º]{1,5}\s+-\s+/, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
+            const sub = p.kind === 'member' ? `Elemento da corporação · ID ${esc(p.n_int || '')}` : (tel ? `<a href="tel:${esc(tel)}">${esc(p.phone)}</a>` : '');
+            return `<div class="cc-ct"><div class="cc-ct-av">${esc(ini)}</div><div><b>${esc(nm)}</b><small>${sub}</small></div></div>`;
+          }
+          default: return fmtText(linkify(hl(mentions(esc(m.message || '')))));
         }
       }
       /* ===== ÁUDIO (balão como na Mobile) ===== */
@@ -968,6 +980,23 @@
       }
       /* links clicáveis; o primeiro ganha pré-visualização (preenchida depois por lpHydrate) */
       const LP_API = 'https://cb-360-app.vercel.app/api/linkPreview';
+      function fmtText(html) {
+        /* formatação como no WhatsApp: *negrito*, _itálico_, ~riscado~ e ```monoespaçado```; não mexe dentro de ligações nem de etiquetas */
+        let inA = 0;
+        return String(html).split(/(<[^>]+>)/).map(part => {
+          if (part.charAt(0) === '<') {
+            if (/^<a[\s>]/i.test(part)) inA++;
+            else if (/^<\/a>/i.test(part)) inA = Math.max(0, inA - 1);
+            return part;
+          }
+          if (inA || !part) return part;
+          return part
+            .replace(/```([^`]+?)```/g, '<code class="fmt-code">$1</code>')
+            .replace(/(^|[\s(])\*(?=\S)([^*\n]*?\S)\*(?=$|[\s.,;:!?)])/g, '$1<b>$2</b>')
+            .replace(/(^|[\s(])_(?=\S)([^_\n]*?\S)_(?=$|[\s.,;:!?)])/g, '$1<i>$2</i>')
+            .replace(/(^|[\s(])~(?=\S)([^~\n]*?\S)~(?=$|[\s.,;:!?)])/g, '$1<s>$2</s>');
+        }).join('');
+      }
       function linkify(html) {
         let first = '';
         const out = html.replace(/(<[^>]*>)|\bhttps?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/gi, (all, tag) => {

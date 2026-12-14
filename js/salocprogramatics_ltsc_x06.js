@@ -6680,7 +6680,7 @@
         delete supabaseData.corpPhoneMobile;
         delete supabaseData.corpPhoneLandline;
         delete supabaseData.corpEmail;
-        let insertedId = null;
+        let insertedId = null, prevStatus = null;
         try {
           if (!isUpdate && !isOperational) {
             const checkUrl = `${SUPABASE_URL}/rest/v1/sitop_vehicles?select=vehicle&vehicle=eq.${encodeURIComponent(vehicle)}&gdh_op=is.null&corp_oper_nr=eq.${encodeURIComponent(corpOperNr)}`;
@@ -6703,12 +6703,9 @@
           if (!response.ok) throw new Error("Erro ao enviar dados ao Supabase.");
           const savedRows = await response.json();
           if (!isUpdate) insertedId = savedRows?.[0]?.id ?? null;
-          const statusRes = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_status?vehicle=eq.${encodeURIComponent(vehicle)}`, {
-            method: "PATCH",
-            headers: {...getSupabaseHeaders(), "Content-Type": "application/json"},
-            body: JSON.stringify({ is_inop: !isOperational })
-          });
-          if (!statusRes.ok) console.warn("⚠️ Erro ao atualizar status do veículo.");
+          /* estado no vehicle_status igual ao do botão manual de Estados dos Veículos:
+             is_inop + current_status (o Painel Digital lê o current_status) e registo no vehicle_status_log */
+          prevStatus = await sitopSetVehicleStatus(vehicle, corpOperNr, !isOperational);
           const { to, cc, bcc } = await fetchCREPCSitopRecipientsFromSupabase(corpOperNr);
           const greeting = getGreeting();
           const commanderName = await getCommanderName(corpOperNr);
@@ -6762,11 +6759,7 @@
                   });
                 }
               }
-              await fetch(`${SUPABASE_URL}/rest/v1/vehicle_status?vehicle=eq.${encodeURIComponent(vehicle)}`, {
-                method: "PATCH",
-                headers: {...getSupabaseHeaders(), "Content-Type": "application/json"},
-                body: JSON.stringify({ is_inop: isOperational })
-              });
+              if (prevStatus) await sitopSetVehicleStatus(vehicle, corpOperNr, prevStatus.is_inop, prevStatus);
             } catch (rollbackErr) {
               console.error("Falha ao reverter estado após erro de envio:", rollbackErr);
             }
@@ -6777,6 +6770,31 @@
         } finally {
           saveBtn.disabled = false;
         }
+      }
+      /* INOP / OP no vehicle_status (SALOC). Devolve o estado anterior, para reverter se o envio falhar.
+         restore: estado anterior a repor (sem novo registo no log). */
+      async function sitopSetVehicleStatus(vehicle, corp, inop, restore) {
+        const url = `${SUPABASE_URL}/rest/v1/vehicle_status?vehicle=eq.${encodeURIComponent(vehicle)}&corp_oper_nr=eq.${encodeURIComponent(corp)}`;
+        let prev = null;
+        if (!restore) {
+          const r0 = await fetch(`${url}&select=is_inop,current_status`, {headers: getSupabaseHeaders()});
+          prev = r0.ok ? ((await r0.json())[0] || null) : null;
+        }
+        const body = restore ? {is_inop: !!restore.is_inop, current_status: restore.current_status ?? null}
+                             : {is_inop: inop, current_status: inop ? 'Inoperacional' : 'Disponível'};
+        const r = await fetch(url, {method: 'PATCH', headers: {...getSupabaseHeaders(), 'Content-Type': 'application/json', Prefer: 'return=representation'}, body: JSON.stringify(body)});
+        const upd = r.ok ? await r.json().catch(() => []) : [];
+        if (!r.ok || !Array.isArray(upd) || !upd.length) {
+          console.warn(`⚠️ Estado do veículo ${vehicle} não foi atualizado (HTTP ${r.status}${r.ok ? ', viatura não encontrada' : ''}).`);
+          return prev;
+        }
+        if (!restore) {
+          const nint = sessionStorage.getItem('currentNInt') || '';
+          fetch(`${SUPABASE_URL}/rest/v1/vehicle_status_log`, {method: 'POST', headers: getSupabaseHeaders(),
+            body: JSON.stringify({corp_oper_nr: corp, vehicle, action: inop ? 'INOP' : 'Em Parque (manual)', sent_by: nint, sent_by_name: 'CB360 Online · SALOC',
+                                  is_read: true, read_at: new Date().toISOString(), read_by: nint})}).catch(e => console.warn('Registo do estado:', e));
+        }
+        return prev;
       }
       /* há quanto tempo (a partir do GDH "DDHHMMMESAA") */
       function sitopAgo(gdh) {

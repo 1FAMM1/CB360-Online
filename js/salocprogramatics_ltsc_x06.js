@@ -1817,11 +1817,11 @@
             LISTA DE COMPARÊNCIAS EM EVENTOS
           </div>
           <div class="major-card-body">
-            <section class="slx-box"><div class="slx-bh"><span class="slx-n">1</span>Evento</div><div class="slx-grid slx-g2"><div class="slx-f"><label for="attendance-event-name">Nome do evento</label><input type="text" id="attendance-event-name" class="slx-in"></div><div class="slx-f"><label for="attendance-recent-events">Eventos recentes</label><select id="attendance-recent-events" class="slx-in"><option></option></select></div></div></section><section class="slx-box"><div class="slx-bh"><span class="slx-n">2</span>Listagem<div class="slx-tools"><span class="slx-chip slx-dark">Contactados <b id="contact-attendance-total">0</b></span><span class="slx-chip slx-ok">Comparece <b id="contact-attendance">0</b></span><span class="slx-chip slx-bad">Não comparece <b id="contact-noattendance">0</b></span></div></div><div class="sl-195 slx-tbl">
+            <section class="slx-box"><div class="slx-bh"><span class="slx-n">1</span>Evento</div><div class="slx-grid slx-g2"><div class="slx-f"><label for="attendance-event-name">Nome do evento</label><input type="text" id="attendance-event-name" class="slx-in"></div><div class="slx-f"><label for="attendance-recent-events">Eventos recentes</label><select id="attendance-recent-events" class="slx-in"><option></option></select></div></div></section><section class="slx-box"><div class="slx-bh"><span class="slx-n">2</span>Listagem<div class="slx-tools"><span class="slx-chip slx-dark">Contactados <b id="contact-attendance-total">0</b></span><span class="slx-chip slx-ok">Comparece <b id="contact-attendance">0</b></span><span class="slx-chip slx-bad">Não comparece <b id="contact-noattendance">0</b></span><span class="slx-chip">Acompanhantes <b id="contact-attendance-companions">0</b></span></div></div><div class="sl-195 slx-tbl">
                 <table class="sl-143">
-                  <thead><tr><th style="width:70px">Nº Int.</th><th style="width:110px">Patente</th><th>Nome completo</th><th>Telefone</th><th>Telemóvel</th><th colspan="2" style="width:170px">Comparência</th><th>Motivo de falta</th></tr></thead>
+                  <thead><tr><th style="width:70px">Nº Int.</th><th style="width:110px">Patente</th><th>Nome completo</th><th>Telefone</th><th>Telemóvel</th><th colspan="2" style="width:170px">Comparência</th><th style="width:110px">Acompanhantes</th><th>Motivo de falta</th></tr></thead>
                   <tbody id="attendance-list-tbody">
-                    <tr><td class="sl-234" colspan="8">Sem registos</td></tr>
+                    <tr><td class="sl-234" colspan="9">Sem registos</td></tr>
                   </tbody>
                 </table>
               </div></section>
@@ -8573,6 +8573,14 @@
           const id = e.target.dataset.id;
           const motiveInput = tbody.querySelector(`.att-motive[data-id="${id}"]`);
           if (!motiveInput) return;
+          const compInput = tbody.querySelector(`.att-comp[data-id="${id}"]`);
+          if (compInput) {   /* acompanhantes: só quem comparece */
+            const on = e.target.value === "sim";
+            compInput.disabled = !on;
+            if (!on) compInput.value = "";
+            compInput.style.background = on ? "" : "#f5f5f5";
+            compInput.style.cursor = on ? "text" : "not-allowed";
+          }
           if (e.target.value === "nao") {
             motiveInput.disabled = false;
             motiveInput.style.background = "";
@@ -8587,6 +8595,9 @@
             motiveInput.style.cursor = "not-allowed";
           }
         }
+      });
+      document.getElementById("attendance-list-tbody")?.addEventListener("input", (e) => {
+        if (e.target.classList.contains("att-comp")) updateAttendanceCounts(e.currentTarget);
       });
       document.getElementById("attendance-list-emit")?.addEventListener("click", () => {
         const tbody = document.getElementById("attendance-list-tbody");
@@ -8614,6 +8625,8 @@
         totalEl.dataset.total = "0";
         document.getElementById("contact-attendance").textContent = "0";
         document.getElementById("contact-noattendance").textContent = "0";
+        const compEl0 = document.getElementById("contact-attendance-companions");
+        if (compEl0) compEl0.textContent = "0";
         tbody.style.opacity = "0.5";
         try {
           const corpOperNr = sessionStorage.getItem("currentCorpOperNr");
@@ -8633,7 +8646,7 @@
           });
           tbody.style.opacity = "1";
           if (!filtered.length) {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:8px;font-size:14px;color:#999;">Sem registos</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:8px;font-size:14px;color:#999;">Sem registos</td></tr>`;
             return;
           }
           const quadDef = [{code: "QCOM", title: "QUADRO DE COMANDO"}, {code: "QATIV", title: "QUADRO ATIVO"}, {code: "QEST", title: "QUADRO DE ESTAGIÁRIOS"},
@@ -8648,7 +8661,7 @@
             const headerTr = document.createElement("tr");
             headerTr.className = "quadro-header-row";
             headerTr.innerHTML = `
-              <td colspan="8" style="background:#ffebeb;color:#a70c0c;font-weight:bold;text-align:left;
+              <td colspan="9" style="background:#ffebeb;color:#a70c0c;font-weight:bold;text-align:left;
                   padding:8px 10px;font-size:13px;border:1px solid #ccc;border-left:2px solid #d81c1c;
                   letter-spacing:0.05em;">
                 <i class="fa-solid fa-diamond"></i> ${quadro.title} (${elems.length})
@@ -8676,6 +8689,10 @@
                     Não
                   </label>
                 </td>
+                <td style="${tdStyle} width:110px;">
+                  <input type="number" class="att-comp" data-id="${item.id}" min="0" max="20" step="1" inputmode="numeric" placeholder="0" disabled title="Nº de acompanhantes (só quem comparece)"
+                  style="width:64px;font-size:12px;padding:3px 6px;border:1px solid #ccc;border-radius:3px;background:#f5f5f5;text-align:center;cursor:not-allowed;">
+                </td>
                 <td style="${tdStyle} text-align:left;">
                   <input type="text" class="att-motive" data-id="${item.id}" placeholder="Motivo de não comparência." disabled
                   style="width:100%;font-size:12px;padding:3px 6px;border:1px solid #ccc;border-radius:3px;background:#f5f5f5;color:#999;cursor:not-allowed;"
@@ -8698,14 +8715,14 @@
             });
           });
           if (!totalRendered) {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:8px;font-size:13px;color:#999;">Sem registos classificados</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:8px;font-size:13px;color:#999;">Sem registos classificados</td></tr>`;
           }
           totalEl.textContent = `0/${filtered.length}`;
           totalEl.dataset.total = filtered.length;
           await loadRecentAttendanceEvents(); 
         } catch (err) {
           tbody.style.opacity = "1";
-          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:8px;font-size:12px;color:red;">Erro ao carregar lista.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:8px;font-size:12px;color:red;">Erro ao carregar lista.</td></tr>`;
           console.error("Erro ao carregar lista de comparências:", err);
         }
       }
@@ -8717,6 +8734,13 @@
         document.getElementById("contact-attendance").textContent = yesCount;
         document.getElementById("contact-noattendance").textContent = noCount;
         totalEl.textContent = `${yesCount + noCount}/${total}`;
+        const compEl = document.getElementById("contact-attendance-companions");
+        if (compEl) compEl.textContent = [...tbody.querySelectorAll('.att-comp:not([disabled])')].reduce((t, i) => t + attCompanions(i), 0);
+      }
+      /* acompanhantes de uma linha: inteiro 0–20 (vazio = 0) */
+      function attCompanions(input) {
+        const n = parseInt(input?.value, 10);
+        return Number.isFinite(n) ? Math.min(20, Math.max(0, n)) : 0;
       }
       /* ===== ATTENDANCE LIST EMIT ===== */
       document.getElementById("attendance-list-emit")?.addEventListener("click", async () => {
@@ -8751,7 +8775,7 @@
               n_int: row.children[0]?.textContent.trim(),
               patent: row.children[1]?.textContent.trim(),
               full_name: row.children[2]?.textContent.trim(),
-              attends: radioYes?.checked ? "Sim" : radioNo?.checked ? "Não" : "—",
+              attends: radioYes?.checked ? (attCompanions(row.querySelector('.att-comp')) ? `Sim (+${attCompanions(row.querySelector('.att-comp'))})` : "Sim") : radioNo?.checked ? "Não" : "—",
               motive: row.querySelector('.att-motive')?.value.trim() || ""
             });
           });
@@ -8879,7 +8903,8 @@
             if (!radioYes && !radioNo) return;
             const n_int = parseInt(tr.children[0]?.textContent.trim(), 10);
             if (isNaN(n_int)) return;
-            records.push({event_id: eventId, n_int, attends: radioYes?.checked ? "sim" : radioNo?.checked ? "nao" : null, motive: tr.querySelector('.att-motive')?.value.trim() || null});
+            records.push({event_id: eventId, n_int, attends: radioYes?.checked ? "sim" : radioNo?.checked ? "nao" : null, motive: tr.querySelector('.att-motive')?.value.trim() || null,
+                          companions: radioYes?.checked ? attCompanions(tr.querySelector('.att-comp')) : null});
           });
           if (records.length > 0) {
             await salocCheckRes(await fetch(
@@ -8941,7 +8966,7 @@
             if (input) input.value = evData[0].event_name;
           }
           const recResp = await fetch(
-            `${SUPABASE_URL}/rest/v1/attendance_records?event_id=eq.${eventId}&select=n_int,attends,motive`, {
+            `${SUPABASE_URL}/rest/v1/attendance_records?event_id=eq.${eventId}&select=n_int,attends,motive,companions`, {
               headers: getSupabaseHeaders()
             }
           );
@@ -8956,6 +8981,14 @@
             const radioYes = tr.querySelector('.att-radio[value="sim"]');
             const radioNo = tr.querySelector('.att-radio[value="nao"]');
             const motiveInput = tr.querySelector('.att-motive');
+            const compInput = tr.querySelector('.att-comp');
+            if (compInput) {
+              const on = rec.attends === "sim";
+              compInput.disabled = !on;
+              compInput.value = on && rec.companions ? rec.companions : "";
+              compInput.style.background = on ? "" : "#f5f5f5";
+              compInput.style.cursor = on ? "text" : "not-allowed";
+            }
             if (rec.attends === "sim" && radioYes) {
               radioYes.checked = true;
               if (motiveInput) {motiveInput.disabled = true; motiveInput.value = ""; motiveInput.style.background = "#f5f5f5"; motiveInput.style.color = "#999"; motiveInput.style.cursor = "not-allowed";}

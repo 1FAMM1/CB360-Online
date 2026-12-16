@@ -2231,3 +2231,46 @@
       if (document.body) startObs(); else document.addEventListener('DOMContentLoaded', startObs);
       window.cb360FitTables = schedule;
     })();
+    /* =======================================
+    HISTÓRICO DO BROWSER (Voltar / Avançar)
+    Cada página aberta pelo menu lateral ou pelos cartões fica no histórico do browser:
+    o Voltar do browser (ou do rato) volta à página anterior do CB360 em vez de sair para o login.
+    ======================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      const btns = () => [...document.querySelectorAll('.sidebar [data-page]')];
+      let replaying = false;
+      try {
+        if (!history.state || typeof history.state.cb360 !== 'number') {
+          history.replaceState({cb360: btns().findIndex(b => b.dataset.page === 'page-main')}, '');
+        }
+      } catch (_) {}
+      /* clique no menu (ou num cartão, que clica o botão do menu): nova entrada no histórico */
+      document.addEventListener('click', e => {
+        if (replaying) return;
+        const b = e.target.closest('.sidebar [data-page]');
+        if (!b) return;
+        const i = btns().indexOf(b);
+        if (i < 0 || history.state?.cb360 === i) return;
+        setTimeout(() => { try { history.pushState({cb360: i}, ''); } catch (_) {} }, 0);
+      }, true);
+      /* Voltar / Avançar: abre os submenus pais que estiverem fechados e clica o botão dessa página */
+      window.addEventListener('popstate', e => {
+        const i = e.state?.cb360;
+        const b = typeof i === 'number' ? btns()[i] : null;
+        if (!b) return;
+        replaying = true;
+        try {
+          const chain = [];
+          for (let n = b.parentElement; n && !n.classList.contains('sidebar'); n = n.parentElement) {
+            if ((n.classList.contains('submenu') || n.classList.contains('sub-submenu')) && n.previousElementSibling) chain.unshift(n.previousElementSibling);
+          }
+          chain.forEach(t => {
+            const menu = t.nextElementSibling;
+            if (!t.classList.contains('active') || (menu && getComputedStyle(menu).display === 'none')) t.click();
+          });
+          b.click();
+        } finally {
+          replaying = false;
+        }
+      });
+    });

@@ -191,7 +191,7 @@
     let cb360ClassOcorrReportMapLoaded = false
     let cb360ClassOcorrDescMap = {}; 
     let cb360ClassOcorrDescMapLoaded = false;
-    const CB360_VICTIM_CATEGORIES = ['Bombeiro', 'APC', 'Cívil'];
+    const CB360_VICTIM_CATEGORIES = ['Bombeiro', 'APC', 'Civil'];   /* 'Civil' sem acento: é a chave do resumo (goc-vict-sum-Civil-*) e do relatório (catMap) */
     const CB360_VICTIM_SEVERITIES = ['Leve', 'Grave', 'Morto', 'Assistido'];
     const STATUS_COLORS = {"": "#FFF", "Alerta": "#FFE0B2", "Análise": "#FFE0B2", "Despacho": "#FFE0B2", "Despacho 1º Alerta": "#FFE0B2", "Chegada ao TO": "#FFE0B2", "Em Curso": "#FFCDD2", "Recusada": "#FFCDD2", 
                            "Em Resolução": "#BBDEFB", "Vigilância": "#BBDEFB", "Conclusão": "#C8E6C9", "Encerrada": "#C8E6C9", "Falso Alarme": "#C8E6C9", "Falso Alerta": "#C8E6C9", "Anulada": "#C8E6C9"};
@@ -5622,7 +5622,8 @@
           console.error('Erro ao obter vítimas:', await response.text());
           return [];
         }
-        return await response.json();
+        /* vítimas gravadas antes com 'Cívil' (com acento) passam a contar como 'Civil' */
+        return (await response.json()).map(v => v && v.category === 'Cívil' ? {...v, category: 'Civil'} : v);
       } catch (err) {
         console.error('Erro fetchCb360Victims:', err);
         return [];

@@ -465,6 +465,8 @@
           .slx .slx-tbl tbody button:hover {filter: brightness(.95);}
           .slx .slx-tbl tbody input[type="checkbox"], .slx .slx-tbl tbody input[type="radio"] {accent-color: #c0392b;}
           .slx .slx-tbl tbody input[type="text"] {height: 28px; border: 1px solid #c8c8c8; border-radius: 6px; padding: 0 8px; box-sizing: border-box;}
+          .slx .slx-tbl tbody input[type="number"] {height: 28px; border: 1px solid #c8c8c8; border-radius: 6px; padding: 0 4px 0 8px; box-sizing: border-box;}
+          .slx .slx-tbl tbody input[type="number"]:focus {outline: none; border-color: #c0392b; box-shadow: 0 0 0 3px rgba(192,57,43,.18);}
           .slx .slx-head {display: flex; align-items: center; gap: 8px;}
           .slx .slx-head svg {opacity: .9;}
   
@@ -8691,7 +8693,7 @@
                 </td>
                 <td style="${tdStyle} width:110px;">
                   <input type="number" class="att-comp" data-id="${item.id}" min="0" max="20" step="1" inputmode="numeric" placeholder="0" disabled title="Nº de acompanhantes (só quem comparece)"
-                  style="width:64px;font-size:12px;padding:3px 6px;border:1px solid #ccc;border-radius:3px;background:#f5f5f5;text-align:center;cursor:not-allowed;">
+                  style="width:64px;font-size:12px;background:#f5f5f5;text-align:center;cursor:not-allowed;">
                 </td>
                 <td style="${tdStyle} text-align:left;">
                   <input type="text" class="att-motive" data-id="${item.id}" placeholder="Motivo de não comparência." disabled
@@ -8703,8 +8705,8 @@
                       this.style.boxShadow='0 0 0 3px rgba(252,165,165,0.3)';
                       this.dataset.errorFocus='false';
                     } else {
-                      this.style.border='1px solid #93c5fd';
-                      this.style.boxShadow='0 0 0 3px rgba(147,197,253,0.3)';
+                      this.style.border='1px solid #c0392b';
+                      this.style.boxShadow='0 0 0 3px rgba(192,57,43,0.18)';
                     }"
                   onblur="this.style.border='1px solid #ccc';this.style.boxShadow='';">
                 </td>

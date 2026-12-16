@@ -426,7 +426,7 @@
         // ===== ATTENDANCE LIST =====
         if (type === "attendance_list") {
           const quadMap = {QCOM: {startRow: 11, endRow: 13}, QATIV: {startRow: 19, endRow: 118}, QEST: {startRow: 124, endRow: 144},
-                           QEA: {startRow: 150, endRow: 159}, QHR: {startRow: 165, endRow: 184},};
+                           QEA: {startRow: 150, endRow: 159}, QHR: {startRow: 165, endRow: 194},};
           const { quad, eventName, corpName } = data;
           const tplRes = await fetch(TEMPLATES.attendance_list);
           const workbook = new ExcelJS.Workbook();
@@ -447,13 +447,15 @@
               const cPatent = ws.getCell(`C${r}`);
               const cName = ws.getCell(`F${r}`);
               const cAttends = ws.getCell(`M${r}`);
-              const cMotive = ws.getCell(`N${r}`);
+              const cCompanions = ws.getCell(`N${r}`);   /* acompanhantes (só de quem comparece) */
+              const cMotive = ws.getCell(`O${r}`);
               cNInt.value = el.n_int || "";
               cPatent.value = el.patent || "";
               cName.value = el.full_name || "";
               cAttends.value = el.attends || "—";
+              cCompanions.value = Number(el.companions) > 0 ? Number(el.companions) : "";
               cMotive.value = el.motive || "";
-              [cNInt, cPatent, cName, cAttends, cMotive].forEach(fitCellTemplate);
+              [cNInt, cPatent, cName, cAttends, cCompanions, cMotive].forEach(fitCellTemplate);
             });
             const filledCount = Math.min(elements.length, maxRows);
             for (let i = filledCount; i < maxRows; i++) {

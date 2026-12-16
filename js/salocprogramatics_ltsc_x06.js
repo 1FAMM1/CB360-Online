@@ -8777,7 +8777,8 @@
               n_int: row.children[0]?.textContent.trim(),
               patent: row.children[1]?.textContent.trim(),
               full_name: row.children[2]?.textContent.trim(),
-              attends: radioYes?.checked ? (attCompanions(row.querySelector('.att-comp')) ? `Sim (+${attCompanions(row.querySelector('.att-comp'))})` : "Sim") : radioNo?.checked ? "Não" : "—",
+              attends: radioYes?.checked ? "Sim" : radioNo?.checked ? "Não" : "—",
+              companions: radioYes?.checked ? attCompanions(row.querySelector('.att-comp')) : 0,
               motive: row.querySelector('.att-motive')?.value.trim() || ""
             });
           });

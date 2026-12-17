@@ -4585,9 +4585,9 @@
       const employeeName = select.options[select.selectedIndex].text;
       const year = parseInt(yearSelect.value);
       const periods = [];
-      for (let i = 1; i <= 3; i++) {
-        const startVal = document.getElementById(`holiday-start-${i}`).value;
-        const endVal = document.getElementById(`holiday-end-${i}`).value;
+      for (let i = 1; i <= 6; i++) {   /* até 6 períodos (o formulário tem 6 linhas) */
+        const startVal = document.getElementById(`holiday-start-${i}`)?.value;
+        const endVal = document.getElementById(`holiday-end-${i}`)?.value;
         if (startVal && endVal) {
           const startDate = new Date(startVal.replace(/-/g, '/'));
           const endDate = new Date(endVal.replace(/-/g, '/'));

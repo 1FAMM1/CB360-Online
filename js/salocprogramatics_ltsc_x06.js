@@ -8916,7 +8916,7 @@
             if (!radioYes && !radioNo) return;
             const n_int = parseInt(tr.children[0]?.textContent.trim(), 10);
             if (isNaN(n_int)) return;
-            records.push({event_id: eventId, n_int, attends: radioYes?.checked ? "sim" : radioNo?.checked ? "nao" : null, motive: tr.querySelector('.att-motive')?.value.trim() || null,
+            records.push({event_id: eventId, corp_oper_nr: corpOperNr, n_int, attends: radioYes?.checked ? "sim" : radioNo?.checked ? "nao" : null, motive: tr.querySelector('.att-motive')?.value.trim() || null,
                           companions: radioYes?.checked ? attCompanions(tr.querySelector('.att-comp')) : null});
           });
           if (records.length > 0) {

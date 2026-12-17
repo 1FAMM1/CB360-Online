@@ -194,6 +194,8 @@
           #page-inem-services .ems-chat-to b {color: #2c3e50;}
           #page-inem-services .ems-chat-to .to {display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 12px; background: #fff; border: 1px solid #dfe3e7; color: #2c3e50;}
           #page-inem-services .ems-chat-to .to em {font-style: normal; font-weight: 800; color: #c0392b;}
+          #page-inem-services .ems-chat-to .to.nopush {border-color: #f1b0ab; background: #fdf0ee;}   /* sem notificações na app: não recebe a push */
+          #page-inem-services .ems-chat-to .to .np {font-size: 12px; line-height: 1;}
           #page-inem-services .ems-chat-to.test {background: #fff3cd; border: 1px solid #f0c36d; border-radius: 8px; padding: 6px 10px; color: #7a5200; font-weight: 700;}
           #page-inem-services .ems-chat-to.none {color: #b71c1c; font-weight: 700;}
           #page-inem-services .ems-card > .wsms-card-body {padding: 12px 16px;}
@@ -2510,7 +2512,18 @@
               box.innerHTML = `⚠️ MODO TESTE: no chat, a saída vai só para o ${esc(rows[0].n_int)} ${esc(rows[0].name)}.`;
               return;
             }
-            box.innerHTML = `<b>Chat CB360:</b>${rows.map(r => `<span class="to"><em>${esc(r.n_int)}</em>${esc(r.name)}</span>`).join('')}`;
+            box.innerHTML = `<b>Chat CB360:</b>${rows.map(r => `<span class="to" data-n="${esc(r.n_int)}"><em>${esc(r.n_int)}</em>${esc(r.name)}</span>`).join('')}`;
+            /* 🔕 em quem não tem notificações ativas na app (SQL 134): a mensagem fica no chat, mas não recebe a push */
+            rpcChat('cb360_push_status', {p_nints: rows.map(r => String(r.n_int))}).then(st => {
+              if (seq !== chatSeq) return;
+              (st || []).filter(s => !s.has_push).forEach(s => {
+                const el = box.querySelector(`.to[data-n="${CSS.escape(String(s.n_int))}"]`);
+                if (!el || el.classList.contains('nopush')) return;
+                el.classList.add('nopush');
+                el.title = 'Sem notificações ativas na CB360 Mobile: a saída fica no chat, mas não recebe o aviso no telemóvel.';
+                el.insertAdjacentHTML('beforeend', '<span class="np" aria-label="sem notificações">🔕</span>');
+              });
+            }).catch(e => console.warn('[WSMS INEM] estado das notificações:', e));
           } catch (e) {
             if (seq !== chatSeq) return;
             box.classList.add('none');

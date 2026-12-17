@@ -3934,8 +3934,10 @@
     async function loadEmployeesForHolidays() {
       try {
         const corpOperNr = sessionStorage.getItem("currentCorpOperNr");
+        /* só funcionários ativos: sem data de saída, ou com saída de hoje em diante */
+        const today = new Date().toLocaleDateString('sv-SE');
         const response = await fetch(
-          `${SUPABASE_URL}/rest/v1/reg_employees?select=n_int,abv_name,team,function&corp_oper_nr=eq.${corpOperNr}&order=n_int`, {
+          `${SUPABASE_URL}/rest/v1/reg_employees?select=n_int,abv_name,team,function&corp_oper_nr=eq.${corpOperNr}&or=(exit_date.is.null,exit_date.gte.${today})&order=n_int`, {
             headers: getSupabaseHeaders()
           }
         );

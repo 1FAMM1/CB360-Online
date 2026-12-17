@@ -293,7 +293,8 @@
                             ${R(L('Estado:', 75) + S('win_state', 'width:100px', opts(['&nbsp;', 'Ativo', 'Inativo'])) + '<label style="display:none">Desde:</label>' + D('win_state_from', 'width:150px; display:none')
                                 + L('Tipo:', 30) + S('win_type', 'width:150px', opts(['&nbsp;', 'Administrador', 'Sub-Administrador', 'Utilizador']))
                                 + L('OFOPE:', 40) + S('win_ofope', 'width:75px', opts(['&nbsp;', 'Sim', 'Não'])) + '<label>Chefe de Secção:</label>' + S('win_section_chief', 'width:75px', opts(['&nbsp;', 'Sim', 'Não'])) + L('Vínculo:', 55) + S('link_type', 'width:150px', opts(['&nbsp;', 'Voluntário', 'Profissional'])))}
-                            ${R(L('Nº Interno:', 75) + I('win_n_int', 'width:60px', ' class="c"') + L('Nº Mecanográfico:', 125) + I('win_n_file', 'width:120px', ' class="c"'))}
+                            ${R(L('Nº Interno:', 75) + I('win_n_int', 'width:60px', ' class="c"') + L('Nº Mecanográfico:', 125) + I('win_n_file', 'width:120px', ' class="c"')
+                                + '<label id="win_inactive_access_lbl" style="display:none">Acesso excecional às APP\'s:</label>' + S('win_inactive_access', 'width:75px; display:none', '<option value="false">Não</option><option value="true">Sim</option>'))}
                             ${R(L('Patente:', 75) + S('win_patent', 'width:150px', '') + I('win_patent_abv', 'width:75px', ' class="c" readonly tabindex="-1"')
                                 + L('Secção:', 50) + S('win_section', 'width:110px', opts(['&nbsp;', '1ª Secção', '2ª Secção', '3ª Secção', '4ª Secção']))
                                 + L('Quadro:', 60) + S('win_quad', 'width:110px', opts(['&nbsp;', 'QCOM', 'QATIV', 'QEST', 'QEA', 'QHR', 'QRES'])))}
@@ -976,6 +977,12 @@
           const stateSelect = document.getElementById("win_state");
           const stateFromInput = document.getElementById("win_state_from");
           const stateFromLabel = stateFromInput ? stateFromInput.previousElementSibling : null;
+          /* acesso excecional às APP's (reg_elems.allow_inactive_access): só para inativos */
+          const excSel = document.getElementById("win_inactive_access");
+          const excLbl = document.getElementById("win_inactive_access_lbl");
+          const isInact = !!(stateSelect && stateSelect.value === "Inativo");
+          if (excSel) { excSel.style.display = isInact ? "inline-block" : "none"; if (!isInact) excSel.value = "false"; }
+          if (excLbl) excLbl.style.display = isInact ? "inline-block" : "none";
           if (stateSelect && stateSelect.value === "Inativo") {
             if (stateFromInput) stateFromInput.style.display = "inline-block";
             if (stateFromLabel && stateFromLabel.tagName === "LABEL") {
@@ -1029,7 +1036,7 @@
                   <td style="text-align:center">${row.n_file ?? ""}</td>
                   <td style="text-align:center">${row.patent ?? ""}</td>
                   <td style="text-align:center">${row.full_name ?? ""}</td>
-                  <td style="text-align:center; color: ${row.elem_state ? 'green' : 'red'}">${row.elem_state ? 'ATIVO' : 'INATIVO'}</td>
+                  <td style="text-align:center; color: ${row.elem_state ? 'green' : 'red'}">${row.elem_state ? 'ATIVO' : (row.allow_inactive_access ? 'INATIVO · EXC.' : 'INATIVO')}</td>
                   <td style="text-align:center">
                     <button class="btn-action"><i class="fa-solid fa-pen"></i></button>
                     <button class="btn-delete"><i class="fa-solid fa-trash-can"></i></button>
@@ -1172,6 +1179,9 @@
           if (document.getElementById("win_state_from")) {
             document.getElementById("win_state_from").value = row.inactive_from ?? "";
           }
+          if (document.getElementById("win_inactive_access")) {
+            document.getElementById("win_inactive_access").value = row.allow_inactive_access === true ? "true" : "false";
+          }
           if (document.getElementById("win_ofope")) {
             document.getElementById("win_ofope").value = row.is_ofope ? "Sim" : "Não";
           }
@@ -1292,6 +1302,7 @@
                                 email: val("win_mail"), emergency_contact: val("win_emergency_contact"), tat_nr: val("win_tat_nr"), tas_nr: val("win_tas_nr"), airport_card: val("win_airport_card"), airport_card_validate: dateVal("win_airport_card_validate"),
                                 airport_cc: val("win_airport_cc"), airport_cc_validate: dateVal("win_airport_cc_validate"), is_ofope: document.getElementById("win_ofope").value === "Sim", is_section_chief: document.getElementById("win_section_chief")?.value === "Sim",
                                 elem_state: document.getElementById("win_state").value === "Ativo", inactive_from: document.getElementById("win_state").value === "Inativo" ? dateVal("win_state_from") : null, link_type: val("link_type"),
+                                allow_inactive_access: document.getElementById("win_state").value === "Inativo" && document.getElementById("win_inactive_access")?.value === "true",
                                 acess: document.querySelector('.access-checkbox') ? Array.from(document.querySelectorAll('.access-checkbox:checked')).map(cb => cb.value).join(", ") : undefined, corp_oper_nr: corpOperNr,
                                 last_updated: new Date().toISOString(), user_role: mapUserRole()
                                };

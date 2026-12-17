@@ -2915,7 +2915,7 @@
       .evb-bar.full span {background: linear-gradient(90deg, #42a5f5, #1565c0);}
       .evb-ev-foot {display: flex; justify-content: space-between; font-size: 11px; color: #6c757d; margin-top: 3px;}
       .evb-pend {position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #f39c12; color: #fff; font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(243,156,18,.45);}
-      .evb-detail {background: #fff; border: 1px solid #e9ecef; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.05); height:550px }
+      .evb-detail {background: #fff; border: 1px solid #e9ecef; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.05); display: flex; flex-direction: column; max-height: calc(100vh - 370px); min-height: 300px;}
       .evb-dhead {padding: 14px 16px; border-bottom: 1px solid #e9ecef; background: #fafbfc; display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;}
       .evb-dhead h4 {margin: 0; font-size: 16px; color: #2c3e50;}
       .evb-dinfo {display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #6c757d; margin-top: 5px;}
@@ -2923,7 +2923,38 @@
       .evb-dact {margin-left: auto; display: flex; gap: 8px; align-items: center;}
       .evb-del {border: 1px solid #f1c0c0; background: #fff5f5; color: #c62828; border-radius: 8px; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; cursor: pointer;}
       .evb-del:hover {background: #ffe9e9;}
-      .evb-days {padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 460px); overflow-y: auto;}
+      .evb-days {padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; overflow-y: auto;}
+      /* ===== turnos: um por linha (hora · escalados · contador) + faixa "por decidir" ===== */
+      .evb-rows {display: flex; flex-direction: column; gap: 8px;}
+      .evb-row {border: 1px solid #e9ecef; border-radius: 10px; overflow: hidden; background: #fff;}
+      .evb-row-top {display: grid; grid-template-columns: 130px 1fr auto; align-items: center; gap: 14px; padding: 9px 14px;}
+      .evb-row-time b {display: block; font-size: 14px; color: #2c3e50;}
+      .evb-row-time small {font-size: 11px; color: #8a949e;}
+      .evb-slots {display: flex; gap: 6px; flex-wrap: wrap; min-width: 0;}
+      .evb-slot {display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 6px 0 4px; border-radius: 15px; background: #e8f5e9; color: #1b5e20; font-size: 12px; font-weight: 600; max-width: 100%;}
+      .evb-slot > i {width: 22px; height: 22px; border-radius: 50%; background: #2e7d32; color: #fff; font-size: 9.5px; font-style: normal; display: flex; align-items: center; justify-content: center; flex-shrink: 0;}
+      .evb-slot > span {white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+      .evb-slot .vb-btn.evb-x {width: 20px; height: 20px; border-radius: 50%; background: transparent; color: #2e7d32; font-size: 11px; margin-left: 2px;}
+      .evb-slot .vb-btn.evb-x:hover {background: #c8e6c9; color: #c62828;}
+      .evb-slot.empty {background: #fff; border: 1.5px dashed #cfd4da; color: #9aa3ab; padding: 0 12px; font-weight: 500;}
+      .evb-count {font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap;}
+      .evb-count.ok {background: #e3f2fd; color: #1565c0;} .evb-count.low {background: #fff3e0; color: #e65100;} .evb-count.zero {background: #fdecea; color: #c62828;}
+      .evb-cand {background: #fffaf2; border-top: 1px solid #f6e7cf; padding: 6px 14px 8px;}
+      .evb-cand-lb {font-size: 10.5px; font-weight: 700; color: #b26a00; text-transform: uppercase; letter-spacing: .5px; margin: 2px 0 4px;}
+      .evb-p {display: flex; align-items: center; gap: 10px; padding: 4px 0;}
+      .evb-p + .evb-p {border-top: 1px solid #f6efe3;}
+      .evb-p .evb-pname small .evb-warn {color: #c62828; font-weight: 700;}
+      .evb-p .evb-note {font-size: 11px; color: #8a949e; white-space: nowrap;}
+      .evb-p .vb-btn.evb-b {width: auto; height: 26px; padding: 0 10px; border-radius: 7px; font-size: 11.5px; gap: 5px;}
+      .evb-p .vb-btn.evb-b.ok {background: #2e7d32;}
+      .evb-p .vb-btn.evb-b.no {background: #fff; color: #c62828; border: 1px solid #f1c0c0;}
+      .evb-p .vb-btn.evb-b[disabled] {opacity: .35; cursor: not-allowed;}
+      .evb-p .vb-btn.evb-b + .vb-btn.evb-b {margin-left: 6px;}
+      .evb-rfoot {font-size: 11px; color: #8a949e; padding: 5px 14px 7px; border-top: 1px solid #f6f7f8;}
+      .evb-rfoot button {border: 0; background: none; color: #45556a; text-decoration: underline; cursor: pointer; font-size: 11px; padding: 0;}
+      .evb-rlist {padding: 0 14px 6px;}
+      .evb-rlist .evb-p {opacity: .75;}
+      @media (max-width: 1300px) {.evb-row-top {grid-template-columns: 110px 1fr; } .evb-row-top .evb-count {grid-column: 1 / -1; justify-self: start;}}
       .evb-day-title {font-size: 12px; font-weight: 700; color: #8b0000; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;}
       .evb-day-title::after {content: ""; flex: 1; height: 1px; background: #f1f3f5;}
       .evb-shifts {display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 10px; align-items: start; }
@@ -3058,6 +3089,11 @@
         const search = el.querySelector('.vb-search');
         search.oninput = () => { S.q = search.value; const pos = search.selectionStart; render(); const s2 = root().querySelector('.vb-search'); s2.focus(); s2.setSelectionRange(pos, pos); };
         el.querySelectorAll('.vb-btn[data-id]').forEach(b => b.onclick = () => setState(Number(b.dataset.id), b.dataset.s, b));
+        el.querySelectorAll('.evb-rtoggle').forEach(b => b.onclick = () => {   /* mostrar / esconder os não aprovados do turno */
+          const list = b.closest('.evb-rfoot').nextElementSibling;
+          list.hidden = !list.hidden;
+          b.textContent = list.hidden ? 'mostrar' : 'esconder';
+        });
         const del = el.querySelector('.evb-del');
         if (del) del.onclick = () => typeof deleteFullEvent === 'function' && deleteFullEvent(S.sel);
       }
@@ -3089,7 +3125,8 @@
                 <span>Local: <b>${esc(ev.location || '—')}</b></span>
                 <span>Datas: <b>${fmt(ev.date_start)}${ev.date_end && String(ev.date_end).slice(0, 10) !== String(ev.date_start).slice(0, 10) ? ' → ' + fmt(ev.date_end) : ''}</b></span>
                 ${ev.value != null ? `<span>Valor/hora: <b>${Number(ev.value).toFixed(2)} €</b></span>` : ''}
-                <span>Vagas: <b>${st.act}/${st.nec}</b></span>
+                <span>Preenchidos: <b>${st.act} de ${st.nec}</b></span>
+                ${st.pend ? `<span style="color:#b26a00;font-weight:700;">${st.pend} por decidir</span>` : ''}
               </div>
             </div>
             <div class="evb-dact"><button type="button" class="evb-del" title="Eliminar o evento, os turnos e as disponibilidades"><i class="fa-solid fa-trash-can"></i> Eliminar evento</button></div>
@@ -3098,29 +3135,69 @@
         return head + `<div class="evb-days">${days.map(d => `
             <div>
               <div class="evb-day-title">${fmtDay(d)}</div>
-              <div class="evb-shifts">${byDay[d].sort((a, b) => String(a.event_shift).localeCompare(String(b.event_shift))).map(s => shiftCard(ev.event, d, s)).join('')}</div>
+              <div class="evb-rows">${byDay[d].sort((a, b) => String(a.event_shift).localeCompare(String(b.event_shift))).map(s => shiftCard(ev.event, d, s)).join('')}</div>
             </div>`).join('')}</div>`;
       }
+      /* "16:00-22:00" → minutos de início/fim (fim depois da meia-noite passa para o dia seguinte) e duração */
+      function shiftSpan(day, txt) {
+        const m = String(txt || '').match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+        if (!m) return null;
+        const base = Date.parse(String(day).slice(0, 10) + 'T00:00:00') / 60000;
+        const s0 = base + (+m[1]) * 60 + (+m[2]);
+        let e0 = base + (+m[3]) * 60 + (+m[4]);
+        if (e0 <= s0) e0 += 1440;
+        return {start: s0, end: e0, mins: e0 - s0};
+      }
+      const durTxt = mins => { const h = Math.floor(mins / 60), mm = mins % 60; return mm ? `${h} h ${mm} min` : `${h} h`; };
+      /* outro turno já aprovado da mesma pessoa que se sobrepõe a este (em qualquer evento) */
+      function overlapOf(d) {
+        const me = shiftSpan(d.event_shift_date, d.event_shift);
+        if (!me) return null;
+        const n = String(parseInt(d.n_int, 10));
+        return S.disps.find(o => o.id !== d.id && String(parseInt(o.n_int, 10)) === n && ST[o.shift_state] === 'a' && (() => {
+          const x = shiftSpan(o.event_shift_date, o.event_shift);
+          return x && x.start < me.end && me.start < x.end;
+        })()) || null;
+      }
+      /* um turno por linha: hora e duração · escalados (pastilhas, com × para retirar) e vagas livres · contador;
+         em baixo, a faixa "por decidir" com Aprovar/Recusar; os não aprovados ficam escondidos numa linha */
       function shiftCard(name, day, s) {
         const act = parseInt(s.act_oper) || 0, nec = parseInt(s.nec_oper) || 0, full = nec > 0 && act >= nec;
-        const people = S.disps.filter(d => d.event === name && String(d.event_shift_date).slice(0, 10) === day && d.event_shift === s.event_shift)
-          .sort((a, b) => ['a', 'p', 'r'].indexOf(ST[a.shift_state] || 'p') - ['a', 'p', 'r'].indexOf(ST[b.shift_state] || 'p'));
-        const vcls = full ? 'full' : (nec && act / nec < .5 ? 'low' : '');
-        return `<div class="evb-shift">
-          <div class="evb-shift-head"><span class="evb-time"><i class="fa-solid fa-clock"></i> ${esc(s.event_shift)}</span><span class="evb-vagas ${vcls}">${full ? 'Completo' : 'Vagas'} ${act}/${nec}</span></div>
-          <div class="evb-bar ${full ? 'full' : ''}"><span style="width:${nec ? Math.min(100, act / nec * 100) : 0}%"></span></div>
-          <div class="evb-people">${people.length ? people.map(d => {
-            const k = ST[d.shift_state] || 'p', e = S.elems[d.n_int] || S.elems[String(parseInt(d.n_int, 10))] || {};
-            const blocked = full && k !== 'a';
-            const label = blocked ? 'Turno cheio' : (k === 'p' ? 'Em aprovação' : k === 'a' ? 'Aprovado' : 'Não aprovado');
-            return `<div class="evb-person ${blocked ? 'dim' : ''}">
+        const people = S.disps.filter(d => d.event === name && String(d.event_shift_date).slice(0, 10) === day && d.event_shift === s.event_shift);
+        const elemOf = d => S.elems[d.n_int] || S.elems[String(parseInt(d.n_int, 10))] || {};
+        const appr = people.filter(d => ST[d.shift_state] === 'a');
+        const pend = people.filter(d => (ST[d.shift_state] || 'p') === 'p');
+        const refused = people.filter(d => ST[d.shift_state] === 'r');
+        const span = shiftSpan(day, s.event_shift);
+        const free = Math.max(0, nec - appr.length);
+        const cnt = !nec ? '' : full ? `<span class="evb-count ok">Completo · ${act} de ${nec}</span>`
+          : `<span class="evb-count ${act ? 'low' : 'zero'}">${act} de ${nec} · falta${nec - act === 1 ? '' : 'm'} ${nec - act}</span>`;
+        const slots = appr.map(d => { const e = elemOf(d), nm = e.abv_name || e.full_name || 'Nº ' + d.n_int;
+            return `<span class="evb-slot" title="${esc((e.full_name || nm) + ' · Nº ' + d.n_int)}"><i>${esc(initials(e.full_name || d.n_int))}</i><span>${esc(nm)}</span>` +
+              `<button type="button" class="vb-btn evb-x" data-id="${d.id}" data-s="Não Aprovado" title="Retirar do turno (passa a Não aprovado)"><i class="fa-solid fa-xmark"></i></button></span>`; }).join('')
+          + (free ? `<span class="evb-slot empty">+ ${free} vaga${free === 1 ? '' : 's'}</span>` : '');
+        const person = (d, kind) => {
+          const e = elemOf(d), ov = kind !== 'r' ? overlapOf(d) : null;
+          const warn = ov ? ` · <span class="evb-warn" title="${esc(ov.event)}">⚠ já aprovado ${esc(ov.event_shift)}${ov.event !== name ? ' (' + esc(ov.event) + ')' : ''}</span>` : '';
+          const block = full && kind !== 'a';
+          return `<div class="evb-p">
               <span class="evb-avatar">${esc(initials(e.full_name || d.n_int))}</span>
-              <span class="evb-pname"><b>${esc(e.full_name || 'Nº ' + d.n_int)}</b><small>Nº ${esc(d.n_int)}${e.patent ? ' · ' + esc(e.patent) : ''}</small></span>
-              <span class="vb-state ${blocked ? '' : k}" ${blocked ? 'style="background:#f1f3f5;color:#6c757d;"' : ''}>${label}</span>
-              <button type="button" class="vb-btn ok" data-id="${d.id}" data-s="Aprovado" title="Aprovar" ${k === 'a' || blocked ? 'disabled' : ''}><i class="fa-solid fa-check"></i></button>
-              <button type="button" class="vb-btn no" data-id="${d.id}" data-s="Não Aprovado" title="Não aprovar" ${k === 'r' ? 'disabled' : ''}><i class="fa-solid fa-xmark"></i></button>
+              <span class="evb-pname"><b>${esc(e.full_name || 'Nº ' + d.n_int)}</b><small>Nº ${esc(d.n_int)}${e.patent ? ' · ' + esc(e.patent) : ''}${warn}</small></span>
+              ${block ? '<span class="evb-note">Turno completo</span>' : ''}
+              <button type="button" class="vb-btn evb-b ok" data-id="${d.id}" data-s="Aprovado" ${block ? 'disabled' : ''}><i class="fa-solid fa-check"></i> Aprovar</button>
+              ${kind === 'r' ? '' : `<button type="button" class="vb-btn evb-b no" data-id="${d.id}" data-s="Não Aprovado"><i class="fa-solid fa-xmark"></i> Recusar</button>`}
             </div>`;
-          }).join('') : '<div class="evb-none">Ninguém se disponibilizou ainda.</div>'}</div>
+        };
+        const cand = pend.length ? `<div class="evb-cand"><div class="evb-cand-lb">Disponíveis por decidir (${pend.length})</div>${pend.map(d => person(d, 'p')).join('')}</div>` : '';
+        const rfoot = refused.length ? `<div class="evb-rfoot">${refused.length} não aprovado${refused.length === 1 ? '' : 's'}: ${refused.map(d => esc(elemOf(d).abv_name || elemOf(d).full_name || 'Nº ' + d.n_int)).join(', ')} · <button type="button" class="evb-rtoggle">mostrar</button></div>
+            <div class="evb-rlist" hidden>${refused.map(d => person(d, 'r')).join('')}</div>` : '';
+        const none = !people.length ? '<div class="evb-rfoot"><span class="evb-none" style="padding:0;">Ninguém se disponibilizou ainda.</span></div>' : '';
+        return `<div class="evb-row">
+          <div class="evb-row-top">
+            <div class="evb-row-time"><b>${esc(String(s.event_shift).replace('-', ' – '))}</b><small>${span ? durTxt(span.mins) : ''}</small></div>
+            <div class="evb-slots">${slots || (nec ? '' : '<span class="evb-none" style="padding:0;">Sem vagas definidas</span>')}</div>
+            ${cnt}
+          </div>${cand}${rfoot}${none}
         </div>`;
       }
       /* mesma lógica da versão anterior: vagas, estado, notificação, push e contagem de aprovados no turno */

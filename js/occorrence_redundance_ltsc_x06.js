@@ -42,9 +42,12 @@
         #cb360-incident-wrapper #goc-internal-nr {background: #f6f7f9;}
         #cb360-incident-wrapper input[id$="-search"] {border-color: #c8c8c8 !important; border-radius: 6px !important;}
         #cb360-incident-wrapper div[id$="-dropdown"] {border-radius: 0 0 8px 8px !important; box-shadow: 0 8px 22px rgba(0,0,0,.12) !important;}
-        #cb360-incident-wrapper #goc-state-badge {border-radius: 6px 6px 6px 6px !important; height: 24px !important; line-height: 24px !important;   /* mesma altura do seletor (.goc-input = 24px) */
+        #cb360-incident-wrapper #goc-state-badge {border-radius: 6px 0 0 6px !important; height: 24px !important; line-height: 24px !important;   /* mesma altura do seletor (.goc-input = 24px) */
           padding: 0 10px !important; font-weight: 800 !important;}
         #cb360-incident-wrapper #goc-state {border-radius: 0 6px 6px 0;}
+        /* "Estado" + seletor como um só bloco: cantos unidos (ganha à regra geral dos selects da tab, que põe 6px em todos os cantos) */
+        #cb360-incident-wrapper .goc-tab-content #goc-state-badge, #cb360-incident-wrapper #goc-state-badge {border-radius: 6px 0 0 6px !important; height: 24px !important; line-height: 24px !important; margin: 0 !important; border: 0 !important;}
+        #cb360-incident-wrapper .goc-tab-content #goc-state, #cb360-incident-wrapper #goc-state {border-radius: 0 6px 6px 0 !important; height: 24px !important; margin: 0 !important;}
         #cb360-incident-wrapper .goc-row[style*="#eef4fb"] {background: #f4f6f8 !important; border-radius: 8px !important;}
         #cb360-incident-wrapper #goc-btn-refresh-map {border-radius: 6px !important; height: 26px !important; font-weight: 700;}
         #cb360-incident-wrapper #goc-sms-block {border-top-color: #eef0f2 !important;}

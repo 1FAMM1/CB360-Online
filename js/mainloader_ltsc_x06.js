@@ -556,6 +556,11 @@
     const CB360_APPROVER_PATENTS = null;   /* TESTE: qualquer admin ativo. Só o Comando: ['COM', '2COM', 'ACOM'] */
     const PA = {areas: [], last: null, deb: null, poll: null};
     function paCorp() { return String(sessionStorage.getItem('currentCorpOperNr') || '').padStart(4, '0'); }
+    /* reg_extras tem dia/mês/ano em colunas: só do dia de hoje em diante */
+    function paFromToday() {
+      const d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1;
+      return `&or=(year.gt.${y},and(year.eq.${y},month.gt.${m}),and(year.eq.${y},month.eq.${m},day.gte.${d.getDate()}))`;
+    }
     function paToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
     function paAllAreas() {
       const corp = paCorp(), pend = encodeURIComponent('Em Aprovação');
@@ -566,6 +571,8 @@
          query: () => `ped_vacat?corp_oper_nr=eq.${corp}&vacation_type=eq.Profissional&state=eq.${pend}`},
         {key: 'evt', label: 'Turnos de Eventos', icon: '🗓️', page: 'page-event-disp', access: 'Consulta Disponibilidades', unit: ['disponibilidade', 'disponibilidades'],
          query: async () => `event_disp?corp_oper_nr=eq.${corp}&shift_state=eq.${pend}&event_shift_date=gte.${paToday()}${await paEndedEvents(corp)}`},
+        {key: 'ext', label: 'Turnos Extra', icon: '⏱️', page: 'page-extras-disp', access: 'Consulta Disponibilidades Extra', unit: ['disponibilidade', 'disponibilidades'],
+         query: () => `reg_extras?corp_oper_nr=eq.${corp}&value=eq.EX&state=eq.${pend}${paFromToday()}`},
         {key: 'uni', label: 'Pedidos de Fardamento', icon: '👕', page: 'page-uniform-orders', access: 'Gestão de Pedidos Fardamento', unit: ['pedido', 'pedidos'],
          query: () => `uniform_orders?corp_oper_nr=eq.${corp}&status=eq.${pend}`}
       ];

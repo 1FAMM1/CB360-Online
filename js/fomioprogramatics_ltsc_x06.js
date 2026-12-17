@@ -156,6 +156,7 @@
       items: [
         ["fa-calendar-days", "Escalas de Serviço", "Escalas mensais da DECIR e das secções, análise antes da emissão, emissão oficial e consulta.", "page-fomio", "Escalas", [["fa-fire-flame-curved", "Escala DECIR", "Escala dos elementos afetos ao DECIR.", "page-scales", "DECIR"], ["fa-1", "Escala 1ª Secção", "Escala mensal da 1ª secção.", "page-scales", "1ª Secção"], ["fa-2", "Escala 2ª Secção", "Escala mensal da 2ª secção.", "page-scales", "2ª Secção"], ["fa-3", "Escala 3ª Secção", "Escala mensal da 3ª secção.", "page-scales", "3ª Secção"], ["fa-4", "Escala 4ª Secção", "Escala mensal da 4ª secção.", "page-scales", "4ª Secção"], ["fa-file-export", "Emissão Escalas", "Escala geral do mês, análise e emissão (emissão só para administradores).", "page-scales", "Emissão Escala"], ["fa-eye", "Consultar Escalas", "Escalas emitidas, só de leitura.", "page-scales", "Consultar Escalas"]]],
         ["fa-calendar-check", "Eventos/Prevenções", "Criação de eventos e disponibilidades dos elementos para cada turno.", "page-fomio", "Eventos", [["fa-calendar-plus", "Criação de Eventos", "Eventos e prevenções, com turnos e vagas.", "page-events", "Criação de Eventos"], ["fa-user-check", "Consultar Disponibilidades", "Disponibilidades dos elementos para cada turno, para aprovar.", "page-event-disp", "Consulta Disponibilidades"]]],
+        ["fa-business-time", "Turnos Extra", "Disponibilidades dos elementos para turnos extra: escolha da função e aprovação.", "page-fomio", "Turnos Extra", [["fa-user-check", "Consultar Disponibilidades", "Disponibilidades para turnos extra, por dia, para aprovar com a função.", "page-extras-disp", "Consulta Disponibilidades Extra"]]],
         ["fa-hand-holding-dollar", "Serviços Remunerados", "Registo e consulta dos serviços remunerados do voluntariado e configuração dos valores.", "page-fomio", "Serviços de Voluntariado", [["fa-pen-to-square", "Registo de Serviços", "Registo de cada serviço remunerado.", "volunteer-services-register", "Registo de Serviços"], ["fa-magnifying-glass", "Consulta de Serviços", "Consulta por mês, tipo, local e elemento, com relatórios PDF e Excel.", "volunteer-services-consulting", "Consulta de Serviços"], ["fa-euro-sign", "Configuração de Valores", "Valores por tipo de serviço e local.", "volunteer-services-values", "Configuração de Valores"]]],
         ["fa-bullhorn", "Comunicados", "Comunicados internos aos elementos da corporação.", "page-comunicados", "Comunicados"],
         ["fa-list-check", "Controlo de Tarefas", "Plano de Atividades Diárias: o que foi feito, por quem, o que ficou por fazer e os tickets dos elementos.", "page-task-control", "Controlo de Tarefas"],
@@ -255,6 +256,12 @@
         <div class="major-card-header header-red fo-hflex">${ico('board', 'fo-ico9')} CONSULTA DE DISPONIBILIDADES</div>
         <div class="major-card-body"><div id="evBoard"></div></div>
         <div class="major-card-footer">${note('* Escolha um evento à esquerda para gerir as disponibilidades de cada turno.')}</div>
+      </div>`);
+
+    fill('page-extras-disp', `<div class="major-card">
+        <div class="major-card-header header-red fo-hflex">${ico('board', 'fo-ico9')} TURNOS EXTRA · CONSULTA DE DISPONIBILIDADES</div>
+        <div class="major-card-body"><div id="exBoard"></div></div>
+        <div class="major-card-footer">${note('* Escolha um dia no calendário. Para aprovar, escolha primeiro a função de cada elemento.')}</div>
       </div>`);
 
     fill('page-vacations-request', `<div class="major-card last-card">
@@ -3244,6 +3251,228 @@
       }
       return {load, select(name) { S.sel = name; }};
     }
+    /* =======================================
+    TURNOS EXTRA (reg_extras, value EX) — SQL 132
+    O elemento marca a disponibilidade na Mobile; aqui o Comando escolhe a função e aprova ou recusa.
+    Sem vagas. Estados: Em Aprovação / Aprovado / Não Aprovado.
+    ======================================= */
+    const EXB_FUNCTIONS = ['EIP', 'Transporte de Doentes', 'Serviço Geral', 'OPTEL', 'INEM', 'Outro'];
+    (function exbInjectCss() {
+      if (document.getElementById('exb-css')) return;
+      const css = `
+      .exb-layout {display: grid; grid-template-columns: 330px 1fr; gap: 14px; align-items: start;}
+      .exb-cal {background: #fff; border: 1px solid #e9ecef; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.05);}
+      .exb-cal-head {display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;}
+      .exb-cal-head b {font-size: 14px; color: #2c3e50;}
+      .exb-cal-head button {border: 1px solid #e3e6ea; background: #fff; border-radius: 8px; width: 30px; height: 28px; cursor: pointer; font-size: 15px; color: #45556a;}
+      .exb-cal-head button:hover {background: #f4f6f8;}
+      .exb-grid {display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;}
+      .exb-wd {font-size: 10.5px; font-weight: 700; color: #8a949e; padding: 2px 0;}
+      .exb-day {border-radius: 8px; padding: 5px 0 4px; background: #f8f9fa; font-size: 12px; font-weight: 600; color: #2c3e50; cursor: pointer; border: 2px solid transparent; min-height: 38px; box-sizing: border-box;}
+      .exb-day:hover {border-color: #e0e3e7;}
+      .exb-day.we {background: #fdf6e9;} .exb-day.hol {background: #fbe3e4;}
+      .exb-day.sel {border-color: #c62828; background: #fdecea;}
+      .exb-day.today {box-shadow: inset 0 0 0 1px #c62828;}
+      .exb-day.none {color: #b0b7be;}
+      .exb-day small {display: block; font-size: 9.5px; font-weight: 700; line-height: 1.2; min-height: 11px;}
+      .exb-day small .p {color: #e65100;} .exb-day small .a {color: #2e7d32;}
+      .exb-legend {font-size: 10.5px; color: #6c757d; margin-top: 8px; display: flex; gap: 12px; flex-wrap: wrap;}
+      .exb-detail {background: #fff; border: 1px solid #e9ecef; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.05); display: flex; flex-direction: column; max-height: calc(100vh - 370px); min-height: 300px;}
+      .exb-dhead {padding: 12px 16px; border-bottom: 1px solid #e9ecef; background: #fafbfc;}
+      .exb-dhead h4 {margin: 0; font-size: 16px; color: #2c3e50;}
+      .exb-dhead div {font-size: 12px; color: #6c757d; margin-top: 4px;}
+      .exb-body {padding: 6px 16px 14px; overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: thin; scrollbar-color: #cfd4da transparent;}
+      .exb-lb {font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin: 10px 0 4px;}
+      .exb-lb.a {color: #2e7d32;} .exb-lb.p {color: #b26a00;} .exb-lb.r {color: #8a949e;}
+      .exb-p {display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid #f3f4f6;}
+      .exb-p.r {opacity: .75;}
+      .exb-p .exb-fn {height: 28px; border: 1px solid #c8c8c8; border-radius: 6px; font-size: 12px; padding: 0 6px; width: 180px; background: #fff;}
+      .exb-p .exb-fn:focus, .exb-p .exb-note:focus {outline: none; border-color: #c0392b; box-shadow: 0 0 0 3px rgba(192,57,43,.18);}
+      .exb-p .exb-note {height: 28px; border: 1px solid #c8c8c8; border-radius: 6px; font-size: 12px; padding: 0 8px; width: 160px; box-sizing: border-box;}
+      .exb-tag {font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #e8f5e9; color: #1b5e20; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis;}
+      .exb-p .vb-btn.exb-b {width: auto; height: 28px; padding: 0 11px; border-radius: 7px; font-size: 11.5px; gap: 5px; flex-shrink: 0;}
+      .exb-p .vb-btn.exb-b.ok {background: #2e7d32;}
+      .exb-p .vb-btn.exb-b.no {background: #fff; color: #c62828; border: 1px solid #f1c0c0;}
+      .exb-none {padding: 30px 10px; text-align: center; color: #9aa3ab; font-size: 12.5px;}
+      @media (max-width: 1150px) {.exb-layout {grid-template-columns: 1fr;} .exb-detail {max-height: none;}}
+      `;
+      const st = document.createElement('style');
+      st.id = 'exb-css';
+      st.textContent = css;
+      document.head.appendChild(st);
+    })();
+    function createExtrasBoard(cfg) {
+      /* cfg: {root} */
+      const now = new Date();
+      const S = {year: now.getFullYear(), month: now.getMonth() + 1, day: null, rows: [], elems: {}, loaded: false};
+      const ST = {'Em Aprovação': 'p', 'Aprovado': 'a', 'Não Aprovado': 'r'};
+      const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+      const WDL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+      const corp = () => sessionStorage.getItem('currentCorpOperNr');
+      const root = () => document.getElementById(cfg.root);
+      const initials = n => String(n || '?').split(/\s+/).filter(Boolean).map(w => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase();
+      const elemOf = r => S.elems[String(parseInt(r.n_int, 10))] || {};
+      const keyOf = r => `n_int=eq.${parseInt(r.n_int, 10)}&corp_oper_nr=eq.${encodeURIComponent(corp())}&year=eq.${r.year}&month=eq.${r.month}&day=eq.${r.day}&value=eq.EX`;
+      function holidays(year, month) {
+        const fixed = [[1, 1, 'Ano Novo'], [4, 25, 'Dia da Liberdade'], [5, 1, 'Dia do Trabalhador'], [6, 10, 'Dia de Portugal'], [8, 15, 'Assunção de Nossa Senhora'], [10, 5, 'Implantação da República'],
+                       [11, 1, 'Todos os Santos'], [12, 1, 'Restauração da Independência'], [12, 8, 'Imaculada Conceição'], [12, 25, 'Natal']];
+        const list = fixed.map(([m, d, n]) => ({date: new Date(year, m - 1, d, 12), name: n}));
+        const [mm, dd] = (sessionStorage.getItem('municipalHoliday') || '').split('-').map(Number);
+        if (mm && dd) list.push({date: new Date(year, mm - 1, dd, 12), name: sessionStorage.getItem('municipalHolidayName') || 'Feriado Municipal'});
+        const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+        const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+        const easter = new Date(year, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1, 12);
+        const plus = n => { const x = new Date(easter); x.setDate(x.getDate() + n); return x; };
+        list.push({date: plus(-2), name: 'Sexta-feira Santa'}, {date: easter, name: 'Páscoa'}, {date: plus(60), name: 'Corpo de Deus'});
+        const map = new Map();
+        list.forEach(x => { if (x.date.getMonth() === month - 1) map.set(x.date.getDate(), x.name); });
+        return map;
+      }
+      async function load() {
+        const el = root(); if (!el) return;
+        if (!S.loaded) el.innerHTML = '<div class="vb-loading">A carregar turnos extra...</div>';
+        const c = corp(), h = {headers: getSupabaseHeaders()};
+        try {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/reg_extras?select=n_int,abv_name,day,month,year,state,extra_function,extra_function_note,decided_by,decided_at&corp_oper_nr=eq.${c}&value=eq.EX&year=eq.${S.year}&month=eq.${S.month}&order=day.asc,n_int.asc`, h);
+          if (!r.ok) throw new Error(await r.text());
+          S.rows = (await r.json()).map(x => ({...x, day: Number(x.day), month: Number(x.month), year: Number(x.year), state: x.state || 'Em Aprovação'}));
+          const missing = [...new Set(S.rows.map(x => String(parseInt(x.n_int, 10))))].filter(n => !S.elems[n]);
+          if (missing.length) {
+            const pads = [...new Set(missing.flatMap(n => [n, n.padStart(3, '0')]))];
+            const re = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?select=n_int,full_name,abv_name,patent&corp_oper_nr=eq.${c}&n_int=in.(${pads.join(',')})`, h);
+            if (re.ok) (await re.json()).forEach(e => { S.elems[String(parseInt(e.n_int, 10))] = e; });
+          }
+          if (!S.day || !S.rows.some(x => x.day === S.day)) {
+            const pend = S.rows.find(x => ST[x.state] === 'p');
+            const isNow = S.year === now.getFullYear() && S.month === now.getMonth() + 1;
+            S.day = pend ? pend.day : (S.rows[0] ? S.rows[0].day : (isNow ? now.getDate() : 1));
+          }
+          S.loaded = true;
+          render();
+        } catch (e) {
+          console.error('Turnos extra:', e);
+          el.innerHTML = '<div class="vb-empty" style="color:#c62828;">Erro ao carregar os turnos extra.</div>';
+        }
+      }
+      function render() {
+        const el = root(); if (!el) return;
+        const y = S.year, m = S.month, nDays = new Date(y, m, 0).getDate(), hol = holidays(y, m);
+        const pend = S.rows.filter(x => ST[x.state] === 'p').length, appr = S.rows.filter(x => ST[x.state] === 'a').length;
+        const days = new Set(S.rows.map(x => x.day)).size;
+        const kpi = (c, ico, n, label) => `<div class="vb-kpi" style="--c:${c}"><div class="vb-kpi-ico">${ico}</div><div><b>${n}</b><small>${label}</small></div></div>`;
+        const first = new Date(y, m - 1, 1).getDay(), offset = (first + 6) % 7;   /* semana a começar à segunda */
+        const isToday = d => y === now.getFullYear() && m === now.getMonth() + 1 && d === now.getDate();
+        let cells = '';
+        for (let i = 0; i < offset; i++) cells += '<div></div>';
+        for (let d = 1; d <= nDays; d++) {
+          const list = S.rows.filter(x => x.day === d), p = list.filter(x => ST[x.state] === 'p').length, a = list.filter(x => ST[x.state] === 'a').length;
+          const wd = new Date(y, m - 1, d).getDay(), cls = hol.has(d) ? 'hol' : (wd === 0 || wd === 6 ? 'we' : '');
+          cells += `<div class="exb-day ${cls} ${S.day === d ? 'sel' : ''} ${isToday(d) ? 'today' : ''} ${list.length ? '' : 'none'}" data-d="${d}" title="${esc(hol.get(d) || '')}">${d}
+            <small>${p ? `<span class="p">${p}●</span> ` : ''}${a ? `<span class="a">${a}✓</span>` : ''}</small></div>`;
+        }
+        el.innerHTML = `
+          <div class="vb">
+            <div class="vb-kpis">
+              ${kpi('#ef6c00', '<i class="fa-solid fa-hourglass-half"></i>', pend, `Por decidir em ${MONTHS[m - 1].toLowerCase()}`)}
+              ${kpi('#2e7d32', '<i class="fa-solid fa-check"></i>', appr, 'Turnos extra aprovados')}
+              ${kpi('#1565c0', '<i class="fa-solid fa-calendar-day"></i>', days, 'Dias com disponibilidades')}
+            </div>
+            <div class="exb-layout">
+              <div class="exb-cal">
+                <div class="exb-cal-head"><button type="button" data-mv="-1" title="Mês anterior">‹</button><b>${MONTHS[m - 1]} ${y}</b><button type="button" data-mv="1" title="Mês seguinte">›</button></div>
+                <div class="exb-grid">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(w => `<div class="exb-wd">${w}</div>`).join('')}${cells}</div>
+                <div class="exb-legend"><span><b style="color:#e65100">●</b> por decidir</span><span><b style="color:#2e7d32">✓</b> aprovados</span></div>
+              </div>
+              <div class="exb-detail">${detail(hol)}</div>
+            </div>
+          </div>`;
+        el.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
+          S.month += Number(b.dataset.mv);
+          if (S.month < 1) { S.month = 12; S.year--; } else if (S.month > 12) { S.month = 1; S.year++; }
+          S.day = null; S.loaded = false; load();
+        });
+        el.querySelectorAll('.exb-day[data-d]').forEach(b => b.onclick = () => { S.day = Number(b.dataset.d); render(); });
+        el.querySelectorAll('.exb-fn').forEach(s => s.onchange = () => {
+          const note = s.parentElement.querySelector('.exb-note');
+          if (note) note.hidden = s.value !== 'Outro';
+          if (s.value) s.style.borderColor = '';
+        });
+        el.querySelectorAll('.vb-btn[data-k]').forEach(b => b.onclick = () => act(b));
+      }
+      function detail(hol) {
+        const d = S.day, y = S.year, m = S.month;
+        const list = S.rows.filter(x => x.day === d);
+        const dateTxt = `${WDL[new Date(y, m - 1, d).getDay()]}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+        const appr = list.filter(x => ST[x.state] === 'a'), pend = list.filter(x => ST[x.state] === 'p'), ref = list.filter(x => ST[x.state] === 'r');
+        const head = `<div class="exb-dhead"><h4>Turnos Extra · ${dateTxt}${hol.has(d) ? ` <span style="font-size:12px;color:#c62828;">(${esc(hol.get(d))})</span>` : ''}</h4>
+          <div>${list.length} disponíve${list.length === 1 ? 'l' : 'is'}${appr.length ? ` · <b style="color:#2e7d32">${appr.length} aprovado${appr.length === 1 ? '' : 's'}</b>` : ''}${pend.length ? ` · <b style="color:#b26a00">${pend.length} por decidir</b>` : ''}</div></div>`;
+        if (!list.length) return head + '<div class="exb-none">Ninguém se disponibilizou para turno extra neste dia.</div>';
+        const who = r => { const e = elemOf(r);
+          return `<span class="evb-avatar">${esc(initials(e.full_name || r.abv_name || r.n_int))}</span>
+            <span class="evb-pname"><b>${esc(e.full_name || r.abv_name || 'Nº ' + r.n_int)}</b><small>Nº ${esc(r.n_int)}${e.patent ? ' · ' + esc(e.patent) : ''}</small></span>`; };
+        const fnLabel = r => r.extra_function === 'Outro' && r.extra_function_note ? `Outro: ${r.extra_function_note}` : (r.extra_function || '—');
+        const picker = r => `<select class="exb-fn" data-n="${esc(r.n_int)}"><option value="">— Função —</option>${EXB_FUNCTIONS.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('')}</select>
+            <input type="text" class="exb-note" maxlength="120" placeholder="Qual? (opcional)" hidden>`;
+        const btns = (r, withNo) => `<button type="button" class="vb-btn exb-b ok" data-k="a" data-n="${esc(r.n_int)}"><i class="fa-solid fa-check"></i> Aprovar</button>` +
+            (withNo ? `<button type="button" class="vb-btn exb-b no" data-k="r" data-n="${esc(r.n_int)}"><i class="fa-solid fa-xmark"></i> Recusar</button>` : '');
+        let html = '';
+        if (appr.length) html += `<div class="exb-lb a">Aprovados (${appr.length})</div>` + appr.map(r => `<div class="exb-p">${who(r)}
+            <span class="exb-tag" title="${esc(fnLabel(r))}">${esc(fnLabel(r))}</span>
+            <button type="button" class="vb-btn exb-b no" data-k="r" data-n="${esc(r.n_int)}" title="Retirar (passa a Não aprovado)"><i class="fa-solid fa-xmark"></i> Retirar</button></div>`).join('');
+        if (pend.length) html += `<div class="exb-lb p">Disponíveis por decidir (${pend.length})</div>` + pend.map(r => `<div class="exb-p">${who(r)}${picker(r)}${btns(r, true)}</div>`).join('');
+        if (ref.length) html += `<div class="exb-lb r">Não aprovados (${ref.length})</div>` + ref.map(r => `<div class="exb-p r">${who(r)}${picker(r)}${btns(r, false)}</div>`).join('');
+        return head + `<div class="exb-body">${html}</div>`;
+      }
+      async function act(btn) {
+        const n = btn.dataset.n, k = btn.dataset.k;
+        const r = S.rows.find(x => x.day === S.day && String(x.n_int) === String(n));
+        if (!r) return;
+        const row = btn.closest('.exb-p');
+        let body;
+        if (k === 'a') {
+          const sel = row.querySelector('.exb-fn');
+          const fn = sel ? sel.value : '';
+          if (!fn) {
+            if (sel) { sel.style.borderColor = '#c62828'; sel.focus(); }
+            showPopup('popup-danger', 'Escolha a função antes de aprovar.');
+            return;
+          }
+          const note = fn === 'Outro' ? (row.querySelector('.exb-note')?.value || '').trim() : '';
+          body = {state: 'Aprovado', extra_function: fn, extra_function_note: note || null};
+        } else {
+          body = {state: 'Não Aprovado', extra_function: null, extra_function_note: null};
+        }
+        body.decided_by = sessionStorage.getItem('currentNInt') || null;
+        row.querySelectorAll('.vb-btn').forEach(b => b.classList.add('busy'));
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/reg_extras?${keyOf(r)}`, {method: 'PATCH', headers: {...getSupabaseHeaders(), 'Content-Type': 'application/json', Prefer: 'return=representation'}, body: JSON.stringify(body)});
+          if (!res.ok) { let msg = ''; try { msg = (await res.json()).message || ''; } catch (_) {} throw new Error(msg || `HTTP ${res.status}`); }
+          const upd = await res.json();
+          if (!Array.isArray(upd) || !upd.length) throw new Error('A disponibilidade já não existe (o elemento pode tê-la retirado).');
+          const dt = `${String(r.day).padStart(2, '0')}/${String(r.month).padStart(2, '0')}/${r.year}`;
+          const fnTxt = body.extra_function ? ` · Função: ${body.extra_function === 'Outro' && body.extra_function_note ? 'Outro (' + body.extra_function_note + ')' : body.extra_function}` : '';
+          const msg = k === 'a' ? `✅ O teu turno extra de ${dt} foi APROVADO${fnTxt}.` : `❌ A tua disponibilidade para turno extra de ${dt} não foi aprovada.`;
+          fetch(`${SUPABASE_URL}/rest/v1/user_notifications`, {method: 'POST', headers: getSupabaseHeaders(),
+            body: JSON.stringify({n_int: r.n_int, corp_oper_nr: corp(), title: 'Turnos Extra', message: msg, is_read: false, created_at: new Date().toISOString()})}).catch(e => console.error('Erro notificação:', e));
+          fetch('https://cb-360-app.vercel.app/api/sendPush', {method: 'POST', headers: cb360PushHeaders(),
+            body: JSON.stringify({recipient_nint: parseInt(r.n_int, 10), tipo: 'aviso', pagina: 'ExtDisp', sender_name: 'CB360 Online', message_text: msg})}).catch(e => console.error('Erro Push:', e));
+        } catch (e) {
+          console.error('Turnos extra:', e);
+          showPopup('popup-danger', `Não foi possível gravar: ${e.message}`);
+        } finally {
+          await load();
+        }
+      }
+      return {load};
+    }
+    document.addEventListener('click', async function(e) {
+      const btn = e.target.closest('.sidebar-sub-submenu-button');
+      if (btn && btn.getAttribute('data-page') === 'page-extras-disp') {
+        window.exBoardPanel = window.exBoardPanel || createExtrasBoard({root: 'exBoard'});
+        await window.exBoardPanel.load();
+      }
+    });
     /* =======================================
     VACATIONS
     ======================================= */

@@ -47,6 +47,8 @@
         #cb360-incident-wrapper #goc-state {border-radius: 0 6px 6px 0;}
         /* "Estado" + seletor como um só bloco: cantos unidos (ganha à regra geral dos selects da tab, que põe 6px em todos os cantos) */
         #cb360-incident-wrapper .goc-tab-content #goc-state-badge, #cb360-incident-wrapper #goc-state-badge {border-radius: 6px 0 0 6px !important; height: 24px !important; line-height: 24px !important; margin: 0 !important; border: 0 !important;}
+        /* "Fora da área de intervenção": a combobox dos corpos fica cinzenta e sem clique enquanto a caixa não estiver marcada */
+        #cb360-incident-wrapper #goc-out-of-bounds-input:disabled {background: #eeeeee !important; color: #9a9a9a !important; cursor: not-allowed !important;}
         #cb360-incident-wrapper .goc-tab-content #goc-state, #cb360-incident-wrapper #goc-state {border-radius: 0 6px 6px 0 !important; height: 24px !important; margin: 0 !important;}
         #cb360-incident-wrapper .goc-row[style*="#eef4fb"] {background: #f4f6f8 !important; border-radius: 8px !important;}
         #cb360-incident-wrapper #goc-btn-refresh-map {border-radius: 6px !important; height: 26px !important; font-weight: 700;}
@@ -3127,6 +3129,10 @@
         body.querySelectorAll('input, select, textarea').forEach(el => {
           el.disabled = isClosed;
         });
+        /* a combobox dos corpos só fica livre com "Fora da área de intervenção" marcado */
+        const outChk = document.getElementById('goc-out-of-bounds');
+        const outInp = document.getElementById('goc-out-of-bounds-input');
+        if (outInp) outInp.disabled = isClosed || !(outChk && outChk.checked);
         body.querySelectorAll('button').forEach(btnEl => {
           btnEl.disabled = isClosed;
           btnEl.style.opacity = isClosed ? '0.5' : '';
@@ -3888,90 +3894,99 @@
       updateMediaCounter();
     }
     // ---- 6.2 BOMBEIROS ----
-    // INITIALIZE: initializeNewVehicleFirefightersComboBox()
-    async function initializeNewVehicleFirefightersComboBox(list) {
-      const listContainer = document.getElementById('goc-firefighters-list');
-      const mainInput = document.getElementById('goc-desp-firefighters-input');
-      const dropdown = document.getElementById('goc-firefighters-dropdown');
-      const searchInput = document.getElementById('goc-firefighters-search');
-      const chevron = document.getElementById('goc-firefighters-chevron');
-      if (!listContainer || !mainInput || !dropdown || !searchInput) return;
-      const corpOperNr = sessionStorage.getItem("currentCorpOperNr");
-      const currentInternalNr = document.getElementById('goc-internal-nr')?.value;
-      let busyMap = {};      
+    /* ===== Lista de bombeiros dos modais "Novo Despacho de Meios" e "Adicionar Bombeiros" =====
+       - Bloqueados (visto marcado, sem clique): quem está noutra ocorrência aberta e quem já está
+         noutra viatura DESTA ocorrência (a viatura que se está a editar fica livre).
+       - A lista é desenhada uma vez: pesquisar só esconde/mostra e reabrir não perde o que já se marcou.
+       - Contagem e gravação contam só os marcados livres (os bloqueados não entram). */
+    async function cb360BusyElsewhereMap(corpOperNr, currentInternalNr) {
+      const busy = {};
       try {
         const openIncidentsUrl = `${SUPABASE_URL}/rest/v1/cb360_incidents?corp_oper_nr=eq.${corpOperNr}&is_closed=eq.false&internal_number=neq.${currentInternalNr}&select=internal_number`;
         const openIncidentsResp = await supaFetch(openIncidentsUrl, { method: 'GET' });
         const openIncidents = openIncidentsResp.ok ? await openIncidentsResp.json() : [];
-        const openInternalNumbers = openIncidents.map(o => o.internal_number).filter(Boolean);        
+        const openInternalNumbers = openIncidents.map(o => o.internal_number).filter(Boolean);
         if (openInternalNumbers.length > 0) {
           const crewOtherUrl = `${SUPABASE_URL}/rest/v1/cb360_dispatch_crew?internal_number=in.(${openInternalNumbers.join(',')})&corp_oper_nr=eq.${corpOperNr}&select=n_int,internal_number`;
           const crewOtherResp = await supaFetch(crewOtherUrl, { method: 'GET' });
           const crewOther = crewOtherResp.ok ? await crewOtherResp.json() : [];
-          crewOther.forEach(c => { busyMap[String(c.n_int)] = c.internal_number; });
+          crewOther.forEach(c => { busy[String(c.n_int)] = `Ocorr. ${c.internal_number}`; });
         }
       } catch (err) {
         console.error('Erro ao verificar disponibilidade de bombeiros:', err);
       }
-      function renderFirefighterList(searchTerm = '') {
+      return busy;
+    }
+    function cb360SetupFirefighterPicker(cfg) {
+      const {list, listContainer, mainInput, dropdown, searchInput, chevron, busyElsewhere, getOwnVehicle, onCount} = cfg;
+      function lockReason(id) {
+        if (busyElsewhere[id]) return busyElsewhere[id];
+        const own = getOwnVehicle();
+        const here = cb360ResourcesFirefighters.find(f => String(f.code) === id && f.vehicle && f.vehicle !== own);
+        return here ? here.vehicle : '';
+      }
+      function render() {
         listContainer.innerHTML = '';
-        const term = searchTerm.trim().toLowerCase();
-        if (!term) {
-          const blankLine = document.createElement('div');
-          blankLine.innerHTML = '&nbsp;';
-          blankLine.style.cssText = 'padding:6px 10px; font-size:11px; cursor:pointer;';
-          blankLine.addEventListener('mouseenter', () => { blankLine.style.background = '#c0392b'; });
-          blankLine.addEventListener('mouseleave', () => { blankLine.style.background = '#fff'; });
-          blankLine.addEventListener('click', () => {
-            listContainer.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => cb.checked = false);
-            updateFirefightersCountSelected();
-          });
-          listContainer.appendChild(blankLine);
-        }
-        const filteredList = list.filter(b => b.label.toLowerCase().includes(term));
-        if (filteredList.length === 0) {
-          const empty = document.createElement('div');
-          empty.textContent = 'Sem resultados.';
-          empty.style.cssText = 'padding:8px; color:#999; font-size:11px;';
-          listContainer.appendChild(empty);
-          return;
-        }
-        filteredList.forEach(b => {
-          const isBusy = !!busyMap[String(b.id)];
+        const blankLine = document.createElement('div');
+        blankLine.innerHTML = '&nbsp;';
+        blankLine.title = 'Limpar seleção';
+        blankLine.dataset.blank = '1';
+        blankLine.style.cssText = 'padding:6px 10px; font-size:11px; cursor:pointer;';
+        blankLine.addEventListener('mouseenter', () => { blankLine.style.background = '#c0392b'; });
+        blankLine.addEventListener('mouseleave', () => { blankLine.style.background = '#fff'; });
+        blankLine.addEventListener('click', () => {
+          listContainer.querySelectorAll('input[type="checkbox"]:checked:not(:disabled)').forEach(cb => cb.checked = false);
+          onCount();
+        });
+        listContainer.appendChild(blankLine);
+        const empty = document.createElement('div');
+        empty.textContent = 'Sem resultados.';
+        empty.dataset.empty = '1';
+        empty.style.cssText = 'padding:8px; color:#999; font-size:11px; display:none;';
+        list.forEach(b => {
+          const id = String(b.id);
+          const reason = lockReason(id);
+          const locked = !!reason;
           const div = document.createElement('div');
           div.className = 'firefighter-item';
-          div.style.padding = "5px 10px";
-          div.style.cursor = isBusy ? "not-allowed" : "pointer";
-          div.style.display = "flex";
-          div.style.alignItems = "center";
-          div.style.gap = "8px";
-          div.style.opacity = isBusy ? "0.5" : "1";          
-          const checkboxId = `ff-${b.id}`;
+          div.dataset.label = String(b.label || '').toLowerCase();
+          div.style.cssText = `padding:5px 10px; display:flex; align-items:center; gap:8px; cursor:${locked ? 'not-allowed' : 'pointer'}; opacity:${locked ? '0.55' : '1'};`;
+          if (locked) div.title = `Já atribuído (${reason})`;
+          const checkboxId = `${listContainer.id}-${id}`;
           div.innerHTML = `
-            <input type="checkbox" id="${checkboxId}" value="${b.id}" ${isBusy ? 'disabled' : ''} style="cursor:${isBusy ? 'not-allowed' : 'pointer'} !important;">
-            <label for="${checkboxId}" style="font-size:12px; cursor:${isBusy ? 'not-allowed' : 'pointer'};">${b.label}${isBusy ? ` (Ocorr. ${busyMap[String(b.id)]})` : ''}</label>
+            <input type="checkbox" id="${checkboxId}" value="${id}" ${locked ? 'checked disabled' : ''} style="cursor:${locked ? 'not-allowed' : 'pointer'} !important;">
+            <label for="${checkboxId}" style="font-size:12px; cursor:${locked ? 'not-allowed' : 'pointer'};">${b.label}${locked ? ` (${reason})` : ''}</label>
           `;
-          
-          if (!isBusy) {
-            div.addEventListener('mouseenter', () => {
-              div.style.background = '#c0392b';
-              div.querySelector('label').style.color = '#fff';
-            });
-            div.addEventListener('mouseleave', () => {
-              div.style.background = '#fff';
-              div.querySelector('label').style.color = '#333';
-            });
+          if (!locked) {
+            div.addEventListener('mouseenter', () => { div.style.background = '#c0392b'; div.querySelector('label').style.color = '#fff'; });
+            div.addEventListener('mouseleave', () => { div.style.background = '#fff'; div.querySelector('label').style.color = '#333'; });
+            div.querySelector('input').addEventListener('change', onCount);
           }
           listContainer.appendChild(div);
         });
-        listContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-          cb.addEventListener('change', () => {
-            updateFirefightersCountSelected();
-          });
+        listContainer.appendChild(empty);
+        onCount();
+      }
+      function filter(term) {
+        const q = String(term || '').trim().toLowerCase();
+        let shown = 0;
+        listContainer.querySelectorAll('.firefighter-item').forEach(div => {
+          const ok = !q || div.dataset.label.includes(q);
+          div.style.display = ok ? 'flex' : 'none';
+          if (ok) shown++;
         });
+        const blank = listContainer.querySelector('[data-blank]');
+        if (blank) blank.style.display = q ? 'none' : '';
+        const empty = listContainer.querySelector('[data-empty]');
+        if (empty) empty.style.display = shown ? 'none' : '';
+      }
+      function setSelected(ids) {
+        const set = new Set((ids || []).map(String));
+        listContainer.querySelectorAll('input[type="checkbox"]:not(:disabled)').forEach(cb => { cb.checked = set.has(String(cb.value)); });
+        onCount();
       }
       searchInput.removeEventListener('input', searchInput._handler);
-      searchInput._handler = (e) => renderFirefighterList(e.target.value);
+      searchInput._handler = (e) => filter(e.target.value);
       searchInput.addEventListener('input', searchInput._handler);
       function setDropdownOpen(isOpen) {
         dropdown.style.display = isOpen ? 'flex' : 'none';
@@ -3981,134 +3996,44 @@
         e.stopPropagation();
         const isOpen = dropdown.style.display === 'flex';
         searchInput.value = '';
-        renderFirefighterList('');
+        filter('');
         setDropdownOpen(!isOpen);
         if (!isOpen) setTimeout(() => searchInput.focus(), 0);
       };
       document.addEventListener('click', (e) => {
-        if (!mainInput.contains(e.target) && !dropdown.contains(e.target)) {
-          setDropdownOpen(false);
-        }
+        if (!mainInput.contains(e.target) && !dropdown.contains(e.target)) setDropdownOpen(false);
       });
-      renderFirefighterList('');
+      render();
+      return {render, setSelected};
     }
-    // INITIALIZE: initializeAddFirefighterCombobox()
-    async function initializeAddFirefighterCombobox(list) {
+    // INITIALIZE: initializeNewVehicleFirefightersComboBox() — modal "Novo/Editar Despacho de Meios"
+    async function initializeNewVehicleFirefightersComboBox(list, ownVehicle = null) {
+      const listContainer = document.getElementById('goc-firefighters-list');
+      const mainInput = document.getElementById('goc-desp-firefighters-input');
+      const dropdown = document.getElementById('goc-firefighters-dropdown');
+      const searchInput = document.getElementById('goc-firefighters-search');
+      const chevron = document.getElementById('goc-firefighters-chevron');
+      if (!listContainer || !mainInput || !dropdown || !searchInput) return null;
+      const busyElsewhere = await cb360BusyElsewhereMap(sessionStorage.getItem("currentCorpOperNr"), document.getElementById('goc-internal-nr')?.value);
+      return cb360SetupFirefighterPicker({list, listContainer, mainInput, dropdown, searchInput, chevron, busyElsewhere,
+        getOwnVehicle: () => ownVehicle, onCount: updateFirefightersCountSelected});
+    }
+    // INITIALIZE: initializeAddFirefighterCombobox() — modal "Adicionar Bombeiros" (a viatura escolhida no seletor fica livre)
+    async function initializeAddFirefighterCombobox(list, getOwnVehicle = () => null) {
       const listContainer = document.getElementById('goc-ff-firefighters-list');
       const mainInput = document.getElementById('goc-ff-firefighters-input');
       const dropdown = document.getElementById('goc-ff-firefighters-dropdown');
       const searchInput = document.getElementById('goc-ff-firefighters-search');
       const chevron = document.getElementById('goc-ff-firefighters-chevron');
-      if (!listContainer || !mainInput || !dropdown || !searchInput) return;
-      const corpOperNr = sessionStorage.getItem("currentCorpOperNr");
-      const currentInternalNr = document.getElementById('goc-internal-nr')?.value;
-      let busyMap = {};
-      try {
-        const openIncidentsUrl = `${SUPABASE_URL}/rest/v1/cb360_incidents?corp_oper_nr=eq.${corpOperNr}&is_closed=eq.false&internal_number=neq.${currentInternalNr}&select=internal_number`;
-        const openIncidentsResp = await supaFetch(openIncidentsUrl, { method: 'GET' });
-        const openIncidents = openIncidentsResp.ok
-          ? await openIncidentsResp.json()
-          : [];
-        const openInternalNumbers = openIncidents
-        .map(o => o.internal_number)
-        .filter(Boolean);
-        if (openInternalNumbers.length > 0) {
-          const crewOtherUrl = `${SUPABASE_URL}/rest/v1/cb360_dispatch_crew?internal_number=in.(${openInternalNumbers.join(',')})&corp_oper_nr=eq.${corpOperNr}&select=n_int,internal_number`;
-          const crewOtherResp = await supaFetch(crewOtherUrl, { method: 'GET' });
-          const crewOther = crewOtherResp.ok
-            ? await crewOtherResp.json()
-            : [];
-          crewOther.forEach(c => { busyMap[String(c.n_int)] = c.internal_number; });
-        }
-      } catch (err) {
-        console.error('Erro ao verificar disponibilidade de bombeiros:', err);
-      }
+      if (!listContainer || !mainInput || !dropdown || !searchInput) return null;
       const updateCounter = () => {
-        const selected = listContainer.querySelectorAll('input[type="checkbox"]:checked').length;
-        mainInput.value = selected > 0 ? `${selected} seleccionado(s)` : '';
+        const selected = listContainer.querySelectorAll('input[type="checkbox"]:checked:not(:disabled)').length;
+        mainInput.value = selected > 0 ? `${selected} bombeiro(s) selecionado(s)` : '';
       };
       window.updateFFModalCounter = updateCounter;
-      function renderFirefighterList(searchTerm = '') {
-        listContainer.innerHTML = '';
-        const term = searchTerm.trim().toLowerCase();
-        if (!term) {
-          const blankLine = document.createElement('div');
-          blankLine.innerHTML = '&nbsp;';
-          blankLine.style.cssText = 'padding:6px 10px; font-size:11px; cursor:pointer;';
-          blankLine.addEventListener('mouseenter', () => { blankLine.style.background = '#c0392b'; });
-          blankLine.addEventListener('mouseleave', () => { blankLine.style.background = '#fff'; });
-          blankLine.addEventListener('click', () => {
-            listContainer.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => cb.checked = false);
-            updateCounter();
-          });
-          listContainer.appendChild(blankLine);
-        }
-        const filteredList = list.filter(b => b.label.toLowerCase().includes(term));
-        if (filteredList.length === 0) {
-          const empty = document.createElement('div');
-          empty.textContent = 'Sem resultados.';
-          empty.style.cssText = 'padding:8px; color:#999; font-size:11px;';
-          listContainer.appendChild(empty);
-          return;
-        }
-        filteredList.forEach(b => {
-          const isBusy = !!busyMap[String(b.id)];
-          const div = document.createElement('div');        
-          div.className = 'ff-modal-item';
-          div.style.padding = '5px 10px';
-          div.style.cursor = isBusy ? 'not-allowed' : 'pointer';
-          div.style.display = 'flex';
-          div.style.alignItems = 'center';
-          div.style.gap = '8px';
-          div.style.opacity = isBusy ? '0.5' : '1';
-          const checkboxId = `ff-modal-${b.id}`;
-          div.innerHTML = `
-            <input type="checkbox" id="${checkboxId}" value="${b.id}" ${isBusy ? 'disabled' : ''} style="cursor:${isBusy ? 'not-allowed' : 'pointer'} !important;">
-            <label for="${checkboxId}" style="font-size:12px; cursor:${isBusy ? 'not-allowed' : 'pointer'};"> ${b.label}${isBusy ? ` (Ocorr. ${busyMap[String(b.id)]})` : ''}</label>
-          `;
-          if (!isBusy) {
-            div.addEventListener('mouseenter', () => {
-              div.style.background = '#c0392b';
-              div.querySelector('label').style.color = '#fff';
-            });
-            div.addEventListener('mouseleave', () => {
-              div.style.background = '#fff';
-              div.querySelector('label').style.color = '#333';
-            });
-          }
-          listContainer.appendChild(div);
-        });
-        listContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-          cb.addEventListener('change', updateCounter);
-        });
-      }
-      searchInput.removeEventListener('input', searchInput._handler);
-      searchInput._handler = (e) => renderFirefighterList(e.target.value);
-      searchInput.addEventListener('input', searchInput._handler);
-      function setDropdownOpen(isOpen) {
-        dropdown.style.display = isOpen ? 'flex' : 'none';
-        if (chevron) {
-          chevron.style.transform = isOpen
-            ? 'translateY(-50%) rotate(180deg)'
-            : 'translateY(-50%) rotate(0deg)';
-        }
-      }
-      mainInput.onclick = (e) => {
-        e.stopPropagation();
-        const isOpen = dropdown.style.display === 'flex';
-        searchInput.value = '';
-        renderFirefighterList('');
-        setDropdownOpen(!isOpen);
-        if (!isOpen) {
-          setTimeout(() => searchInput.focus(), 0);
-        }
-      };
-      document.addEventListener('click', (e) => {
-        if (!mainInput.contains(e.target) && !dropdown.contains(e.target)) {
-          setDropdownOpen(false);
-        }
-      });
-      renderFirefighterList('');
+      const busyElsewhere = await cb360BusyElsewhereMap(sessionStorage.getItem("currentCorpOperNr"), document.getElementById('goc-internal-nr')?.value);
+      return cb360SetupFirefighterPicker({list, listContainer, mainInput, dropdown, searchInput, chevron, busyElsewhere,
+        getOwnVehicle, onCount: updateCounter});
     }
     // ===================================================================
     // RENDERS
@@ -4136,7 +4061,7 @@
     function updateFirefightersCountSelected() {
       const input = document.getElementById('goc-desp-firefighters-input');
       const selecionados = document.querySelectorAll(
-        '#goc-firefighters-dropdown input[type="checkbox"]:checked'
+        '#goc-firefighters-dropdown input[type="checkbox"]:checked:not(:disabled)'
       ).length;
       if (input) {
         input.value = selecionados > 0 
@@ -4513,7 +4438,7 @@
         }
       } catch (err) {console.error('Erro ao carregar viaturas:', err);}
       const firefightersList = await fetchCb360FirefightersList();
-      await initializeNewVehicleFirefightersComboBox(firefightersList);
+      const ffPicker = await initializeNewVehicleFirefightersComboBox(firefightersList, vehicle?.vehicle || null);
       if (vehicle && vehicle.id) {
         try {
           const crewUrl = `${SUPABASE_URL}/rest/v1/cb360_dispatch_crew` + `?dispatch_vehicle_id=eq.${vehicle.id}` + `&corp_oper_nr=eq.${sessionStorage.getItem("currentCorpOperNr")}`;
@@ -4521,14 +4446,7 @@
           if (crewResponse.ok) {
             const associatedFirefighters = await crewResponse.json();
             const idsSelected = associatedFirefighters.map(b => String(b.n_int));
-            document
-              .querySelectorAll('#goc-firefighters-dropdown input[type="checkbox"]')
-              .forEach(cb => {
-              if (idsSelected.includes(String(cb.value))) {
-                cb.checked = true;
-              }
-            });
-            updateFirefightersCountSelected();
+            if (ffPicker) ffPicker.setSelected(idsSelected);
           }
         } catch (err) {
           console.error("Erro ao carregar bombeiros da viatura:", err);
@@ -4614,7 +4532,7 @@
           return;
         }
       }
-      const checkedFirefighters = modalWindow.querySelectorAll('#goc-firefighters-dropdown input:checked');
+      const checkedFirefighters = modalWindow.querySelectorAll('#goc-firefighters-dropdown input:checked:not(:disabled)');
       if (checkedFirefighters.length === 0) {
         showPopup('popup-danger', `Selecione pelo menos 1 bombeiro para a guarnição.`);
           return;
@@ -4875,11 +4793,10 @@
       document.getElementById('goc-ff-departure-time').value = now;
       document.getElementById('goc-ff-return-date').value = today;
       const firefightersList = await fetchCb360FirefightersList();
-      await initializeAddFirefighterCombobox(firefightersList);
+      const ownVehicleName = () => (cb360ResourcesVehicles.find(v => String(v.id) === String(vehicleSelect.value)) || {}).vehicle || null;
+      const ffPicker = await initializeAddFirefighterCombobox(firefightersList, ownVehicleName);
       vehicleSelect.addEventListener('change', async () => {
-        document.querySelectorAll('#goc-ff-firefighters-dropdown input[type="checkbox"]').forEach(cb => {
-          cb.checked = false;
-        });
+        if (ffPicker) ffPicker.render();
         const selectedVehicleId = vehicleSelect.value;
         if (!selectedVehicleId) {
           if (typeof window.updateFFModalCounter === 'function') window.updateFFModalCounter();
@@ -4892,10 +4809,7 @@
           if (crewResponse.ok) {
             const associatedFirefighters = await crewResponse.json();
             const idsSelected = associatedFirefighters.map(b => String(b.n_int));
-            document.querySelectorAll('#goc-ff-firefighters-dropdown input[type="checkbox"]').forEach(cb => {
-              if (idsSelected.includes(String(cb.value))) cb.checked = true;
-            });
-            if (typeof window.updateFFModalCounter === 'function') window.updateFFModalCounter();
+            if (ffPicker) ffPicker.setSelected(idsSelected);
           }
         } catch (err) {
           console.error('Erro ao carregar bombeiros da viatura selecionada:', err);
@@ -4927,7 +4841,7 @@
       const departureTime = document.getElementById('goc-ff-departure-time').value || null;
       const returnTime = document.getElementById('goc-ff-return-time').value || null;
       const checkedIds = Array.from(
-        document.querySelectorAll('#goc-ff-firefighters-dropdown input[type="checkbox"]:checked')
+        document.querySelectorAll('#goc-ff-firefighters-dropdown input[type="checkbox"]:checked:not(:disabled)')
       ).map(cb => String(cb.value));
       if (checkedIds.length === 0) {
         showPopup('popup-danger', "Selecione pelo menos um bombeiro.");

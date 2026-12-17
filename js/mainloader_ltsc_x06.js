@@ -1896,6 +1896,12 @@
       .vb-cell.a {background: linear-gradient(135deg, #66bb6a, #2e7d32);}
       .vb-cell.w {background: linear-gradient(135deg, #b39ddb, #5e35b1);}
       .vb-cell.r {background: repeating-linear-gradient(45deg, #ef9a9a 0 3px, #e53935 3px 6px); opacity: .75;}
+      /* Férias Profissionais: fim de semana / feriado dentro do período (não conta) — mesma cor, esbatido e tracejado */
+      .vb-cell.gap {opacity: .4; box-shadow: none;}
+      .vb-cell.gap.p {background: repeating-linear-gradient(45deg, rgba(255,255,255,.85) 0 2px, transparent 2px 5px), linear-gradient(135deg, #ffb74d, #ef6c00);}
+      .vb-cell.gap.a {background: repeating-linear-gradient(45deg, rgba(255,255,255,.85) 0 2px, transparent 2px 5px), linear-gradient(135deg, #66bb6a, #2e7d32);}
+      .vb-cell.gap.w {background: repeating-linear-gradient(45deg, rgba(255,255,255,.85) 0 2px, transparent 2px 5px), linear-gradient(135deg, #b39ddb, #5e35b1);}
+      .vb-cell.gap.r {background: repeating-linear-gradient(45deg, rgba(255,255,255,.85) 0 2px, transparent 2px 5px), linear-gradient(135deg, #ef9a9a, #e53935); opacity: .3;}
       .vb-state {display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;}
       .vb-state.p {background: #fff3e0; color: #e65100;}
       .vb-state.a {background: #e8f5e9; color: #2e7d32;}
@@ -2092,6 +2098,9 @@
         const thead = `<tr><th class="vb-who">Elemento</th>${cols.map(d => `<th class="vb-day ${cls(d)}" title="${esc(hol.get(d) || '')}"><b>${d}</b>${WD[new Date(y, m - 1, d).getDay()]}</th>`).join('')}<th style="padding:0 10px; width:1%;">Estado</th><th class="vb-act">Ações</th></tr>`;
         const body = list.map(x => {
           const e = elemOf(x), k = stKey(x), ds = new Set(days(x));
+          /* profissionais: fins de semana e feriados entre o primeiro e o último dia do período (não contam como férias) */
+          const isProf = cfg.type === 'Profissional', lo = Math.min(...ds), hi = Math.max(...ds);
+          const gap = d => isProf && !ds.has(d) && d > lo && d < hi && !!cls(d);
           const dt = x.chief_at ? new Date(x.chief_at).toLocaleDateString('pt-PT', {day: '2-digit', month: '2-digit'}) : '';
           const op = cfg.chief && x.chief_opinion ? `<div class="vb-op ${x.chief_opinion === 'Favorável' ? 'pos' : 'neg'}">Parecer ${x.chief_opinion === 'Favorável' ? 'favorável' : 'desfavorável'}${x.chief_name ? ' · ' + esc(x.chief_name) : ''}${dt ? ' · ' + dt : ''}</div>` : '';
           let acts = `<button type="button" class="vb-btn ok" data-id="${x.id}" data-s="Aprovadas" title="Aprovar" ${k === 'a' ? 'disabled' : ''}>✓</button>
@@ -2105,8 +2114,9 @@
           }
           return `<tr>
             <td class="vb-who"><div class="vb-name">${esc(e.full_name || 'Nº ' + x.n_int)}</div><div class="vb-meta">Nº ${esc(x.n_int)}${e.patent ? ' · ' + esc(e.patent) : ''}</div>
-              <div class="vb-days">${groupDays([...ds])} <small>· ${ds.size} dia${ds.size === 1 ? '' : 's'}</small></div></td>
-            ${cols.map(d => `<td class="vb-day ${cls(d)}">${ds.has(d) ? `<span class="vb-cell ${k}" title="${d}/${m} · ${ST_LABEL[k]}"></span>` : ''}</td>`).join('')}
+              <div class="vb-days">${groupDays([...ds])} <small>· ${ds.size} ${isProf ? (ds.size === 1 ? 'dia útil' : 'dias úteis') : (ds.size === 1 ? 'dia' : 'dias')}</small></div></td>
+            ${cols.map(d => `<td class="vb-day ${cls(d)}">${ds.has(d) ? `<span class="vb-cell ${k}" title="${d}/${m} · ${ST_LABEL[k]}"></span>`
+              : gap(d) ? `<span class="vb-cell ${k} gap" title="${d}/${m} · ${esc(hol.get(d) || 'Fim de semana')}: não conta como férias"></span>` : ''}</td>`).join('')}
             <td style="padding:4px 10px; text-align:center; width:1%;"><span class="vb-state ${k}" id="${cfg.badgeId(x.id)}">${esc(x.state)}</span>${op}</td>
             <td class="vb-act">${acts}</td>
           </tr>`;

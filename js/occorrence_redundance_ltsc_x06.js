@@ -309,8 +309,9 @@
       if (tab === 'communications' && !document.getElementById('goc-comm-vehicles-table-body')) {
         renderCb360CommunicationsTab();
       }
-      if (tab === 'summary' && !document.getElementById('goc-summary-vehicles-table-body')) {
-        renderCb360SummaryTab();
+      if (tab === 'summary') {
+        if (!document.getElementById('goc-summary-vehicles-table-body')) renderCb360SummaryTab();
+        else refreshCb360SummaryData();   /* ao voltar ao Resumo, mostra os dados atuais */
       }
       if (tab === 'timeline' && !document.getElementById('goc-timeline-list')) {
         renderCb360TimelineTab();
@@ -7593,6 +7594,7 @@
       if (overlay) overlay.remove();
       cb360ReportCurrentInternalNumber = null;
       cb360ReportCurrentRow = null;
+      refreshCb360SummaryData();   /* meios externos/aéreos gravados dentro do relatório: o Resumo atualiza ao fechar */
     }
     // ---- SWITCH: switchCb360ReportTab() ----
     function switchCb360ReportTab(tab) {
@@ -10530,6 +10532,17 @@
       cb360ResourcesVictims = await fetchCb360Victims(internalNumber);
       if (document.getElementById('goc-vehicles-table-body')) renderCb360ResourcesTab();
       if (document.getElementById('goc-victims-table-body')) renderCb360VictimsTab();
+      refreshCb360SummaryData();   /* o Resumo mostra logo o que se gravou (Relatório, Meios, Vítimas) */
+    }
+    // REFRESH: refreshCb360SummaryData() — volta a preencher os valores do Resumo (se a tab já foi aberta), sem a redesenhar
+    function refreshCb360SummaryData() {
+      if (!document.getElementById('goc-summary-vehicles-table-body')) return;
+      renderCb360SummaryResumoTables();
+      renderCb360SummaryArrivalTable();
+      renderCb360SummaryInvolvedMeans();
+      renderCb360SummaryAerealMeans();
+      renderCb360SummaryExternalMeans();
+      renderCb360SummaryEffectsTab();
     }
      // ---- SAVE: saveCb360Report() ----
      async function saveCb360Report() {

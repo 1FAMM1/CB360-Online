@@ -5103,7 +5103,11 @@
                 <span class="p-badge-rh">RH</span> PRIORIDADE DE MARCAÇÃO DE FÉRIAS ${defaultPriorityYear}
               </div>
               <div class="p-filter-box">
-                <span>Ano:</span>
+                <span>Estado:</span>
+                <select id="priority-state-filter" class="p-year-select" onchange="loadPriorityData()">
+                  <option value="all">Todos</option><option value="active" selected>Ativos</option><option value="inactive">Inativos</option>
+                </select>
+                <span style="margin-left:10px;">Ano:</span>
                 <select id="priority-year-filter" class="p-year-select" onchange="loadPriorityData()">${yearOptions}</select>
               </div>
             </div>
@@ -5132,6 +5136,18 @@
       }
       loadPriorityData();
     }
+    /* Mapa de Prioridade: filtro Estado (ativo = sem data de saída ou saída de hoje em diante) e ordem do total
+       (menos pontos primeiro; empate por nome). Usado na tabela e no Emitir Mapa, para saírem iguais. */
+    function priorityStateQuery() {
+      const st = document.getElementById("priority-state-filter")?.value || "active";
+      const today = new Date().toLocaleDateString('sv-SE');
+      if (st === "active") return `&or=(exit_date.is.null,exit_date.gte.${today})`;
+      if (st === "inactive") return `&exit_date=lt.${today}`;
+      return "";
+    }
+    function sortPriorityRows(list) {
+      return list.sort((a, b) => a.totalScore - b.totalScore || String(a.name).localeCompare(String(b.name), 'pt'));
+    }
     async function loadPriorityData() {
       const filterElem = document.getElementById("priority-year-filter");
       const selectedYear = filterElem ? parseInt(filterElem.value) : new Date().getFullYear();
@@ -5144,7 +5160,7 @@
       const weights = RHV_PRIORITY_WEIGHTS;
       try {
         const [empRes, shiftRes] = await Promise.all([
-          fetch(`${SUPABASE_URL}/rest/v1/reg_employees?corp_oper_nr=eq.${corpOperNr}&function=neq.SEC&function=neq.COM&order=abv_name.asc`, {
+          fetch(`${SUPABASE_URL}/rest/v1/reg_employees?corp_oper_nr=eq.${corpOperNr}&function=neq.SEC&function=neq.COM${priorityStateQuery()}&order=abv_name.asc`, {
             headers: getSupabaseHeaders()
           }),
           fetch(`${SUPABASE_URL}/rest/v1/reg_employee_shifts?corp_oper_nr=eq.${corpOperNr}&year=eq.${selectedYear}&shift=eq.FE`, {
@@ -5158,8 +5174,7 @@
           tableBody.innerHTML = `<tr><td colspan="26" style="padding:40px; text-align:center; color:#64748b;">Não existem dados de férias em ${selectedYear} para calcular prioridades.</td></tr>`;
           return;
         }
-        let rows = "";
-        employeesWithVacation.forEach(emp => {
+        const computed = employeesWithVacation.map(emp => {
           const empShifts = allShifts.filter(s => s.n_int === emp.n_int);
           let totalScore = 0;
           let fortnightlyHTML = "";
@@ -5174,22 +5189,22 @@
               <td class="q-val ${q2Score > 0 ? 'q-has-data' : ''}">${q2Score > 0 ? q2Score : '-'}</td>
             `;
           }
-          rows += `
-            <tr class="priority-row">
-              <td class="p-name-col"><strong>${emp.abv_name}</strong></td>
-              ${fortnightlyHTML}
-              <td class="p-score-col">${totalScore}</td>
-            </tr>
-          `;
+          return {name: emp.abv_name, totalScore, fortnightlyHTML};
         });
-        tableBody.innerHTML = rows;
+        tableBody.innerHTML = sortPriorityRows(computed).map(r => `
+            <tr class="priority-row">
+              <td class="p-name-col"><strong>${r.name}</strong></td>
+              ${r.fortnightlyHTML}
+              <td class="p-score-col">${r.totalScore}</td>
+            </tr>
+          `).join('');
       } catch (err) {
         console.error("Erro na Prioridade:", err);
         tableBody.innerHTML = `<tr><td colspan="26" style="color:red; text-align:center;">Erro: ${err.message}</td></tr>`;
       }
     }
     async function exportPrioritiesMap(event) {
-      const selectedYear = parseInt(document.getElementById("holiday-year-select")?.value || new Date().getFullYear());
+      const selectedYear = parseInt(document.getElementById("priority-year-filter")?.value || new Date().getFullYear());
       const priorityYear = selectedYear + 1;
       const corpOperNr = sessionStorage.getItem("currentCorpOperNr");
       const btn = event?.target;
@@ -5202,7 +5217,7 @@
       showLoadingPopup(`A gerar mapa de prioridades de férias para ${priorityYear}...`);
       try {
         const [empRes, shiftRes] = await Promise.all([
-          fetch(`${SUPABASE_URL}/rest/v1/reg_employees?corp_oper_nr=eq.${corpOperNr}&function=neq.SEC&function=neq.COM&order=abv_name.asc`, {headers: getSupabaseHeaders()}),
+          fetch(`${SUPABASE_URL}/rest/v1/reg_employees?corp_oper_nr=eq.${corpOperNr}&function=neq.SEC&function=neq.COM${priorityStateQuery()}&order=abv_name.asc`, {headers: getSupabaseHeaders()}),
           fetch(`${SUPABASE_URL}/rest/v1/reg_employee_shifts?corp_oper_nr=eq.${corpOperNr}&year=eq.${selectedYear}&shift=eq.FE`, {headers: getSupabaseHeaders()})
         ]);
         const allEmployees = await empRes.json();
@@ -5223,6 +5238,7 @@
           }
           return {name: emp.abv_name, scores: scoresArray, totalScore};
         });
+        sortPriorityRows(employeesPayload);
         if (employeesPayload.length === 0) {
           hideLoadingPopup();
           showPopup('popup-danger', "Não existem dados para exportar.");

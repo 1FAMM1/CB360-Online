@@ -1821,7 +1821,7 @@
           <div class="major-card-body">
             <section class="slx-box"><div class="slx-bh"><span class="slx-n">1</span>Evento</div><div class="slx-grid slx-g2"><div class="slx-f"><label for="attendance-event-name">Nome do evento</label><input type="text" id="attendance-event-name" class="slx-in"></div><div class="slx-f"><label for="attendance-recent-events">Eventos recentes</label><select id="attendance-recent-events" class="slx-in"><option></option></select></div></div></section><section class="slx-box"><div class="slx-bh"><span class="slx-n">2</span>Listagem<div class="slx-tools"><span class="slx-chip slx-dark">Contactados <b id="contact-attendance-total">0</b></span><span class="slx-chip slx-ok">Comparece <b id="contact-attendance">0</b></span><span class="slx-chip slx-bad">Não comparece <b id="contact-noattendance">0</b></span><span class="slx-chip">Acompanhantes <b id="contact-attendance-companions">0</b></span></div></div><div class="sl-195 slx-tbl">
                 <table class="sl-143">
-                  <thead><tr><th style="width:70px">Nº Int.</th><th style="width:110px">Patente</th><th>Nome completo</th><th>Telefone</th><th>Telemóvel</th><th colspan="2" style="width:170px">Comparência</th><th style="width:110px">Acompanhantes</th><th>Motivo de falta</th></tr></thead>
+                  <thead><tr><th style="width:70px">Nº Int.</th><th style="width:160px">Patente</th><th>Nome completo</th><th>Telefone</th><th>Telemóvel</th><th colspan="2" style="width:170px">Comparência</th><th style="width:110px">Acompanhantes</th><th>Motivo de falta</th></tr></thead>
                   <tbody id="attendance-list-tbody">
                     <tr><td class="sl-234" colspan="9">Sem registos</td></tr>
                   </tbody>
@@ -8671,21 +8671,26 @@
             if (!elems.length) return;
             totalRendered += elems.length;
             const headerTr = document.createElement("tr");
-            headerTr.className = "quadro-header-row";
+            headerTr.className = "quadro-header-row att-group";
+            headerTr.dataset.quad = quadro.code;
+            headerTr.title = "Mostrar / ocultar este quadro";
             headerTr.innerHTML = `
-              <td colspan="9" style="background:#ffebeb;color:#a70c0c;font-weight:bold;text-align:left;
+              <td colspan="9" style="background:#ffebeb;color:#a70c0c;font-weight:bold;text-align:left;cursor:pointer;user-select:none;
                   padding:8px 10px;font-size:13px;border:1px solid #ccc;border-left:2px solid #d81c1c;
                   letter-spacing:0.05em;">
-                <i class="fa-solid fa-diamond"></i> ${quadro.title} (${elems.length})
+                <span class="att-toggle" style="display:inline-block;width:14px;">▶</span> ${quadro.title} (${elems.length})
+                <span class="att-gsum" style="float:right;font-size:11.5px;letter-spacing:0;font-weight:700;"></span>
               </td>
             `;
+            headerTr.onclick = () => attToggleGroup(headerTr);
             tbody.appendChild(headerTr);
             elems.forEach(item => {
               const tr = document.createElement("tr");
               tr.dataset.typeQuad = quadro.code;
+              tr.style.display = "none";   /* quadros começam fechados: clicar no título abre */
               tr.innerHTML = `
                 <td style="${tdStyle} font-weight:bold;">${item.n_int || ""}</td>
-                <td style="${tdStyle} font-weight:bold;">${item.patent || ""}</td>
+                <td style="${tdStyle} font-weight:bold; white-space:nowrap;">${item.patent || ""}</td>
                 <td style="${tdStyle} text-align:left; font-weight:bold;">${item.full_name || ""}</td>
                 <td style="${tdStyle}; font-weight:bold;">${item.phone || ""}</td>
                 <td style="${tdStyle}; font-weight:bold;">${item.mobile_phone || ""}</td>
@@ -8748,6 +8753,22 @@
         totalEl.textContent = `${yesCount + noCount}/${total}`;
         const compEl = document.getElementById("contact-attendance-companions");
         if (compEl) compEl.textContent = [...tbody.querySelectorAll('.att-comp:not([disabled])')].reduce((t, i) => t + attCompanions(i), 0);
+        /* resumo de cada quadro no título (visível mesmo com o quadro fechado) */
+        tbody.querySelectorAll('tr.att-group').forEach(h => {
+          const rows = [...tbody.querySelectorAll(`tr[data-type-quad="${h.dataset.quad}"]`)];
+          const yes = rows.filter(r => r.querySelector('.att-radio[value="sim"]')?.checked).length;
+          const no = rows.filter(r => r.querySelector('.att-radio[value="nao"]')?.checked).length;
+          const el = h.querySelector('.att-gsum');
+          if (el) el.innerHTML = (yes ? `<span style="color:#166534;">✓ ${yes}</span>` : '') + (yes && no ? ' &nbsp; ' : '') + (no ? `<span style="color:#991b1b;">✕ ${no}</span>` : '');
+        });
+      }
+      /* abrir / fechar um quadro da lista (como na adição e edição de elementos) */
+      function attToggleGroup(header) {
+        const rows = header.parentElement.querySelectorAll(`tr[data-type-quad="${header.dataset.quad}"]`);
+        const open = header.classList.toggle('att-open');
+        rows.forEach(r => { r.style.display = open ? '' : 'none'; });
+        const t = header.querySelector('.att-toggle');
+        if (t) t.textContent = open ? '▼' : '▶';
       }
       /* acompanhantes de uma linha: inteiro 0–20 (vazio = 0) */
       function attCompanions(input) {

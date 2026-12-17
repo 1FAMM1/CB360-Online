@@ -710,8 +710,9 @@ function makeRowXml(rowNum, emp) {
       worksheet.getCell("F7").value = String(employeeName);
       worksheet.getCell("Q7").value = padNumber(nInt, 3);
       applyCorpLogo(workbook, worksheet, req.body.corpLogoData, {height: 75});
+      /* modelo com 6 períodos (linhas 11, 13, 15, 17, 19, 21) e "Total dias" em Q23 */
       periods.forEach((p, i) => {
-        if (i > 2) return;
+        if (i > 5) return;
         const row = 11 + (i * 2);
         if (p.start && typeof p.start === "object") {
           worksheet.getCell(`C${row}`).value = padNumber(p.start.day, 2);
@@ -725,8 +726,13 @@ function makeRowXml(rowNum, emp) {
         }
         worksheet.getCell(`Q${row}`).value = Number(p.days) || 0;
       });
-      const total = periods.slice(0, 3).reduce((sum, p) => sum + (Number(p.days) || 0), 0);
-      worksheet.getCell("Q17").value = total;
+      const total = periods.slice(0, 6).reduce((sum, p) => sum + (Number(p.days) || 0), 0);
+      worksheet.getCell("Q23").value = total;
+      /* períodos não preenchidos ficam ocultos (a linha e o espaço por baixo); a secção do pedido de alteração fica completa */
+      for (let i = Math.min(periods.length, 6); i < 6; i++) {
+        worksheet.getRow(11 + i * 2).hidden = true;
+        worksheet.getRow(12 + i * 2).hidden = true;
+      }
       worksheet.pageSetup = {orientation: "portrait", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 1};
       const pdfBuffer = await workbookToPdfBuffer(workbook, "vac");
       res.setHeader("Content-Type", "application/pdf");

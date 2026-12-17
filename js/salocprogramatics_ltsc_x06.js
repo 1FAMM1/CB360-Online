@@ -5915,7 +5915,7 @@
         tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#aaa; padding:12px;">A carregar...</td></tr>`;
         rightCol.style.display = 'block';
         try {
-          let dataNormal = [], dataEip = [], dataEcin = [], dataOfope = [], dataPiquete = [];
+          let dataNormal = [], dataEip = [], dataEcin = [], dataOfope = [], dataPiquete = [], dataExtra = [];
           if (shift === 'D') {
             const urlNormal = `${SUPABASE_URL}/rest/v1/reg_employee_shifts?corp_oper_nr=eq.${corpOperNr}&day=eq.${day}&month=eq.${month}&year=eq.${year}&or=(shift.in.(D,M,HA),shift.like.EP*)&select=n_int,abv_name,shift,function`;
             const resNormal = await fetch(urlNormal, {headers: getSupabaseHeaders()});
@@ -5924,6 +5924,11 @@
             dataEip = allD.filter(r => String(r.function || '').toUpperCase().startsWith('EP'));
             const urlEcin = `${SUPABASE_URL}/rest/v1/reg_serv?corp_oper_nr=eq.${corpOperNr}&day=eq.${day}&month=eq.${month}&year=eq.${year}&value=in.(ED,ET)&select=n_int,abv_name`;
             dataEcin = await (await fetch(urlEcin, {headers: getSupabaseHeaders()})).json();
+            /* turnos extra (de dia) aprovados na Gestão Operacional, com a função (SQL 132) */
+            try {
+              const rx = await fetch(`${SUPABASE_URL}/rest/v1/reg_extras?corp_oper_nr=eq.${corpOperNr}&day=eq.${Number(day)}&month=eq.${Number(month)}&year=eq.${year}&value=eq.EX&state=eq.Aprovado&select=n_int,abv_name,extra_function,extra_function_note`, {headers: getSupabaseHeaders()});
+              dataExtra = rx.ok ? (await rx.json()).map(r => ({...r, _fn: r.extra_function === 'Outro' && r.extra_function_note ? `Outro: ${r.extra_function_note}` : (r.extra_function || '')})) : [];
+            } catch (e) { console.warn('Turnos extra no planeamento:', e); }
           } else {
             const urlNormal = `${SUPABASE_URL}/rest/v1/reg_employee_shifts?corp_oper_nr=eq.${corpOperNr}&day=eq.${day}&month=eq.${month}&year=eq.${year}&shift=eq.${shift}&select=n_int,abv_name`;
             const resNormal = await fetch(urlNormal, {headers: getSupabaseHeaders()});
@@ -5937,16 +5942,17 @@
             const urlEcin = `${SUPABASE_URL}/rest/v1/reg_serv?corp_oper_nr=eq.${corpOperNr}&day=eq.${day}&month=eq.${month}&year=eq.${year}&value=in.(EN,ET)&select=n_int,abv_name`;
             dataEcin = await (await fetch(urlEcin, {headers: getSupabaseHeaders()})).json();
           }
-          if (dataNormal.length === 0 && dataEip.length === 0 && dataEcin.length === 0 && dataOfope.length === 0 && dataPiquete.length === 0) {
+          if (dataNormal.length === 0 && dataEip.length === 0 && dataEcin.length === 0 && dataOfope.length === 0 && dataPiquete.length === 0 && dataExtra.length === 0) {
             tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#aaa; padding:12px;">Sem dados</td></tr>`;
             return;
           }
-          const allNInts = [...dataNormal, ...dataEip, ...dataEcin, ...dataOfope, ...dataPiquete].map(r => String(r.n_int).trim().padStart(3, '0'));
+          const allNInts = [...dataNormal, ...dataEip, ...dataEcin, ...dataOfope, ...dataPiquete, ...dataExtra].map(r => String(r.n_int).trim().padStart(3, '0'));
           const uniqueNInts = [...new Set(allNInts)];
-          const resElems = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?n_int=in.(${uniqueNInts.join(',')})&select=n_int,patent`, {headers: getSupabaseHeaders()});
+          const resElems = await fetch(`${SUPABASE_URL}/rest/v1/reg_elems?n_int=in.(${uniqueNInts.join(',')})&corp_oper_nr=eq.${corpOperNr}&select=n_int,patent,abv_name`, {headers: getSupabaseHeaders()});
           const elems = await resElems.json();
-          const patenteMap = {};
-          elems.forEach(e => { patenteMap[String(e.n_int || '').trim().padStart(3, '0')] = e.patent || ''; });
+          const patenteMap = {}, abvMap = {};
+          elems.forEach(e => { const k = String(e.n_int || '').trim().padStart(3, '0'); patenteMap[k] = e.patent || ''; abvMap[k] = e.abv_name || ''; });
+          dataExtra.forEach(r => { if (!r.abv_name || r.abv_name === 'N/D') r.abv_name = abvMap[String(r.n_int).trim().padStart(3, '0')] || r.abv_name; });
           const sortFn = (a, b) => {
             const patentA = patenteMap[String(a.n_int).trim().padStart(3, '0')] || '';
             const patentB = patenteMap[String(b.n_int).trim().padStart(3, '0')] || '';
@@ -5956,7 +5962,7 @@
             if (!isChefeA && isChefeB) return 1;
             return Number(a.n_int) - Number(b.n_int);
           };
-          dataNormal.sort(sortFn); dataEip.sort(sortFn); dataEcin.sort(sortFn); dataOfope.sort(sortFn); dataPiquete.sort(sortFn);
+          dataNormal.sort(sortFn); dataEip.sort(sortFn); dataEcin.sort(sortFn); dataOfope.sort(sortFn); dataPiquete.sort(sortFn); dataExtra.sort(sortFn);
           const sectionHeader = (title) => `
             <tr>
               <td colspan="3" class="plandir-card-title black-variant" style="height: 30px; font-size: 11px; padding: 0; border: none; text-align: center; display: table-cell; border-top: 1px solid #fff;">
@@ -5969,6 +5975,7 @@
           if (shift === 'D') {
             if (dataEip.length > 0) {htmlContent += sectionHeader('EQUIPA DE INTERVENÇÃO PERMANENTE'); htmlContent += dataEip.map(r => renderRow(r, patenteMap)).join('');}
             if (dataEcin.length > 0) {htmlContent += sectionHeader('ECIN'); htmlContent += dataEcin.map(r => renderRow(r, patenteMap)).join('');}
+            if (dataExtra.length > 0) {htmlContent += sectionHeader('TURNOS EXTRA'); htmlContent += dataExtra.map(r => renderRow(r, patenteMap)).join('');}
           }
           if (shift === 'N') {
             if (dataOfope.length > 0) {htmlContent += sectionHeader('OFOPE'); htmlContent += dataOfope.map(r => renderRow(r, patenteMap)).join('');}
@@ -6175,6 +6182,9 @@
                     });
                     if (secao === 'ECIN') {
                       if (obsInput) obsInput.value = 'ECIN';
+                    } else if (secao === 'TURNOS EXTRA') {   /* turno extra aprovado: observação com a função */
+                      const fn = sideRow.getAttribute('data-side-fn') || '';
+                      if (obsInput) obsInput.value = fn ? `Extra | ${fn}` : 'Extra';
                     } else {
                       const resTeam = await fetch(`${SUPABASE_URL}/rest/v1/reg_employees?n_int=eq.${this.value}&select=team`, {
                         headers: getSupabaseHeaders()
@@ -6284,7 +6294,7 @@
                     }
                     let prefix;
                     if (shift === 'D') {
-                      prefix = secaoSwap === 'ECIN' ? 'ECIN' : 'Profissional';
+                      prefix = secaoSwap === 'ECIN' ? 'ECIN' : (secaoSwap === 'TURNOS EXTRA' ? 'Extra' : 'Profissional');
                     } else {
                       prefix = 'Piquete';
                       if (secaoSwap === 'PROFISSIONAIS') prefix = 'Profissional';
@@ -6350,10 +6360,10 @@
         const isAlreadyFilled = Array.from(document.querySelectorAll('.plandir-nint-input'))
           .some(input => input.value.trim().padStart(3, '0') === nIntFormatted);
         return `
-          <tr data-side-nint="${nIntFormatted}" class="${isAlreadyFilled ? 'row-highlight-green' : 'row-pending-red'}">
+          <tr data-side-nint="${nIntFormatted}"${r._fn ? ` data-side-fn="${String(r._fn).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]))}"` : ''} class="${isAlreadyFilled ? 'row-highlight-green' : 'row-pending-red'}">
             <td style="text-align:center; padding: 5px 6px; width:75px;">${nIntFormatted}</td>
             <td style="padding: 5px 6px; width:150px;">${patent}</td>
-            <td style="padding: 5px 6px; width:250px;">${r.abv_name || ''}</td>
+            <td style="padding: 5px 6px; width:250px;">${r.abv_name || ''}${r._fn ? ` <span title="Função do turno extra" style="display:inline-block; margin-left:4px; padding:1px 7px; border-radius:8px; background:#e8f5e9; color:#1b5e20; font-size:10px; font-weight:700; white-space:nowrap;">${String(r._fn).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]))}</span>` : ''}</td>
           </tr>
         `;
       }

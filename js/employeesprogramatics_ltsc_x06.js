@@ -346,6 +346,21 @@
     /* dados da corporação para os documentos gerados (escala, mapa e marcação de férias):
        logótipo = corporation_data.doc_logo_url (a cores, SQL 112) ou, se vazio, o do cabeçalho do Online; vai em base64
        (o servidor não precisa de acesso ao armazenamento). Se algo falhar, o documento sai sem esse dado. */
+    /* textos da escala mensal (SQL 137, Configuração de Turnos → Textos da Escala). Vazio = texto de sempre. */
+    const SCALE_TEXT_DEFAULTS = {title: "ESCALA DE PROFISSIONAIS",
+                                 legal_text: "Instrumento de regulamentação aplicável à Lei Geral do Trabalho; Horário em Regime Regular.",
+                                 hours_text: "Carga Mensal, pelo decreto lei (Lei n.º 7/2009) do CT",
+                                 signer: "O Comandante"};
+    async function fetchScaleTexts() {
+      try {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/reg_employee_scale_texts?select=title,legal_text,hours_text,signer&corp_oper_nr=eq.${encodeURIComponent(sessionStorage.getItem("currentCorpOperNr") || "")}&limit=1`, {headers: getSupabaseHeaders()});
+        const rows = r.ok ? await r.json() : [];
+        return rows[0] || {};
+      } catch (e) {
+        console.warn("Textos da escala não carregados:", e.message);
+        return {};
+      }
+    }
     async function getDocCorp() {
       let d = {};
       try {
@@ -2078,11 +2093,12 @@
             })
         };
         const {corpLogoData} = await getDocCorp();
+        const texts = await fetchScaleTexts();
         updateLoadingPopup(`A gerar escala em ${format === "pdf" ? "PDF" : "Excel"}...`);
         const response = await fetch("https://cb360-online.vercel.app/api/employees_convert_and_send", {
           method:"POST", headers:{"Content-Type":"application/json"},
           body:JSON.stringify({mode:"monthly_scales", year, month, employees, workingHours, format, municipalHoliday: sessionStorage.getItem("municipalHoliday") || "", municipalHolidayName: sessionStorage.getItem("municipalHolidayName") || "",
-                               groups: EMP_GROUPS.map(g => ({code: g.code, title: g.title})), legend, corpLogoData})
+                               groups: EMP_GROUPS.map(g => ({code: g.code, title: g.title})), legend, corpLogoData, texts})
         });
         if (!response.ok) throw new Error(`Erro API: ${response.status} ${await response.text().catch(() => "")}`);
         const url = URL.createObjectURL(await response.blob());
@@ -2147,7 +2163,7 @@
     (() => {
       const PAGE_ID = "page-employee-shift-config";
       const CARD_ID = "employee-shift-config-card";
-      const STATE = {tab: "types", search: "", selectedKey: null, isNew: false, items: {types: [], markings: [], groups: []}, saving: false};
+      const STATE = {tab: "types", search: "", selectedKey: null, isNew: false, items: {types: [], markings: [], groups: []}, saving: false, scaleTexts: {}};
       const PALETTE = ["#1E40AF", "#3730A3", "#009488", "#059669", "#D97706", "#7C3AED", "#EC4899", "#EF4444", "#64748B", "#0F172A"];
       const SHIFT_CATEGORIES_PT = {day: "Diurno", night: "Noturno", work: "Trabalho / Serviço", rest: "Folga / Descanso", holiday: "Feriado", vacation: "Férias", sick: "Baixa Médica", training: "Formação", justified_absence: "Falta Justificada",
                                    unjustified_absence: "Falta Injustificada", parental: "Lic. Parental", bereavement: "Lic. Nojo", marriage: "Lic. Casamento", dispensation: "Dispensa", breastfeeding: "Amamentação", other: "Outro"};
@@ -2260,7 +2276,8 @@
           return;
         }
         try {
-          const [types, markings, groups] = await Promise.all([fetchTable("reg_employee_shift_types", "sort_order"), fetchTable("reg_employee_shift_markings", "sort_order"), fetchTable("reg_employee_groups", "sort_order")]);
+          const [types, markings, groups, scaleTexts] = await Promise.all([fetchTable("reg_employee_shift_types", "sort_order"), fetchTable("reg_employee_shift_markings", "sort_order"), fetchTable("reg_employee_groups", "sort_order"), fetchScaleTexts()]);
+          STATE.scaleTexts = scaleTexts || {};
           STATE.items.types = types;
           STATE.items.markings = markings;
           STATE.items.groups = groups.map(g => ({...g, team_prefixes: Array.isArray(g.team_prefixes) ? g.team_prefixes : parseCsvUpper(g.team_prefixes)}));
@@ -2417,7 +2434,8 @@
         const counts = {types: STATE.items.types.length, markings: STATE.items.markings.length, groups: STATE.items.groups.length};
         const tabDefs = [{id: "types", label: `Tipos de Turno (${counts.types})`, icon: "fa-clock"},
                          {id: "markings", label: `Marcações e Dotações (${counts.markings})`, icon: "fa-tag"},
-                         {id: "groups", label: `Equipas e Grupos (${counts.groups})`, icon: "fa-users"}];
+                         {id: "groups", label: `Equipas e Grupos (${counts.groups})`, icon: "fa-users"},
+                         {id: "texts", label: "Textos da Escala", icon: "fa-file-signature"}];
         tabsBar.innerHTML = tabDefs.map(t => `<button type="button" class="sc-tab${STATE.tab === t.id ? " active" : ""}" data-sc-tab="${t.id}"><i class="fa-solid ${t.icon}"></i>${esc(t.label)}</button>`).join("");
         tabsBar.querySelectorAll("[data-sc-tab]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -2429,6 +2447,18 @@
             renderContent();
           });
         });
+        /* separador Textos da Escala: formulário simples, sem lista nem editor lateral */
+        const editorPanel = document.getElementById("sc-editor-panel");
+        const workspace = editorPanel?.parentElement;
+        if (STATE.tab === "texts") {
+          toolbar.innerHTML = "";
+          if (editorPanel) editorPanel.style.display = "none";
+          if (workspace) workspace.style.gridTemplateColumns = "1fr";
+          renderScaleTextsTab();
+          return;
+        }
+        if (editorPanel) editorPanel.style.display = "";
+        if (workspace) workspace.style.gridTemplateColumns = "";
         const placeholders = {types: "Pesquisar turnos...", markings: "Pesquisar marcações...", groups: "Pesquisar grupos..."};
         const newLabels = {types: "Novo Tipo de Turno", markings: "Nova Marcação", groups: "Novo Grupo"};
         toolbar.innerHTML = `
@@ -2451,6 +2481,66 @@
         document.getElementById("sc-model-btn")?.addEventListener("click", () => loadDefaultModel());
         renderTable();
         renderEditor();
+      }
+      /* TEXTOS DA ESCALA (SQL 137): título, texto legal, carga mensal e quem assina; vazio = texto de sempre */
+      function renderScaleTextsTab() {
+        const panel = document.getElementById("sc-table-panel");
+        if (!panel) return;
+        const v = STATE.scaleTexts || {};
+        const field = (id, label, max, hint) => `
+          <div>
+            <label class="sc-lbl" for="sc-txt-${id}">${esc(label)}</label>
+            <input type="text" class="sc-in" id="sc-txt-${id}" maxlength="${max}" value="${esc(v[id] || "")}" placeholder="${esc(SCALE_TEXT_DEFAULTS[id])}">
+            <div class="sc-muted" style="margin-top:4px;">${esc(hint)}</div>
+          </div>`;
+        panel.innerHTML = `
+          <div class="sc-ed-head"><span>Textos da Escala Mensal</span></div>
+          <div class="sc-ed-body">
+            <div class="sc-muted">Textos que aparecem na escala mensal emitida (PDF/Excel). Deixe um campo vazio para usar o texto indicado a cinzento.</div>
+            ${field("title", "Título", 80, "No topo da escala.")}
+            ${field("legal_text", "Texto legal", 300, "Quadro cinzento do rodapé, à esquerda.")}
+            ${field("hours_text", "Referência da carga mensal", 120, "Por cima das horas de carga mensal.")}
+            ${field("signer", "Quem assina", 60, "Quadro da assinatura, à direita.")}
+            <div class="sc-ed-foot">
+              <button type="button" id="sc-txt-reset" class="btn btn-cancel"><i class="fa-solid fa-rotate-left rh-imr6"></i>Repor textos de origem</button>
+              <button type="button" id="sc-txt-save" class="btn btn-add"><i class="fa-solid fa-floppy-disk rh-imr6"></i>Guardar</button>
+            </div>
+          </div>`;
+        document.getElementById("sc-txt-reset")?.addEventListener("click", () => {
+          ["title", "legal_text", "hours_text", "signer"].forEach(k => { const el = document.getElementById(`sc-txt-${k}`); if (el) el.value = ""; });
+        });
+        document.getElementById("sc-txt-save")?.addEventListener("click", saveScaleTexts);
+      }
+      async function saveScaleTexts() {
+        if (STATE.saving) return;
+        const corp = getCorp();
+        if (!corp) return;
+        const body = {corp_oper_nr: corp};
+        ["title", "legal_text", "hours_text", "signer"].forEach(k => {
+          const val = String(document.getElementById(`sc-txt-${k}`)?.value || "").trim();
+          body[k] = val || null;
+        });
+        STATE.saving = true;
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/reg_employee_scale_texts?on_conflict=corp_oper_nr`, {
+            method: "POST",
+            headers: {...getSupabaseHeaders(), "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=representation"},
+            body: JSON.stringify(body)
+          });
+          if (!res.ok) {
+            const txt = await res.text();
+            if (res.status === 401 || res.status === 403 || /row-level security/i.test(txt)) throw new Error("Sem permissão para alterar (é preciso o acesso \"Configuração de Turnos\").");
+            throw new Error(txt);
+          }
+          const rows = await res.json();
+          STATE.scaleTexts = rows[0] || body;
+          showPopup && showPopup("popup-success", "Textos da escala guardados.");
+        } catch (err) {
+          console.error("Textos da escala:", err);
+          showPopup && showPopup("popup-danger", "Erro ao guardar os textos da escala: " + err.message);
+        } finally {
+          STATE.saving = false;
+        }
       }
       function renderTable() {
         const panel = document.getElementById("sc-table-panel");

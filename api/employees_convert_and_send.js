@@ -434,19 +434,22 @@ function makeRowXml(rowNum, emp) {
       if (!year || !month || !Array.isArray(employees) || workingHours === undefined) return res.status(400).json({error: "Dados incompletos"});
       if (format === "pdf" && (!CLIENT_ID || !CLIENT_SECRET)) return res.status(500).json({error: "Chaves Adobe não configuradas"});
       const FONT = "Aptos Narrow";
-      const GREY = "D9D9D9", GREY_HEAD = "E7E6E6", LINE = "A6A6A6";   /* cinzento médio (o mais escuro do modelo antigo): linha fina e clara */
+      const GREY = "D9D9D9", GREY_HEAD = "E7E6E6";
+      /* linhas iguais às do modelo antigo (employees_template.xlsx): as 4 margens de cada célula a fino,
+         interiores cinzento claro (BFBFBF) e contornos / margem de cima cinzento médio (A6A6A6) */
+      const LINE_OUT = "A6A6A6", LINE_IN = "BFBFBF";
       const FIRST_DAY = 7, LAST_COL = 38;   /* G..AK = dias 1..31; AL = total */
       const daysInMonth = new Date(year, month, 0).getDate();
       const holidayMap = getHolidayMapForMonth(year, month, parseMunicipalHoliday(req.body));
       const wb = new ExcelJS.Workbook();
       const ws = wb.addWorksheet("Escala", {views: [{showGridLines: false}]});
-      const widths = {1: 2.86, 2: 7.86, 3: 21.43, 4: 8.57, 5: 4.29, 6: 4.29, 38: 9.14, 39: 2.86};
-      for (let c = 1; c <= 39; c++) ws.getColumn(c).width = widths[c] || 3.57;
+      /* larguras do modelo antigo: dias com 4,29 (com 3,57 a tabela ficava mais estreita e o PDF ampliava-a, com linhas e letras mais grossas) */
+      const widths = {1: 2.86, 2: 7.86, 3: 21.43, 4: 8.57, 38: 9.14, 39: 2.86};
+      for (let c = 1; c <= 39; c++) ws.getColumn(c).width = widths[c] || 4.29;
       for (let d = 1; d <= 31; d++) ws.getColumn(FIRST_DAY + d - 1).hidden = d > daysInMonth;
-      const thin = {style: "thin", color: {argb: "FF" + LINE}};
-      /* linhas de 1 px: cada célula desenha só a direita e a de baixo; a esquerda e a de cima só no limite de cada bloco
-         (com as quatro, as linhas interiores saíam a dobrar no PDF) */
-      const box = {right: thin, bottom: thin};
+      const thin = {style: "thin", color: {argb: "FF" + LINE_OUT}};
+      const thinIn = {style: "thin", color: {argb: "FF" + LINE_IN}};
+      const box = {top: thin, left: thinIn, right: thinIn, bottom: thinIn};
       const hex = h => normalizeHex6(h || "FFFFFF");
       const style = (cell, {v, bold = false, size = 10, fill = null, color = null, h = "center", wrap = false, border = true, shrink = false} = {}) => {
         if (v !== undefined) cell.value = v;
@@ -460,13 +463,9 @@ function makeRowXml(rowNum, emp) {
       const merge = (r1, c1, r2, c2, boxed = true) => { if (r1 !== r2 || c1 !== c2) { ws.mergeCells(r1, c1, r2, c2); if (boxed) merged.push([r1, c1, r2, c2]); } };
       /* células unidas: contorno completo em todas as células do bloco (o PDF desenha o contorno a partir delas) */
       const boxMerged = () => merged.forEach(([r1, c1, r2, c2]) => { for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) ws.getCell(r, c).border = full; });
-      const thinIn = {style: "thin", color: {argb: "FFD0D0D0"}};   /* linhas interiores mais claras; o contorno fica no cinzento normal */
       const borderRange = (r1, c1, r2, c2) => {
         for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) {
-          const b = {right: c === c2 ? thin : thinIn, bottom: r === r2 ? thin : thinIn};
-          if (c === c1) b.left = thin;
-          if (r === r1) b.top = thin;
-          ws.getCell(r, c).border = b;
+          ws.getCell(r, c).border = {top: thin, left: c === c1 ? thin : thinIn, right: c === c2 ? thin : thinIn, bottom: r === r2 ? thin : thinIn};
         }
       };
       /* cabeçalho */
@@ -546,14 +545,14 @@ function makeRowXml(rowNum, emp) {
       items.forEach((it, i) => {
         const row = rowsUsed[Math.floor(i / PER_ROW)], c = 7 + (i % PER_ROW) * 6;
         style(ws.getCell(row, c), {v: it.showCode === false ? "" : (it.code || ""), bold: true, fill: it.bg || "FFFFFF", color: it.color || null});
-        merge(row, c + 1, row, c + 4); style(ws.getCell(row, c + 1), {v: String(it.label || "").toUpperCase(), bold: true, size: 8, shrink: true});
+        merge(row, c + 1, row, c + 4); style(ws.getCell(row, c + 1), {v: String(it.label || "").toUpperCase(), bold: true, size: 9, shrink: true});
         borderRange(row, c, row, c + 4);
       });
+      /* bloco da esquerda contínuo, como no modelo antigo: os três quadros encostados (ocupam também as linhas de intervalo) */
       merge(rowsUsed[0], 2, rowsUsed[1], 5);
       style(ws.getCell(rowsUsed[0], 2), {v: "Instrumento de regulamentação aplicável à Lei Geral do Trabalho; Horário em Regime Regular.", fill: GREY_HEAD, h: "left", wrap: true});
-      borderRange(rowsUsed[0], 2, rowsUsed[1], 5);
-      merge(rowsUsed[2], 2, rowsUsed[2], 5); style(ws.getCell(rowsUsed[2], 2), {v: "Carga Mensal, pelo decreto lei (Lei n.º 7/2009) do CT", bold: true, fill: "E2EFDA", shrink: true}); borderRange(rowsUsed[2], 2, rowsUsed[2], 5);
-      merge(rowsUsed[3], 2, rowsUsed[3], 5); style(ws.getCell(rowsUsed[3], 2), {v: `${workingHours} Horas`, bold: true, size: 11, fill: "FCE4D6"}); borderRange(rowsUsed[3], 2, rowsUsed[3], 5);
+      merge(rowsUsed[1] + 1, 2, rowsUsed[2], 5); style(ws.getCell(rowsUsed[1] + 1, 2), {v: "Carga Mensal, pelo decreto lei (Lei n.º 7/2009) do CT", bold: true, fill: "E2EFDA", shrink: true});
+      merge(rowsUsed[2] + 1, 2, rowsUsed[3], 5); style(ws.getCell(rowsUsed[2] + 1, 2), {v: `${workingHours} Horas`, bold: true, size: 11, fill: "FCE4D6"});
       merge(top, 31, top, LAST_COL, false); style(ws.getCell(top, 31), {v: "O Comandante", size: 11});
       merge(top + 1, 31, last, LAST_COL, false);
       const boxComandante = () => {   /* só o contorno: sem linha entre "O Comandante" e o espaço da assinatura (células fundidas partilham o estilo da 1.ª) */

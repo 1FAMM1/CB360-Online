@@ -433,6 +433,13 @@ function makeRowXml(rowNum, emp) {
       const {year, month, employees, workingHours, format = "xlsx", groups = [], legend = {}, corpLogoData = ""} = req.body;
       if (!year || !month || !Array.isArray(employees) || workingHours === undefined) return res.status(400).json({error: "Dados incompletos"});
       if (format === "pdf" && (!CLIENT_ID || !CLIENT_SECRET)) return res.status(500).json({error: "Chaves Adobe não configuradas"});
+      /* textos da corporação (Configuração de Turnos → Textos da Escala, SQL 137); vazio = texto de sempre */
+      const tx = req.body.texts || {};
+      const txt = (v, def, max) => { const s = String(v ?? "").trim(); return s ? s.slice(0, max) : def; };
+      const TXT = {title: txt(tx.title, "ESCALA DE PROFISSIONAIS", 80),
+                   legal: txt(tx.legal_text, "Instrumento de regulamentação aplicável à Lei Geral do Trabalho; Horário em Regime Regular.", 300),
+                   hours: txt(tx.hours_text, "Carga Mensal, pelo decreto lei (Lei n.º 7/2009) do CT", 120),
+                   signer: txt(tx.signer, "O Comandante", 60)};
       const FONT = "Aptos Narrow";
       const GREY = "D9D9D9", GREY_HEAD = "E7E6E6";
       /* linhas iguais às do modelo antigo (employees_template.xlsx): as 4 margens de cada célula a fino,
@@ -471,7 +478,7 @@ function makeRowXml(rowNum, emp) {
       /* cabeçalho */
       [1, 2, 6].forEach(r => { ws.getRow(r).height = 3.75; });
       ws.getRow(4).height = 11.25; ws.getRow(5).height = 11.25; ws.getRow(7).height = 7.5; ws.getRow(8).height = 7.5; ws.getRow(9).height = 15;
-      merge(4, 2, 5, LAST_COL, false); style(ws.getCell(4, 2), {v: "ESCALA DE PROFISSIONAIS", size: 20, border: false});
+      merge(4, 2, 5, LAST_COL, false); style(ws.getCell(4, 2), {v: TXT.title, size: 20, border: false});
       merge(7, 2, 8, LAST_COL, false); style(ws.getCell(7, 2), {v: `${MONTH_NAMES[month - 1]} ${year}`, size: 15, border: false});
       /* logótipos: corporação (esquerda) e CB360 (direita, do modelo) */
       try {
@@ -551,17 +558,18 @@ function makeRowXml(rowNum, emp) {
       });
       /* bloco da esquerda contínuo, como no modelo antigo: os três quadros encostados (ocupam também as linhas de intervalo) */
       merge(rowsUsed[0], 2, rowsUsed[1], 5);
-      style(ws.getCell(rowsUsed[0], 2), {v: "Instrumento de regulamentação aplicável à Lei Geral do Trabalho; Horário em Regime Regular.", fill: GREY_HEAD, h: "left", wrap: true});
-      merge(rowsUsed[1] + 1, 2, rowsUsed[2], 5); style(ws.getCell(rowsUsed[1] + 1, 2), {v: "Carga Mensal, pelo decreto lei (Lei n.º 7/2009) do CT", bold: true, fill: "E2EFDA", shrink: true});
+      style(ws.getCell(rowsUsed[0], 2), {v: TXT.legal, fill: GREY_HEAD, h: "left", wrap: true});
+      merge(rowsUsed[1] + 1, 2, rowsUsed[2], 5); style(ws.getCell(rowsUsed[1] + 1, 2), {v: TXT.hours, bold: true, fill: "E2EFDA", shrink: true});
       merge(rowsUsed[2] + 1, 2, rowsUsed[3], 5); style(ws.getCell(rowsUsed[2] + 1, 2), {v: `${workingHours} Horas`, bold: true, size: 11, fill: "FCE4D6"});
-      merge(top, 31, top, LAST_COL, false); style(ws.getCell(top, 31), {v: "O Comandante", size: 11});
+      merge(top, 31, top, LAST_COL, false); style(ws.getCell(top, 31), {v: TXT.signer, size: 11});
       merge(top + 1, 31, last, LAST_COL, false);
       const boxComandante = () => {   /* só o contorno: sem linha entre "O Comandante" e o espaço da assinatura (células fundidas partilham o estilo da 1.ª) */
         ws.getCell(top, 31).border = {left: thin, right: thin, top: thin};
         ws.getCell(top + 1, 31).border = {left: thin, right: thin, bottom: thin};
       };
       ws.pageSetup = {orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
-                      margins: {left: 0.25, right: 0.25, top: 0.5, bottom: 0.25, header: 0, footer: 0}, printArea: `A1:AM${last + 1}`};
+                      margins: {left: 0.25, right: 0.25, top: 0.5, bottom: 0.25, header: 0, footer: 0}, printArea: `A1:AM${last + 1}`,
+                      printTitlesRow: "10:11"};   /* com mais do que uma página, o cabeçalho com os dias repete-se */
       boxMerged();
       boxComandante();
       if (format !== "pdf") {

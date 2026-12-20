@@ -518,7 +518,8 @@ function makeRowXml(rowNum, emp) {
         borderRange(r, 2, r, LAST_COL);
         r++;
         sec.list.forEach(emp => {
-          style(ws.getCell(r, 2), {v: /^\d+$/.test(String(emp.n_int || "")) ? Number(emp.n_int) : (emp.n_int || "")});
+          /* nº interno sempre com 3 algarismos (12 → 012, 4 → 004), como texto para o Excel não tirar os zeros */
+          style(ws.getCell(r, 2), {v: /^\d+$/.test(String(emp.n_int || "").trim()) ? String(parseInt(emp.n_int, 10)).padStart(3, "0") : (emp.n_int || "")});
           style(ws.getCell(r, 3), {v: emp.abv_name || ""});
           style(ws.getCell(r, 4), {v: emp.function || ""});
           merge(r, 5, r, 6); style(ws.getCell(r, 5), {v: emp.team || ""}); ws.getCell(r, 6).border = box;

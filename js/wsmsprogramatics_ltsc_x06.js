@@ -6,6 +6,30 @@
       const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
       const pad = n => String(n).padStart(2, '0');
       const corp = () => sessionStorage.getItem('currentCorpOperNr');
+      /* Estado dos veículos (vehicle_status) mudado pelo WSMS:
+         - Inserir Ocorrência → "Em Serviço" + tipo de serviço (current_service), que o painel mostra no cartão do veículo;
+         - Encerrar Ocorrência → "Disponível" (o tipo de serviço é limpo pela base de dados).
+         Os veículos INOP ficam como estão. Fica registo no histórico (vehicle_status_log), já lido: foi o próprio Online a mudar. */
+      async function wsmsSetVehiclesState(vehicles, service) {
+        const c = corp(), list = [...new Set((vehicles || []).map(x => String(x || '').trim()).filter(Boolean))];
+        if (!c || !list.length) return [];
+        const inService = service !== null;
+        const body = inService ? {current_status: 'Em Serviço', current_service: String(service || '').trim().slice(0, 80) || null}
+                               : {current_status: 'Disponível', current_service: null};
+        const inList = encodeURIComponent(list.map(x => `"${x.replace(/"/g, '')}"`).join(','));
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_status?corp_oper_nr=eq.${encodeURIComponent(c)}&vehicle=in.(${inList})&or=(is_inop.is.null,is_inop.eq.false)&select=vehicle`, {
+          method: 'PATCH', headers: getSupabaseHeaders({returnRepresentation: true}), body: JSON.stringify(body)
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const done = ((await r.json().catch(() => [])) || []).map(x => x.vehicle);
+        if (done.length) {
+          const nint = sessionStorage.getItem('currentNInt') || '', now = new Date().toISOString();
+          fetch(`${SUPABASE_URL}/rest/v1/vehicle_status_log`, {method: 'POST', headers: getSupabaseHeaders(),
+            body: JSON.stringify(done.map(vehicle => ({corp_oper_nr: c, vehicle, action: inService ? 'Em Serviço (manual)' : 'Em Parque (manual)', sent_by: nint,
+                                                       sent_by_name: 'CB360 Online · WSMS', is_read: true, read_at: now, read_by: nint})))}).catch(e => console.warn('Registo do estado:', e));
+        }
+        return done;
+      }
       const PUSH_API = 'https://cb-360-app.vercel.app/api/sendPush';
       const ICON = {
         fire: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.25-2.5-.5-5.5 1-7 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
@@ -878,6 +902,10 @@
             console.warn('Erro ao gravar no Supabase:', e);
             showPopup('popup-danger', 'Erro ao gravar no Supabase, mas a mensagem será criada.');
           }
+          /* veículos da ocorrência → "Em Serviço" com o tipo de serviço (Descr. de Ocorrência; num PPI, o tipo de PPI) */
+          try {
+            await wsmsSetVehiclesState(cardVehicles().map(c => c.vehicle), descrOccorr || (alertType === 'Plano Prévio de Intervenção' ? ppiType : ''));
+          } catch (e) { console.warn('Estado dos veículos (em serviço):', e); }
           const head = `*🚨🚨INFORMAÇÃO🚨🚨*\n\n*\\\\${alertSource}, HI: ${alertTime}, `;
           let message = '';
           if (alertType === 'Ocorrência') {
@@ -1060,6 +1088,8 @@
             return lines.join('\n');
           }).filter(Boolean);
           if (vehicleBlocks.length) sections.push(vehicleBlocks.join('\n\n'));
+          /* veículos do encerramento → "Disponível" (sem esperar: a mensagem sai logo) */
+          wsmsSetVehiclesState(cards('#vehicles-container').map(c => c.querySelector('select')?.value), null).catch(e => console.warn('Estado dos veículos (disponível):', e));
           const victims = cards('#victims-container').map((c, idx) => {
             const g = k => $(`victim_${idx + 1}_${k}`)?.value?.trim();
             const [gender, age, ageUnit, nation, type, status] = ['gender', 'age', 'age_unit', 'nation', 'type', 'status'].map(g);

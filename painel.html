@@ -185,6 +185,9 @@
     .vt .serv {position: absolute; left: 0; right: 0; bottom: 0; height: 32px; line-height: 32px; text-align: center; font-weight: 900; font-size: 17px; letter-spacing: 1.5px; color: #fff; text-shadow: 0 2px 6px #000; background: repeating-linear-gradient(45deg, #f0b800 0 12px, #2a2200 12px 24px); background-size: 33.94px 100%; animation: servSlide 1.2s linear infinite;}   /* EM SERVIÇO: faixa em movimento */
     @keyframes servSlide {to {background-position: 33.94px 0;}}
     .vt.serving .vp {opacity: .45;}
+    .vt .svc {position: absolute; left: 6px; right: 6px; top: 36px; bottom: 38px; display: flex; align-items: center; justify-content: center; text-align: center;}   /* tipo de serviço (SQL 138), por cima da faixa EM SERVIÇO */
+    .vt .svc span {background: rgba(10,14,28,.78); border: 1px solid rgba(240,184,0,.7); border-radius: 8px; padding: 5px 8px; font-weight: 800; font-size: 16px; line-height: 1.15; letter-spacing: .5px; text-transform: uppercase; color: #fff; text-shadow: 0 2px 6px #000;
+                   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;}
     .vt.gap {background: transparent; box-shadow: none;}
     /* ===================== 5 - INFORMAÇÕES RELEVANTES ================= */
     #infos {display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; height: 100%; padding: 11px;}
@@ -1489,7 +1492,7 @@
           const image = photoUrl
             ? '<img src="' + esc(photoUrl + (photoUrl.includes('?') ? '&' : '?') + 'v=' + VEHICLE_PHOTO_CACHE) + '" alt="' + esc(name) + '" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;display:block;">'
             : '<span>' + vehicleIcon(name) + '</span>';
-          html += '<div class="vt ' + color + (inService ? ' serving' : '') + '"><div class="vh">' + esc(name) + '</div><div class="vp">' + image + '</div>' + (inop ? '<div class="inop">INOP</div>' : '') + (inService ? '<div class="serv">EM SERVIÇO</div>' : '') + '</div>';
+          html += '<div class="vt ' + color + (inService ? ' serving' : '') + '"><div class="vh">' + esc(name) + '</div><div class="vp">' + image + '</div>' + (inop ? '<div class="inop">INOP</div>' : '') + (inService ? (String(v.current_service || '').trim() ? '<div class="svc"><span>' + esc(String(v.current_service).trim()) + '</span></div>' : '') + '<div class="serv">EM SERVIÇO</div>' : '') + '</div>';
         }
         html += '</div>';
       }
@@ -1497,7 +1500,9 @@
     }
     async function loadVehicles() {
       try {
-        const rows = await sb('vehicle_status', 'select=vehic_id,vehicle,current_status,photo_url&order=vehic_id.asc');
+        /* current_service (SQL 138): se a coluna ainda não existir, lê sem ela */
+        const rows = await sb('vehicle_status', 'select=vehic_id,vehicle,current_status,current_service,photo_url&order=vehic_id.asc')
+          .catch(() => sb('vehicle_status', 'select=vehic_id,vehicle,current_status,photo_url&order=vehic_id.asc'));
         if (!Array.isArray(rows)) throw new Error('Resposta inválida da tabela vehicle_status.');
         renderVehicles(rows);
       } catch (error) {console.error('[VEÍCULOS] Erro na leitura:', error);}

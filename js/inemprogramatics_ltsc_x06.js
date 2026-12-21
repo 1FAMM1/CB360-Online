@@ -695,7 +695,7 @@
       try {
         const mm = pad(month);
         let query = `corp_oper_nr=eq.${corp()}&start_date=gte.${year}-${mm}-01&start_date=lte.${year}-${mm}-${pad(new Date(year, month, 0).getDate())}&order=start_date.desc`;
-        if (type) query += `&motive=eq.${encodeURIComponent(type)}`;
+        if (type) query += type === 'Outro' ? '&motive=like.Outro*' : `&motive=eq.${encodeURIComponent(type)}`;   /* "Outro" inclui os "Outro - <texto>" */
         const resp = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_unavailability_history?${query}`, {headers: getSupabaseHeaders()});
         const recs = await resp.json();
         if (!resp.ok || !Array.isArray(recs)) {
@@ -728,7 +728,7 @@
       box.innerHTML = '<div class="inem-ur-msg load"><i class="fa-solid fa-spinner fa-spin"></i><p>A carregar dados...</p></div>';
       try {
         let query = `select=vehicle,motive,start_date,total_time&corp_oper_nr=eq.${corp()}&start_date=gte.${year}-01-01&start_date=lte.${year}-12-31&order=start_date.asc`;
-        if (type) query += `&motive=eq.${encodeURIComponent(type)}`;
+        if (type) query += type === 'Outro' ? '&motive=like.Outro*' : `&motive=eq.${encodeURIComponent(type)}`;
         /* às páginas de 1000 (limite do servidor) */
         const recs = [];
         for (let from = 0; ; from += 1000) {
@@ -744,7 +744,7 @@
         recs.forEach(r => {
           const m = +String(r.start_date || '').slice(5, 7) - 1;
           if (m < 0 || m > 11) return;
-          const min = minutesOf(r.total_time), v = r.vehicle || '-', mo = r.motive || 'Sem motivo';
+          const min = minutesOf(r.total_time), v = r.vehicle || '-', mo = String(r.motive || 'Sem motivo').replace(/^Outro - .*/, 'Outro');   /* no resumo, os "Outro - <texto>" contam como Outro */
           (byVeh[v] = byVeh[v] || Array(12).fill(0))[m] += min;
           byMon[m] += min; total += min;
           const x = byMot[mo] = byMot[mo] || {n: 0, min: 0};

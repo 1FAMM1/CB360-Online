@@ -285,6 +285,7 @@
           #page-inem-services .ems-vmer input:active { width: 17px !important; height: 17px; margin: 0; accent-color: #c0392b; cursor: pointer !important; border: 0 !important; outline: none !important; box-shadow: none !important; }
           #page-indisp .ind-card {min-height: 370px;}
           #page-indisp .ind-g-new {grid-template-columns: 1fr 1fr 1fr 2fr 1fr;}
+          #page-indisp .ind-g-new.other {grid-template-columns: 1fr 1fr 1fr 1fr 1.4fr 1fr;}   /* motivo "Outro": aparece o campo "Qual o motivo?" */
           #page-indisp .ind-g-end {grid-template-columns: 1fr 2fr 1fr 1fr;}
           #page-indisp .ind-act {display: flex; justify-content: flex-end; margin-top: 10px;}
           #page-indisp .ind-tabs {margin-left: auto; display: flex; gap: 6px; text-transform: none; letter-spacing: 0;}
@@ -1198,6 +1199,7 @@
       (function unavailability() {
         const NEW = [{id: 'new_vehicle_unavailable', label: 'Veículo', msg: 'Veículo', tag: 'select', w: 120}, {id: 'new_unavailability_date', label: 'Data', msg: 'Data de Início', type: 'date', w: 130},
                      {id: 'new_unavailability_hour', label: 'Hora', msg: 'Hora de Início', type: 'time', w: 90}, {id: 'new_reason_unavailability', label: 'Motivo', msg: 'Motivo', tag: 'select', w: 175},
+                     {id: 'new_reason_other', label: 'Qual o motivo?', msg: 'Qual o motivo', ph: 'Indique o motivo', wrapId: 'new_reason_other_wrap', hidden: true, attrs: ' maxlength="80"'},
                      {id: 'new_unavailability_local', label: 'Local', msg: 'Local', tag: 'select', w: 175}];
         const END = [{id: 'end_vehicle_unavailable', label: 'Veículo', msg: 'Veículo', w: 100, attrs: ' readonly'}, {id: 'end_reason_unavailability', label: 'Motivo', msg: 'Motivo', w: 175, attrs: ' readonly'},
                      {id: 'end_unavailability_date', label: 'Data do fim', msg: 'Data de Fim', type: 'date', w: 130}, {id: 'end_unavailability_hour', label: 'Hora do fim', msg: 'Hora de Fim', type: 'time', w: 90}];
@@ -1218,6 +1220,15 @@
         if (!page) return;
         const displayName = x => x === 'ABSC-02' ? 'INEM-Reserva' : ['ABSC-01', 'ABSC-03'].includes(x) ? 'INEM' : x;
         const isRetention = m => ['Falta de Macas', 'Aguarda Triagem'].includes(m);
+        /* motivo "Outro": grava "Outro - <texto>" (o relatório continua a juntá-los em "Outro"); nas mensagens vai só o texto */
+        const isOther = () => $('new_reason_unavailability').value === 'Outro';
+        const motiveText = m => String(m || '').replace(/^Outro - /, '');
+        $('new_reason_unavailability').addEventListener('change', () => {
+          const on = isOther();
+          $('new_reason_other_wrap').hidden = !on;
+          page.querySelector('.ind-g-new').classList.toggle('other', on);
+          if (on) $('new_reason_other').focus(); else $('new_reason_other').value = '';
+        });
         function validate(fields) {
           const miss = fields.filter(f => !$(f.id)?.value.trim()).map(f => f.msg);
           if (miss.length) missingPopup(miss);
@@ -1247,12 +1258,12 @@
           }
         }
         async function sendNew() {
-          if (!validate(NEW)) return '';
+          if (!validate(NEW.filter(f => f.id !== 'new_reason_other' || isOther()))) return '';
           const d = {vehicle: $('new_vehicle_unavailable').value, date: $('new_unavailability_date').value, hour: $('new_unavailability_hour').value,
-                     motive: $('new_reason_unavailability').value, local: $('new_unavailability_local').value};
+                     motive: isOther() ? `Outro - ${$('new_reason_other').value.trim()}` : $('new_reason_unavailability').value, local: $('new_unavailability_local').value};
           const gdh = formatWSMSGDH(d.date, d.hour);
           const what = d.motive === 'Pausa para Alimentação' ? `${d.motive}, ${d.local}, ${gdh}`
-                     : isRetention(d.motive) ? `Retido(a) por: ${d.motive}, ${d.local}, ${gdh}` : `Inoperacional por: ${d.motive}, ${d.local}, ${gdh}.`;
+                     : isRetention(d.motive) ? `Retido(a) por: ${d.motive}, ${d.local}, ${gdh}` : `Inoperacional por: ${motiveText(d.motive)}, ${d.local}, ${gdh}.`;
           const message = await deliver(`*🚨INFORMAÇÃO🚨*\n\n*${displayName(d.vehicle)}:*\n${what}` + await getOptelSignature());
           try { await save(d); } catch (e) { console.error('Erro ao gravar indisponibilidade:', e); }
           loadActive();
@@ -1324,7 +1335,7 @@
             const diff = new Date(`${endDate}T${endHour}`) - new Date(`${rec.start_unavailability_date}T${rec.start_unavailability_hour}`);
             const total = `${pad(Math.floor(diff / 3600000))}h${pad(Math.floor((diff % 3600000) / 60000))}m`;
             const what = motive === 'Pausa para Alimentação' ? 'Fim de' : isRetention(motive) ? 'Fim de Retenção por' : 'Fim de Inoperacionalidade por';
-            const message = await deliver(`*🚨INFORMAÇÃO🚨*\n\n*${displayName(vehicle)}:*\n${what}: ${motive}, ${formatWSMSGDH(endDate, endHour)}.\nTempo Indisponível: ${total}.` + await getOptelSignature());
+            const message = await deliver(`*🚨INFORMAÇÃO🚨*\n\n*${displayName(vehicle)}:*\n${what}: ${motiveText(motive)}, ${formatWSMSGDH(endDate, endHour)}.\nTempo Indisponível: ${total}.` + await getOptelSignature());
             const hist = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_unavailability_history?id=eq.${rec.id}`, {
               method: 'PATCH', headers: getSupabaseHeaders(), body: JSON.stringify({end_date: endDate, end_hour: endHour, total_time: total})
             });

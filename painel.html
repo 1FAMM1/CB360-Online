@@ -87,6 +87,23 @@
     #alarm .am-l span {flex: 0 1 calc(25% - 12px); font-size: 32px; font-weight: 700; padding: 20px 10px; border-radius: 14px; background: #839ec9; color: #444; text-align: center; white-space: nowrap; letter-spacing: .5px; overflow: hidden; text-overflow: ellipsis;}
     #alarm .abar {height: 10px; flex: none; background: rgba(255,255,255,.08); position: relative; z-index: 2;}
     #alarm .abar i {display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #d0262f, #ff6b6b); transition: width 1s linear;}
+    /* ===================== 0B - ANO NOVO (1 jan, 00:00-00:30) ========= */
+    body.ny-on .panel.active {opacity: 0; visibility: hidden;}
+    #newyear {position: absolute; left: 74px; top: 80px; width: 1385px; height: 787px; border: 2px solid #d4af37; border-radius: 18px; overflow: hidden; opacity: 0; visibility: hidden; z-index: 5;
+              background: radial-gradient(ellipse at 50% 120%, #1b2a6b 0%, #0b1238 45%, #04061a 100%); box-shadow: 0 0 60px rgba(212,175,55,.35), 0 24px 60px rgba(0,0,0,.6); display: flex; flex-direction: column;}
+    body.ny-on:not(.alarm-on) #newyear {opacity: 1; visibility: visible; transition: opacity 1s ease;}
+    #newyear canvas {position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;}
+    #newyear .ny-body {position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 30px 60px;}
+    #newyear .ny-top {font-size: 34px; font-weight: 700; letter-spacing: 12px; text-transform: uppercase; color: #f6e7b0; text-shadow: 0 0 18px rgba(246,231,176,.5);}
+    #newyear .ny-year {font-size: 250px; font-weight: 900; line-height: .95; letter-spacing: 6px;
+              background: linear-gradient(100deg, #b8860b 0%, #ffe9a3 25%, #d4af37 45%, #fff6d0 55%, #d4af37 70%, #b8860b 100%); background-size: 250% 100%;
+              -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 25px rgba(212,175,55,.55)); animation: nyShine 4s linear infinite;}
+    @keyframes nyShine {0% {background-position: 100% 0;} 100% {background-position: -150% 0;}}
+    #newyear .ny-msg {font-size: 34px; font-weight: 600; color: #fff; max-width: 1150px; line-height: 1.35;}
+    #newyear .ny-msg b {color: #ffe9a3;}
+    #newyear .ny-sub {font-size: 24px; color: #c9d3ff; letter-spacing: 1px; max-width: 1150px;}
+    #newyear .ny-bar {height: 8px; flex: none; background: rgba(255,255,255,.08); position: relative; z-index: 2;}
+    #newyear .ny-bar i {display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #b8860b, #ffe9a3); transition: width 1s linear;}
     /* ===================== 1 - FORÇA MÍNIMA DE INTERVENÇÃO ============ */
     #fmi {display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 125px 285px 154px 125px; gap: 6px; padding: 0; margin: 3px 0 0 3px; width: 1377px;}
     .cell {border: 1px solid var(--line); border-radius: 12px; background: #0b1630; overflow: hidden;}
@@ -804,6 +821,7 @@
     let panels = [];
     let idx = 0, timer = null, paused = false;
     let alarmOn = false, alarmKey = '';
+    let nyOn = false;   /* Ano Novo (secção 0B) */
     let remoteFixed = false;
     let remotePanelNr = null;
     const dotsEl = document.getElementById('dots');
@@ -837,7 +855,7 @@
       progI.style.animation = 'none';
       void progI.offsetWidth;
       progI.style.animation = 'prog ' + panelMs(idx) + 'ms linear forwards';
-      progI.style.animationPlayState = (paused || remoteFixed || alarmOn) ? 'paused' : 'running';
+      progI.style.animationPlayState = (paused || remoteFixed || alarmOn || nyOn) ? 'paused' : 'running';
     }
     function show(i) {
       if (!panels.length) return;
@@ -858,7 +876,7 @@
     function start() {
       clearTimeout(timer);
       progress();
-      if (!paused && !alarmOn && !remoteFixed) {
+      if (!paused && !alarmOn && !remoteFixed && !nyOn) {
         timer = setTimeout(() => {
           show(idx + 1);
           start();
@@ -871,7 +889,7 @@
         : document.documentElement.requestFullscreen();
     };
     addEventListener('keydown', e => {
-      if (alarmOn) return;
+      if (alarmOn || nyOn) return;
       if (e.key.toLowerCase() === 'f') {
         toggleFullscreen();
         return;
@@ -1070,7 +1088,7 @@
       alarmOn = false;
       alarmKey = '';
       document.body.classList.remove('alarm-on');
-      document.getElementById('prog').style.visibility = '';
+      if (!nyOn) document.getElementById('prog').style.visibility = '';
       show(idx);
       if (!remoteFixed) start();
     }
@@ -1121,6 +1139,110 @@
     setInterval(() => {
       if (alarmOn && alarmData) applyAlarm(alarmData);
     }, 1000);
+    /* =====================================================================
+    0B - ANO NOVO
+    - 1 de janeiro, das 00:00 às 00:30 (hora deste ecrã): a rotação pára e aparece a mensagem de Ano Novo, com fogo de artifício.
+    - O Alarme PPI tem prioridade: se houver alarme, aparece o alarme; quando acaba, volta a mensagem.
+    - Para ver como fica sem esperar: acrescentar &anonovo=1 ao endereço do painel (fica 30 minutos).
+    ===================================================================== */
+    const NY_MINUTES = 30;
+    const nyTestFrom = Q.get('anonovo') === '1' ? Date.now() : null;
+    const nyEl = document.createElement('div');
+    nyEl.id = 'newyear';
+    document.getElementById('main').appendChild(nyEl);
+    function nyWindow() {
+      const now = new Date();
+      if (nyTestFrom !== null) {
+        const elapsed = Date.now() - nyTestFrom;
+        return elapsed < NY_MINUTES * 60000 ? {year: now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear(), remaining: NY_MINUTES * 60000 - elapsed} : null;
+      }
+      if (now.getMonth() !== 0 || now.getDate() !== 1) return null;
+      const elapsed = (now.getHours() * 60 + now.getMinutes()) * 60000 + now.getSeconds() * 1000;
+      return elapsed < NY_MINUTES * 60000 ? {year: now.getFullYear(), remaining: NY_MINUTES * 60000 - elapsed} : null;
+    }
+    let nyCorpShown = null;
+    const nyMsgHtml = (year, corpName) => (corpName ? 'A <b>' + esc(corpName) + '</b> deseja' : 'Desejamos') + ' a todos um ' + year + ' com muita saúde, paz e segurança.';
+    function nyRender(year) {
+      const corpName = (document.getElementById('t1')?.textContent || '').trim();
+      nyCorpShown = corpName;
+      nyEl.innerHTML =
+        '<canvas width="1385" height="787"></canvas>' +
+        '<div class="ny-body">' +
+          '<div class="ny-top">Feliz Ano Novo</div>' +
+          '<div class="ny-year">' + year + '</div>' +
+          '<div class="ny-msg">' + nyMsgHtml(year, corpName) + '</div>' +
+          '<div class="ny-sub">Um obrigado especial a todos os que estão de serviço nesta passagem de ano.</div>' +
+        '</div>' +
+        '<div class="ny-bar"><i></i></div>';
+      nyFireworks(nyEl.querySelector('canvas'));
+    }
+    /* fogo de artifício leve (canvas 2D): uma explosão a cada ~0,7 s, no máximo ~450 partículas */
+    let nyRaf = 0;
+    function nyFireworks(cv) {
+      cancelAnimationFrame(nyRaf);
+      const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+      const COLORS = ['#ffd54f', '#ff5252', '#40c4ff', '#69f0ae', '#e040fb', '#ffffff', '#ffab40'];
+      let parts = [], next = 0;
+      function burst() {
+        const x = W * (.15 + Math.random() * .7), y = H * (.12 + Math.random() * .38);
+        const col = COLORS[Math.floor(Math.random() * COLORS.length)], n = 60 + Math.floor(Math.random() * 30);
+        for (let k = 0; k < n; k++) {
+          const a = (Math.PI * 2 * k) / n, s = 2 + Math.random() * 3.5;
+          parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, col});
+        }
+        if (parts.length > 450) parts = parts.slice(parts.length - 450);
+      }
+      function frame(ts) {
+        if (!nyOn) { ctx.clearRect(0, 0, W, H); return; }
+        if (ts > next) { burst(); next = ts + 500 + Math.random() * 500; }
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(0,0,0,.22)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = 'lighter';
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += .045; p.vx *= .985; p.vy *= .985; p.life -= .012;
+          if (p.life > 0) { ctx.globalAlpha = p.life; ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, 3, 3); }
+        });
+        ctx.globalAlpha = 1;
+        parts = parts.filter(p => p.life > 0);
+        nyRaf = requestAnimationFrame(frame);
+      }
+      nyRaf = requestAnimationFrame(frame);
+    }
+    function nyTick() {
+      const w = nyWindow();
+      if (w) {
+        if (!nyOn) {
+          nyOn = true;
+          clearTimeout(timer);
+          document.body.classList.add('ny-on');
+          document.getElementById('prog').style.visibility = 'hidden';
+          nyRender(w.year);
+        }
+        if (!alarmOn) rbName.innerHTML = 'Painel <b>Feliz ' + w.year + '</b>';
+        /* o nome da corporação chega depois do arranque: atualiza só a frase */
+        const corpName = (document.getElementById('t1')?.textContent || '').trim();
+        if (corpName !== nyCorpShown) {
+          nyCorpShown = corpName;
+          const msg = nyEl.querySelector('.ny-msg');
+          if (msg) msg.innerHTML = nyMsgHtml(w.year, corpName);
+        }
+        const bar = nyEl.querySelector('.ny-bar i');
+        if (bar) bar.style.width = Math.max(0, Math.min(100, w.remaining / (NY_MINUTES * 60000) * 100)) + '%';
+      } else if (nyOn) {
+        nyOn = false;
+        cancelAnimationFrame(nyRaf);
+        document.body.classList.remove('ny-on');
+        nyEl.innerHTML = '';
+        if (!alarmOn) {
+          document.getElementById('prog').style.visibility = '';
+          show(idx);
+          if (!remoteFixed) start();
+        }
+      }
+    }
+    nyTick();
+    setInterval(nyTick, 1000);
     /* =====================================================================
     1 - FORÇA MÍNIMA DE INTERVENÇÃO
     ===================================================================== */

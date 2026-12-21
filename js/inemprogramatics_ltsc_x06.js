@@ -199,7 +199,12 @@
         .inem-ur-filters label {font-weight: 600; color: #a94442;}
         .inem-ur-filters select {padding: 5px 8px; border: 1px solid #ebccd1; border-radius: 4px; font-size: 12px; background: #fff; transition: all 0.2s;}
         .inem-ur-filters select:focus {border-color: #d9534f; outline: none; box-shadow: 0 0 5px rgba(217,83,79,0.4);}
-        .inem-ur-content {padding: 20px; background: #fff; min-height: 200px; max-height: 380px; overflow-y: auto;}
+        .inem-ur-content {padding: 20px; background: #fff; min-height: 200px; max-height: 380px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #C82333 #f0f0f0;}
+        .inem-ur.yr .inem-ur-content {max-height: min(620px, calc(100vh - 230px));}   /* ano completo: mais alto, para quase não precisar de scroll */
+        .inem-ur-content::-webkit-scrollbar {width: 6px;}
+        .inem-ur-content::-webkit-scrollbar-track {background: #f0f0f0; border-radius: 10px;}
+        .inem-ur-content::-webkit-scrollbar-thumb {background: linear-gradient(180deg, #E8404F, #B01E2B); border-radius: 10px;}
+        .inem-ur-content::-webkit-scrollbar-thumb:hover {background: linear-gradient(180deg, #C82333, #8e1520);}
         .inem-ur-msg {text-align: center; color: #666; padding: 30px 0;}
         .inem-ur-msg.err {color: #d9534f;}
         .inem-ur-msg.load {padding: 40px 0;}
@@ -618,10 +623,10 @@
       document.body.appendChild(ov);
       return ov;
     }
-    /* ano do relatório: começa no ano atual; vai até 5 anos para trás (os meses futuros ficam bloqueados) */
-    const UR_YEARS_BACK = 5;
+    /* ano do relatório: começa no ano atual; recua até 2026, o 1.º ano com registos (os meses futuros ficam bloqueados) */
+    const UR_FIRST_YEAR = 2026;
     let urYear = new Date().getFullYear();
-    const urYearOpts = () => { const y = new Date().getFullYear(); return Array.from({length: UR_YEARS_BACK + 1}, (_, i) => y - i); };
+    const urYearOpts = () => { const y = new Date().getFullYear(); return Array.from({length: Math.max(1, y - UR_FIRST_YEAR + 1)}, (_, i) => y - i); };
     function urPickMonth() {
       ensureFA();
       const now = new Date(), thisYear = now.getFullYear();
@@ -635,7 +640,7 @@
         </div>`);
       const paint = () => {
         ov.querySelector('#inem-ur-year-lbl').textContent = urYear;
-        ov.querySelector('.prev').disabled = urYear <= thisYear - UR_YEARS_BACK;
+        ov.querySelector('.prev').disabled = urYear <= UR_FIRST_YEAR;
         ov.querySelector('.next').disabled = urYear >= thisYear;
         ov.querySelectorAll('[data-m]').forEach(b => {
           const m = +b.dataset.m;

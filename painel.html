@@ -604,6 +604,7 @@
         if (corp.cb_name) document.getElementById('t1').textContent = corp.cb_name;
         /* nome da corporação para a mensagem de Ano Novo (0B); o título continua com o cb_name */
         CONFIG.corpName = String(corp.corporation || '').trim();
+        try {localStorage.setItem('cb360_painel_corpname_' + CONFIG.corp, CONFIG.corpName);} catch (e) {}
         const logo = document.getElementById('logo');
         const current = logo ? logo.querySelector('img') : null;
         /* só mexe no logótipo se mudou: recriar a <img> a cada leitura fazia-o piscar */
@@ -1148,6 +1149,8 @@
     - Para ver como fica sem esperar: acrescentar &anonovo=1 ao endereço do painel (fica 30 minutos).
     ===================================================================== */
     const NY_MINUTES = 30;
+    try {CONFIG.corpName = CONFIG.corpName || localStorage.getItem('cb360_painel_corpname_' + CONFIG.corp) || '';} catch (e) {}
+    const nyBoot = Date.now();
     const nyTestFrom = Q.get('anonovo') === '1' ? Date.now() : null;
     const nyEl = document.createElement('div');
     nyEl.id = 'newyear';
@@ -1183,7 +1186,7 @@
         '<div class="ny-body">' +
           '<div class="ny-top">Feliz Ano Novo</div>' +
           '<div class="ny-year">' + year + '</div>' +
-          '<div class="ny-msg">' + nyMsgHtml(year, corpName) + '</div>' +
+          '<div class="ny-msg" style="transition:opacity .6s ease;' + (corpName ? '' : 'opacity:0;') + '">' + nyMsgHtml(year, corpName) + '</div>' +
           '<div class="ny-sub">Um obrigado especial a todos os que estão de serviço nesta passagem de ano.</div>' +
         '</div>' +
         '<div class="ny-bar"><i></i></div>';
@@ -1235,11 +1238,13 @@
         if (!alarmOn) rbName.innerHTML = 'Painel <b>Feliz ' + w.year + '</b>';
         /* o nome da corporação (corporation_data.corporation) chega depois do arranque: atualiza só a frase */
         const corpName = CONFIG.corpName || '';
-        if (corpName !== nyCorpShown) {
+        const msg = nyEl.querySelector('.ny-msg');
+        if (msg && corpName !== nyCorpShown) {
           nyCorpShown = corpName;
-          const msg = nyEl.querySelector('.ny-msg');
-          if (msg) msg.innerHTML = nyMsgHtml(w.year, corpName);
+          msg.innerHTML = nyMsgHtml(w.year, corpName);
         }
+        /* sem o nome ainda: a frase fica escondida até ele chegar (no máximo 4 s), para não aparecer a genérica e depois mudar */
+        if (msg && msg.style.opacity === '0' && (corpName || Date.now() - nyBoot > 4000)) msg.style.opacity = '1';
         const bar = nyEl.querySelector('.ny-bar i');
         if (bar) bar.style.width = Math.max(0, Math.min(100, w.remaining / (NY_MINUTES * 60000) * 100)) + '%';
       } else if (nyOn) {

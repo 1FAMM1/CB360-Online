@@ -2938,7 +2938,7 @@
         grass(386, 1070, 8) + flowersAt([30, 80, 300, 352], 1074, 9) + '</svg>';
       const pascoaSnow = '<svg class="festive-decor festive-snow" viewBox="0 0 386 1080" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' + confetti(386, 26, 1085, 15, ['#ffd1e3', '#ffffff', '#ffe9a8', '#e3d4ff'], true) + '</svg>';
       /* ##########################################################################
-      ANO NOVO — só durante a mensagem de Ano Novo (1 jan, 00:00-00:30, secção 0B); depois volta o Natal
+      ANO NOVO — 1 de janeiro, o dia todo (a mensagem da secção 0B só fica das 00:00 às 00:30); de 2 a 6 de janeiro volta o Natal
       ########################################################################## */
       const PAL_ANONOVO = ['#ffd54f', '#ffffff', '#e0c068', '#c9ced6', '#fff3b0', '#d4af37'];
       function star(cx, cy, r, fill) {
@@ -2982,7 +2982,7 @@
       function themeFor(date) {
         const forced = Q.get('theme');
         if (forced) return THEMES[forced] ? forced : null;
-        if (nyOn && nyPhase === 'msg') return 'anonovo';                          // durante a mensagem de Ano Novo (00:00-00:30 de 1 jan)
+        if ((nyOn && nyPhase === 'msg') || (date.month === 1 && date.day === 1)) return 'anonovo';   // dia 1 de janeiro inteiro (a mensagem só fica das 00:00 às 00:30)
         const today = Date.UTC(date.year, date.month - 1, date.day), E = easterUTC(date.year);
         if (date.month === 12 || (date.month === 1 && date.day <= 6)) return 'natal';             // 1 de dezembro até ao Dia de Reis, 6 de janeiro (acaba às 00h de 7)
         if (today >= E - 51 * DAY && today <= E - 47 * DAY) return 'carnaval';   // sexta antes até terça de Carnaval (acaba às 00h de quarta)

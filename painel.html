@@ -91,7 +91,33 @@
     body.ny-on .panel.active {opacity: 0; visibility: hidden;}
     #newyear {position: absolute; left: 74px; top: 80px; width: 1385px; height: 787px; border: 2px solid #d4af37; border-radius: 18px; overflow: hidden; opacity: 0; visibility: hidden; z-index: 5;
               background: radial-gradient(ellipse at 50% 120%, #1b2a6b 0%, #0b1238 45%, #04061a 100%); box-shadow: 0 0 60px rgba(212,175,55,.35), 0 24px 60px rgba(0,0,0,.6); display: flex; flex-direction: column;}
-    body.ny-on:not(.alarm-on) #newyear {opacity: 1; visibility: visible; transition: opacity 1s ease;}
+    body.ny-on:not(.alarm-on) #newyear {opacity: 1; visibility: visible; transition: opacity .5s ease;}
+    #newyear {transition: opacity .5s ease, visibility 0s linear .5s;}
+    /* contagem decrescente (31 dez, 23:59:50 → 23:59:59) */
+    #newyear .ny-count {position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;}
+    #newyear .ny-dial {position: relative; width: 470px; height: 470px; display: flex; align-items: center; justify-content: center;}
+    #newyear .ny-dial svg {position: absolute; inset: 0; transform: rotate(-90deg);}
+    #newyear .ny-dial .ring-bg {fill: none; stroke: rgba(212,175,55,.15); stroke-width: 12;}
+    #newyear .ny-dial .ring {fill: none; stroke: #d4af37; stroke-width: 12; stroke-linecap: round; stroke-dasharray: 1414; filter: drop-shadow(0 0 10px rgba(212,175,55,.7)); animation: nyRing 1s linear both;}
+    @keyframes nyRing {from {stroke-dashoffset: 0;} to {stroke-dashoffset: 1414;}}
+    #newyear .ny-num {font-size: 300px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: #ffe9a3; text-shadow: 0 0 40px rgba(212,175,55,.8), 0 0 90px rgba(212,175,55,.4); animation: nyPop 1s cubic-bezier(.2,.9,.3,1) both;}
+    @keyframes nyPop {0% {transform: scale(1.9); opacity: 0; filter: blur(12px);} 18% {transform: scale(1); opacity: 1; filter: blur(0);} 80% {transform: scale(.94); opacity: 1;} 100% {transform: scale(.82); opacity: 0;}}
+    #newyear .ny-count.final .ny-num {color: #fff; text-shadow: 0 0 40px #ff5252, 0 0 100px rgba(255,82,82,.6);}
+    #newyear .ny-count.final .ring {stroke: #ff6b6b; filter: drop-shadow(0 0 14px rgba(255,82,82,.8));}
+    #newyear.ny-pulse {animation: nyBeat 1s ease-out infinite;}
+    @keyframes nyBeat {0% {box-shadow: 0 0 120px rgba(255,82,82,.55), 0 24px 60px rgba(0,0,0,.6);} 100% {box-shadow: 0 0 40px rgba(212,175,55,.3), 0 24px 60px rgba(0,0,0,.6);}}
+    /* entrada à meia-noite: clarão, o ano cai do ecrã, tremor e o resto sobe */
+    #newyear .ny-flash {position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(circle at 50% 45%, #fff 0%, #fff6d0 35%, rgba(255,233,163,0) 75%); animation: nyFlash 1.1s ease-out both;}
+    @keyframes nyFlash {0% {opacity: 1;} 100% {opacity: 0;}}
+    #newyear.ny-boom {animation: nyShake .55s .25s ease-out both;}
+    @keyframes nyShake {0%, 100% {transform: translate(0, 0);} 15% {transform: translate(-14px, 6px);} 30% {transform: translate(12px, -8px);} 45% {transform: translate(-9px, 5px);} 60% {transform: translate(7px, -3px);} 80% {transform: translate(-3px, 2px);}}
+    #newyear.ny-boom .ny-year {animation: nyZoom 1.1s cubic-bezier(.2,.9,.25,1.15) both, nyShine 4s linear 1.1s infinite;}
+    @keyframes nyZoom {0% {transform: scale(4); opacity: 0; filter: blur(24px) drop-shadow(0 0 25px rgba(212,175,55,.55));} 35% {opacity: 1;} 70% {transform: scale(.94); filter: blur(0) drop-shadow(0 0 60px rgba(255,233,163,.9));} 100% {transform: scale(1); filter: drop-shadow(0 0 25px rgba(212,175,55,.55));}}
+    #newyear.ny-boom .ny-top, #newyear.ny-boom .ny-msgw, #newyear.ny-boom .ny-sub {animation: nyRise .8s ease-out both;}
+    #newyear.ny-boom .ny-top {animation-delay: .7s;}
+    #newyear.ny-boom .ny-msgw {animation-delay: 1.1s;}
+    #newyear.ny-boom .ny-sub {animation-delay: 1.5s;}
+    @keyframes nyRise {from {transform: translateY(40px); opacity: 0;} to {transform: translateY(0); opacity: 1;}}
     #newyear canvas {position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;}
     #newyear .ny-body {position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 30px 60px;}
     #newyear .ny-top {font-size: 34px; font-weight: 700; letter-spacing: 12px; text-transform: uppercase; color: #f6e7b0; text-shadow: 0 0 18px rgba(246,231,176,.5);}
@@ -589,12 +615,15 @@
     document.getElementById('t1').textContent = CONFIG.title;
     document.getElementById('t2').textContent = CONFIG.subtitle;
     if (CONFIG.logoUrl) {const l = document.getElementById('logo'); l.style.backgroundImage = 'url("' + CONFIG.logoUrl + '")'; l.textContent = '';}
+    /* &anonovo=contagem: o relógio do painel começa às 23:59:45 de 31 de dezembro, para ver a contagem e a entrada do Ano Novo */
+    const NY_CLOCK_OFFSET = Q.get('anonovo') === 'contagem' ? new Date(new Date().getFullYear(), 11, 31, 23, 59, 45).getTime() - Date.now() : 0;
+    const nyNow = () => new Date(Date.now() + NY_CLOCK_OFFSET);
     function tick() {
-      const d = new Date();
+      const d = nyNow();
       document.getElementById('clock').textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
       document.getElementById('date').textContent = (CONFIG.city ? CONFIG.city + ', ' : '') + d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear();
     }
-    tick(); setInterval(tick, 1000);
+    tick(); setInterval(tick, 200);
     /* ---------- corporação (nome e logo) ---------- */
     async function loadCorporation() {
       try {
@@ -1144,9 +1173,11 @@
     }, 1000);
     /* =====================================================================
     0B - ANO NOVO
-    - 1 de janeiro, das 00:00 às 00:30 (hora deste ecrã): a rotação pára e aparece a mensagem de Ano Novo, com fogo de artifício.
+    - 31 de dezembro, às 23:59:50: a rotação pára e começa a contagem decrescente de 10 segundos.
+    - 1 de janeiro, das 00:00 às 00:30 (hora deste ecrã): entra a mensagem de Ano Novo (clarão + fogo de artifício) e fica 30 minutos.
     - O Alarme PPI tem prioridade: se houver alarme, aparece o alarme; quando acaba, volta a mensagem.
-    - Para ver como fica sem esperar: acrescentar &anonovo=1 ao endereço do painel (fica 30 minutos).
+    - Para ver como fica sem esperar: &anonovo=1 mostra logo a mensagem (fica 30 minutos);
+      &anonovo=contagem põe o relógio do painel nas 23:59:45 de 31 de dezembro (contagem aos 5 s, Ano Novo aos 15 s).
     ===================================================================== */
     const NY_MINUTES = 30;
     try {CONFIG.corpName = CONFIG.corpName || localStorage.getItem('cb360_painel_corpname_' + CONFIG.corp) || '';} catch (e) {}
@@ -1156,14 +1187,18 @@
     nyEl.id = 'newyear';
     document.getElementById('main').appendChild(nyEl);
     function nyWindow() {
-      const now = new Date();
+      const now = nyNow();
       if (nyTestFrom !== null) {
         const elapsed = Date.now() - nyTestFrom;
-        return elapsed < NY_MINUTES * 60000 ? {year: now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear(), remaining: NY_MINUTES * 60000 - elapsed} : null;
+        return elapsed < NY_MINUTES * 60000 ? {phase: 'msg', year: now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear(), remaining: NY_MINUTES * 60000 - elapsed} : null;
+      }
+      /* últimos 10 segundos do ano: contagem decrescente */
+      if (now.getMonth() === 11 && now.getDate() === 31 && now.getHours() === 23 && now.getMinutes() === 59 && now.getSeconds() >= 50) {
+        return {phase: 'count', year: now.getFullYear() + 1, left: new Date(now.getFullYear() + 1, 0, 1).getTime() - now.getTime()};
       }
       if (now.getMonth() !== 0 || now.getDate() !== 1) return null;
-      const elapsed = (now.getHours() * 60 + now.getMinutes()) * 60000 + now.getSeconds() * 1000;
-      return elapsed < NY_MINUTES * 60000 ? {year: now.getFullYear(), remaining: NY_MINUTES * 60000 - elapsed} : null;
+      const elapsed = (now.getHours() * 60 + now.getMinutes()) * 60000 + now.getSeconds() * 1000 + now.getMilliseconds();
+      return elapsed < NY_MINUTES * 60000 ? {phase: 'msg', year: now.getFullYear(), remaining: NY_MINUTES * 60000 - elapsed} : null;
     }
     let nyCorpShown = null;
     /* artigo certo para o nome da corporação: "O Corpo de Bombeiros…", "A Associação…", "Os Bombeiros Voluntários…" */
@@ -1181,20 +1216,47 @@
     function nyRender(year) {
       const corpName = CONFIG.corpName || '';
       nyCorpShown = corpName;
+      nyEl.classList.remove('ny-pulse', 'ny-boom');
+      void nyEl.offsetWidth;
+      nyEl.classList.add('ny-boom');   /* entrada: clarão, o ano cai do ecrã, tremor e o resto sobe */
       nyEl.innerHTML =
         '<canvas width="1385" height="787"></canvas>' +
+        '<div class="ny-flash"></div>' +
         '<div class="ny-body">' +
           '<div class="ny-top">Feliz Ano Novo</div>' +
           '<div class="ny-year">' + year + '</div>' +
-          '<div class="ny-msg" style="transition:opacity .6s ease;' + (corpName ? '' : 'opacity:0;') + '">' + nyMsgHtml(year, corpName) + '</div>' +
+          '<div class="ny-msgw"><div class="ny-msg" style="transition:opacity .6s ease;' + (corpName ? '' : 'opacity:0;') + '">' + nyMsgHtml(year, corpName) + '</div></div>' +
           '<div class="ny-sub">Um obrigado especial a todos os que estão de serviço nesta passagem de ano.</div>' +
         '</div>' +
         '<div class="ny-bar"><i></i></div>';
-      nyFireworks(nyEl.querySelector('canvas'));
+      nyFireworks(nyEl.querySelector('canvas'), true);
+    }
+    /* contagem decrescente: número grande a saltar e um anel dourado que se esvazia em cada segundo */
+    let nyCountShown = 0;
+    function nyRenderCount(year) {
+      nyCountShown = 0;
+      nyEl.classList.remove('ny-boom');
+      nyEl.innerHTML =
+        '<div class="ny-count">' +
+          '<div class="ny-top">Contagem para ' + year + '</div>' +
+          '<div class="ny-dial"><svg viewBox="0 0 470 470"><circle class="ring-bg" cx="235" cy="235" r="225"/><circle class="ring" cx="235" cy="235" r="225"/></svg><span class="ny-num"></span></div>' +
+        '</div>';
+    }
+    function nyCountSet(n) {
+      if (n === nyCountShown) return;
+      nyCountShown = n;
+      const box = nyEl.querySelector('.ny-count');
+      if (!box) return;
+      box.classList.toggle('final', n <= 3);
+      nyEl.classList.toggle('ny-pulse', n <= 3);
+      /* recria o número e o anel para a animação recomeçar em cada segundo */
+      const num = box.querySelector('.ny-num'), ring = box.querySelector('.ring');
+      const n2 = num.cloneNode(false); n2.textContent = n; num.replaceWith(n2);
+      const r2 = ring.cloneNode(false); ring.replaceWith(r2);
     }
     /* fogo de artifício leve (canvas 2D): uma explosão a cada ~0,7 s, no máximo ~450 partículas */
     let nyRaf = 0;
-    function nyFireworks(cv) {
+    function nyFireworks(cv, salvo) {
       cancelAnimationFrame(nyRaf);
       const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
       const COLORS = ['#ffd54f', '#ff5252', '#40c4ff', '#69f0ae', '#e040fb', '#ffffff', '#ffab40'];
@@ -1206,7 +1268,17 @@
           const a = (Math.PI * 2 * k) / n, s = 2 + Math.random() * 3.5;
           parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, col});
         }
-        if (parts.length > 450) parts = parts.slice(parts.length - 450);
+        if (parts.length > 700) parts = parts.slice(parts.length - 700);
+      }
+      /* à meia-noite: uma salva de 7 explosões grandes ao mesmo tempo */
+      if (salvo) {
+        for (let k = 0; k < 7; k++) {
+          const x = W * (.1 + .8 * k / 6), y = H * (.18 + (k % 2) * .2), col = COLORS[k % COLORS.length];
+          for (let j = 0; j < 70; j++) {
+            const a = (Math.PI * 2 * j) / 70, s = 3 + Math.random() * 5;
+            parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.2, col});
+          }
+        }
       }
       function frame(ts) {
         if (!nyOn) { ctx.clearRect(0, 0, W, H); return; }
@@ -1230,10 +1302,20 @@
       if (w) {
         if (!nyOn) {
           nyOn = true;
+          clearTimeout(nyClearT);
           clearTimeout(timer);
           document.body.classList.add('ny-on');
           document.getElementById('prog').style.visibility = 'hidden';
-          nyRender(w.year);
+        }
+        if (w.phase !== nyPhase) {
+          nyPhase = w.phase;
+          if (w.phase === 'count') nyRenderCount(w.year); else nyRender(w.year);
+          if (typeof window.cbThemeRefresh === 'function') window.cbThemeRefresh();   /* tema de Ano Novo entra à meia-noite em ponto */
+        }
+        if (w.phase === 'count') {
+          nyCountSet(Math.max(1, Math.ceil(w.left / 1000)));
+          if (!alarmOn) rbName.innerHTML = 'Painel <b>Contagem para ' + w.year + '</b>';
+          return;
         }
         if (!alarmOn) rbName.innerHTML = 'Painel <b>Feliz ' + w.year + '</b>';
         /* o nome da corporação (corporation_data.corporation) chega depois do arranque: atualiza só a frase */
@@ -1249,9 +1331,12 @@
         if (bar) bar.style.width = Math.max(0, Math.min(100, w.remaining / (NY_MINUTES * 60000) * 100)) + '%';
       } else if (nyOn) {
         nyOn = false;
+        nyPhase = null;
         cancelAnimationFrame(nyRaf);
         document.body.classList.remove('ny-on');
-        nyEl.innerHTML = '';
+        if (typeof window.cbThemeRefresh === 'function') window.cbThemeRefresh();
+        /* sai a desvanecer (0,5 s, como os outros painéis) e só depois limpa */
+        nyClearT = setTimeout(() => { nyEl.innerHTML = ''; nyEl.classList.remove('ny-boom', 'ny-pulse'); }, 600);
         if (!alarmOn) {
           document.getElementById('prog').style.visibility = '';
           show(idx);
@@ -1259,8 +1344,9 @@
         }
       }
     }
+    let nyPhase = null, nyClearT = 0;
     nyTick();
-    setInterval(nyTick, 1000);
+    setInterval(nyTick, 200);   /* 5x por segundo, para a contagem mudar em cima do segundo */
     /* =====================================================================
     1 - FORÇA MÍNIMA DE INTERVENÇÃO
     ===================================================================== */
@@ -2891,7 +2977,7 @@
       function themeFor(date) {
         const forced = Q.get('theme');
         if (forced) return THEMES[forced] ? forced : null;
-        if (nyOn) return 'anonovo';                                                // durante a mensagem de Ano Novo (00:00-00:30 de 1 jan)
+        if (nyOn && nyPhase === 'msg') return 'anonovo';                          // durante a mensagem de Ano Novo (00:00-00:30 de 1 jan)
         const today = Date.UTC(date.year, date.month - 1, date.day), E = easterUTC(date.year);
         if (date.month === 12 || (date.month === 1 && date.day <= 6)) return 'natal';             // 1 de dezembro até ao Dia de Reis, 6 de janeiro (acaba às 00h de 7)
         if (today >= E - 51 * DAY && today <= E - 47 * DAY) return 'carnaval';   // sexta antes até terça de Carnaval (acaba às 00h de quarta)
@@ -2934,6 +3020,7 @@
         }
       }
       updateChristmasTheme();
+      window.cbThemeRefresh = updateChristmasTheme;
       setInterval(updateChristmasTheme, 1000);
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {

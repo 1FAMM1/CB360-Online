@@ -40,7 +40,13 @@
       .inem-ur-table td.m {text-align: left;}
       .inem-ur-table tr.tot {background: #f9f9f9; border-top: 2px solid #ccc;}
       .inem-ur-table tr.tot td {font-weight: bold; text-align: right;}
-      .inem-ur-table tr.tot td.sum {color: #d9534f;}`;
+      .inem-ur-table tr.tot td.sum {color: #d9534f;}
+      .inem-ur-table.yr {font-size: 11px;}
+      .inem-ur-table.yr th, .inem-ur-table.yr td {padding: 6px 3px;}
+      .inem-ur-table.yr td.z {color: #bbb;}
+      .inem-ur-table.yr td.tc {font-weight: 700; background: #fcf3f3;}
+      .inem-ur-sub {margin: 16px 0 6px; font-size: 12px; font-weight: 700; color: #a94442; text-transform: uppercase; letter-spacing: .5px;}
+      .inem-ur-sub:first-child {margin-top: 0;}`;
     (function css() {
       if ($('inem-css')) return;
       const st = document.createElement('style');
@@ -171,8 +177,19 @@
         .inem-ur-ov {position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; justify-content: center; align-items: center; z-index: 9999;}
         .inem-ur {background: #fff; border: 1px solid #ccc; border-radius: 6px; width: 420px; max-width: 90%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); overflow: hidden;}
         .inem-ur.big {width: 750px;}
+        .inem-ur.big.yr {width: 1100px;}
+        .inem-ur-months button.all {grid-column: 1 / -1; background: #fdf3f3; border-color: #e6b8b7; color: #a94442;}
+        .inem-ur-months button.all i {color: #d9534f;}
+        .inem-ur-months button.all:hover {background: #fbe9e9; border-color: #d9534f; color: #d9534f;}
         .inem-ur-head {background: #d9534f; color: #fff; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600;}
         .inem-ur-head .x {font-weight: bold; cursor: pointer;}
+        .inem-ur-year {display: flex; align-items: center; justify-content: center; gap: 14px; padding: 16px 20px 0;}
+        .inem-ur-year b {font-size: 18px; font-weight: 700; color: #333; min-width: 64px; text-align: center; font-variant-numeric: tabular-nums;}
+        .inem-ur-year button {width: 32px; height: 32px; border: 1px solid #ccc; border-radius: 50%; background: #f0f0f0; color: #2b6ecb; cursor: pointer; font-size: 13px;}
+        .inem-ur-year button:hover:not(:disabled) {background: #f0f6ff; border-color: #2b6ecb;}
+        .inem-ur-year button:disabled {opacity: .35; cursor: default;}
+        .inem-ur-months button.cur {border-color: #2b6ecb; background: #f0f6ff;}
+        .inem-ur-months button:disabled {opacity: .4; cursor: default; background: #f0f0f0; border-color: #ccc; color: #333;}
         .inem-ur-months {padding: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;}
         .inem-ur-months button {background: #f0f0f0; border: 1px solid #ccc; border-radius: 4px; padding: 12px 10px; font-size: 12.5px; font-weight: 600; color: #333; cursor: pointer; text-align: center;}
         .inem-ur-months button:hover {background: #f0f6ff; border-color: #2b6ecb; color: #2b6ecb;}
@@ -601,14 +618,34 @@
       document.body.appendChild(ov);
       return ov;
     }
+    /* ano do relatório: começa no ano atual; vai até 5 anos para trás (os meses futuros ficam bloqueados) */
+    const UR_YEARS_BACK = 5;
+    let urYear = new Date().getFullYear();
+    const urYearOpts = () => { const y = new Date().getFullYear(); return Array.from({length: UR_YEARS_BACK + 1}, (_, i) => y - i); };
     function urPickMonth() {
       ensureFA();
+      const now = new Date(), thisYear = now.getFullYear();
       const ov = urOverlay(`
         <div class="inem-ur">
           <div class="inem-ur-head"><span><i class="fa-solid fa-calendar"></i> Selecionar Mês</span><span class="x">✕</span></div>
-          <div class="inem-ur-months">${MONTHS.map((m, i) => `<button data-m="${i + 1}"><i class="fa-regular fa-calendar-days"></i>${m}</button>`).join('')}</div>
+          <div class="inem-ur-year"><button type="button" class="prev" title="Ano anterior"><i class="fa-solid fa-chevron-left"></i></button><b id="inem-ur-year-lbl"></b><button type="button" class="next" title="Ano seguinte"><i class="fa-solid fa-chevron-right"></i></button></div>
+          <div class="inem-ur-months">${MONTHS.map((m, i) => `<button data-m="${i + 1}"><i class="fa-regular fa-calendar-days"></i>${m}</button>`).join('')}
+            <button data-m="0" class="all"><i class="fa-solid fa-calendar"></i>Ano completo</button></div>
           <div class="inem-ur-foot"><button class="close"><i class="fa-solid fa-power-off"></i>&nbsp;&nbsp;Fechar</button></div>
         </div>`);
+      const paint = () => {
+        ov.querySelector('#inem-ur-year-lbl').textContent = urYear;
+        ov.querySelector('.prev').disabled = urYear <= thisYear - UR_YEARS_BACK;
+        ov.querySelector('.next').disabled = urYear >= thisYear;
+        ov.querySelectorAll('[data-m]').forEach(b => {
+          const m = +b.dataset.m;
+          b.disabled = m > 0 && urYear === thisYear && m > now.getMonth() + 1;
+          b.classList.toggle('cur', urYear === thisYear && m === now.getMonth() + 1);
+        });
+      };
+      ov.querySelector('.prev').onclick = () => { urYear--; paint(); };
+      ov.querySelector('.next').onclick = () => { urYear++; paint(); };
+      paint();
       ov.querySelector('.x').onclick = ov.querySelector('.close').onclick = () => ov.remove();
       ov.querySelectorAll('[data-m]').forEach(b => b.onclick = () => urReport(+b.dataset.m));
     }
@@ -617,7 +654,8 @@
         <div class="inem-ur big">
           <div class="inem-ur-head"><span><i class="fa-solid fa-file-lines"></i> Relatório de Indisponibilidades</span><span class="x">✕</span></div>
           <div class="inem-ur-filters">
-            <div><label for="inem-ur-month">Mês:</label><select id="inem-ur-month">${MONTHS.map((m, i) => `<option value="${i + 1}"${i + 1 === month ? ' selected' : ''}>${m}</option>`).join('')}</select></div>
+            <div><label for="inem-ur-year">Ano:</label><select id="inem-ur-year">${urYearOpts().map(y => `<option value="${y}"${y === urYear ? ' selected' : ''}>${y}</option>`).join('')}</select></div>
+            <div><label for="inem-ur-month">Mês:</label><select id="inem-ur-month">${MONTHS.map((m, i) => `<option value="${i + 1}"${i + 1 === month ? ' selected' : ''}>${m}</option>`).join('')}<option value="0"${month === 0 ? ' selected' : ''}>Ano completo</option></select></div>
             <div><label for="inem-ur-type">Tipo:</label><select id="inem-ur-type"><option value="">Todos os tipos</option>${UR_TYPES.map(t => `<option value="${t}">${t}</option>`).join('')}</select></div>
           </div>
           <div class="inem-ur-content" id="inem-ur-content"></div>
@@ -629,8 +667,13 @@
       const q = s => ov.querySelector(s);
       q('.x').onclick = q('.close').onclick = () => ov.remove();
       q('.back').onclick = urPickMonth;
-      const reload = () => urLoad(+$('inem-ur-month').value, $('inem-ur-type').value);
-      $('inem-ur-month').onchange = $('inem-ur-type').onchange = reload;
+      const reload = () => {
+        urYear = +$('inem-ur-year').value;
+        const m = +$('inem-ur-month').value;
+        ov.querySelector('.inem-ur').classList.toggle('yr', m === 0);   /* ano completo: janela mais larga para os 12 meses */
+        (m === 0 ? urLoadYear : urLoad)(m, $('inem-ur-type').value, urYear);
+      };
+      $('inem-ur-year').onchange = $('inem-ur-month').onchange = $('inem-ur-type').onchange = reload;
       q('.print').onclick = urPrint;
       reload();
     }
@@ -641,11 +684,11 @@
       const p = t.split(':');
       return p.length === 2 ? (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0) : 0;
     }
-    async function urLoad(month, type) {
+    async function urLoad(month, type, year = new Date().getFullYear()) {
       const box = $('inem-ur-content');
       box.innerHTML = '<div class="inem-ur-msg load"><i class="fa-solid fa-spinner fa-spin"></i><p>A carregar dados...</p></div>';
       try {
-        const year = new Date().getFullYear(), mm = pad(month);
+        const mm = pad(month);
         let query = `corp_oper_nr=eq.${corp()}&start_date=gte.${year}-${mm}-01&start_date=lte.${year}-${mm}-${pad(new Date(year, month, 0).getDate())}&order=start_date.desc`;
         if (type) query += `&motive=eq.${encodeURIComponent(type)}`;
         const resp = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_unavailability_history?${query}`, {headers: getSupabaseHeaders()});
@@ -672,6 +715,63 @@
         box.innerHTML = '<div class="inem-ur-msg err">Erro ao conectar com o servidor.</div>';
       }
     }
+    /* ---- ano completo: tempo por veículo em cada mês + resumo por motivo ---- */
+    const hm = min => `${pad(Math.floor(min / 60))}h${pad(min % 60)}m`;
+    const MON3 = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    async function urLoadYear(_m, type, year) {
+      const box = $('inem-ur-content');
+      box.innerHTML = '<div class="inem-ur-msg load"><i class="fa-solid fa-spinner fa-spin"></i><p>A carregar dados...</p></div>';
+      try {
+        let query = `select=vehicle,motive,start_date,total_time&corp_oper_nr=eq.${corp()}&start_date=gte.${year}-01-01&start_date=lte.${year}-12-31&order=start_date.asc`;
+        if (type) query += `&motive=eq.${encodeURIComponent(type)}`;
+        /* às páginas de 1000 (limite do servidor) */
+        const recs = [];
+        for (let from = 0; ; from += 1000) {
+          const resp = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_unavailability_history?${query}`, {headers: {...getSupabaseHeaders(), 'Range-Unit': 'items', Range: `${from}-${from + 999}`}});
+          const page = await resp.json();
+          if (!resp.ok || !Array.isArray(page)) throw new Error(page?.message || 'Resposta inválida do servidor.');
+          recs.push(...page);
+          if (page.length < 1000) break;
+        }
+        if (!recs.length) { box.innerHTML = '<div class="inem-ur-msg">Nenhum registo encontrado para os filtros selecionados.</div>'; return; }
+        const byVeh = {}, byMon = Array(12).fill(0), byMot = {};
+        let total = 0;
+        recs.forEach(r => {
+          const m = +String(r.start_date || '').slice(5, 7) - 1;
+          if (m < 0 || m > 11) return;
+          const min = minutesOf(r.total_time), v = r.vehicle || '-', mo = r.motive || 'Sem motivo';
+          (byVeh[v] = byVeh[v] || Array(12).fill(0))[m] += min;
+          byMon[m] += min; total += min;
+          const x = byMot[mo] = byMot[mo] || {n: 0, min: 0};
+          x.n++; x.min += min;
+        });
+        const vehs = Object.keys(byVeh).sort((a, b) => a.localeCompare(b, 'pt', {numeric: true}));
+        const cell = min => min ? `<td>${hm(min)}</td>` : '<td class="z">—</td>';
+        const mots = Object.entries(byMot).sort((a, b) => b[1].min - a[1].min);
+        box.innerHTML = `
+          <div class="inem-ur-sub">Tempo de indisponibilidade por veículo e mês</div>
+          <table class="inem-ur-table yr">
+            <colgroup><col style="width:9%">${MON3.map(() => '<col>').join('')}<col style="width:9%"></colgroup>
+            <thead><tr><th>Veículo</th>${MON3.map(m => `<th>${m}</th>`).join('')}<th>Total</th></tr></thead>
+            <tbody>
+              ${vehs.map(v => `<tr><td class="v">${esc(v)}</td>${byVeh[v].map(cell).join('')}<td class="tc">${hm(byVeh[v].reduce((s, x) => s + x, 0))}</td></tr>`).join('')}
+              <tr class="tot"><td>TOTAL:</td>${byMon.map(x => `<td>${x ? hm(x) : '—'}</td>`).join('')}<td class="sum">${hm(total)}</td></tr>
+            </tbody>
+          </table>
+          <div class="inem-ur-sub">Resumo por motivo</div>
+          <table class="inem-ur-table">
+            <colgroup><col style="width:46%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup>
+            <thead><tr><th>Motivo</th><th>Nº de registos</th><th>Tempo total</th><th>% do tempo</th></tr></thead>
+            <tbody>
+              ${mots.map(([mo, x]) => `<tr><td class="m">${esc(mo)}</td><td>${x.n}</td><td class="t">${hm(x.min)}</td><td>${total ? (x.min / total * 100).toFixed(1).replace('.', ',') : '0'}%</td></tr>`).join('')}
+              <tr class="tot"><td>TOTAL:</td><td>${recs.length}</td><td class="sum">${hm(total)}</td><td>100%</td></tr>
+            </tbody>
+          </table>`;
+      } catch (e) {
+        console.error('Erro ao carregar relatório anual:', e);
+        box.innerHTML = `<div class="inem-ur-msg err">Erro ao carregar dados: ${esc(e.message || 'sem ligação ao servidor.')}</div>`;
+      }
+    }
     async function urPrint() {
       const c = corp();
       let logoUrl = '';
@@ -682,12 +782,13 @@
         console.error('Erro ao buscar logo da corporação:', err);
       }
       const blackLogo = `${SUPABASE_URL}/storage/v1/object/public/cb_logos/logo_cb_${String(c || '').padStart(4, '0')}_Mobile.png`;
-      const title = `Relatório de Indisponibilidades - ${MONTHS[+$('inem-ur-month').value - 1]}`;
+      const mSel = +$('inem-ur-month').value, ySel = $('inem-ur-year').value;
+      const title = `Relatório de Indisponibilidades - ${mSel ? `${MONTHS[mSel - 1]} ${ySel}` : `Ano ${ySel}`}`;
       const w = window.open('', '_blank', 'height=600,width=800');
       if (!w) return showPopup('popup-danger', 'Por favor, permita os pop-ups para conseguir imprimir o relatório.');
       w.document.open();
       w.document.write(`<html><head><title>${title}</title><style>
-        @page {size: auto; margin: 10mm;}
+        @page {size: ${mSel ? 'auto' : 'A4 landscape'}; margin: 10mm;}
         body {font-family: sans-serif; padding: 10px; margin: 0; color: #333;}
         .header {display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #d9534f; padding-bottom: 10px; margin-bottom: 20px;}
         .logo {max-height: 60px;}

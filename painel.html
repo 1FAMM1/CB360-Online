@@ -598,10 +598,12 @@
     /* ---------- corporação (nome e logo) ---------- */
     async function loadCorporation() {
       try {
-        const rows = await sb('corporation_data', 'select=cb_name,logo_url&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&limit=1');
+        const rows = await sb('corporation_data', 'select=cb_name,corporation,logo_url&corp_oper_nr=eq.' + encodeURIComponent(CONFIG.corp) + '&limit=1');
         if (!Array.isArray(rows) || rows.length === 0) {console.warn('[CORPORAÇÃO] Não foram encontrados registos.'); return;}
         const corp = rows[0];
         if (corp.cb_name) document.getElementById('t1').textContent = corp.cb_name;
+        /* nome da corporação para a mensagem de Ano Novo (0B); o título continua com o cb_name */
+        CONFIG.corpName = String(corp.corporation || '').trim();
         const logo = document.getElementById('logo');
         const current = logo ? logo.querySelector('img') : null;
         /* só mexe no logótipo se mudou: recriar a <img> a cada leitura fazia-o piscar */
@@ -1161,9 +1163,20 @@
       return elapsed < NY_MINUTES * 60000 ? {year: now.getFullYear(), remaining: NY_MINUTES * 60000 - elapsed} : null;
     }
     let nyCorpShown = null;
-    const nyMsgHtml = (year, corpName) => (corpName ? 'A <b>' + esc(corpName) + '</b> deseja' : 'Desejamos') + ' a todos um ' + year + ' com muita saúde, paz e segurança.';
+    /* artigo certo para o nome da corporação: "O Corpo de Bombeiros…", "A Associação…", "Os Bombeiros Voluntários…" */
+    function nyArticle(name) {
+      const w = norm(String(name).split(/\s+/)[0] || '');
+      if (/^(associacao|corporacao|companhia|associacoes)$/.test(w)) return 'A';
+      if (/^bombeiros$/.test(w)) return 'Os';
+      return 'O';
+    }
+    const nyMsgHtml = (year, corpName) => {
+      if (!corpName) return 'Desejamos a todos um ' + year + ' com muita saúde, paz e segurança.';
+      const art = nyArticle(corpName);
+      return art + ' <b>' + esc(corpName) + '</b> ' + (art === 'Os' ? 'desejam' : 'deseja') + ' a todos um ' + year + ' com muita saúde, paz e segurança.';
+    };
     function nyRender(year) {
-      const corpName = (document.getElementById('t1')?.textContent || '').trim();
+      const corpName = CONFIG.corpName || '';
       nyCorpShown = corpName;
       nyEl.innerHTML =
         '<canvas width="1385" height="787"></canvas>' +
@@ -1220,8 +1233,8 @@
           nyRender(w.year);
         }
         if (!alarmOn) rbName.innerHTML = 'Painel <b>Feliz ' + w.year + '</b>';
-        /* o nome da corporação chega depois do arranque: atualiza só a frase */
-        const corpName = (document.getElementById('t1')?.textContent || '').trim();
+        /* o nome da corporação (corporation_data.corporation) chega depois do arranque: atualiza só a frase */
+        const corpName = CONFIG.corpName || '';
         if (corpName !== nyCorpShown) {
           nyCorpShown = corpName;
           const msg = nyEl.querySelector('.ny-msg');

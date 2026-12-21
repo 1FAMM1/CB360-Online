@@ -618,11 +618,8 @@
     document.getElementById('t1').textContent = CONFIG.title;
     document.getElementById('t2').textContent = CONFIG.subtitle;
     if (CONFIG.logoUrl) {const l = document.getElementById('logo'); l.style.backgroundImage = 'url("' + CONFIG.logoUrl + '")'; l.textContent = '';}
-    /* &anonovo=contagem: o relógio do painel começa às 23:59:45 de 31 de dezembro, para ver a contagem e a entrada do Ano Novo */
-    const NY_CLOCK_OFFSET = Q.get('anonovo') === 'contagem' ? new Date(new Date().getFullYear(), 11, 31, 23, 59, 45).getTime() - Date.now() : 0;
-    const nyNow = () => new Date(Date.now() + NY_CLOCK_OFFSET);
     function tick() {
-      const d = nyNow();
+      const d = new Date();
       document.getElementById('clock').textContent = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
       document.getElementById('date').textContent = (CONFIG.city ? CONFIG.city + ', ' : '') + d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear();
     }
@@ -1179,22 +1176,15 @@
     - 31 de dezembro, às 23:59:50: a rotação pára e começa a contagem decrescente de 10 segundos.
     - 1 de janeiro, das 00:00 às 00:30 (hora deste ecrã): entra a mensagem de Ano Novo (clarão + fogo de artifício) e fica 30 minutos.
     - O Alarme PPI tem prioridade: se houver alarme, aparece o alarme; quando acaba, volta a mensagem.
-    - Para ver como fica sem esperar: &anonovo=1 mostra logo a mensagem (fica 30 minutos);
-      &anonovo=contagem põe o relógio do painel nas 23:59:45 de 31 de dezembro (contagem aos 5 s, Ano Novo aos 15 s).
     ===================================================================== */
     const NY_MINUTES = 30;
     try {CONFIG.corpName = CONFIG.corpName || localStorage.getItem('cb360_painel_corpname_' + CONFIG.corp) || '';} catch (e) {}
     const nyBoot = Date.now();
-    const nyTestFrom = Q.get('anonovo') === '1' ? Date.now() : null;
     const nyEl = document.createElement('div');
     nyEl.id = 'newyear';
     document.getElementById('main').appendChild(nyEl);
     function nyWindow() {
-      const now = nyNow();
-      if (nyTestFrom !== null) {
-        const elapsed = Date.now() - nyTestFrom;
-        return elapsed < NY_MINUTES * 60000 ? {phase: 'msg', year: now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear(), remaining: NY_MINUTES * 60000 - elapsed} : null;
-      }
+      const now = new Date();
       /* últimos 10 segundos do ano: contagem decrescente */
       if (now.getMonth() === 11 && now.getDate() === 31 && now.getHours() === 23 && now.getMinutes() === 59 && now.getSeconds() >= 50) {
         return {phase: 'count', year: now.getFullYear() + 1, left: new Date(now.getFullYear() + 1, 0, 1).getTime() - now.getTime()};

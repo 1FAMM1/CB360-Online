@@ -1409,9 +1409,11 @@
                         <select id="victim-age-type-service">${options(['&nbsp;', 'Dias', 'Meses', 'Anos'])}</select></div></div></div>
                     <div class="ins-grid" style="margin-top:10px"><div class="major-field"><label for="situation-service">Situação</label><textarea id="situation-service" class="ems-sit" placeholder="Descreva a situação clínica"></textarea></div></div>
                     <div class="ins-grid" style="margin-top:10px"><div class="major-field"><label for="triage-service">Triagem CODU</label><div class="ems-triage"><select id="triage-service">${options(['', 'P0', 'P1', 'P2', 'P3', 'P4', 'P5'])}</select><div id="triage-dots"></div><div class="ems-vmer" id="vmer-box"><span>VMER:</span><label>Sim <input type="checkbox" id="vmer-sim"></label><label>Não <input type="checkbox" id="vmer-nao"></label></div></div></div></div>`, '', ' id="ems-b2"')}
-                  ${box(3, 'Operacional', grid('', [{id: 'nr-codu-service', label: 'Nr. CODU', ph: '123456789', num: 9, c: 1, attrs: ' inputmode="numeric"'},
-                    {id: 'resp-tas-ni', label: 'Nr. TAS', ph: '000', num: 3, c: 1, attrs: ' inputmode="numeric"'}], 'grid-template-columns:150px 90px;justify-content:start') +
-                    grid('', [{id: 'resp-tas-name', label: 'Nome TAS', attrs: ' disabled'}, {id: 'observations-service', label: 'Observações', ph: 'Observações adicionais'}], 'margin-top:10px'), '', ' id="ems-b3"')}
+                  ${box(3, 'Operacional', grid('', [{id: 'ems-vehicle', label: 'Veículo', tag: 'select', opts: ['']}, {id: 'ems-class', label: 'Class. Ocorrência', ph: 'Ex. 2101', num: 4, c: 1, attrs: ' inputmode="numeric"'},
+                    {id: 'ems-class-descr', label: 'Descr. de Ocorrência', attrs: ' disabled'}], 'grid-template-columns:170px 140px 1fr') +
+                    grid('', [{id: 'nr-codu-service', label: 'Nr. CODU', ph: '123456789', num: 9, c: 1, attrs: ' inputmode="numeric"'},
+                    {id: 'resp-tas-ni', label: 'Nr. TAS', ph: '000', num: 3, c: 1, attrs: ' inputmode="numeric"'}, {id: 'resp-tas-name', label: 'Nome TAS', attrs: ' disabled'}], 'margin-top:10px;grid-template-columns:170px 140px 1fr') +
+                    grid('', [{id: 'observations-service', label: 'Observações', ph: 'Observações adicionais'}], 'margin-top:10px'), '', ' id="ems-b3"')}
                     ${box(4, 'Georreferenciação', `<div id="ems-map"></div><div class="ins-map-st" id="ems-map-st"></div><div class="ems-map-freg" id="ems-map-freg"></div>`, '', ' id="ems-b4"')}
                 </div>
             </div>
@@ -2492,6 +2494,7 @@
           mapReset();
           pickedKey = '';
           selectedType = '';
+          vehSel.dataset.picked = '';
           radios().forEach(r => { r.checked = false; });
           inem.checked = false;
           reserv.checked = false;
@@ -2516,6 +2519,53 @@
           c.classList.toggle('theme-inem', inem.checked);
           c.querySelector('.wsms-card-header-ems span').textContent = reserv.checked ? 'SERVIÇOS DE EMERGÊNCIA PRÉ-HOSPITALAR · RESERVA' : inem.checked ? 'SERVIÇOS DE EMERGÊNCIA PRÉ-HOSPITALAR · INEM' : 'SERVIÇOS DE EMERGÊNCIA PRÉ-HOSPITALAR';
           loadChatTo();
+          loadEmsVehicles();
+        }
+        /* ---- Veículo (só ABS* e ABC*) e Class. Ocorrência: ao enviar, o veículo passa a "Em Serviço" com o tipo de serviço (SQL 138) ---- */
+        /* veículo sugerido por corporação, pela ordem (o 1.º que não esteja INOP nem em serviço); nas outras corporações, o 1.º disponível da lista */
+        const EMS_VEHICLE_PREF = {'0805': {inem: ['ABSC-01', 'ABSC-03'], reserva: ['ABSC-02']}};
+        const vehSel = $('ems-vehicle'), clsIn = $('ems-class'), clsDescr = $('ems-class-descr');
+        const vehKey = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const vehFree = v => !v.is_inop && v.current_status !== 'Em Serviço';
+        let emsVehs = [], vehSeq = 0;
+        async function loadEmsVehicles() {
+          const seq = ++vehSeq;
+          let rows = [];
+          try {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_status?select=vehicle,current_status,is_inop&corp_oper_nr=eq.${encodeURIComponent(corp())}&or=(vehicle.ilike.ABS*,vehicle.ilike.ABC*)`, {headers: getSupabaseHeaders()});
+            rows = r.ok ? await r.json() : [];
+          } catch (e) { console.warn('Veículos INEM:', e); }
+          if (seq !== vehSeq) return;
+          emsVehs = (rows || []).filter(v => v.vehicle).sort((a, b) => (/^ABS/i.test(b.vehicle) - /^ABS/i.test(a.vehicle)) || a.vehicle.localeCompare(b.vehicle, 'pt', {numeric: true}));   /* ABS primeiro, depois ABC */
+          const keep = vehSel.dataset.picked === '1' ? vehSel.value : '';
+          vehSel.innerHTML = '<option value=""></option>' + emsVehs.map(v => `<option value="${esc(v.vehicle)}"${v.is_inop ? ' disabled' : ''}>${esc(v.vehicle)} · ${v.is_inop ? 'INOP' : v.current_status === 'Em Serviço' ? 'Em Serviço' : 'Disponível'}</option>`).join('');
+          if (keep && emsVehs.some(v => v.vehicle === keep && !v.is_inop)) { vehSel.value = keep; return; }
+          if (!inem.checked && !reserv.checked) { vehSel.value = ''; return; }
+          const pref = (EMS_VEHICLE_PREF[corp()] || {})[reserv.checked ? 'reserva' : 'inem'] || [];
+          const pick = pref.map(p => emsVehs.find(v => vehKey(v.vehicle) === vehKey(p) && vehFree(v))).find(Boolean) || emsVehs.find(vehFree);
+          vehSel.value = pick ? pick.vehicle : '';
+        }
+        vehSel.addEventListener('change', () => { vehSel.dataset.picked = vehSel.value ? '1' : ''; });
+        /* Class. Ocorrência → descrição da tabela class_occorr (igual às novas ocorrências) */
+        let clsSeq = 0, clsT = 0;
+        async function emsClassLookup(code) {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/class_occorr?select=occorr_descr&class_occorr=eq.${encodeURIComponent(code)}&limit=1`, {headers: getSupabaseHeaders()});
+          return r.ok ? ((await r.json())[0]?.occorr_descr || '') : '';
+        }
+        clsIn.addEventListener('input', () => {
+          clearTimeout(clsT);
+          const code = clsIn.value.trim(), seq = ++clsSeq;
+          clsDescr.value = '';
+          if (!code) return;
+          clsT = setTimeout(async () => { try { const d = await emsClassLookup(code); if (seq === clsSeq) clsDescr.value = d; } catch (e) { console.warn('Class. Ocorrência:', e); } }, 250);
+        });
+        /* ao enviar: a descrição já carregada, ou procura-a agora (se o operador foi rápido) */
+        async function emsClassDescr() {
+          const code = clsIn.value.trim();
+          if (!code) return '';
+          if (clsDescr.value.trim()) return clsDescr.value.trim();
+          try { clsDescr.value = await emsClassLookup(code); } catch (e) { console.warn('Class. Ocorrência:', e); }
+          return clsDescr.value.trim();
         }
         /* ---- chat do CB360 Mobile: a saída vai também, em nome da Central, para a equipa INEM/Reserva da Força Mínima (SQL 84) ---- */
         let chatTo = [], chatSeq = 0;
@@ -2603,7 +2653,8 @@
           }
         });
         const REQ = [['alert-service', 'Hora Alerta'], ['address-service', 'Morada'], ['location-service', 'Localidade'], ['victim-gender-service', 'Género da Vítima'], ['victim-age-service', 'Idade da Vítima'],
-                     ['victim-age-type-service', 'Tipo de Idade'], ['situation-service', 'Situação'], ['nr-codu-service', 'Nr. CODU'], ['resp-tas-name', 'Nr. TAS']];
+                     ['victim-age-type-service', 'Tipo de Idade'], ['situation-service', 'Situação'], ['nr-codu-service', 'Nr. CODU'], ['resp-tas-name', 'Nr. TAS'],
+                     ['ems-vehicle', 'Veículo'], ['ems-class', 'Class. Ocorrência']];
         const TRIAGE_BALLS = {P0: '⚫', P1: '🔴', P2: '🟠🟡', P3: '🟡🟢🔵', P4: '🟢🔵', P5: '⚪'};
         const triageText = t => t ? `*PRIORIDADE ${t.replace(/^P/, '')}* ${TRIAGE_BALLS[t] || ''}`.trim() : '';
         const TRIAGE_CSS = {P0: ['#000'], P1: ['#e53935'], P2: ['#fb8c00', '#fdd835'], P3: ['#fdd835', '#43a047', '#1e88e5'], P4: ['#43a047', '#1e88e5'], P5: ['#d0d0d0']};
@@ -2621,6 +2672,8 @@
         async function send() {
           const miss = [...(!inem.checked && !reserv.checked ? ['Tipo de Serviço (INEM ou Reserva)'] : []), ...REQ.filter(([id]) => !$(id)?.value?.trim()).map(([, l]) => l)];
           if (miss.length) return showPopup('popup-danger', `<strong>PREENCHA OS CAMPOS OBRIGATÓRIOS:</strong><br><br><ul style="margin:0;padding:0;">${miss.map(f => `<li style="list-style:none;">• ${f}</li>`).join('')}</ul>`);
+          const vehicle = vehSel.value, serviceType = await emsClassDescr();
+          if (!serviceType) return showPopup('popup-danger', 'A <b>Class. Ocorrência</b> indicada não existe. Verifique o código.');
           if (inem.checked && !selectedType) return openTypePopup();
           const g = id => $(id)?.value?.trim() || '';
           const hourAlert = $('alert-service').value || '', address = g('address-service'), floor = g('floor-service'), locality = g('location-service'), ref = g('reference-address-service');
@@ -2665,6 +2718,8 @@
             const record = {corp_oper_nr: corp(), nr_codu: nrCODU || null, alert_date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`, alert_hour: hourAlert || null,
                             victim_type: ({'Masc.': 'Masculino', 'Fem.': 'Feminino', 'Desc.': 'Desconhecido'})[gender] || gender || null, victim_age_type: age || null, victim_age_unit: ageType || null,
                             victim_address: realAddr || null, victim_location: locality || null, service_type: selectedType || (inem.checked ? 'ITeams' : 'Verbete'), tas: tasName || null};
+            /* veículo escolhido → "Em Serviço" com o tipo de serviço (painel); volta a "Disponível" com a Chegada Und. na Mobile */
+            wsmsSetVehiclesState([vehicle], serviceType).catch(e => console.warn('Estado do veículo (INEM):', e));
             const r = await fetch(`${SUPABASE_URL}/rest/v1/inem_entries`, {method: 'POST', headers: {...getSupabaseHeaders(), 'Prefer': 'return=minimal'}, body: JSON.stringify(record)});
             if (!r.ok) {
               console.error('Erro ao gravar inem_entries:', await r.text());

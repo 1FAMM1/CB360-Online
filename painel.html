@@ -186,8 +186,8 @@
     @keyframes servSlide {to {background-position: 33.94px 0;}}
     .vt.serving .vp {opacity: .45;}
     .vt .svc {position: absolute; left: 6px; right: 6px; top: 36px; bottom: 38px; display: flex; align-items: center; justify-content: center; text-align: center;}   /* tipo de serviço (SQL 138), por cima da faixa EM SERVIÇO */
-    .vt .svc span {background: rgba(10,14,28,.78); border: 1px solid rgba(240,184,0,.7); border-radius: 8px; padding: 5px 8px; font-weight: 800; font-size: 16px; line-height: 1.15; letter-spacing: .5px; text-transform: uppercase; color: #fff; text-shadow: 0 2px 6px #000;
-                   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;}
+    .vt .svc span {background: rgba(10,14,28,.78); border: 1px solid rgba(240,184,0,.7); border-radius: 8px; padding: 5px 7px; font-weight: 800; font-size: 16px; line-height: 1.15; letter-spacing: .3px; text-transform: uppercase; color: #fff; text-shadow: 0 2px 6px #000;
+                   max-width: 100%; box-sizing: border-box; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: normal; word-break: normal; hyphens: none;}   /* palavras inteiras: o tamanho da letra ajusta-se (svcFit) */
     .vt.gap {background: transparent; box-shadow: none;}
     /* ===================== 5 - INFORMAÇÕES RELEVANTES ================= */
     #infos {display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; height: 100%; padding: 11px;}
@@ -893,6 +893,7 @@
       if (!panels.length) return;
       idx = (i + panels.length) % panels.length;
       panels.forEach((p, k) => p.classList.toggle('active', k === idx));
+      if (panels[idx].querySelector('#veic')) requestAnimationFrame(() => svcFit(panels[idx]));
       [...dotsEl.children].forEach((d, k) => {
         d.classList.toggle('on', k === idx);
       });
@@ -1487,6 +1488,20 @@
         html += '</div>';
       }
       content.innerHTML = html;
+      svcFit(content);
+    }
+    /* tipo de serviço: começa em 16px e baixa até caber, sem partir palavras (até 3 linhas; mínimo 9px).
+       Só dá para medir com o painel visível: se estiver escondido, volta a ajustar quando aparecer (show). */
+    function svcFit(root) {
+      (root || document).querySelectorAll('.vt .svc span').forEach(s => {
+        if (!s.offsetWidth) return;
+        let size = 16;
+        s.style.fontSize = size + 'px';
+        while ((s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1) && size > 9) {
+          size -= .5;
+          s.style.fontSize = size + 'px';
+        }
+      });
     }
     async function loadVehicles() {
       try {

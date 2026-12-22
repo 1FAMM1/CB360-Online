@@ -936,11 +936,18 @@
           html += `<div class="cc-dv-t">${MI(RQ_ICON[l.kind] || 'inventory_2')}${esc(l.label)} <i>· ${n} · indique o nº de cada um</i></div><div class="cc-dv-nums">`
             + Array.from({length: n}, (_, i) => `<label><b>${i + 1}</b><input type="text" maxlength="20" data-kind="${esc(l.kind)}" placeholder="nº"></label>`).join('') + '</div>';
         });
-        html += '<div style="font-size:11.5px;color:#6b7280;margin-top:4px">Os rádios em branco não são entregues. Fica registado com data e hora.</div>';
+        html += `<div style="font-size:11.5px;color:#6b7280;margin-top:4px">${numbered.length ? 'Todos os números são obrigatórios. ' : ''}Fica registado com data e hora.</div>`;
         const dov = rqModal(`ENTREGAR PEDIDO · ${esc(n3(q.n_int))} ${esc(rqName(q))}`, '#16a34a', html, 'Confirmar entrega', async ov => {
-          const items = keys.map(l => ({kind: 'chave', label: l.label}))
-            .concat([...ov.querySelectorAll('input[data-kind]')].map(i => ({kind: i.dataset.kind, label: i.value.trim()})).filter(x => x.label));
-          if (!items.length) { popup('popup-danger', 'Indique o nº de pelo menos um rádio.'); return false; }
+          /* todos os rádios pedidos têm de ter o nº (pediu 3 → 3 números), sem números repetidos no mesmo tipo */
+          const inputs = [...ov.querySelectorAll('input[data-kind]')];
+          inputs.forEach(i => { i.style.borderColor = ''; i.style.background = ''; });
+          const empty = inputs.filter(i => !i.value.trim());
+          const mark = list => list.forEach(i => { i.style.borderColor = '#dc2626'; i.style.background = '#fef2f2'; });
+          if (empty.length) { mark(empty); empty[0].focus(); popup('popup-danger', `Indique o nº de todos os rádios (${empty.length === 1 ? 'falta 1' : `faltam ${empty.length}`}).`); return false; }
+          const dup = inputs.filter((i, k) => inputs.some((j, m) => m < k && j.dataset.kind === i.dataset.kind && j.value.trim().toLowerCase() === i.value.trim().toLowerCase()));
+          if (dup.length) { mark(dup); dup[0].focus(); popup('popup-danger', `O rádio nº ${esc(dup[0].value.trim())} está repetido.`); return false; }
+          const items = keys.map(l => ({kind: 'chave', label: l.label})).concat(inputs.map(i => ({kind: i.dataset.kind, label: i.value.trim()})));
+          if (!items.length) { popup('popup-danger', 'Nada para entregar.'); return false; }
           await rpc('cb360_matreq_deliver', {p_id: q.id, p_items: items, p_by: myNint()});
           await rqAfter(q, `Pedido entregue: ${items.map(rqItemName).join(', ')}.`);
         });

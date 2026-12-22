@@ -817,6 +817,16 @@
           #page-central-chat .cc-sw span {position: absolute; inset: 0; background: #d1d5db; border-radius: 20px; cursor: pointer; transition: .2s;}
           #page-central-chat .cc-sw span:before {content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: .2s;}
           #page-central-chat .cc-sw input:checked + span {background: #16a34a;} #page-central-chat .cc-sw input:checked + span:before {transform: translateX(16px);}
+          #page-central-chat .cc-dv-t {display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #374151; text-transform: uppercase; letter-spacing: .3px; margin: 4px 0 8px;}
+          #page-central-chat .cc-dv-t .material-icons {font-size: 17px; color: #6b7280;}
+          #page-central-chat .cc-dv-t i {font-style: normal; font-weight: 600; text-transform: none; letter-spacing: 0; color: #9ca3af;}
+          #page-central-chat .cc-dv-keys {display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;}
+          #page-central-chat .cc-dv-keys span {background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; border-radius: 8px; padding: 4px 9px; font-size: 12.5px; font-weight: 700;}
+          #page-central-chat .cc-dv-nums {display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;}
+          #page-central-chat .cc-dv-nums label {display: flex; align-items: center; gap: 6px;}
+          #page-central-chat .cc-dv-nums b {width: 22px; height: 22px; border-radius: 50%; background: #f3f4f6; color: #374151; font-size: 11.5px; display: flex; align-items: center; justify-content: center; flex: none;}
+          #page-central-chat .cc-dv-nums input {width: 100%; min-width: 0; border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 9px; font-size: 14px; font-weight: 700;}
+          #page-central-chat .cc-gm-b {scrollbar-width: thin; scrollbar-color: #C82333 #f0f0f0;}
           #page-central-chat .cc-rq-mf {display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; background: #f9fafb;}
         `;
         document.head.appendChild(st);
@@ -877,7 +887,7 @@
             : `<div class="cc-rq-st2"><span class="d"><span class="lb out">Entregue</span>${esc(when(it.delivered_at))}${it.delivered_by ? ' por <b>' + esc(who(it.delivered_by)) + '</b>' : ''} · Recebeu: <b>${esc(who(q.n_int))}</b></span></div><button type="button" class="cc-rq-btn" data-rqa="ret" data-item="${it.id}" title="Marcar este item como devolvido">${MI('check')} Devolvido</button>`}</div>`).join('')}</div>` : ''}
           ${q.refuse_motive ? `<div class="cc-rq-note"><b>Recusado:</b> ${esc(q.refuse_motive)}</div>` : ''}
           ${q.note ? `<div class="cc-rq-note">${esc(q.note)}</div>` : ''}
-          <div class="cc-rq-acts">${q.status === 'pendente' ? `<button type="button" class="cc-rq-btn g" data-rqa="deliver">${MI('check')} Entregue</button><button type="button" class="cc-rq-btn r" data-rqa="refuse">Recusar…</button>` : ''}
+          <div class="cc-rq-acts">${q.status === 'pendente' ? `<button type="button" class="cc-rq-btn g" data-rqa="deliver">${MI('check')} Entregar</button><button type="button" class="cc-rq-btn r" data-rqa="refuse">Recusar…</button>` : ''}
             ${out.length > 1 ? `<button type="button" class="cc-rq-btn" data-rqa="retall" title="Marcar todos os itens como devolvidos">${MI('done_all')} Tudo devolvido</button>` : ''}
             <button type="button" class="cc-rq-btn n" data-rqa="note">${q.note ? 'Editar nota' : 'Nota'}</button></div>
         </div></div>`;
@@ -918,17 +928,23 @@
       function rqDeliver(q) {
         const keys = (q.lines || []).filter(l => l.kind === 'chave');
         const numbered = (q.lines || []).filter(l => RQ_NUMBERED[l.kind]);
-        let html = keys.map(l => `<div class="cc-rq-f2"><label>Chave ${esc(l.label)}</label><span style="color:#166534;font-weight:700">✔ entregue</span></div>`).join('');
-        numbered.forEach(l => { for (let i = 1; i <= Math.min(20, Number(l.qty) || 0); i++)
-          html += `<div class="cc-rq-f2"><label>${esc(RQ_NUMBERED[l.kind])} ${i} · nº</label><input type="text" maxlength="20" data-kind="${esc(l.kind)}" placeholder="(em branco = não entregue)"></div>`; });
-        html += '<div style="font-size:11.5px;color:#6b7280">Os rádios em branco não são entregues. Fica registado com data e hora.</div>';
-        rqModal(`ENTREGAR PEDIDO · ${esc(n3(q.n_int))} ${esc(rqName(q))}`, '#16a34a', html, 'Confirmar entrega', async ov => {
+        /* compacto: chaves em etiquetas; rádios com os campos lado a lado (3 por linha) */
+        let html = keys.length ? `<div class="cc-dv-t">${MI('vpn_key')}Chaves <i>· ${keys.length}</i></div><div class="cc-dv-keys">${keys.map(l => `<span>✔ ${esc(l.label)}</span>`).join('')}</div>` : '';
+        numbered.forEach(l => {
+          const n = Math.min(20, Number(l.qty) || 0);
+          if (!n) return;
+          html += `<div class="cc-dv-t">${MI(RQ_ICON[l.kind] || 'inventory_2')}${esc(l.label)} <i>· ${n} · indique o nº de cada um</i></div><div class="cc-dv-nums">`
+            + Array.from({length: n}, (_, i) => `<label><b>${i + 1}</b><input type="text" maxlength="20" data-kind="${esc(l.kind)}" placeholder="nº"></label>`).join('') + '</div>';
+        });
+        html += '<div style="font-size:11.5px;color:#6b7280;margin-top:4px">Os rádios em branco não são entregues. Fica registado com data e hora.</div>';
+        const dov = rqModal(`ENTREGAR PEDIDO · ${esc(n3(q.n_int))} ${esc(rqName(q))}`, '#16a34a', html, 'Confirmar entrega', async ov => {
           const items = keys.map(l => ({kind: 'chave', label: l.label}))
             .concat([...ov.querySelectorAll('input[data-kind]')].map(i => ({kind: i.dataset.kind, label: i.value.trim()})).filter(x => x.label));
           if (!items.length) { popup('popup-danger', 'Indique o nº de pelo menos um rádio.'); return false; }
           await rpc('cb360_matreq_deliver', {p_id: q.id, p_items: items, p_by: myNint()});
           await rqAfter(q, `Pedido entregue: ${items.map(rqItemName).join(', ')}.`);
         });
+        dov.querySelector('.cc-gm').style.maxWidth = '600px';
       }
       function rqRefuse(q) {
         rqModal(`RECUSAR PEDIDO · ${esc(n3(q.n_int))} ${esc(rqName(q))}`, '#dc2626',

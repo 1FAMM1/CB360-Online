@@ -796,6 +796,23 @@
           #page-central-chat .cc-rq-f2 label {width: 140px; font-weight: 700;}
           #page-central-chat .cc-rq-f2 input, #page-central-chat .cc-rq-ta {flex: 1; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px; font-size: 14px; font-family: inherit;}
           #page-central-chat .cc-rq-ta {width: 100%; min-height: 80px; resize: vertical;}
+          #page-central-chat .cc-rq-bar {display: flex; justify-content: flex-end; margin-bottom: -4px;}
+          #page-central-chat .cc-rq-bar .material-icons, #page-central-chat .cc-rq-btn .material-icons {font-size: 16px; vertical-align: -3px;}
+          #page-central-chat .cc-kt {width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px;}
+          #page-central-chat .cc-kt th {text-align: left; font-size: 11px; color: #6b7280; text-transform: uppercase; padding: 6px 8px; border-bottom: 1px solid #eee;}
+          #page-central-chat .cc-kt td {padding: 7px 8px; border-bottom: 1px solid #f3f4f6;}
+          #page-central-chat .cc-kt tr.g td {background: #f9fafb; font-weight: 800; font-size: 11.5px; color: #c62828; text-transform: uppercase;}
+          #page-central-chat .cc-kt tr.off td:not(:last-child) {color: #9ca3af;}
+          #page-central-chat .cc-kt input[type=text] {width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 5px 7px; font-size: 13px;}
+          #page-central-chat .cc-kt .ib {border: 0; background: none; cursor: pointer; color: #6b7280; padding: 2px;}
+          #page-central-chat .cc-kt .ib:hover {color: #c62828;} #page-central-chat .cc-kt .ib:disabled {opacity: .3; cursor: default;}
+          #page-central-chat .cc-kadd {display: flex; gap: 8px;}
+          #page-central-chat .cc-kadd input {border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px; font-size: 13px;}
+          #page-central-chat .cc-sw {position: relative; width: 36px; height: 20px; display: inline-block;}
+          #page-central-chat .cc-sw input {opacity: 0; width: 0; height: 0;}
+          #page-central-chat .cc-sw span {position: absolute; inset: 0; background: #d1d5db; border-radius: 20px; cursor: pointer; transition: .2s;}
+          #page-central-chat .cc-sw span:before {content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: .2s;}
+          #page-central-chat .cc-sw input:checked + span {background: #16a34a;} #page-central-chat .cc-sw input:checked + span:before {transform: translateX(16px);}
           #page-central-chat .cc-rq-mf {display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; background: #f9fafb;}
         `;
         document.head.appendChild(st);
@@ -832,7 +849,7 @@
         const main = $('ccMain');
         main.dataset.view = 'req';
         const keep = main.querySelector('.cc-rq-wrap')?.scrollTop || 0;
-        main.innerHTML = `<div class="cc-rq-wrap">${rows.length ? rows.map(rqCard).join('') : `<div class="cc-empty" style="margin:auto">${q ? 'Nenhum pedido encontrado.' : 'Não há pedidos nesta lista.'}</div>`}</div>`;
+        main.innerHTML = `<div class="cc-rq-wrap"><div class="cc-rq-bar"><button type="button" class="cc-rq-btn n" data-rqkeys="1">${MI('vpn_key')} Gerir chaves</button></div>${rows.length ? rows.map(rqCard).join('') : `<div class="cc-empty" style="margin:auto">${q ? 'Nenhum pedido encontrado.' : 'Não há pedidos nesta lista.'}</div>`}</div>`;
         main.querySelector('.cc-rq-wrap').scrollTop = keep;
         hydratePhotos(main);
       }
@@ -861,7 +878,7 @@
         page.querySelector('.cc-gm-ov')?.remove();
         const ov = document.createElement('div');
         ov.className = 'cc-gm-ov';
-        ov.innerHTML = `<div class="cc-gm"><div class="cc-gm-h" style="background:${color};color:#fff"><b>${title}</b><button type="button" class="cc-btn sec" data-x="1">${MI('close')}</button></div>
+        ov.innerHTML = `<div class="cc-gm"><div class="cc-gm-h" style="background:${color};color:#fff"><b style="color:#fff">${title}</b><button type="button" class="cc-btn sec" data-x="1">${MI('close')}</button></div>
           <div class="cc-gm-b" style="overflow-y:auto;padding:16px">${bodyHtml}</div>
           <div class="cc-rq-mf"><button type="button" class="cc-rq-btn n" data-x="1">Cancelar</button><button type="button" class="cc-rq-btn g" data-ok="1" style="background:${color};color:#fff;border-color:${color}">${okLabel}</button></div></div>`;
         page.querySelector('.wsms-card').style.position = 'relative';
@@ -929,6 +946,77 @@
           await rqAfter(q, `Devolução registada: ${names.join(', ')}.`);
         } catch (e) { popup('popup-danger', esc(e.message || 'Não foi possível registar a devolução.')); }
       }
+      /* ---------- Gerir chaves (SQL 142): as chaves além dos veículos, por grupo ---------- */
+      let rqKeys = [];
+      const keysApi = (q, opt = {}) => fetch(`${SUPABASE_URL}/rest/v1/reg_material_keys${q}`, {...opt, headers: {...getSupabaseHeaders(), 'Content-Type': 'application/json', Prefer: 'return=minimal'}})
+        .then(async r => { if (!r.ok) { const tx = await r.text(); throw new Error(/duplicate|23505/i.test(tx) ? 'Já existe uma chave com esse nome.' : tx || 'HTTP ' + r.status); } });
+      async function loadKeys() {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/reg_material_keys?select=*&corp_oper_nr=eq.${encodeURIComponent(corp())}&order=group_name.asc,sort_order.asc,name.asc`, {headers: getSupabaseHeaders()});
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        rqKeys = await r.json();
+      }
+      function keysTable(ov) {
+        const box = ov.querySelector('#ccKeys');
+        if (!rqKeys.length) { box.innerHTML = '<div class="cc-gm-n" style="padding:14px 0">Ainda não há chaves além dos veículos.</div>'; return; }
+        const groups = [...new Set(rqKeys.map(k => k.group_name))];
+        box.innerHTML = `<table class="cc-kt"><tr><th>Chave</th><th>Grupo</th><th>Ativa</th><th></th></tr>${groups.map(g => {
+          const ks = rqKeys.filter(k => k.group_name === g);
+          return `<tr class="g"><td colspan="4">${esc(g)}</td></tr>` + ks.map((k, i) => `<tr class="${k.active ? '' : 'off'}" data-k="${k.id}">
+            <td>${esc(k.name)}</td><td>${esc(k.group_name)}</td>
+            <td><label class="cc-sw"><input type="checkbox" data-kact="tog"${k.active ? ' checked' : ''}><span></span></label></td>
+            <td style="white-space:nowrap;text-align:right"><button type="button" class="ib" data-kact="edit" title="Mudar nome ou grupo">${MI('edit')}</button><button type="button" class="ib" data-kact="up" title="Subir"${i ? '' : ' disabled'}>${MI('arrow_upward')}</button></td></tr>`).join('');
+        }).join('')}</table>`;
+      }
+      async function openKeys() {
+        const ov = rqModal('GERIR CHAVES (além dos veículos)', '#2b6ecb',
+          `<div class="cc-kadd"><input type="text" id="ccKName" maxlength="40" placeholder="Nome da chave (ex.: Arrecadação)" style="flex:1"><input type="text" id="ccKGroup" maxlength="30" value="Instalações" list="ccKGroups" style="width:150px" title="Grupo"><datalist id="ccKGroups"></datalist>
+            <button type="button" class="cc-rq-btn g" id="ccKAdd" style="background:#16a34a;color:#fff;border-color:#16a34a">+ Juntar</button></div>
+           <div id="ccKeys"><div class="cc-gm-n">A carregar…</div></div>
+           <div style="font-size:11.5px;color:#6b7280;margin-top:10px">As chaves dos veículos aparecem sozinhas (Estados dos Veículos). Desativar esconde a chave na Mobile sem apagar os pedidos antigos.</div>`, 'Fechar', () => true);
+        ov.querySelector('[data-x].cc-rq-btn')?.remove();   /* só um botão: Fechar */
+        const refresh = async () => {
+          try { await loadKeys(); } catch (e) { ov.querySelector('#ccKeys').innerHTML = '<div class="cc-gm-n">Não foi possível carregar as chaves.</div>'; return; }
+          ov.querySelector('#ccKGroups').innerHTML = [...new Set(rqKeys.map(k => k.group_name).concat('Instalações'))].map(g => `<option value="${esc(g)}">`).join('');
+          keysTable(ov);
+        };
+        const run = async fn => { try { await fn(); await refresh(); } catch (e) { popup('popup-danger', esc(e.message || 'Não foi possível gravar.')); } };
+        ov.querySelector('#ccKAdd').onclick = () => run(async () => {
+          const name = ov.querySelector('#ccKName').value.trim(), group = ov.querySelector('#ccKGroup').value.trim() || 'Instalações';
+          if (!name) throw new Error('Escreva o nome da chave.');
+          const last = Math.max(0, ...rqKeys.filter(k => k.group_name === group).map(k => k.sort_order || 0));
+          await keysApi('', {method: 'POST', body: JSON.stringify({corp_oper_nr: corp(), name, group_name: group, sort_order: last + 1})});
+          ov.querySelector('#ccKName').value = '';
+          ov.querySelector('#ccKName').focus();
+        });
+        ov.querySelector('#ccKName').addEventListener('keydown', e => { if (e.key === 'Enter') ov.querySelector('#ccKAdd').click(); });
+        ov.querySelector('#ccKeys').addEventListener('click', e => {
+          const b = e.target.closest('[data-kact]');
+          if (!b) return;
+          const k = rqKeys.find(x => String(x.id) === b.closest('[data-k]')?.dataset.k);
+          if (!k) return;
+          const a = b.dataset.kact;
+          if (a === 'tog') run(() => keysApi(`?id=eq.${k.id}`, {method: 'PATCH', body: JSON.stringify({active: b.checked})}));
+          else if (a === 'up') {
+            const ks = rqKeys.filter(x => x.group_name === k.group_name), i = ks.indexOf(k);
+            if (i < 1) return;
+            run(async () => {   /* renumera o grupo (1, 2, 3…) com a chave trocada com a de cima */
+              [ks[i - 1], ks[i]] = [ks[i], ks[i - 1]];
+              await Promise.all(ks.map((x, n) => keysApi(`?id=eq.${x.id}`, {method: 'PATCH', body: JSON.stringify({sort_order: n + 1})})));
+            });
+          } else if (a === 'edit') {
+            const tr = b.closest('tr');
+            tr.children[0].innerHTML = `<input type="text" maxlength="40" value="${esc(k.name)}">`;
+            tr.children[1].innerHTML = `<input type="text" maxlength="30" value="${esc(k.group_name)}" list="ccKGroups">`;
+            tr.children[3].innerHTML = `<button type="button" class="cc-rq-btn g" data-kact="save">Guardar</button>`;
+            tr.children[0].querySelector('input').focus();
+          } else if (a === 'save') {
+            const tr = b.closest('tr'), name = tr.children[0].querySelector('input').value.trim(), group = tr.children[1].querySelector('input').value.trim() || 'Instalações';
+            if (!name) return popup('popup-danger', 'Escreva o nome da chave.');
+            run(() => keysApi(`?id=eq.${k.id}`, {method: 'PATCH', body: JSON.stringify({name, group_name: group})}));
+          }
+        });
+        refresh();
+      }
       $('ccList').addEventListener('click', e => {
         const f = e.target.closest('[data-rqf]');
         if (!f || S.tab !== 'req') return;
@@ -936,6 +1024,7 @@
         renderList();
       });
       $('ccMain').addEventListener('click', e => {
+        if (S.tab === 'req' && e.target.closest('[data-rqkeys]')) return openKeys();
         const b = e.target.closest('[data-rqa]');
         if (!b || S.tab !== 'req') return;
         const q = S.reqs.find(x => String(x.id) === b.closest('[data-rq]')?.dataset.rq);

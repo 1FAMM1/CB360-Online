@@ -874,11 +874,11 @@
             /* entregue: quem entregou (Central) e quem recebeu (quem pediu) · devolvido: quem devolveu (quem tinha recebido) e quem recebeu (Central) */
             ? `<div class="cc-rq-st2"><span class="d"><span class="lb out">Entregue</span>${esc(when(it.delivered_at))}${it.delivered_by ? ' por <b>' + esc(who(it.delivered_by)) + '</b>' : ''} · Recebeu: <b>${esc(who(q.n_int))}</b></span>
                  <span class="d"><span class="lb back">✔ Devolvido</span>${esc(when(it.returned_at))} · Devolveu: <b>${esc(who(q.n_int))}</b> · Recebido por: <b>${esc(who(it.returned_by) || '—')}</b></span></div>`
-            : `<div class="cc-rq-st2"><span class="d"><span class="lb out">Entregue</span>${esc(when(it.delivered_at))}${it.delivered_by ? ' por <b>' + esc(who(it.delivered_by)) + '</b>' : ''} · Recebeu: <b>${esc(who(q.n_int))}</b></span></div><button type="button" class="cc-rq-btn" data-rqa="ret" data-item="${it.id}">Devolver</button>`}</div>`).join('')}</div>` : ''}
+            : `<div class="cc-rq-st2"><span class="d"><span class="lb out">Entregue</span>${esc(when(it.delivered_at))}${it.delivered_by ? ' por <b>' + esc(who(it.delivered_by)) + '</b>' : ''} · Recebeu: <b>${esc(who(q.n_int))}</b></span></div><button type="button" class="cc-rq-btn" data-rqa="ret" data-item="${it.id}" title="Marcar este item como devolvido">${MI('check')} Devolvido</button>`}</div>`).join('')}</div>` : ''}
           ${q.refuse_motive ? `<div class="cc-rq-note"><b>Recusado:</b> ${esc(q.refuse_motive)}</div>` : ''}
           ${q.note ? `<div class="cc-rq-note">${esc(q.note)}</div>` : ''}
           <div class="cc-rq-acts">${q.status === 'pendente' ? `<button type="button" class="cc-rq-btn g" data-rqa="deliver">${MI('check')} Entregue</button><button type="button" class="cc-rq-btn r" data-rqa="refuse">Recusar…</button>` : ''}
-            ${out.length > 1 ? `<button type="button" class="cc-rq-btn" data-rqa="retall">Devolver tudo</button>` : ''}
+            ${out.length > 1 ? `<button type="button" class="cc-rq-btn" data-rqa="retall" title="Marcar todos os itens como devolvidos">${MI('done_all')} Tudo devolvido</button>` : ''}
             <button type="button" class="cc-rq-btn n" data-rqa="note">${q.note ? 'Editar nota' : 'Nota'}</button></div>
         </div></div>`;
       }

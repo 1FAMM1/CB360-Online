@@ -498,6 +498,7 @@
               <div class="cc-tabs">
                 <button type="button" class="cc-tab on" data-tab="chat">Conversas <em id="ccUnread" hidden>0</em></button>
                 <button type="button" class="cc-tab" data-tab="inem">Saídas INEM</button>
+                <button type="button" class="cc-tab" data-tab="req">Pedidos <em id="ccReqN" hidden>0</em></button>
               </div>
               <div class="cc-srow">
                 <input type="search" class="cc-search" id="ccSearch" placeholder="Procurar nº ou nome" autocomplete="off">
@@ -524,7 +525,7 @@
             <button class="btn wsms-btn-green" id="ccReload" type="button"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>ATUALIZAR</button></span></div>
         </div>
       `;
-      const S = {tab: 'chat', convs: [], elems: [], open: null, msgs: [], inem: [], openInem: null, q: '', busy: false, allowed: null, lastSig: '', reply: null, files: [], fileUrls: [], rec: null,
+      const S = {reqs: [], reqF: 'todo', tab: 'chat', convs: [], elems: [], open: null, msgs: [], inem: [], openInem: null, q: '', busy: false, allowed: null, lastSig: '', reply: null, files: [], fileUrls: [], rec: null,
                  groups: [], gunread: {}, filt: '', found: null, older: [], hasMore: false, edit: null, showArch: false};
       const PAGE_FIRST = 200, PAGE_OLDER = 100;
       /* grupos do chat (SQL 93/95): a Central fala nos grupos de que é membro; S.open = 'g<id>' */
@@ -751,6 +752,208 @@
           </div>`;
         }).join('');
       }
+
+      /* ===================== PEDIDOS DE MATERIAL (SQL 139) =====================
+         Os elementos pedem na Mobile (chaves e rádios); aqui a Central entrega (nº de cada rádio), devolve item a item, recusa ou deixa nota.
+         Estado: pendente → entregue → parcial → devolvido | recusado. Cada ação avisa quem pediu (push que abre a página Pedidos). */
+      if (!document.getElementById('cc-req-style')) {
+        const st = document.createElement('style');
+        st.id = 'cc-req-style';
+        st.textContent = `
+          #page-central-chat .cc-srow[data-tab="req"] .cc-add {display: none;}
+          #page-central-chat .cc-rq-f {display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700; color: #374151; margin: 2px 6px;}
+          #page-central-chat .cc-rq-f:hover {background: #f5f5f5;}
+          #page-central-chat .cc-rq-f.on {background: #fdecec; color: #c62828;}
+          #page-central-chat .cc-rq-f .material-icons {font-size: 19px;}
+          #page-central-chat .cc-rq-f em {margin-left: auto; font-style: normal; background: #eee; color: #444; border-radius: 10px; padding: 1px 8px; font-size: 11.5px;}
+          #page-central-chat .cc-rq-f.on em {background: #c62828; color: #fff;}
+          #page-central-chat .cc-rq-wrap {flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px;}
+          #page-central-chat .cc-rq {border: 1px solid #e5e7eb; border-left: 5px solid #eab308; border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; background: #fff;}
+          #page-central-chat .cc-rq.entregue {border-left-color: #16a34a;} #page-central-chat .cc-rq.parcial {border-left-color: #f97316;}
+          #page-central-chat .cc-rq.devolvido {border-left-color: #6366f1; opacity: .8;} #page-central-chat .cc-rq.recusado {border-left-color: #dc2626; opacity: .8;}
+          #page-central-chat .cc-rq-b {flex: 1; min-width: 0;}
+          #page-central-chat .cc-rq-who {font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;}
+          #page-central-chat .cc-rq-st {font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 10px; letter-spacing: .3px;}
+          #page-central-chat .st-pendente {background: #fff4d6; color: #a16207;} #page-central-chat .st-entregue {background: #dcfce7; color: #166534;}
+          #page-central-chat .st-parcial {background: #ffedd5; color: #c2410c;} #page-central-chat .st-devolvido {background: #e0e7ff; color: #3730a3;}
+          #page-central-chat .st-recusado {background: #fee2e2; color: #991b1b;}
+          #page-central-chat .cc-rq-w2 {font-size: 12px; color: #6b7280; margin-top: 2px;}
+          #page-central-chat .cc-rq-lines {font-size: 13.5px; margin-top: 6px;}
+          #page-central-chat .cc-rq-items {display: flex; flex-direction: column; gap: 5px; margin-top: 8px;}
+          #page-central-chat .cc-rq-it {display: flex; align-items: center; gap: 10px; font-size: 13px; background: #f9fafb; border-radius: 8px; padding: 6px 10px;}
+          #page-central-chat .cc-rq-it .material-icons {font-size: 18px; color: #6b7280;}
+          #page-central-chat .cc-rq-it b {min-width: 140px;}
+          #page-central-chat .cc-rq-it .d {color: #6b7280; font-size: 12px;} #page-central-chat .cc-rq-it .ok {color: #166534; font-weight: 700; font-size: 12px;}
+          #page-central-chat .cc-rq-btn {border: 1px solid #4f46e5; color: #3730a3; background: #fff; border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;}
+          #page-central-chat .cc-rq-btn:hover {background: #eef2ff;}
+          #page-central-chat .cc-rq-btn.g {border-color: #16a34a; color: #166534;} #page-central-chat .cc-rq-btn.g:hover {background: #f0fdf4;}
+          #page-central-chat .cc-rq-btn.r {border-color: #dc2626; color: #991b1b;} #page-central-chat .cc-rq-btn.r:hover {background: #fef2f2;}
+          #page-central-chat .cc-rq-btn.n {border-color: #9ca3af; color: #374151;} #page-central-chat .cc-rq-btn.n:hover {background: #f5f5f5;}
+          #page-central-chat .cc-rq-it .cc-rq-btn {margin-left: auto;}
+          #page-central-chat .cc-rq-acts {display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;}
+          #page-central-chat .cc-rq-note {margin-top: 8px; font-size: 12.5px; background: #f0f6ff; border-left: 3px solid #2b6ecb; border-radius: 6px; padding: 6px 9px;}
+          #page-central-chat .cc-rq-f2 {display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px;}
+          #page-central-chat .cc-rq-f2 label {width: 140px; font-weight: 700;}
+          #page-central-chat .cc-rq-f2 input, #page-central-chat .cc-rq-ta {flex: 1; border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 10px; font-size: 14px; font-family: inherit;}
+          #page-central-chat .cc-rq-ta {width: 100%; min-height: 80px; resize: vertical;}
+          #page-central-chat .cc-rq-mf {display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; background: #f9fafb;}
+        `;
+        document.head.appendChild(st);
+      }
+      const RQ_STATUS = {pendente: 'PENDENTE', entregue: 'ENTREGUE', parcial: 'PARCIALMENTE DEVOLVIDO', devolvido: 'DEVOLVIDO', recusado: 'RECUSADO'};
+      const RQ_ICON = {chave: 'vpn_key', siresp: 'settings_input_antenna', manobra: 'radio'};
+      const RQ_NUMBERED = {siresp: 'SIRESP', manobra: 'Manobra'};   /* tipos em que a Central indica o nº de cada unidade ao entregar */
+      const rqItemName = it => it.kind === 'chave' ? `Chave ${it.label}` : RQ_NUMBERED[it.kind] ? `${RQ_NUMBERED[it.kind]} nº ${it.label}` : `${it.kind} ${it.label}`;
+      const rqOut = q => (q.reg_material_request_items || []).filter(i => !i.returned_at);
+      const n3 = n => String(short(n)).padStart(3, '0');   /* nº interno com 3 dígitos (050) */
+      const rqName = q => q.requester_name || (S.elems.find(e => short(e.n_int) === short(q.n_int)) || {}).name || '';
+      const RQ_FILTERS = [
+        {k: 'todo', label: 'Por tratar', icon: 'pending_actions', test: q => q.status === 'pendente' || rqOut(q).length > 0},
+        {k: 'pendente', label: 'Pendentes', icon: 'hourglass_top', test: q => q.status === 'pendente'},
+        {k: 'fora', label: 'Com material fora', icon: 'outbox', test: q => rqOut(q).length > 0},
+        {k: 'todos', label: 'Todos (últimos 30 dias)', icon: 'list', test: () => true}
+      ];
+      async function loadReqs() {
+        if (!corp()) return;
+        const since = new Date(Date.now() - 30 * 864e5).toISOString();
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/reg_material_requests?select=*,reg_material_request_items(*)&corp_oper_nr=eq.${encodeURIComponent(corp())}`
+          + `&or=(status.in.(pendente,entregue,parcial),created_at.gte.${encodeURIComponent(since)})&order=created_at.desc&limit=300`, {headers: getSupabaseHeaders()});
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        S.reqs = await r.json();
+        const pend = S.reqs.filter(q => q.status === 'pendente').length, n = $('ccReqN');
+        if (n) { n.hidden = !pend; n.textContent = pend; }
+      }
+      function renderReq() {
+        const q = norm(S.q);
+        $('ccList').innerHTML = RQ_FILTERS.map(f => `<div class="cc-rq-f${S.reqF === f.k ? ' on' : ''}" data-rqf="${f.k}">${MI(f.icon)}<span>${esc(f.label)}</span><em>${S.reqs.filter(f.test).length}</em></div>`).join('');
+        const F = RQ_FILTERS.find(f => f.k === S.reqF) || RQ_FILTERS[0];
+        const hit = x => !q || norm(`${x.n_int} ${rqName(x)} ${(x.lines || []).map(l => l.label).join(' ')} ${(x.reg_material_request_items || []).map(i => i.label).join(' ')}`).includes(q);
+        const rows = S.reqs.filter(F.test).filter(hit);
+        const main = $('ccMain');
+        main.dataset.view = 'req';
+        const keep = main.querySelector('.cc-rq-wrap')?.scrollTop || 0;
+        main.innerHTML = `<div class="cc-rq-wrap">${rows.length ? rows.map(rqCard).join('') : `<div class="cc-empty" style="margin:auto">${q ? 'Nenhum pedido encontrado.' : 'Não há pedidos nesta lista.'}</div>`}</div>`;
+        main.querySelector('.cc-rq-wrap').scrollTop = keep;
+        hydratePhotos(main);
+      }
+      function rqCard(q) {
+        const items = (q.reg_material_request_items || []).slice().sort((a, b) => a.id - b.id), out = items.filter(i => !i.returned_at);
+        const keys = (q.lines || []).filter(l => l.kind === 'chave').map(l => esc(l.label));
+        const qty = (q.lines || []).filter(l => l.kind !== 'chave').map(l => `<b>${esc(l.label)}:</b> ${esc(l.qty)}`);
+        const info = [`Pedido ${esc(when(q.created_at))}`, q.delivered_at ? `entregue ${esc(when(q.delivered_at))}${q.delivered_by ? ' por ' + esc(n3(q.delivered_by)) : ''}` : '',
+                      q.status === 'parcial' && out.length ? `Falta: ${out.map(i => esc(rqItemName(i))).join(', ')}` : '',
+                      q.refused_at ? `recusado ${esc(when(q.refused_at))}` : ''].filter(Boolean).join(' · ');
+        return `<div class="cc-rq ${esc(q.status)}" data-rq="${q.id}">${av(q.n_int)}<div class="cc-rq-b">
+          <div class="cc-rq-who">${esc(n3(q.n_int))} · ${esc(rqName(q) || 'Elemento')} <span class="cc-rq-st st-${esc(q.status)}">${RQ_STATUS[q.status] || esc(q.status)}</span></div>
+          <div class="cc-rq-w2">${info}</div>
+          ${q.status === 'pendente' || !items.length ? `<div class="cc-rq-lines">${keys.length ? `<b>Chaves:</b> ${keys.join(', ')}` : ''}${keys.length && qty.length ? ' · ' : ''}${qty.join(' · ')}</div>` : ''}
+          ${items.length ? `<div class="cc-rq-items">${items.map(it => `<div class="cc-rq-it">${MI(RQ_ICON[it.kind] || 'inventory_2')}<b>${esc(rqItemName(it))}</b>${it.returned_at
+            ? `<span class="ok">✔ devolvido ${esc(when(it.returned_at))}${it.returned_by ? ' (' + esc(n3(it.returned_by)) + ')' : ''}</span>`
+            : `<span class="d">entregue ${esc(when(it.delivered_at))}</span><button type="button" class="cc-rq-btn" data-rqa="ret" data-item="${it.id}">Devolver</button>`}</div>`).join('')}</div>` : ''}
+          ${q.refuse_motive ? `<div class="cc-rq-note"><b>Recusado:</b> ${esc(q.refuse_motive)}</div>` : ''}
+          ${q.note ? `<div class="cc-rq-note">${esc(q.note)}</div>` : ''}
+          <div class="cc-rq-acts">${q.status === 'pendente' ? `<button type="button" class="cc-rq-btn g" data-rqa="deliver">${MI('check')} Entregue</button><button type="button" class="cc-rq-btn r" data-rqa="refuse">Recusar…</button>` : ''}
+            ${out.length > 1 ? `<button type="button" class="cc-rq-btn" data-rqa="retall">Devolver tudo</button>` : ''}
+            <button type="button" class="cc-rq-btn n" data-rqa="note">${q.note ? 'Editar nota' : 'Nota'}</button></div>
+        </div></div>`;
+      }
+      function rqModal(title, color, bodyHtml, okLabel, onOk) {
+        page.querySelector('.cc-gm-ov')?.remove();
+        const ov = document.createElement('div');
+        ov.className = 'cc-gm-ov';
+        ov.innerHTML = `<div class="cc-gm"><div class="cc-gm-h" style="background:${color};color:#fff"><b>${title}</b><button type="button" class="cc-btn sec" data-x="1">${MI('close')}</button></div>
+          <div class="cc-gm-b" style="overflow-y:auto;padding:16px">${bodyHtml}</div>
+          <div class="cc-rq-mf"><button type="button" class="cc-rq-btn n" data-x="1">Cancelar</button><button type="button" class="cc-rq-btn g" data-ok="1" style="background:${color};color:#fff;border-color:${color}">${okLabel}</button></div></div>`;
+        page.querySelector('.wsms-card').style.position = 'relative';
+        page.querySelector('.wsms-card').appendChild(ov);
+        ov.addEventListener('click', async e => {
+          if (e.target === ov || e.target.closest('[data-x]')) return ov.remove();
+          const ok = e.target.closest('[data-ok]');
+          if (!ok || ok.disabled) return;
+          ok.disabled = true;
+          try { if (await onOk(ov) !== false) ov.remove(); }
+          catch (err) { popup('popup-danger', esc(err.message || 'Não foi possível concluir.')); }
+          finally { ok.disabled = false; }
+        });
+        setTimeout(() => ov.querySelector('input,textarea')?.focus(), 30);
+        return ov;
+      }
+      /* aviso a quem pediu: abre a página Pedidos na Mobile */
+      function rqPush(q, text) {
+        const tk = sessionStorage.getItem('authToken') || localStorage.getItem('authToken');
+        fetch(PUSH_API, {method: 'POST', headers: {'Content-Type': 'application/json', 'Authorization': `Bearer ${tk}`},
+          body: JSON.stringify({recipient_nint: Number(short(q.n_int)), tipo: 'aviso', sender_name: 'Pedidos · Central', message_text: text, pagina: 'Pedidos'})})
+          .catch(e => console.warn('[PEDIDOS] push:', e));
+      }
+      async function rqAfter(q, text) {
+        if (text) rqPush(q, text);
+        await loadReqs();
+        renderList();
+      }
+      function rqDeliver(q) {
+        const keys = (q.lines || []).filter(l => l.kind === 'chave');
+        const numbered = (q.lines || []).filter(l => RQ_NUMBERED[l.kind]);
+        let html = keys.map(l => `<div class="cc-rq-f2"><label>Chave ${esc(l.label)}</label><span style="color:#166534;font-weight:700">✔ entregue</span></div>`).join('');
+        numbered.forEach(l => { for (let i = 1; i <= Math.min(20, Number(l.qty) || 0); i++)
+          html += `<div class="cc-rq-f2"><label>${esc(RQ_NUMBERED[l.kind])} ${i} · nº</label><input type="text" maxlength="20" data-kind="${esc(l.kind)}" placeholder="(em branco = não entregue)"></div>`; });
+        html += '<div style="font-size:11.5px;color:#6b7280">Os rádios em branco não são entregues. Fica registado com data e hora.</div>';
+        rqModal(`ENTREGAR PEDIDO · ${esc(n3(q.n_int))} ${esc(rqName(q))}`, '#16a34a', html, 'Confirmar entrega', async ov => {
+          const items = keys.map(l => ({kind: 'chave', label: l.label}))
+            .concat([...ov.querySelectorAll('input[data-kind]')].map(i => ({kind: i.dataset.kind, label: i.value.trim()})).filter(x => x.label));
+          if (!items.length) { popup('popup-danger', 'Indique o nº de pelo menos um rádio.'); return false; }
+          await rpc('cb360_matreq_deliver', {p_id: q.id, p_items: items, p_by: myNint()});
+          await rqAfter(q, `Pedido entregue: ${items.map(rqItemName).join(', ')}.`);
+        });
+      }
+      function rqRefuse(q) {
+        rqModal(`RECUSAR PEDIDO · ${esc(n3(q.n_int))} ${esc(rqName(q))}`, '#dc2626',
+          '<label style="font-weight:700;font-size:13px">Motivo</label><textarea class="cc-rq-ta" maxlength="200" placeholder="Ex.: Sem rádios disponíveis"></textarea>', 'Recusar', async ov => {
+          const m = ov.querySelector('textarea').value.trim();
+          if (!m) { popup('popup-danger', 'Indique o motivo da recusa.'); return false; }
+          await rpc('cb360_matreq_refuse', {p_id: q.id, p_motive: m, p_by: myNint()});
+          await rqAfter(q, `Pedido recusado: ${m}`);
+        });
+      }
+      function rqNote(q) {
+        rqModal(`NOTA · ${esc(n3(q.n_int))} ${esc(rqName(q))}`, '#2b6ecb',
+          `<textarea class="cc-rq-ta" maxlength="300" placeholder="Ex.: Pode levantar na Central.">${esc(q.note || '')}</textarea><div style="font-size:11.5px;color:#6b7280;margin-top:6px">Quem pediu vê a nota na Mobile. Em branco apaga a nota.</div>`, 'Guardar', async ov => {
+          const n = ov.querySelector('textarea').value.trim();
+          await rpc('cb360_matreq_note', {p_id: q.id, p_note: n, p_by: myNint()});
+          await rqAfter(q, n ? `Nota da Central: ${n}` : '');
+        });
+      }
+      async function rqReturn(q, ids) {
+        try {
+          await rpc('cb360_matreq_return', {p_item_ids: ids, p_by: myNint()});
+          const names = (q.reg_material_request_items || []).filter(i => ids.includes(i.id)).map(rqItemName);
+          await rqAfter(q, `Devolução registada: ${names.join(', ')}.`);
+        } catch (e) { popup('popup-danger', esc(e.message || 'Não foi possível registar a devolução.')); }
+      }
+      $('ccList').addEventListener('click', e => {
+        const f = e.target.closest('[data-rqf]');
+        if (!f || S.tab !== 'req') return;
+        S.reqF = f.dataset.rqf;
+        renderList();
+      });
+      $('ccMain').addEventListener('click', e => {
+        const b = e.target.closest('[data-rqa]');
+        if (!b || S.tab !== 'req') return;
+        const q = S.reqs.find(x => String(x.id) === b.closest('[data-rq]')?.dataset.rq);
+        if (!q) return;
+        const a = b.dataset.rqa;
+        if (a === 'deliver') rqDeliver(q);
+        else if (a === 'refuse') rqRefuse(q);
+        else if (a === 'note') rqNote(q);
+        else if (a === 'ret') rqReturn(q, [Number(b.dataset.item)]);
+        else if (a === 'retall') rqReturn(q, rqOut(q).map(i => i.id));
+      });
+      /* atualiza a cada 20 s com o separador aberto; o badge do separador a cada minuto */
+      setInterval(() => {
+        if (!corp() || document.hidden || S.allowed === false) return;
+        const on = page.classList.contains('active') && S.tab === 'req' && !page.querySelector('.cc-gm-ov');
+        if (on) loadReqs().then(renderList).catch(() => {});
+      }, 20000);
+      setInterval(() => { if (corp() && !document.hidden && S.allowed !== false && !(page.classList.contains('active') && S.tab === 'req')) loadReqs().catch(() => {}); }, 60000);
       function renderList() {
         setTimeout(() => hydratePhotos($('ccList')), 0);
         const list = $('ccList');
@@ -758,6 +961,7 @@
         const unread = S.convs.reduce((a, c) => a + (c.unread || 0), 0) + Object.values(S.gunread).reduce((a, n) => a + (n || 0), 0);
         const u = $('ccUnread');
         u.hidden = !unread; u.textContent = unread;
+        if (S.tab === 'req') return renderReq();
         if (S.tab === 'chat' && !S.open) showEmpty();
         else if (S.tab === 'inem' && !S.openInem) showEmptyInem();
         if (S.tab === 'chat') {
@@ -2123,7 +2327,7 @@
         if (!corp() || typeof getSupabaseHeaders !== 'function') return;
         S.lastLoad = Date.now();
         try {
-          await Promise.all([loadConvs(), loadGroups(), loadInem(), loadElems(), loadInemToday()]);
+          await Promise.all([loadConvs(), loadGroups(), loadInem(), loadElems(), loadInemToday(), loadReqs().catch(e => console.warn('[PEDIDOS]', e))]);
           renderList();
           if (S.tab === 'chat' && S.filt && S.filt !== 'unread') loadFound();
           if (S.tab === 'chat' && S.open) await openChat(S.open, true);
@@ -2530,15 +2734,16 @@
         if (!b || b.dataset.tab === S.tab) return;
         S.tab = b.dataset.tab;
         page.querySelectorAll('.cc-tab').forEach(x => x.classList.toggle('on', x === b));
-        $('ccSearch').placeholder = S.tab === 'chat' ? 'Procurar nº ou nome' : 'Procurar CODU, local, situação ou elemento';
+        $('ccSearch').placeholder = S.tab === 'chat' ? 'Procurar nº ou nome' : S.tab === 'req' ? 'Procurar nº, nome ou material' : 'Procurar CODU, local, situação ou elemento';
         $('ccPeriod').hidden = S.tab !== 'inem';
         $('ccFwrap').hidden = S.tab !== 'chat';
         page.querySelector('.cc-srow').dataset.tab = S.tab;
         addMenu(false);
         $('ccMain').dataset.view = '';
-        $('ccMain').innerHTML = `<div class="cc-empty" style="margin:auto">${S.tab === 'chat' ? 'Escolha uma conversa à esquerda.' : 'Escolha uma saída à esquerda.'}</div>`;
+        $('ccMain').innerHTML = `<div class="cc-empty" style="margin:auto">${S.tab === 'chat' ? 'Escolha uma conversa à esquerda.' : S.tab === 'req' ? 'A carregar os pedidos…' : 'Escolha uma saída à esquerda.'}</div>`;
         S.open = null; S.openInem = null;
         renderList();
+        if (S.tab === 'req') loadReqs().then(renderList).catch(e => console.error('[PEDIDOS]', e));
       });
       $('ccReload').addEventListener('click', () => load(false));
       $('ccFrom').addEventListener('change', changePeriod);

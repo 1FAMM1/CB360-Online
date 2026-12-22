@@ -784,7 +784,9 @@
           #page-central-chat .cc-rq-it .material-icons {font-size: 18px; color: #6b7280;}
           #page-central-chat .cc-rq-it > b {min-width: 150px;}
           #page-central-chat .cc-rq-it .d b {font-weight: 700; color: #374151;}
-          #page-central-chat .cc-rq-it .ok + .d {margin-left: 4px;}
+          #page-central-chat .cc-rq-st2 {display: flex; flex-direction: column; gap: 3px;}
+          #page-central-chat .cc-rq-st2 .lb {display: inline-block; min-width: 92px; font-weight: 800; font-size: 11.5px;}
+          #page-central-chat .cc-rq-st2 .lb.out {color: #166534;} #page-central-chat .cc-rq-st2 .lb.back {color: #3730a3;}
           #page-central-chat .cc-rq-it .d {color: #6b7280; font-size: 12px;} #page-central-chat .cc-rq-it .ok {color: #166534; font-weight: 700; font-size: 12px;}
           #page-central-chat .cc-rq-btn {border: 1px solid #4f46e5; color: #3730a3; background: #fff; border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;}
           #page-central-chat .cc-rq-btn:hover {background: #eef2ff;}
@@ -870,8 +872,9 @@
           ${q.status === 'pendente' || !items.length ? `<div class="cc-rq-lines">${keys.length ? `<b>Chaves:</b> ${keys.join(', ')}` : ''}${keys.length && qty.length ? ' · ' : ''}${qty.join(' · ')}</div>` : ''}
           ${items.length ? `<div class="cc-rq-items">${items.map(it => `<div class="cc-rq-it">${MI(RQ_ICON[it.kind] || 'inventory_2')}<b>${esc(rqItemName(it))}</b>${it.returned_at
             /* entregue: quem entregou (Central) e quem recebeu (quem pediu) · devolvido: quem devolveu (quem tinha recebido) e quem recebeu (Central) */
-            ? `<span class="ok">✔ Devolvido ${esc(when(it.returned_at))}</span><span class="d">Devolveu: <b>${esc(who(q.n_int))}</b> · Recebido por: <b>${esc(who(it.returned_by) || '—')}</b></span>`
-            : `<span class="d">Entregue ${esc(when(it.delivered_at))}${it.delivered_by ? ' por ' + esc(who(it.delivered_by)) : ''} · Recebeu: <b>${esc(who(q.n_int))}</b></span><button type="button" class="cc-rq-btn" data-rqa="ret" data-item="${it.id}">Devolver</button>`}</div>`).join('')}</div>` : ''}
+            ? `<div class="cc-rq-st2"><span class="d"><span class="lb out">Entregue</span>${esc(when(it.delivered_at))}${it.delivered_by ? ' por <b>' + esc(who(it.delivered_by)) + '</b>' : ''} · Recebeu: <b>${esc(who(q.n_int))}</b></span>
+                 <span class="d"><span class="lb back">✔ Devolvido</span>${esc(when(it.returned_at))} · Devolveu: <b>${esc(who(q.n_int))}</b> · Recebido por: <b>${esc(who(it.returned_by) || '—')}</b></span></div>`
+            : `<div class="cc-rq-st2"><span class="d"><span class="lb out">Entregue</span>${esc(when(it.delivered_at))}${it.delivered_by ? ' por <b>' + esc(who(it.delivered_by)) + '</b>' : ''} · Recebeu: <b>${esc(who(q.n_int))}</b></span></div><button type="button" class="cc-rq-btn" data-rqa="ret" data-item="${it.id}">Devolver</button>`}</div>`).join('')}</div>` : ''}
           ${q.refuse_motive ? `<div class="cc-rq-note"><b>Recusado:</b> ${esc(q.refuse_motive)}</div>` : ''}
           ${q.note ? `<div class="cc-rq-note">${esc(q.note)}</div>` : ''}
           <div class="cc-rq-acts">${q.status === 'pendente' ? `<button type="button" class="cc-rq-btn g" data-rqa="deliver">${MI('check')} Entregue</button><button type="button" class="cc-rq-btn r" data-rqa="refuse">Recusar…</button>` : ''}

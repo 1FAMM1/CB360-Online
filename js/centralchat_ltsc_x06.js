@@ -839,7 +839,8 @@
       const n3 = n => String(short(n)).padStart(3, '0');   /* nº interno com 3 dígitos (050) */
       /* "205 F. Martins": nº com 3 dígitos + nome (elementos da corporação) */
       const who = n => { if (!n) return ''; const e = S.elems.find(x => short(x.n_int) === short(n)); return `${n3(n)}${e ? ' ' + e.name : ''}`; };
-      const rqName = q => q.requester_name || (S.elems.find(e => short(e.n_int) === short(q.n_int)) || {}).name || '';
+      /* nome do elemento (abv_name de reg_elems, como no resto do chat); o requester_name gravado pela Mobile é o username e fica só de recurso */
+      const rqName = q => (S.elems.find(e => short(e.n_int) === short(q.n_int)) || {}).name || q.requester_name || '';
       const RQ_FILTERS = [
         {k: 'todo', label: 'Por tratar', icon: 'pending_actions', test: q => q.status === 'pendente' || rqOut(q).length > 0},
         {k: 'pendente', label: 'Pendentes', icon: 'hourglass_top', test: q => q.status === 'pendente'},

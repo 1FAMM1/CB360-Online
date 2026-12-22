@@ -992,12 +992,8 @@
       }
       let rqRT = null;
       setTimeout(() => { rqCheck(); if (window.cb360RT) rqRT = window.cb360RT.on('pedidos', rqCheck); }, 1200);
-      /* reserva sem tempo real: a cada 20 s com o separador aberto; a cada minuto nos outros casos */
-      setInterval(() => {
-        if (!corp() || document.hidden || S.allowed === false || (rqRT && rqRT.ok())) return;
-        if (page.classList.contains('active') && S.tab === 'req') rqCheck();
-      }, 20000);
-      setInterval(() => { if (corp() && !document.hidden && S.allowed !== false && !(rqRT && rqRT.ok()) && !(page.classList.contains('active') && S.tab === 'req')) rqCheck(); }, 60000);
+      /* verificação de segurança a cada 20 s, mesmo com o tempo real ligado (se um sinal se perder, o popup aparece na mesma) */
+      setInterval(() => { if (corp() && !document.hidden && S.allowed !== false && !page.querySelector('.cc-gm-ov')) rqCheck(); }, 20000);
       function renderList() {
         setTimeout(() => hydratePhotos($('ccList')), 0);
         const list = $('ccList');

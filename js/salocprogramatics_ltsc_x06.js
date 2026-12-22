@@ -8568,7 +8568,7 @@
             if (motive.dataset.id === e.target.dataset.id) continue;
             if (motive.value.trim() === "") {
               const tr = motive.closest("tr");
-              const name = tr?.children[2]?.textContent.trim() || "desconhecido";
+              const name = attName(tr) || "desconhecido";
               e.target.checked = false;
               showPopup('popup-danger', `<i class="fa-solid fa-triangle-exclamation"></i> O elemento <strong>${name}</strong> tem motivo de não comparência por preencher!`);
               const modal = document.getElementById('popup-danger');
@@ -8629,12 +8629,14 @@
           result.push({
             n_int: tr.children[0]?.textContent.trim(),
             patent: tr.children[1]?.textContent.trim(),
-            full_name: tr.children[2]?.textContent.trim(),
+            full_name: attName(tr),
             attends: radioYes?.checked ? "Sim" : radioNo?.checked ? "Não" : "—",
             motive: tr.querySelector('.att-motive')?.value.trim() || ""
           });
         });
       });
+      /* nome do elemento na linha, sem a etiqueta "INATIVO" */
+      const attName = tr => (tr?.children[2]?.firstChild?.textContent || '').trim();
       async function loadAttendanceList() {
         const tbody = document.getElementById("attendance-list-tbody");
         if (!tbody) return;
@@ -8655,8 +8657,8 @@
           );
           if (!response.ok) throw new Error("Erro ao carregar lista");
           const data = await response.json();
-          /* todos os elementos (menos os 900+): os ativos no seu quadro; os inativos num grupo próprio "Inativos", no fim.
-             Reserva e Honra ficam sempre no seu quadro, mesmo inativos (como antes). */
+          /* todos os elementos (menos os 900+), cada um no seu quadro; os inativos aparecem a cinzento com a indicação "Inativo".
+             Reserva e Honra contam sempre como ativos (como antes). */
           const now = new Date();
           const isActive = item => {
             if (["QHR", "QRES"].includes(item.type_quad)) return true;
@@ -8664,20 +8666,19 @@
             if (!item.inactive_from) return false;
             return new Date(item.inactive_from) > now;
           };
-          const filtered = data.map(item => ({...item, att_group: isActive(item) ? item.type_quad : "INAT"}));
+          const filtered = data.map(item => ({...item, att_inactive: !isActive(item)}));
           tbody.style.opacity = "1";
           if (!filtered.length) {
             tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:8px;font-size:14px;color:#999;">Sem registos</td></tr>`;
             return;
           }
           const quadDef = [{code: "QCOM", title: "QUADRO DE COMANDO"}, {code: "QATIV", title: "QUADRO ATIVO"}, {code: "QEST", title: "QUADRO DE ESTAGIÁRIOS"},
-                           {code: "QEA", title: "QUADRO DE ESPECIALISTAS E AUXILIARES"}, {code: "QRES", title: "QUADRO DE RESERVA"}, {code: "QHR", title: "QUADRO DE HONRA"},
-                           {code: "INAT", title: "INATIVOS"}];
+                           {code: "QEA", title: "QUADRO DE ESPECIALISTAS E AUXILIARES"}, {code: "QRES", title: "QUADRO DE RESERVA"}, {code: "QHR", title: "QUADRO DE HONRA"}];
           tbody.innerHTML = "";
           const tdStyle = `padding:5px;border:1px solid #ccc;font-size:13px;text-align:center;`;
           let totalRendered = 0;
           quadDef.forEach(quadro => {
-            const elems = filtered.filter(item => item.att_group === quadro.code);
+            const elems = filtered.filter(item => item.type_quad === quadro.code);
             if (!elems.length) return;
             totalRendered += elems.length;
             const headerTr = document.createElement("tr");
@@ -8697,12 +8698,12 @@
             elems.forEach(item => {
               const tr = document.createElement("tr");
               tr.dataset.typeQuad = quadro.code;
-              if (quadro.code === "INAT") tr.style.color = "#777";   /* inativos a cinzento */
+              if (item.att_inactive) { tr.style.color = "#888"; tr.classList.add("att-inactive"); }   /* inativos a cinzento */
               tr.style.display = "none";   /* quadros começam fechados: clicar no título abre */
               tr.innerHTML = `
                 <td style="${tdStyle} font-weight:bold;">${item.n_int || ""}</td>
                 <td style="${tdStyle} font-weight:bold; white-space:nowrap;">${item.patent || ""}</td>
-                <td style="${tdStyle} text-align:left; font-weight:bold;">${item.full_name || ""}</td>
+                <td style="${tdStyle} text-align:left; font-weight:bold;">${item.full_name || ""}${item.att_inactive ? ' <span style="font-size:10.5px;font-weight:700;color:#999;border:1px solid #ccc;border-radius:3px;padding:0 4px;margin-left:4px;">INATIVO</span>' : ""}</td>
                 <td style="${tdStyle}; font-weight:bold;">${item.phone || ""}</td>
                 <td style="${tdStyle}; font-weight:bold;">${item.mobile_phone || ""}</td>
                 <td style="${tdStyle} width:80px;">
@@ -8818,7 +8819,7 @@
               type_quad: row.dataset.typeQuad || "",
               n_int: row.children[0]?.textContent.trim(),
               patent: row.children[1]?.textContent.trim(),
-              full_name: row.children[2]?.textContent.trim(),
+              full_name: attName(row),
               attends: radioYes?.checked ? "Sim" : radioNo?.checked ? "Não" : "—",
               companions: radioYes?.checked ? attCompanions(row.querySelector('.att-comp')) : 0,
               motive: row.querySelector('.att-motive')?.value.trim() || ""

@@ -6802,9 +6802,15 @@
         }
         if (!restore) {
           const nint = sessionStorage.getItem('currentNInt') || '';
-          fetch(`${SUPABASE_URL}/rest/v1/vehicle_status_log`, {method: 'POST', headers: getSupabaseHeaders(),
-            body: JSON.stringify({corp_oper_nr: corp, vehicle, action: inop ? 'INOP' : 'Em Parque (manual)', sent_by: nint, sent_by_name: 'CB360 Online · SALOC',
-                                  is_read: true, read_at: new Date().toISOString(), read_by: nint})}).catch(e => console.warn('Registo do estado:', e));
+          /* a regra da base de dados só deixa criar registos por ler: cria e marca como lido logo a seguir (foi o próprio Online a mudar) */
+          (async () => {
+            const ins = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_status_log?select=id`, {method: 'POST', headers: {...getSupabaseHeaders(), Prefer: 'return=representation'},
+              body: JSON.stringify({corp_oper_nr: corp, vehicle, action: inop ? 'INOP' : 'Em Parque (manual)', sent_by: nint, sent_by_name: 'CB360 Online · SALOC', is_read: false})});
+            if (!ins.ok) throw new Error('HTTP ' + ins.status + ' ' + await ins.text());
+            const id = ((await ins.json()) || [])[0]?.id;
+            if (id) await fetch(`${SUPABASE_URL}/rest/v1/vehicle_status_log?id=eq.${id}`, {method: 'PATCH', headers: getSupabaseHeaders(),
+              body: JSON.stringify({is_read: true, read_at: new Date().toISOString(), read_by: nint})});
+          })().catch(e => console.warn('Registo do estado (SALOC):', e));
         }
         return prev;
       }

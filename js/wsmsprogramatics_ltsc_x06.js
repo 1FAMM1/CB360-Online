@@ -9,7 +9,8 @@
       /* Estado dos veículos (vehicle_status) mudado pelo WSMS:
          - Inserir Ocorrência → "Em Serviço" + tipo de serviço (current_service), que o painel mostra no cartão do veículo;
          - Encerrar Ocorrência → "Disponível" (o tipo de serviço é limpo pela base de dados).
-         Os veículos INOP ficam como estão. Fica registo no histórico (vehicle_status_log), já lido: foi o próprio Online a mudar. */
+         Os veículos INOP ficam como estão. Fica registo no histórico (vehicle_status_log), marcado como lido: foi o próprio Online a mudar.
+         (a regra da base de dados só deixa criar registos por ler; marca-se como lido logo a seguir, como na FOMIO) */
       async function wsmsSetVehiclesState(vehicles, service) {
         const c = corp(), list = [...new Set((vehicles || []).map(x => String(x || '').trim()).filter(Boolean))];
         if (!c || !list.length) return [];
@@ -17,16 +18,22 @@
         const body = inService ? {current_status: 'Em Serviço', current_service: String(service || '').trim().slice(0, 80) || null}
                                : {current_status: 'Disponível', current_service: null};
         const inList = encodeURIComponent(list.map(x => `"${x.replace(/"/g, '')}"`).join(','));
-        const r = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_status?corp_oper_nr=eq.${encodeURIComponent(c)}&vehicle=in.(${inList})&or=(is_inop.is.null,is_inop.eq.false)&select=vehicle`, {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_status?corp_oper_nr=eq.${encodeURIComponent(c)}&vehicle=in.(${inList})&or=(is_inop.is.null,is_inop.eq.false)&select=vehicle,is_inop`, {   /* o is_inop tem de vir no select: o filtro or= também se aplica ao que a base devolve */
           method: 'PATCH', headers: getSupabaseHeaders({returnRepresentation: true}), body: JSON.stringify(body)
         });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const done = ((await r.json().catch(() => [])) || []).map(x => x.vehicle);
         if (done.length) {
-          const nint = sessionStorage.getItem('currentNInt') || '', now = new Date().toISOString();
-          fetch(`${SUPABASE_URL}/rest/v1/vehicle_status_log`, {method: 'POST', headers: getSupabaseHeaders(),
-            body: JSON.stringify(done.map(vehicle => ({corp_oper_nr: c, vehicle, action: inService ? 'Em Serviço (manual)' : 'Em Parque (manual)', sent_by: nint,
-                                                       sent_by_name: 'CB360 Online · WSMS', is_read: true, read_at: now, read_by: nint})))}).catch(e => console.warn('Registo do estado:', e));
+          const nint = sessionStorage.getItem('currentNInt') || '';
+          (async () => {
+            const ins = await fetch(`${SUPABASE_URL}/rest/v1/vehicle_status_log?select=id`, {method: 'POST', headers: getSupabaseHeaders({returnRepresentation: true}),
+              body: JSON.stringify(done.map(vehicle => ({corp_oper_nr: c, vehicle, action: inService ? 'Em Serviço (manual)' : 'Em Parque (manual)', sent_by: nint,
+                                                         sent_by_name: 'CB360 Online · WSMS', is_read: false})))});
+            if (!ins.ok) throw new Error('HTTP ' + ins.status + ' ' + await ins.text());
+            const ids = ((await ins.json()) || []).map(x => x.id).filter(Boolean);
+            if (ids.length) await fetch(`${SUPABASE_URL}/rest/v1/vehicle_status_log?id=in.(${ids.join(',')})`, {method: 'PATCH', headers: getSupabaseHeaders(),
+              body: JSON.stringify({is_read: true, read_at: new Date().toISOString(), read_by: nint})});
+          })().catch(e => console.warn('Registo do estado (WSMS):', e));
         }
         return done;
       }

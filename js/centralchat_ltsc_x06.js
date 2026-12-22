@@ -947,13 +947,57 @@
         else if (a === 'ret') rqReturn(q, [Number(b.dataset.item)]);
         else if (a === 'retall') rqReturn(q, rqOut(q).map(i => i.id));
       });
-      /* atualiza a cada 20 s com o separador aberto; o badge do separador a cada minuto */
+      /* pedido novo: popup no canto (como as mensagens do chat) + som; clicar abre o separador Pedidos.
+         Tempo real (SQL 140): a base de dados manda o sinal "mudou" para "cb360-pedidos-<corporação>" e o Online volta a ler. */
+      const rqSeen = {ready: false, ids: new Set()};
+      function rqToast(q) {
+        ccToastCss();
+        let box = document.getElementById('pa-toasts');
+        if (!box) { box = document.createElement('div'); box.id = 'pa-toasts'; document.body.appendChild(box); }
+        const MS = 10000, n = short(q.n_int);
+        const keys = (q.lines || []).filter(l => l.kind === 'chave').map(l => l.label), qty = (q.lines || []).filter(l => l.kind !== 'chave').map(l => `${l.label}: ${l.qty}`);
+        const t = document.createElement('div');
+        t.className = 'cc-toast';
+        t.title = 'Abrir os Pedidos no Chat Interno';
+        t.innerHTML = `<div class="cc-t-av">${esc(n3(n))}</div>
+          <div class="cc-t-txt"><b>📋 Pedido · ${esc(n3(n))} ${esc(rqName(q))}</b><span>${esc([keys.length ? 'Chaves: ' + keys.join(', ') : '', qty.join(' · ')].filter(Boolean).join(' · '))}</span><small>Pedidos · ${esc(when(q.created_at))}</small></div>
+          <div class="cc-t-x" title="Fechar">✕</div><div class="cc-t-bar" style="animation-duration:${MS}ms"></div>`;
+        const ph = S.photos && S.photos.get(n);
+        if (ph) photoBlob(ph).then(u => { t.querySelector('.cc-t-av').innerHTML = `<img src="${u}" alt="">`; }).catch(() => {});
+        const close = () => { if (t.classList.contains('out')) return; t.classList.add('out'); setTimeout(() => t.remove(), 300); };
+        t.addEventListener('click', e => {
+          if (!e.target.closest('.cc-t-x')) {
+            const b = document.querySelector('.sidebar [data-page="page-central-chat"]');
+            if (b && !b.disabled) b.click();
+            S.reqF = 'pendente';
+            if (S.tab !== 'req') page.querySelector('.cc-tab[data-tab="req"]')?.click(); else renderList();
+          }
+          close();
+        });
+        box.appendChild(t);
+        while (box.children.length > 4) box.firstElementChild.remove();
+        setTimeout(close, MS);
+        beep();
+      }
+      async function rqCheck() {
+        if (!corp() || S.allowed === false) return;
+        try {
+          await loadReqs();
+          const fresh = S.reqs.filter(q => q.status === 'pendente' && !rqSeen.ids.has(q.id));
+          fresh.forEach(q => rqSeen.ids.add(q.id));
+          if (rqSeen.ready) fresh.slice(0, 4).reverse().forEach(rqToast);
+          rqSeen.ready = true;
+          if (page.classList.contains('active') && S.tab === 'req' && !page.querySelector('.cc-gm-ov')) renderList();
+        } catch (e) { console.warn('[PEDIDOS]', e); }
+      }
+      let rqRT = null;
+      setTimeout(() => { rqCheck(); if (window.cb360RT) rqRT = window.cb360RT.on('pedidos', rqCheck); }, 1200);
+      /* reserva sem tempo real: a cada 20 s com o separador aberto; a cada minuto nos outros casos */
       setInterval(() => {
-        if (!corp() || document.hidden || S.allowed === false) return;
-        const on = page.classList.contains('active') && S.tab === 'req' && !page.querySelector('.cc-gm-ov');
-        if (on) loadReqs().then(renderList).catch(() => {});
+        if (!corp() || document.hidden || S.allowed === false || (rqRT && rqRT.ok())) return;
+        if (page.classList.contains('active') && S.tab === 'req') rqCheck();
       }, 20000);
-      setInterval(() => { if (corp() && !document.hidden && S.allowed !== false && !(page.classList.contains('active') && S.tab === 'req')) loadReqs().catch(() => {}); }, 60000);
+      setInterval(() => { if (corp() && !document.hidden && S.allowed !== false && !(rqRT && rqRT.ok()) && !(page.classList.contains('active') && S.tab === 'req')) rqCheck(); }, 60000);
       function renderList() {
         setTimeout(() => hydratePhotos($('ccList')), 0);
         const list = $('ccList');
@@ -2906,7 +2950,7 @@
           });
         } catch (_) {}
       }
-      function toast(c) {
+      function ccToastCss() {
         if (!document.getElementById('cc-toast-css')) {
           const st = document.createElement('style');
           st.id = 'cc-toast-css';
@@ -2929,6 +2973,9 @@
             @keyframes ccTBar {from {width: 100%;} to {width: 0;}}`;
           document.head.appendChild(st);
         }
+      }
+      function toast(c) {
+        ccToastCss();
         let box = document.getElementById('pa-toasts');
         if (!box) { box = document.createElement('div'); box.id = 'pa-toasts'; document.body.appendChild(box); }
         const MS = 10000, n = short(c.n_int);

@@ -8655,25 +8655,29 @@
           );
           if (!response.ok) throw new Error("Erro ao carregar lista");
           const data = await response.json();
+          /* todos os elementos (menos os 900+): os ativos no seu quadro; os inativos num grupo próprio "Inativos", no fim.
+             Reserva e Honra ficam sempre no seu quadro, mesmo inativos (como antes). */
           const now = new Date();
-          const filtered = data.filter(item => {
+          const isActive = item => {
             if (["QHR", "QRES"].includes(item.type_quad)) return true;
             if (!item.inactive_from && item.elem_state) return true;
             if (!item.inactive_from) return false;
             return new Date(item.inactive_from) > now;
-          });
+          };
+          const filtered = data.map(item => ({...item, att_group: isActive(item) ? item.type_quad : "INAT"}));
           tbody.style.opacity = "1";
           if (!filtered.length) {
             tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:8px;font-size:14px;color:#999;">Sem registos</td></tr>`;
             return;
           }
           const quadDef = [{code: "QCOM", title: "QUADRO DE COMANDO"}, {code: "QATIV", title: "QUADRO ATIVO"}, {code: "QEST", title: "QUADRO DE ESTAGIÁRIOS"},
-                           {code: "QEA", title: "QUADRO DE ESPECIALISTAS E AUXILIARES"}, {code: "QRES", title: "QUADRO DE RESERVA"}, {code: "QHR", title: "QUADRO DE HONRA"}];
+                           {code: "QEA", title: "QUADRO DE ESPECIALISTAS E AUXILIARES"}, {code: "QRES", title: "QUADRO DE RESERVA"}, {code: "QHR", title: "QUADRO DE HONRA"},
+                           {code: "INAT", title: "INATIVOS"}];
           tbody.innerHTML = "";
           const tdStyle = `padding:5px;border:1px solid #ccc;font-size:13px;text-align:center;`;
           let totalRendered = 0;
           quadDef.forEach(quadro => {
-            const elems = filtered.filter(item => item.type_quad === quadro.code);
+            const elems = filtered.filter(item => item.att_group === quadro.code);
             if (!elems.length) return;
             totalRendered += elems.length;
             const headerTr = document.createElement("tr");
@@ -8693,6 +8697,7 @@
             elems.forEach(item => {
               const tr = document.createElement("tr");
               tr.dataset.typeQuad = quadro.code;
+              if (quadro.code === "INAT") tr.style.color = "#777";   /* inativos a cinzento */
               tr.style.display = "none";   /* quadros começam fechados: clicar no título abre */
               tr.innerHTML = `
                 <td style="${tdStyle} font-weight:bold;">${item.n_int || ""}</td>

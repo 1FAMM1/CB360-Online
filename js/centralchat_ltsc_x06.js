@@ -782,7 +782,9 @@
           #page-central-chat .cc-rq-items {display: flex; flex-direction: column; gap: 5px; margin-top: 8px;}
           #page-central-chat .cc-rq-it {display: flex; align-items: center; gap: 10px; font-size: 13px; background: #f9fafb; border-radius: 8px; padding: 6px 10px;}
           #page-central-chat .cc-rq-it .material-icons {font-size: 18px; color: #6b7280;}
-          #page-central-chat .cc-rq-it b {min-width: 140px;}
+          #page-central-chat .cc-rq-it > b {min-width: 150px;}
+          #page-central-chat .cc-rq-it .d b {font-weight: 700; color: #374151;}
+          #page-central-chat .cc-rq-it .ok + .d {margin-left: 4px;}
           #page-central-chat .cc-rq-it .d {color: #6b7280; font-size: 12px;} #page-central-chat .cc-rq-it .ok {color: #166534; font-weight: 700; font-size: 12px;}
           #page-central-chat .cc-rq-btn {border: 1px solid #4f46e5; color: #3730a3; background: #fff; border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;}
           #page-central-chat .cc-rq-btn:hover {background: #eef2ff;}
@@ -823,6 +825,8 @@
       const rqItemName = it => it.kind === 'chave' ? `Chave ${it.label}` : RQ_NUMBERED[it.kind] ? `${RQ_NUMBERED[it.kind]} nº ${it.label}` : `${it.kind} ${it.label}`;
       const rqOut = q => (q.reg_material_request_items || []).filter(i => !i.returned_at);
       const n3 = n => String(short(n)).padStart(3, '0');   /* nº interno com 3 dígitos (050) */
+      /* "205 F. Martins": nº com 3 dígitos + nome (elementos da corporação) */
+      const who = n => { if (!n) return ''; const e = S.elems.find(x => short(x.n_int) === short(n)); return `${n3(n)}${e ? ' ' + e.name : ''}`; };
       const rqName = q => q.requester_name || (S.elems.find(e => short(e.n_int) === short(q.n_int)) || {}).name || '';
       const RQ_FILTERS = [
         {k: 'todo', label: 'Por tratar', icon: 'pending_actions', test: q => q.status === 'pendente' || rqOut(q).length > 0},
@@ -857,7 +861,7 @@
         const items = (q.reg_material_request_items || []).slice().sort((a, b) => a.id - b.id), out = items.filter(i => !i.returned_at);
         const keys = (q.lines || []).filter(l => l.kind === 'chave').map(l => esc(l.label));
         const qty = (q.lines || []).filter(l => l.kind !== 'chave').map(l => `<b>${esc(l.label)}:</b> ${esc(l.qty)}`);
-        const info = [`Pedido ${esc(when(q.created_at))}`, q.delivered_at ? `entregue ${esc(when(q.delivered_at))}${q.delivered_by ? ' por ' + esc(n3(q.delivered_by)) : ''}` : '',
+        const info = [`Pedido ${esc(when(q.created_at))}`, q.delivered_at ? `entregue ${esc(when(q.delivered_at))}${q.delivered_by ? ' por ' + esc(who(q.delivered_by)) : ''}` : '',
                       q.status === 'parcial' && out.length ? `Falta: ${out.map(i => esc(rqItemName(i))).join(', ')}` : '',
                       q.refused_at ? `recusado ${esc(when(q.refused_at))}` : ''].filter(Boolean).join(' · ');
         return `<div class="cc-rq ${esc(q.status)}" data-rq="${q.id}">${av(q.n_int)}<div class="cc-rq-b">
@@ -865,8 +869,9 @@
           <div class="cc-rq-w2">${info}</div>
           ${q.status === 'pendente' || !items.length ? `<div class="cc-rq-lines">${keys.length ? `<b>Chaves:</b> ${keys.join(', ')}` : ''}${keys.length && qty.length ? ' · ' : ''}${qty.join(' · ')}</div>` : ''}
           ${items.length ? `<div class="cc-rq-items">${items.map(it => `<div class="cc-rq-it">${MI(RQ_ICON[it.kind] || 'inventory_2')}<b>${esc(rqItemName(it))}</b>${it.returned_at
-            ? `<span class="ok">✔ devolvido ${esc(when(it.returned_at))}${it.returned_by ? ' (' + esc(n3(it.returned_by)) + ')' : ''}</span>`
-            : `<span class="d">entregue ${esc(when(it.delivered_at))}</span><button type="button" class="cc-rq-btn" data-rqa="ret" data-item="${it.id}">Devolver</button>`}</div>`).join('')}</div>` : ''}
+            /* entregue: quem entregou (Central) e quem recebeu (quem pediu) · devolvido: quem devolveu (quem tinha recebido) e quem recebeu (Central) */
+            ? `<span class="ok">✔ Devolvido ${esc(when(it.returned_at))}</span><span class="d">Devolveu: <b>${esc(who(q.n_int))}</b> · Recebido por: <b>${esc(who(it.returned_by) || '—')}</b></span>`
+            : `<span class="d">Entregue ${esc(when(it.delivered_at))}${it.delivered_by ? ' por ' + esc(who(it.delivered_by)) : ''} · Recebeu: <b>${esc(who(q.n_int))}</b></span><button type="button" class="cc-rq-btn" data-rqa="ret" data-item="${it.id}">Devolver</button>`}</div>`).join('')}</div>` : ''}
           ${q.refuse_motive ? `<div class="cc-rq-note"><b>Recusado:</b> ${esc(q.refuse_motive)}</div>` : ''}
           ${q.note ? `<div class="cc-rq-note">${esc(q.note)}</div>` : ''}
           <div class="cc-rq-acts">${q.status === 'pendente' ? `<button type="button" class="cc-rq-btn g" data-rqa="deliver">${MI('check')} Entregue</button><button type="button" class="cc-rq-btn r" data-rqa="refuse">Recusar…</button>` : ''}

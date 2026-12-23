@@ -10,7 +10,7 @@
     import fs from "fs";
     import os from "os";
     import path from "path";
-    import nodemailer from "nodemailer";
+    import { sendMail } from "./_cb360mail.js";
     import {ServicePrincipalCredentials, PDFServices, MimeType, CreatePDFJob, CreatePDFResult, ClientConfig, Region} from "@adobe/pdfservices-node-sdk";
     export const maxDuration = 60;   // a conversão Excel→PDF (Adobe) das fichas grandes pode passar dos 10 s
     const ADOBE_CLIENT_CONFIG = new ClientConfig({region: (process.env.ADOBE_REGION || "EU").toUpperCase() === "US" ? Region.US : Region.EU});
@@ -478,10 +478,6 @@
           const finalPdf = await mergedPdf.save();
           const fileName = `Lista_Comparencias_${eventName}.pdf`;
           // ===== ENVIO EMAIL EM SEGUNDO PLANO =====
-          const transporter = nodemailer.createTransport({
-            service: "gmail",
-            auth: {user: process.env.GMAIL_EMAIL, pass: process.env.GMAIL_APP_PASSWORD},
-          });
           const {logoUrl, senderName} = data;
           const htmlAttendanceTemplate = `
             <!DOCTYPE html>
@@ -549,8 +545,8 @@
             } else {
               const attCc = mailList(data.attendanceCc);
               const attBcc = mailList(data.attendanceBcc);
-              await transporter.sendMail({
-                from: `"CB360 Online" <${process.env.GMAIL_EMAIL}>`,
+              await sendMail({
+                fromName: `CB360 Online`,
                 to: attTo,
                 ...(attCc.length ? {cc: attCc} : {}),
                 ...(attBcc.length ? {bcc: attBcc} : {}),
@@ -615,9 +611,8 @@
                 <div style="background:#f1f5f9;padding:14px;text-align:center;font-size:11px;color:#6b7280;">&copy; ${new Date().getFullYear()} CB360 - Todos os direitos reservados.</div>
               </div>
             </body></html>`;
-          const transporter = nodemailer.createTransport({service: "gmail", auth: {user: process.env.GMAIL_EMAIL, pass: process.env.GMAIL_APP_PASSWORD}});
-          await transporter.sendMail({
-            from: `"CB360 Mobile" <${process.env.GMAIL_EMAIL}>`,
+          await sendMail({
+            fromName: `CB360 Mobile`,
             to, ...(cc.length ? {cc} : {}), ...(bcc.length ? {bcc} : {}),
             subject: `${info.nome.replace(/ \(.*\)$/, "")} NRBQ${fields.ocorrencia ? " – Ocorrência n.º " + fields.ocorrencia : ""}${corpName ? " – " + corpName : ""}`,
             html,
@@ -636,10 +631,6 @@
           const uniq = (arr) => [...new Map(arr.map(e => [e.toLowerCase(), e])).values()];
           if (!to || !subject || !message) return res.status(400).json({success: false, error: "Campos obrigatórios em falta"});
           const senderDisplayName = `CB360 Online - ${claims.corp_oper_nr}`;
-          const transporter = nodemailer.createTransport({
-            service: "gmail",
-            auth: {user: process.env.GMAIL_EMAIL, pass: process.env.GMAIL_APP_PASSWORD},
-          });
           const htmlTemplate = `
             <!DOCTYPE html>
             <html>
@@ -698,7 +689,6 @@
             </html>
           `;
           let mailOptions = {
-            from: `"${senderDisplayName}" <${process.env.GMAIL_EMAIL}>`,
             subject: subject,
             html: htmlTemplate,
           };
@@ -735,7 +725,7 @@
             mailAttachments.push(...fetched);
           }
           if (mailAttachments.length) mailOptions.attachments = mailAttachments;
-          await transporter.sendMail(mailOptions);
+          await sendMail({fromName: senderDisplayName, replyTo: corpEmail || undefined, ...mailOptions});
           return res.status(200).json({success: true, message: "Processado com sucesso!"});
         }
       } catch (err) {

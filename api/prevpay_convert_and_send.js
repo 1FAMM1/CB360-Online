@@ -9,14 +9,12 @@
     import fs from 'fs';
     import os from 'os';
     import https from 'https';
-    import nodemailer from "nodemailer";
+    import { sendMail } from "./_cb360mail.js";
     import { requireOnline } from './_cb360auth.js';
     import {ServicePrincipalCredentials, PDFServices, MimeType, CreatePDFResult, CreatePDFJob, ClientConfig, Region}
     from "@adobe/pdfservices-node-sdk";
     const CLIENT_ID = process.env.ADOBE_CLIENT_ID;
     const CLIENT_SECRET = process.env.ADOBE_CLIENT_SECRET;
-    const GMAIL_EMAIL = process.env.GMAIL_EMAIL;
-    const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD;
     const ADOBE_CLIENT_CONFIG = new ClientConfig({region: (process.env.ADOBE_REGION || "EU").toUpperCase() === "US" ? Region.US : Region.EU});
     const TEMPLATE_SIMPLIFIED = "https://raw.githubusercontent.com/1FAMM1/CB360-Online/main/templates/prevpay_simplified_template.xlsx";
     const TEMPLATE_DETAILED = "https://raw.githubusercontent.com/1FAMM1/CB360-Online/main/templates/prevpay_detailed_template.xlsx";
@@ -158,12 +156,8 @@
         return res.status(400).json({error: `Endereços inválidos ou mais de ${MAX_RECIPIENTS} destinatários.`});
       }
       try {
-        const transporter = nodemailer.createTransport({
-          service: "gmail",
-          auth: {user: GMAIL_EMAIL, pass: GMAIL_APP_PASSWORD}
-        });
-        await transporter.sendMail({
-          from: `CB360 Online <${GMAIL_EMAIL}>`,
+        await sendMail({
+          fromName: `CB360 Online`,
           to,
           ...(cc.length ? {cc} : {}),
           ...(bcc.length ? {bcc} : {}),

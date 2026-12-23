@@ -6,7 +6,7 @@
     * com integração ExcelJS, Adobe PDF Services e Mailer.
     * *************************************************************************/
     import ExcelJS from "exceljs";
-    import nodemailer from "nodemailer";
+    import { sendMail } from "./_cb360mail.js";
     import fs from 'fs';
     import os from 'os';
     import path from 'path';
@@ -17,8 +17,6 @@
     let PLANDIR_TEMPLATE_CACHE = null;
     const CLIENT_ID = process.env.ADOBE_CLIENT_ID;
     const CLIENT_SECRET = process.env.ADOBE_CLIENT_SECRET;
-    const GMAIL_EMAIL = process.env.GMAIL_EMAIL;
-    const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD;
     export const config = {
       api: {bodyParser: {sizeLimit: '10mb',},},
     };
@@ -191,10 +189,6 @@
                            margins: {left: 0.059, right: 0.059, top: 0.25, bottom: 0.25, header: 0.1, footer: 0.1}};
         const finalXLSXBuffer = await workbook.xlsx.writeBuffer();
         const pdfBuffer = await convertXLSXToPDF(finalXLSXBuffer, finalFileName);
-        const transporter = nodemailer.createTransport({
-          service: "gmail",
-          auth: {user: GMAIL_EMAIL, pass: GMAIL_APP_PASSWORD}
-        });
         const htmlEmail = buildEmailTemplate({
           title: corpName || "",
           subtitle: `Planeamento Diário - Turno ${shift} | ${formattedDate}`,
@@ -208,8 +202,8 @@
           corpPhoneLandline: corpPhoneLandline || "",
           corpEmail: corpEmail || ""
         });
-        await transporter.sendMail({
-          from: `"SALOC ${corpOperNr || 'Corporacao'}" <${GMAIL_EMAIL}>`,
+        await sendMail({
+          fromName: `SALOC ${corpOperNr || 'Corporacao'}`, replyTo: corpEmail || undefined,
           to: recipients.join(', '),
           cc: ccRecipients && ccRecipients.length > 0 ? ccRecipients.join(', ') : '',
           bcc: bccRecipients && bccRecipients.length > 0 ? bccRecipients.join(', ') : '',

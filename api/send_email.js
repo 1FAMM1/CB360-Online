@@ -8,9 +8,7 @@
  * notificações, avisos, etc.) que apenas precise de enviar uma mensagem
  * com o template visual padrão da corporação.
  *************************************************************************/
-import nodemailer from "nodemailer";
-const GMAIL_EMAIL = process.env.GMAIL_MOBILE_EMAIL;
-const GMAIL_APP_PASSWORD = process.env.GMAIL_MOBILE_APP_PASSWORD;
+import { sendMail } from "./_cb360mail.js";
 export const config = {api: {bodyParser: {sizeLimit: "5mb"}}};
 /* ======================= SEGURANÇA ======================= */
 const MAX_RECIPIENTS = 15;                       /* to + cc + bcc */
@@ -146,10 +144,6 @@ export default async function handler(req, res) {
     if (String(emailSubject).length > 200 || String(emailBody).length > 20000) {
       return res.status(400).json({ error: "Assunto ou mensagem demasiado longos." });
     }
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: { user: GMAIL_EMAIL, pass: GMAIL_APP_PASSWORD },
-    });
     const htmlEmail = buildEmailTemplate({
       title: title || corpName || "",
       subtitle: subtitle || "",
@@ -163,8 +157,8 @@ export default async function handler(req, res) {
       corpPhoneLandline: corpPhoneLandline || "",
       corpEmail: corpEmail || "",
     });
-    await transporter.sendMail({
-      from: `"CB360 Mobile ${corp_oper_nr}" <${GMAIL_EMAIL}>`,
+    await sendMail({
+      fromName: `CB360 Mobile ${corp_oper_nr}`, gmail: "mobile", replyTo: corpEmail || undefined,
       to: recipients.join(", "),
       cc: ccRecipients && ccRecipients.length > 0 ? ccRecipients.join(", ") : "",
       bcc: bccRecipients && bccRecipients.length > 0 ? bccRecipients.join(", ") : "",

@@ -6,7 +6,7 @@
     * com integração ExcelJS, Adobe PDF Services e Mailer.
     *************************************************************************/
     import ExcelJS from "exceljs";
-    import nodemailer from "nodemailer";
+    import { sendMail } from "./_cb360mail.js";
     import fs from "fs";
     import https from "https";
     import { requireOnline } from "./_cb360auth.js";
@@ -15,8 +15,6 @@
     const CLIENT_ID = process.env.ADOBE_CLIENT_ID;
     const CLIENT_SECRET = process.env.ADOBE_CLIENT_SECRET;
     const ADOBE_CLIENT_CONFIG = new ClientConfig({region: (process.env.ADOBE_REGION || "EU").toUpperCase() === "US" ? Region.US : Region.EU});
-    const GMAIL_EMAIL = process.env.GMAIL_EMAIL;
-    const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD;
     const TEMPLATES = {moa: "https://raw.githubusercontent.com/1FAMM1/CB360-Online/main/templates/moa_template.xlsx",
                        sitop: "https://raw.githubusercontent.com/1FAMM1/CB360-Online/main/templates/sitop_template.xlsx",
                        g2: "https://raw.githubusercontent.com/1FAMM1/CB360-Online/main/templates/anxG2_template.xlsx",
@@ -215,12 +213,11 @@
       const fileName = `MOA_${deviceSafe}_de_${gdhInit}_a_${gdhEnd}_${data.corp_oper_nr}`;
       const xlsxBuffer = await workbook.xlsx.writeBuffer();
       const pdfBuffer  = await convertXLSXToPDF(xlsxBuffer, fileName);
-      const transporter = nodemailer.createTransport({service: "gmail", auth: {user: GMAIL_EMAIL, pass: GMAIL_APP_PASSWORD}});
       const corpName = data.moa_cb || data.moa_device_type || "";
       const htmlEmail = buildEmailTemplate({title: corpName, subtitle: "Medidas Operacionais de Antecipação", logoUrl: data.logoUrl || "", emailBody: emailBody || `<p>Segue em anexo a MOA.</p>`, corpName,
                                       corpAddress: data.corpAddress || "", corpCp: data.corpCp || "", corpLocalitie: data.corpLocalitie || "", corpPhoneMobile: data.corpPhoneMobile || "", corpPhoneLandline: data.corpPhoneLandline || "",
                                       corpEmail: data.corpEmail || "",});
-      await transporter.sendMail({from: `"SALOC ${data.corp_oper_nr || "Corporacao"}" <${GMAIL_EMAIL}>`, to: recipients.join(", "), cc: ccRecipients && ccRecipients.length  > 0 ? ccRecipients.join(", ")  : "",
+      await sendMail({fromName: `SALOC ${data.corp_oper_nr || "Corporacao"}`, replyTo: data.corpEmail || undefined, to: recipients.join(", "), cc: ccRecipients && ccRecipients.length  > 0 ? ccRecipients.join(", ")  : "",
                                   bcc: bccRecipients && bccRecipients.length > 0 ? bccRecipients.join(", ") : "", subject: safeSubject(emailSubject || `MOA - ${data.moa_cb || data.moa_device_type || ""}`),
                                   html: htmlEmail, text: "Segue em anexo a MOA.", attachments: [{filename: `${fileName}.pdf`, content: pdfBuffer, contentType: "application/pdf"}],
                                  });
@@ -262,13 +259,12 @@
       const fileName = `${prefix}_${data.vehicle}_${data.corp_oper_nr}`;
       const xlsxBuffer = await workbook.xlsx.writeBuffer();
       const pdfBuffer = await convertXLSXToPDF(xlsxBuffer, fileName);
-      const transporter = nodemailer.createTransport({service: "gmail", auth: {user: GMAIL_EMAIL, pass: GMAIL_APP_PASSWORD}});
       const corpName = data.cb_type?.includes(" - ") ? data.cb_type.split(" - ").slice(1).join(" - ") : data.cb_type || "";
       const htmlEmail = buildEmailTemplate({title: corpName, subtitle: `Situação Operacional de Veiculos - ${prefix} ${data.vehicle}`, logoUrl: data.logoUrl || "", 
                                             emailBody: emailBody || `<p>Segue em anexo o documento de Situação operacional do veiculo ${data.vehicle || ""}.</p>`, corpName, corpAddress: data.corpAddress || "",
                                             corpCp: data.corpCp || "", corpLocalitie: data.corpLocalitie || "", corpPhoneMobile: data.corpPhoneMobile || "", corpPhoneLandline: data.corpPhoneLandline || "", corpEmail: data.corpEmail || "",
                                            });
-      await transporter.sendMail({from: `"SALOC ${data.corp_oper_nr || "Corporacao"}" <${GMAIL_EMAIL}>`, to: recipients.join(", "), cc: ccRecipients && ccRecipients.length  > 0 ? ccRecipients.join(", ")  : '',
+      await sendMail({fromName: `SALOC ${data.corp_oper_nr || "Corporacao"}`, replyTo: data.corpEmail || undefined, to: recipients.join(", "), cc: ccRecipients && ccRecipients.length  > 0 ? ccRecipients.join(", ")  : '',
                                   bcc: bccRecipients && bccRecipients.length > 0 ? bccRecipients.join(", ") : '', subject: safeSubject(emailSubject || `Situação Operacional - ${prefix} ${data.vehicle}_${data.corp_oper_nr || "Corporacao"}`), html: htmlEmail, text: 'Segue em anexo o documento de Situação operacional de veiculos.', attachments: [{filename: `${fileName}.pdf`, content: pdfBuffer, contentType: 'application/pdf'}],});
       return res.status(200).json({success: true, message: `PDF gerado e enviado com sucesso para ${recipients.length} destinatario(s).`
                                   });
@@ -320,7 +316,6 @@
       const fileName = `AnexoG2_${data.vehicle || "Viatura"}_${data.corp_oper_nr}`;
       const xlsxBuffer = await workbook.xlsx.writeBuffer();
       const pdfBuffer  = await convertXLSXToPDF(xlsxBuffer, fileName);
-      const transporter = nodemailer.createTransport({service: "gmail", auth: {user: GMAIL_EMAIL, pass: GMAIL_APP_PASSWORD}});
       const corpName = data.cb_type?.includes(" - ") ? data.cb_type.split(" - ").slice(1).join(" - ") : data.cb_type || "";
       const htmlEmail = buildEmailTemplate({
         title: corpName, subtitle: "Lista Nominal de Meios (Anexo G2)", logoUrl: data.logoUrl || "",
@@ -328,8 +323,8 @@
         corpName, corpAddress: data.corpAddress || "", corpCp: data.corpCp || "", corpLocalitie: data.corpLocalitie || "",
         corpPhoneMobile: data.corpPhoneMobile || "", corpPhoneLandline: data.corpPhoneLandline || "", corpEmail: data.corpEmail || "",
       });
-      await transporter.sendMail({
-        from: `"SALOC ${data.corp_oper_nr || "Corporacao"}" <${GMAIL_EMAIL}>`,
+      await sendMail({
+        fromName: `SALOC ${data.corp_oper_nr || "Corporacao"}`, replyTo: data.corpEmail || undefined,
         to: recipients.join(", "),
         cc: ccRecipients && ccRecipients.length > 0 ? ccRecipients.join(", ") : "",
         bcc: bccRecipients && bccRecipients.length > 0 ? bccRecipients.join(", ") : "",

@@ -838,7 +838,8 @@
         if (pageId === "page-panel-launch") {
           /* SQL 66: pede ao Supabase a chave do painel da própria corporação (cria na 1ª vez) e abre o painel com ela.
              A janela abre já (antes da resposta) para o browser não a bloquear como popup. */
-          const isProduction = window.location.hostname === "cb360-online.vercel.app";
+          /* produção = qualquer domínio publicado (cb360.pt, cb360-online.vercel.app…); só o StackBlitz usa /painel sem .html */
+          const isProduction = !/webcontainer|stackblitz/i.test(window.location.hostname);
           const painelPath = isProduction ? "/painel.html" : "/painel";
           const win = window.open("about:blank", "_blank");
           (async () => {

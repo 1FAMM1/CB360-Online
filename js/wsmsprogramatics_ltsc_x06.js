@@ -516,14 +516,13 @@
             rows = occ.map(o => {
               const d = parseDateTime(o.start_date);
               const date = d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}` : o.start_date;
-              const list = Array.isArray(o.vehicles) ? o.vehicles : typeof o.vehicles === 'string' ? o.vehicles.split(',') : [];
-              const names = list.map(v => String(v ?? '').trim()).filter(Boolean), count = names.length;
+              const count = occVehN(o.vehicles);
               const short = d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}` : o.start_date;
-              return {o, date, count, names, short};
+              return {o, date, count, short};
             });
             const t = document.createElement('tbody');
             t.innerHTML = rows.map((r, i) => `<tr data-i="${i}" data-st="${esc(r.o.status)}"><td>${esc(r.short)}</td><td>${esc(r.o.occorrence)}</td><td>${esc([r.o.local, r.o.localitie].filter(Boolean).join(' · '))}</td>
-              <td>${esc(r.names.join(' · ')) || '—'}</td>
+              <td>${r.count || '—'}</td>
               <td><span class="occ-st occ-st-${(r.o.status || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-').toLowerCase()}">${esc(r.o.status)}</span></td><td><button class="btn btn-danger posit-btn">POSIT</button></td><td><button class="btn occ-upd-btn" title="Atualizar (Nr. OC)">✏️</button></td></tr>`).join('');
             tbody.replaceChildren(...t.children);
             occApplyFilter();
@@ -534,11 +533,20 @@
           }
         }
         window.loadActiveOccurrences = loadActiveOccurrences;
+        /* occurrences_control.vehicles guarda o NÚMERO de veículos (ex.: 2 ou "2");
+           só se for uma lista ("VCOT-01,ABSC-02" ou array) é que se contam os nomes */
+        function occVehN(v) {
+          if (Array.isArray(v)) return v.filter(x => String(x ?? '').trim()).length;
+          if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+          const s = String(v ?? '').trim();
+          if (/^\d+$/.test(s)) return Number(s);
+          return s.split(',').filter(x => x.trim()).length;
+        }
+        window.occVehN = occVehN;
         function occKpis(occ) {
           const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
-          const nveh = o => Array.isArray(o.vehicles) ? o.vehicles.length : typeof o.vehicles === 'string' ? o.vehicles.split(',').filter(v => v.trim() !== '').length : 0;
           set('occ-k-act', occ.length);
-          set('occ-k-veh', occ.reduce((s, o) => s + nveh(o), 0));
+          set('occ-k-veh', occ.reduce((s, o) => s + occVehN(o.vehicles), 0));
           document.querySelectorAll('#occ-pills .occ-pill').forEach(b => {
             const n = b.dataset.f ? occ.filter(o => o.status === b.dataset.f).length : occ.length;
             b.textContent = `${OCC_FILTERS.find(([f]) => f === b.dataset.f)[1]} (${n})`;
@@ -1069,7 +1077,7 @@
               const o = r.ok ? (await r.json())[0] : null;
               if ($('close_nr_occurrence').value.trim() !== nr) return;
               if (!o) { info.textContent = 'Ocorrência não encontrada nas ocorrências em curso'; info.classList.remove('ok'); return; }
-              const nv = Array.isArray(o.vehicles) ? o.vehicles.length : String(o.vehicles || '').split(',').filter(x => x.trim()).length;
+              const nv = (window.occVehN || (v => /^\d+$/.test(String(v ?? '').trim()) ? Number(v) : String(v || '').split(',').filter(x => x.trim()).length))(o.vehicles);
               const hm = (String(o.start_date || '').split(' ')[1] || '').slice(0, 5);
               info.textContent = [o.occorrence, o.local || o.localitie, hm ? `alerta ${hm}` : '', `${nv} veículo${nv === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
               info.classList.add('ok');

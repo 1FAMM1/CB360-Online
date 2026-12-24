@@ -228,6 +228,9 @@
     footer {height: 30px; padding: 0 20px; background: linear-gradient(135deg, #343A40, #2d3237); border-top: 3px solid #DC3545; color: #aaa; font-size: 12px;
             display: flex; align-items: center; justify-content: space-between; text-align: left;}
     footer .ft-right {font-style: italic;}
+    /* foco dos campos: 1px vermelho (em vez do contorno preto e grosso do browser) */
+    input:focus, select:focus, textarea:focus {outline: none !important; border-color: #c0392b !important; box-shadow: 0 0 0 0 transparent !important;}
+    input:focus:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select:focus, textarea:focus {border-width: 1px !important; border-style: solid !important;}
   </style>
 </head>
 <body>

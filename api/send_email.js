@@ -158,7 +158,9 @@ export default async function handler(req, res) {
       corpEmail: corpEmail || "",
     });
     await sendMail({
-      fromName: `CB360 Mobile ${corp_oper_nr}`, gmail: "mobile", replyTo: corpEmail || undefined,
+      fromName: `CB360 Mobile ${corp_oper_nr}`, gmail: "mobile",
+      /* noReply: avisos só informativos (ex.: disponibilidades) -> Responder vai para o próprio noreply@ */
+      replyTo: req.body?.noReply === true ? (process.env.BREVO_MAIL_FROM || undefined) : (corpEmail || undefined),
       to: recipients.join(", "),
       cc: ccRecipients && ccRecipients.length > 0 ? ccRecipients.join(", ") : "",
       bcc: bccRecipients && bccRecipients.length > 0 ? bccRecipients.join(", ") : "",

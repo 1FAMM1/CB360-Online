@@ -95,6 +95,61 @@
     .pm-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
     .pm-actions button { padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer; }
 
+    /* ---------- PPIs ---------- */
+    .ppi-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+    .ppi-tab { padding: 6px 14px; border: 1px solid #cfd6dd; border-radius: 16px; font-size: 12.5px; font-weight: 600; background: #fff; color: #2c3e50; cursor: pointer; }
+    .ppi-tab.on { background: #c0392b; border-color: #c0392b; color: #fff; }
+    .ppi-wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .ppi-side { position: sticky; top: 90px; }
+    #ppi-search { flex: 1 1 auto; }
+    #ppi-grids { height: calc(100vh - 360px); min-height: 220px; overflow-y: auto; border: 1px solid #e1e6ea; border-radius: 6px; background: #fff; }
+    .ppi-sec { font-size: 11px; font-weight: 700; color: #8a96a3; padding: 6px 10px; background: #f3f5f7; letter-spacing: .4px; text-transform: uppercase; position: sticky; top: 0; }
+    .ppi-g { padding: 7px 10px; font-size: 13px; border-bottom: 1px solid #f0f2f4; display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+    .ppi-g:hover { background: #f3f6f9; }
+    .ppi-g b { min-width: 28px; }
+    .ppi-g span { color: #6b7782; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .ppi-g small { color: #9aa3ab; font-size: 11px; white-space: nowrap; }
+    .ppi-g.sel { background: #c0392b; color: #fff; } .ppi-g.sel span, .ppi-g.sel small { color: #fde3e0; }
+    #ppi-editor { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .ppi-box { background: #fbfcfd; border: 1px solid #e1e6ea; border-radius: 8px; padding: 12px 14px; }
+    .ppi-box > h4 { margin: 0 0 10px; color: #c0392b; text-transform: uppercase; font-size: 12.5px; letter-spacing: .4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ppi-f { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; }
+    .ppi-f label { display: flex; flex-direction: column; font-size: 11.5px; color: #55606b; gap: 3px; min-width: 0; }
+    .ppi-f input, .ppi-f textarea { padding: 6px 8px; border: 1px solid #cfd6dd; border-radius: 6px; font-size: 13px; font-family: inherit; background: #fff; min-width: 0; }
+    .ppi-f textarea { resize: vertical; min-height: 34px; }
+    .ppi-f .w2 { grid-column: span 2; } .ppi-f .w4 { grid-column: span 4; }
+    .ppi-occ { border: 1px solid #e1e6ea; border-radius: 8px; background: #fff; margin-bottom: 10px; }
+    .ppi-occ-h { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: linear-gradient(135deg, #343A40, #2d3237); border-radius: 8px 8px 0 0; flex-wrap: wrap; }
+    .ppi-occ-h input { padding: 5px 8px; border: 1px solid #4b545c; border-radius: 5px; font-size: 13px; font-weight: 600; background: #3d444b; color: #fff; }
+    .ppi-occ-h input.t { flex: 1 1 220px; min-width: 0; }
+    .ppi-occ-h input.c { width: 34px; text-align: center; }
+    .ppi-occ-h label { color: #c9d0d6; font-size: 11.5px; display: flex; align-items: center; gap: 4px; }
+    .ppi-occ-h .ppi-x { color: #ff8a80; }
+    .ppi-al { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .ppi-col { border-right: 1px solid #eef1f4; padding: 8px; min-height: 60px; }
+    .ppi-col:last-child { border-right: 0; }
+    .ppi-col.over { background: #fdf1ef; }
+    .ppi-col h5 { margin: 0 0 6px; font-size: 11.5px; color: #c0392b; display: flex; justify-content: space-between; }
+    .ppi-m { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+    .ppi-m .h { color: #a7b1bc; cursor: grab; user-select: none; padding: 0 2px; font-size: 13px; }
+    .ppi-m input { flex: 1; min-width: 0; padding: 4px 6px; border: 1px solid #e0e5ea; border-radius: 5px; font-size: 12px; background: #fafbfc; }
+    .ppi-m input:placeholder-shown { background: repeating-linear-gradient(45deg, #fafbfc, #fafbfc 6px, #f0f2f4 6px, #f0f2f4 12px); }
+    .ppi-m.drag { opacity: .4; }
+    .ppi-x { border: 0; background: none; color: #b71c1c; font-weight: 700; cursor: pointer; font-size: 14px; padding: 0 3px; }
+    .ppi-add { width: 100%; font-size: 12px; color: #2e7d32; font-weight: 600; border: 1px dashed #9cc89f; border-radius: 5px; padding: 4px 6px; background: none; cursor: pointer; }
+    .ppi-note { display: flex; gap: 6px; margin-bottom: 6px; align-items: flex-start; }
+    .ppi-note textarea { flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid #cfd6dd; border-radius: 6px; font-size: 12.5px; font-family: inherit; min-height: 40px; resize: vertical; }
+    .ppi-note .ppi-ord { display: flex; flex-direction: column; }
+    .ppi-ord button { border: 1px solid #d5dce2; background: #fff; border-radius: 4px; font-size: 10px; line-height: 1; padding: 2px 4px; cursor: pointer; color: #55606b; }
+    .ppi-sub { font-size: 11.5px; font-weight: 700; color: #55606b; margin: 10px 0 6px; text-transform: uppercase; letter-spacing: .3px; }
+    .ppi-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-radius: 8px; padding: 8px 12px; font-size: 12.5px;
+               background: #eef6ee; border: 1px solid #b9dbb9; color: #2e5e2e; position: sticky; top: 80px; z-index: 5; }
+    .ppi-bar.dirty { background: #fff8e1; border-color: #f3d27a; color: #6b5300; }
+    .ppi-bar .pm-actions { margin: 0; }
+    .ppi-bar button:disabled { opacity: .45; cursor: default; transform: none; }
+    .ppi-sbtn { padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 6px; border: 0; cursor: pointer; background: #28a745; color: #fff; }
+    .ppi-warn { background: #fff8e1; border: 1px solid #f3d27a; border-radius: 6px; padding: 7px 10px; font-size: 12px; color: #6b5300; }
+
     /* =====================================================================
        VISUAL CB360 (igual ao Online): cabeçalho vermelho com brilho, menu escuro,
        secções em cartão com barra de título, rodapé escuro com linha vermelha.
@@ -197,6 +252,7 @@
       <div class="sidebar-item" data-section="access-management"><i class="fa-solid fa-key"></i>Gestão de Acessos</div>
       <div class="sidebar-item" data-section="parish-management"><i class="fa-solid fa-map-location-dot"></i>Freguesias</div>
       <div class="sidebar-item" data-section="modules-management"><i class="fa-solid fa-sitemap"></i>Árvore de Acessos</div>
+      <div class="sidebar-item" data-section="ppi-management"><i class="fa-solid fa-road"></i>PPIs</div>
     </aside>
     <main class="content">
 
@@ -386,6 +442,27 @@
           </div>
         </div>
       </section>
+      <!-- ===================== PPIs ===================== -->
+      <section id="ppi-management" class="content-section">
+        <h2>PPIs · Planos Prévios de Intervenção</h2>
+        <p class="muted">Os PPIs são nacionais: o que gravar aqui aparece logo na consulta da SALOC de todas as corporações. Grava-se uma grelha de cada vez, tudo de uma vez (troço, ocorrências, meios e situações especiais).</p>
+        <div class="ppi-tabs" id="ppi-tabs">
+          <button type="button" class="ppi-tab" data-family="a22">A22 · Via do Infante</button>
+          <button type="button" class="ppi-tab" data-family="aero">Aeroporto de Faro</button>
+          <button type="button" class="ppi-tab" data-family="linfer">Linha Férrea</button>
+        </div>
+        <div class="ppi-wrap">
+          <div class="pm-box ppi-side">
+            <div class="pm-actions" style="margin:0 0 8px;"><button type="button" id="ppi-new" class="btn btn-success">+ Nova grelha</button></div>
+            <div class="pm-row"><input type="text" id="ppi-search" placeholder="Procurar grelha ou nó…" autocomplete="off"></div>
+            <div id="ppi-grids"></div>
+            <p class="muted" id="ppi-count" style="margin:6px 0 0;"></p>
+          </div>
+          <div id="ppi-editor"><div class="pm-box muted" style="padding:30px;text-align:center;">Escolha uma grelha na lista ou carregue em <b>+ Nova grelha</b>.</div></div>
+        </div>
+        <datalist id="ppi-catalog"></datalist>
+        <datalist id="ppi-occ-list"></datalist>
+      </section>
       <!-- ===================== ÁRVORE DE ACESSOS ===================== -->
       <section id="modules-management" class="content-section">
         <h2>Árvore de Acessos</h2>
@@ -479,9 +556,9 @@
     $('logoutBtn').addEventListener('click', goLogin);
 
     /* ---------- chamada à função ---------- */
-    async function api(action, body = {}) {
+    async function api(action, body = {}, url = ADMIN_API) {   /* url: admin-api (por omissão) ou admin-ppi */
       const tk = sessionStorage.getItem('authToken');
-      const r = await fetch(ADMIN_API, {
+      const r = await fetch(url, {
         method: 'POST',
         headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${tk}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, ...body })
@@ -575,6 +652,7 @@
       if (id === 'user-management') loadCorpSelect();
       if (id === 'parish-management') pmInit();
       if (id === 'modules-management') mmInit();
+      if (id === 'ppi-management') ppiInit();
       if (id === 'add-corporation' && !keepForm && editingCorp) resetCorpForm();
     }
     document.querySelectorAll('.sidebar-item').forEach(item => {
@@ -1299,6 +1377,358 @@
       toast(`"${mmSel.label}" apagado${c ? ` (retirado de ${c.corporacoes} corporações e ${c.elementos} elementos)` : ''}.`);
       await mmLoad(null);
     }));
+    /* =====================================================================
+       PPIs (A22, Aeroporto, Linha Férrea): editor das grelhas; grava pela admin-ppi
+       Cada grelha grava-se inteira e de uma vez (troço + ocorrências + meios + situações especiais).
+       ===================================================================== */
+    const PPI_API = `${SUPABASE_URL}/functions/v1/admin-ppi`;
+    const PPI_FAM = {
+      a22: {
+        name: 'A22', hasData: true, hasCat: true, specCol: true,
+        occ: ['Acidente', 'Substâncias Perigosas', 'Incêndio em Transportes'],
+        alarms: () => ['1º Alarme', '2º Alarme', 'Alarme Especial'],
+        fields: [['ppi_sence', 'Sentido', ''], ['ppi_direction', 'Direção', 'w2'], ['ppi_first_node', 'Nó inicial', 'w2'], ['ppi_secound_node', 'Nó final', 'w2'],
+                 ['ppi_first_coordinate', 'Coordenadas do nó inicial', 'w2'], ['ppi_secound_coordinate', 'Coordenadas do nó final', 'w2'],
+                 ['ppi_first_height', 'Altitude inicial (m)', ''], ['ppi_secound_height', 'Altitude final (m)', ''],
+                 ['ppi_ptlrt_coordinates', 'Coordenadas PT / LRT', 'w2'], ['ppi_first_node_eurl', 'Link do nó inicial', 'w2'], ['ppi_secound_node_eurl', 'Link do nó final', 'w2']]
+      },
+      linfer: {
+        name: 'Linha Férrea', hasData: true, hasCat: false, specCol: false,
+        occ: ['Acidente - Abalroamento, Choque e Descarrilamento', 'Substâncias Perigosas - Produtos Químicos/Produtos Biológicos', 'Incêndio em Transportes'],
+        alarms: () => ['1º Alarme', '2º Alarme', 'Alarme Especial'],
+        fields: [['ppi_sence', 'Troço', 'w4'], ['ppi_first_pkm', 'PK inicial (1.ª linha PK, 2.ª linha local)', 'w2 ta'], ['ppi_secound_pkm', 'PK final (1.ª linha PK, 2.ª linha local)', 'w2 ta'],
+                 ['ppi_first_coordinate', 'Coordenadas iniciais', 'w2'], ['ppi_secound_coordinate', 'Coordenadas finais', 'w2'],
+                 ['ppi_first_height', 'Altitude inicial (m)', ''], ['ppi_secound_height', 'Altitude final (m)', ''], ['ppi_municipalities', 'Concelhos', 'w2']]
+      },
+      aero: {
+        name: 'Aeroporto', hasData: false, hasCat: false, specCol: false,
+        occ: ['AMARELO', 'VERMELHO'],
+        alarms: (g) => /^B/i.test(g || '') ? ['Frente Aeroporto - Portaria do Aeroporto', 'Frente Cidade - Parque Ribeirinho'] : ['AMARELO', 'VERMELHO'],
+        fields: []
+      }
+    };
+    let ppiFam = 'a22', ppiList = null, ppiDraft = null, ppiOrig = '', ppiOld = null, ppiReady = false, ppiDrag = null;
+    const ppiApi = (action, body = {}) => api(action, { family: ppiFam, ...body }, PPI_API);
+    /* no PPI o "Enter" fica gravado como \n (2 caracteres): nas caixas de texto mostra-se como mudança de linha */
+    const nlIn = (s) => String(s ?? '').replace(/\\n/g, '\n');
+    const nlOut = (s) => String(s ?? '').replace(/\r?\n/g, '\\n');
+
+    async function ppiInit() {
+      if (ppiReady) return;
+      ppiReady = true;
+      $('ppi-tabs').addEventListener('click', (e) => {
+        const b = e.target.closest('.ppi-tab');
+        if (b && b.dataset.family !== ppiFam) ppiLeave(() => ppiSetFamily(b.dataset.family));
+      });
+      $('ppi-search').addEventListener('input', ppiRenderList);
+      $('ppi-new').addEventListener('click', () => ppiLeave(ppiNew));
+      window.addEventListener('beforeunload', (e) => { if (ppiDirty()) { e.preventDefault(); e.returnValue = ''; } });
+      await ppiSetFamily('a22');
+    }
+    async function ppiSetFamily(f) {
+      ppiFam = f;
+      document.querySelectorAll('#ppi-tabs .ppi-tab').forEach(b => b.classList.toggle('on', b.dataset.family === f));
+      ppiDraft = null; ppiOrig = ''; ppiOld = null;
+      ppiRenderEditor();
+      $('ppi-search').value = '';
+      await ppiLoadList();
+    }
+    async function ppiLoadList() {
+      $('ppi-grids').replaceChildren(el('div', { className: 'muted', style: 'padding:10px;' }, 'A carregar…'));
+      await run(null, async () => {
+        ppiList = await ppiApi('ppi_list');
+        const occ = [...new Set([...PPI_FAM[ppiFam].occ, ...(ppiList.occ_types || [])])];
+        $('ppi-occ-list').replaceChildren(...occ.map(o => el('option', { value: o })));
+        $('ppi-catalog').replaceChildren(...(ppiList.catalog || []).map(m => el('option', { value: m })));
+      });
+      ppiRenderList();
+    }
+    function ppiRenderList() {
+      const box = $('ppi-grids');
+      if (!ppiList) { box.replaceChildren(); return; }
+      const q = norm($('ppi-search').value);
+      const short = (s) => String(s || '').replace(/\\n.*$/, '').replace(/^N[ÓO] DE /i, '').replace(/\s*\(km[^)]*\)/i, '').trim();
+      const list = (ppiList.grids || []).filter(g => !q || norm(`${g.grid} ${g.from || ''} ${g.to || ''} ${g.sence || ''}`).includes(q));
+      const out = [];
+      let sec = null;
+      for (const g of list) {
+        const s = ppiFam === 'aero' ? (/^B/.test(g.grid) ? 'Queda declarada' : 'Aeronave com pessoas a bordo') : (g.sence || 'Sem sentido');
+        if (s !== sec) { sec = s; out.push(el('div', { className: 'ppi-sec' }, s)); }
+        const label = g.from || g.to ? `${short(g.from)} → ${short(g.to)}` : `${g.refs} ocorrência(s)`;
+        out.push(el('div', { className: 'ppi-g' + (ppiDraft && ppiOld === g.grid ? ' sel' : ''), title: `${g.refs} ocorrências · ${g.means} meios`,
+                             onclick: () => { if (ppiOld !== g.grid) ppiLeave(() => ppiOpen(g.grid)); } },
+          el('b', {}, g.grid), el('span', {}, label), el('small', {}, `${g.means}`)));
+      }
+      if (!out.length) out.push(el('div', { className: 'muted', style: 'padding:10px;' }, q ? 'Nenhuma grelha encontrada.' : 'Sem grelhas.'));
+      box.replaceChildren(...out);
+      $('ppi-count').textContent = `${(ppiList.grids || []).length} grelhas · ${(ppiList.catalog || []).length} meios diferentes nos PPIs`;
+    }
+
+    /* ---------- abrir / nova ---------- */
+    async function ppiOpen(grid) {
+      await run(null, async () => {
+        const g = await ppiApi('ppi_grid_get', { grid });
+        ppiOld = grid;
+        ppiDraft = ppiFromServer(g);
+        ppiOrig = JSON.stringify(ppiPayload());
+        ppiRenderEditor();
+        ppiRenderList();
+      });
+    }
+    function ppiNew() {
+      const F = PPI_FAM[ppiFam];
+      ppiOld = null;
+      ppiDraft = {
+        grid: '', data: {},
+        refs: F.occ.slice(0, ppiFam === 'aero' ? 1 : 3).map(o => ({ occurrence_type: o, category: '', subcategory: '', alarms: {} })),
+        notes: [], table: [], extra: []
+      };
+      ppiOrig = '';
+      ppiRenderEditor();
+      ppiRenderList();
+      setTimeout(() => $('ppi-grid-code') && $('ppi-grid-code').focus(), 0);
+    }
+    /* servidor -> rascunho: os meios ficam por alarme e na posição (display_order); posição vazia = reserva */
+    function ppiFromServer(g) {
+      const F = PPI_FAM[ppiFam];
+      const data = {};
+      F.fields.forEach(([k]) => { data[k] = g.data ? (g.data[k] ?? '') : ''; });
+      const refs = (g.refs || []).map(r => {
+        const alarms = {};
+        (r.means || []).forEach(m => {
+          const a = (alarms[m.alarm_level] = alarms[m.alarm_level] || []);
+          const pos = Math.max(1, Number(m.display_order) || a.length + 1);
+          while (a.length < pos - 1) a.push('');
+          if (a[pos - 1] === undefined || a[pos - 1] === '') a[pos - 1] = m.means; else a.push(m.means);
+        });
+        return { occurrence_type: r.occurrence_type, category: (r.category || '').trim(), subcategory: (r.subcategory || '').trim(), alarms };
+      });
+      const sp = g.specials || [];
+      const notes = [], table = [], extra = [];
+      if (F.specCol) {
+        sp.filter(s => s.part === 1).forEach(s => notes.push(nlIn(s.content)));
+        const rows = {};
+        sp.filter(s => s.part === 2).forEach(s => { (rows[s.row_order] = rows[s.row_order] || ['', ''])[(s.col || 1) - 1 ? 1 : 0] = nlIn(s.content); });
+        Object.keys(rows).sort((a, b) => a - b).forEach(k => table.push(rows[k]));
+        sp.filter(s => s.part !== 1 && s.part !== 2).forEach(s => extra.push(s));
+      } else {
+        sp.forEach(s => notes.push(nlIn(s.content)));
+      }
+      return { grid: g.grid, data, refs, notes, table, extra };
+    }
+    /* rascunho -> o que se grava */
+    function ppiPayload() {
+      const F = PPI_FAM[ppiFam], d = ppiDraft;
+      const data = {};
+      F.fields.forEach(([k]) => { data[k] = nlOut(d.data[k]).trim(); });
+      const refs = d.refs.map(r => {
+        const means = [];
+        Object.entries(r.alarms).forEach(([level, list]) => {
+          let last = list.length; while (last > 0 && !String(list[last - 1]).trim()) last--;   /* vazios no fim não contam */
+          list.slice(0, last).forEach((m, i) => means.push({ alarm_level: level, means: String(m).trim(), display_order: i + 1 }));
+        });
+        return { occurrence_type: String(r.occurrence_type || '').trim(), category: r.category, subcategory: r.subcategory, means };
+      });
+      const specials = [];
+      if (F.specCol) {
+        d.notes.forEach((t, i) => specials.push({ part: 1, col: 1, row_order: i + 1, content: nlOut(t).trim() }));
+        d.table.forEach((row, i) => row.forEach((t, c) => specials.push({ part: 2, col: c + 1, row_order: i + 1, content: nlOut(t).trim() })));
+        d.extra.forEach(s => specials.push({ part: s.part, col: s.col, row_order: s.row_order, content: s.content }));
+      } else {
+        d.notes.forEach((t, i) => specials.push({ part: 1, col: 1, row_order: i + 1, content: nlOut(t).trim() }));
+      }
+      return { grid: String(d.grid || '').trim().toUpperCase(), data, refs, specials: specials.filter(s => s.content) };
+    }
+    const ppiDirty = () => !!ppiDraft && JSON.stringify(ppiPayload()) !== ppiOrig;
+    async function ppiLeave(next) {
+      if (ppiDirty()) {
+        $('admDialog').classList.add('danger');
+        const ok = await dialog('Alterações por gravar', [{ text: `A grelha ${ppiDraft.grid || 'nova'} tem alterações que ainda não foram gravadas. Sair sem gravar?` }], 'Sair sem gravar');
+        $('admDialog').classList.remove('danger');
+        if (!ok) return;
+      }
+      next();
+    }
+
+    /* ---------- desenhar o editor ---------- */
+    function ppiRenderEditor() {
+      const ed = $('ppi-editor');
+      if (!ppiDraft) {
+        ed.replaceChildren(el('div', { className: 'pm-box muted', style: 'padding:30px;text-align:center;' }, 'Escolha uma grelha na lista ou carregue em + Nova grelha.'));
+        return;
+      }
+      const F = PPI_FAM[ppiFam], d = ppiDraft;
+      const bar = el('div', { className: 'ppi-bar', id: 'ppi-bar' },
+        el('span', { id: 'ppi-bar-txt' }),
+        el('div', { className: 'pm-actions' },
+          el('button', { type: 'button', className: 'btn-plain', id: 'ppi-undo', onclick: () => ppiOld ? ppiOpen(ppiOld) : ppiNew() }, 'Anular'),
+          el('button', { type: 'button', className: 'btn btn-success', id: 'ppi-save', onclick: (e) => ppiSave(e.currentTarget) }, 'Gravar grelha')));
+
+      /* troço */
+      const code = el('input', { id: 'ppi-grid-code', value: d.grid || '', maxLength: 6, placeholder: 'ex.: 1A', style: 'text-transform:uppercase;',
+                                 oninput: (e) => { d.grid = e.target.value.toUpperCase(); ppiTouch(); } });
+      const head = el('div', { className: 'ppi-box' },
+        el('h4', {}, el('span', {}, ppiOld ? `Grelha ${ppiOld}` : 'Nova grelha'),
+          ppiOld ? el('button', { type: 'button', className: 'btn-danger', style: 'padding:5px 10px;font-size:12px;', onclick: (e) => ppiDelete(e.currentTarget) }, 'Apagar grelha') : ''),
+        el('div', { className: 'ppi-f' },
+          el('label', {}, 'Código da grelha', code),
+          ...F.fields.map(([k, label, cls]) => {
+            const ta = /\bta\b/.test(cls);
+            const inp = ta ? el('textarea', { rows: 2, value: nlIn(d.data[k]) }) : el('input', { value: d.data[k] || '', maxLength: 500 });
+            inp.addEventListener('input', () => { d.data[k] = inp.value; ppiTouch(); });
+            if (k === 'ppi_sence' && ppiFam === 'a22') inp.setAttribute('list', 'ppi-sence-list');
+            return el('label', { className: cls.replace(/\bta\b/, '').trim() }, label, inp);
+          })),
+        ppiFam === 'a22' ? el('datalist', { id: 'ppi-sence-list' }, el('option', { value: 'OESTE-ESTE' }), el('option', { value: 'ESTE-OESTE' })) : '',
+        (ppiFam === 'aero' || !ppiOld) ? el('div', { className: 'ppi-warn', style: 'margin-top:10px;' },
+          ppiFam === 'aero' ? 'Na SALOC, os botões das grelhas do Aeroporto (A1 a A4 e B1) são fixos: uma grelha com outro código fica gravada mas ainda não aparece.'
+                            : 'Uma grelha nova fica gravada, mas na SALOC só aparece se tiver botão (A22: 1A a 1S e 2A a 2S) e o toque de alarme (mp3) só existe para as grelhas que já tinham.') : '');
+
+      /* ocorrências e meios */
+      const occBox = el('div', { className: 'ppi-box' },
+        el('h4', {}, el('span', {}, 'Ocorrências e meios por alarme'),
+          el('button', { type: 'button', className: 'ppi-sbtn', onclick: () => { d.refs.push({ occurrence_type: '', category: '', subcategory: '', alarms: {} }); ppiRenderEditor(); ppiTouch(); } }, '+ Tipo de ocorrência')),
+        ...d.refs.map((r, ri) => ppiOccCard(r, ri)),
+        d.refs.length ? '' : el('div', { className: 'muted' }, 'Sem ocorrências.'),
+        el('div', { className: 'muted', style: 'margin-top:4px;' }, 'Arraste pelo ⋮⋮ para mudar a ordem ou passar o meio para outro alarme. Uma caixa vazia fica como posição livre (RESERVA).'));
+
+      /* situações especiais */
+      const spBox = F.hasData ? el('div', { className: 'ppi-box' },
+        el('h4', {}, el('span', {}, 'Situações especiais'),
+          el('button', { type: 'button', className: 'ppi-sbtn', onclick: () => { d.notes.push(''); ppiRenderEditor(); ppiTouch(); } }, '+ Texto')),
+        ...d.notes.map((t, i) => ppiNote(d.notes, i)),
+        F.specCol ? el('div', {},
+          el('div', { className: 'ppi-sub' }, 'Tabela (2 colunas)'),
+          ...d.table.map((row, i) => el('div', { className: 'ppi-note' },
+            ...[0, 1].map(c => { const ta = el('textarea', { value: row[c] || '', placeholder: `Coluna ${c + 1}` }); ta.addEventListener('input', () => { row[c] = ta.value; ppiTouch(); }); return ta; }),
+            ppiOrd(d.table, i),
+            el('button', { type: 'button', className: 'ppi-x', title: 'Remover linha', onclick: () => { d.table.splice(i, 1); ppiRenderEditor(); ppiTouch(); } }, '×'))),
+          el('button', { type: 'button', className: 'ppi-add', style: 'width:auto;padding:4px 12px;', onclick: () => { d.table.push(['', '']); ppiRenderEditor(); ppiTouch(); } }, '+ Linha da tabela'),
+          d.extra.length ? el('div', { className: 'muted', style: 'margin-top:6px;' }, `+ ${d.extra.length} registo(s) de outras partes, mantidos como estão.`) : '') : '') : '';
+
+      ed.replaceChildren(bar, head, occBox, spBox || '');
+      ppiTouch();
+    }
+    function ppiOrd(arr, i) {
+      const mv = (to) => { if (to < 0 || to >= arr.length) return; [arr[i], arr[to]] = [arr[to], arr[i]]; ppiRenderEditor(); ppiTouch(); };
+      return el('div', { className: 'ppi-ord' },
+        el('button', { type: 'button', title: 'Subir', onclick: () => mv(i - 1) }, '▲'),
+        el('button', { type: 'button', title: 'Descer', onclick: () => mv(i + 1) }, '▼'));
+    }
+    function ppiNote(arr, i) {
+      const ta = el('textarea', { value: arr[i] || '', placeholder: 'Texto da situação especial…' });
+      ta.addEventListener('input', () => { arr[i] = ta.value; ppiTouch(); });
+      return el('div', { className: 'ppi-note' }, ta, ppiOrd(arr, i),
+        el('button', { type: 'button', className: 'ppi-x', title: 'Remover', onclick: () => { arr.splice(i, 1); ppiRenderEditor(); ppiTouch(); } }, '×'));
+    }
+    function ppiOccCard(r, ri) {
+      const F = PPI_FAM[ppiFam], d = ppiDraft;
+      const levels = [...new Set([...F.alarms(d.grid || ppiOld), ...Object.keys(r.alarms)])];
+      const type = el('input', { className: 't', value: r.occurrence_type || '', placeholder: 'Tipo de ocorrência', maxLength: 200 });
+      type.setAttribute('list', 'ppi-occ-list');
+      type.addEventListener('input', () => { r.occurrence_type = type.value; ppiTouch(); });
+      const cat = (k, t) => { const i = el('input', { className: 'c', value: r[k] || '', maxLength: 1, title: t }); i.addEventListener('input', () => { r[k] = i.value.trim(); ppiTouch(); }); return i; };
+      const head = el('div', { className: 'ppi-occ-h' }, type,
+        F.hasCat ? el('label', {}, 'Cat.', cat('category', 'Categoria (por omissão: 1.º carácter da grelha)')) : '',
+        F.hasCat ? el('label', {}, 'Sub.', cat('subcategory', 'Subcategoria (por omissão: 2.º carácter da grelha)')) : '',
+        el('button', { type: 'button', className: 'ppi-x', title: 'Remover esta ocorrência', onclick: async () => {
+          const n = Object.values(r.alarms).flat().filter(x => String(x).trim()).length;
+          if (n) {
+            $('admDialog').classList.add('danger');
+            const ok = await dialog('Remover ocorrência', [{ text: `Remover "${r.occurrence_type || 'sem tipo'}" e os seus ${n} meios desta grelha? Só fica apagado quando gravar a grelha.` }], 'Remover');
+            $('admDialog').classList.remove('danger');
+            if (!ok) return;
+          }
+          d.refs.splice(ri, 1); ppiRenderEditor(); ppiTouch();
+        } }, '🗑'));
+      const cols = levels.map(level => {
+        const list = (r.alarms[level] = r.alarms[level] || []);
+        const col = el('div', { className: 'ppi-col' },
+          el('h5', {}, el('span', {}, level), el('span', { className: 'muted' }, String(list.filter(x => String(x).trim()).length))),
+          ...list.map((m, mi) => ppiMeanRow(r, level, mi)),
+          el('button', { type: 'button', className: 'ppi-add', onclick: () => {
+            list.push(''); ppiRenderEditor(); ppiTouch();
+            const cols = document.querySelectorAll('#ppi-editor .ppi-occ')[ri]?.querySelectorAll('.ppi-col');
+            const ins = cols && cols[levels.indexOf(level)]?.querySelectorAll('input');
+            if (ins && ins.length) ins[ins.length - 1].focus();
+          } }, '+ meio'));
+        /* largar um meio numa coluna (no fim) */
+        col.addEventListener('dragover', (e) => { if (ppiDrag) { e.preventDefault(); col.classList.add('over'); } });
+        col.addEventListener('dragleave', () => col.classList.remove('over'));
+        col.addEventListener('drop', (e) => { e.preventDefault(); col.classList.remove('over'); ppiDropAt(r, level, list.length); });
+        return col;
+      });
+      return el('div', { className: 'ppi-occ' }, head, el('div', { className: 'ppi-al' }, ...cols));
+    }
+    function ppiMeanRow(r, level, mi) {
+      const list = r.alarms[level];
+      const inp = el('input', { value: list[mi] || '', placeholder: '— vazio (reserva) —', maxLength: 200 });
+      inp.setAttribute('list', 'ppi-catalog');
+      inp.addEventListener('input', () => { list[mi] = inp.value; ppiTouch(); });
+      const handle = el('span', { className: 'h', draggable: true, title: 'Arrastar' }, '⋮⋮');
+      const row = el('div', { className: 'ppi-m' }, handle, inp,
+        el('button', { type: 'button', className: 'ppi-x', title: 'Remover', onclick: () => { list.splice(mi, 1); ppiRenderEditor(); ppiTouch(); } }, '×'));
+      handle.addEventListener('dragstart', (e) => { ppiDrag = { r, level, mi }; row.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', list[mi] || ''); });
+      handle.addEventListener('dragend', () => { row.classList.remove('drag'); ppiDrag = null; });
+      row.addEventListener('dragover', (e) => { if (ppiDrag) { e.preventDefault(); e.stopPropagation(); } });
+      row.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); row.closest('.ppi-col')?.classList.remove('over'); ppiDropAt(r, level, mi); });
+      return row;
+    }
+    /* mover o meio arrastado para a posição "at" do alarme "level" (pode ser outra ocorrência/alarme) */
+    function ppiDropAt(r, level, at) {
+      if (!ppiDrag) return;
+      const src = ppiDrag.r.alarms[ppiDrag.level];
+      const [val] = src.splice(ppiDrag.mi, 1);
+      const dst = (r.alarms[level] = r.alarms[level] || []);
+      if (src === dst && ppiDrag.mi < at) at--;
+      dst.splice(Math.min(at, dst.length), 0, val);
+      ppiDrag = null;
+      ppiRenderEditor(); ppiTouch();
+    }
+    /* barra de cima: estado das alterações */
+    function ppiTouch() {
+      const bar = $('ppi-bar'); if (!bar) return;
+      const dirty = ppiDirty() || !ppiOld;
+      bar.classList.toggle('dirty', dirty);
+      const p = ppiDraft ? ppiPayload() : null;
+      const n = p ? p.refs.reduce((s, r) => s + r.means.filter(m => m.means).length, 0) : 0;
+      $('ppi-bar-txt').innerHTML = !ppiOld ? `✎ <b>Nova grelha</b> · ${p.refs.length} ocorrência(s), ${n} meios. Ainda não está gravada.`
+        : dirty ? `✎ Grelha <b>${ppiOld}</b> com alterações por gravar · ${p.refs.length} ocorrência(s), ${n} meios.`
+        : `✓ Grelha <b>${ppiOld}</b> gravada · ${p.refs.length} ocorrência(s), ${n} meios.`;
+      $('ppi-save').disabled = !dirty;
+      $('ppi-undo').disabled = !dirty;
+    }
+
+    /* ---------- gravar / apagar ---------- */
+    async function ppiSave(btn) {
+      const p = ppiPayload();
+      if (!/^[A-Z0-9]{1,6}$/.test(p.grid)) { toast('Indique o código da grelha (1 a 6 letras/números).', 'error'); $('ppi-grid-code').focus(); return; }
+      if (p.refs.some(r => !r.occurrence_type)) { toast('Há uma ocorrência sem tipo.', 'error'); return; }
+      if (ppiOld && p.grid !== ppiOld) {
+        const ok = await dialog('Mudar o código da grelha', [{ text: `A grelha ${ppiOld} passa a chamar-se ${p.grid}. Na SALOC, o botão ${ppiOld} deixa de ter dados.` }], 'Mudar e gravar');
+        if (!ok) return;
+      }
+      await run(btn, async () => {
+        const res = await ppiApi('ppi_grid_save', { old_grid: ppiOld, payload: p });
+        toast(`Grelha ${res.grid} gravada: ${res.ocorrencias} ocorrências, ${res.meios} meios, ${res.especiais} situações especiais.`);
+        await ppiLoadList();
+        await ppiOpen(res.grid);
+      });
+    }
+    async function ppiDelete(btn) {
+      if (!ppiOld) return;
+      $('admDialog').classList.add('danger');
+      const ok = await dialog('Apagar grelha', [{ text: `Apagar a grelha ${ppiOld} do PPI ${PPI_FAM[ppiFam].name}? Apaga o troço, as ocorrências, os meios e as situações especiais. Não dá para desfazer.` }], 'Apagar');
+      $('admDialog').classList.remove('danger');
+      if (!ok) return;
+      await run(btn, async () => {
+        const res = await ppiApi('ppi_grid_delete', { grid: ppiOld });
+        toast(`Grelha ${ppiOld} apagada (${res.meios} meios, ${res.ocorrencias} ocorrências).`);
+        ppiDraft = null; ppiOrig = ''; ppiOld = null;
+        ppiRenderEditor();
+        await ppiLoadList();
+      });
+    }
   })();
   </script>
 </body>

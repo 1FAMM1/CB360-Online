@@ -722,8 +722,8 @@
         'page-ppis': cb360Welcome({title: "PLANOS PRÉVIOS DE INTERVENÇÃO (PPI) – ALGARVE",
           intro: "O <strong>PPI 360</strong> dá acesso rápido aos <strong>Planos Prévios de Intervenção</strong> do Algarve: mapa interativo, tabelas técnicas, meios e acessos de cada plano.", label: "Planos disponíveis",
           items: [
-            ["fa-road", "PPI A22", "Via do Infante de Sagres.", "page-ppia22", "PPI A22"],
-            ["fa-road", "PPI A2", "Autoestrada do Sul.", "page-ppia2", "PPI A2"],
+            ["fa-road", "A2 - Auto Estrada do Sul", "PPI da Autoestrada do Sul.", "page-ppia2", "PPI A2"],
+            ["fa-road", "A22 - Via Infante de Sagres", "PPI da Via do Infante de Sagres.", "page-ppia22", "PPI A22"],
             ["fa-plane", "PPI Aeroporto de Faro", "Aeroporto Internacional Gago Coutinho.", "page-ppiaero", "PPI Aeroporto de Faro"],
             ["fa-train", "PPI Linha Férrea", "Linha Ferroviária do Algarve.", "page-ppilinfer", "PPI Linha Férrea"]
           ]}),

@@ -701,12 +701,17 @@
           #page-alarm-console .sl-268 {height: 20px;}
         `;
         document.head.appendChild(css);
+        /* PPI A2: o mesmo visual da A22 (copia as regras de #page-ppia22 / #ppia22-* / .ppia22-* para a A2) */
+        const a2css = document.createElement('style');
+        a2css.id = 'saloc-css-ppia2';
+        a2css.textContent = css.textContent.split('}').filter(r => r.includes('ppia22') && !r.includes('@')).map(r => r.replace(/ppia22/g, 'ppia2') + '}').join('\n');
+        document.head.appendChild(a2css);
       }
       const PAGES = {
         'page-saloc': cb360Welcome({title: "BEM-VINDO AO SALOC 360",
           intro: "O <strong>SALOC 360</strong> é o sistema de gestão operacional diária da <strong>Sala de Operações e Comunicações</strong>: apoio à decisão, planeamento e monitorização das atividades logísticas e operacionais em tempo real.",
           items: [
-            ["fa-map", "Planos Prévios de Intervenção", "Consulta dos PPI da A22, do Aeroporto de Faro e da Linha Férrea.", "page-ppis", "Planos Prévios de Intervenção"],
+            ["fa-map", "Planos Prévios de Intervenção", "Consulta dos PPI da A22, da A2, do Aeroporto de Faro e da Linha Férrea.", "page-ppis", "Planos Prévios de Intervenção"],
             ["fa-pen-to-square", "Registos Recusas/INOPS", "Recusas de serviço e inoperacionalidades INEM, relatórios mensais e dashboard.", "page-recservdescr", "Registos Recusas/INOPS"],
             ["fa-folder-open", "Documentação Importante", "CREPC Algarve (MOA, Anexos G1/G2 e situação operacional), planeamento diário e SITOP de veículos.", "page-docimport", "Documentação Importante"],
             ["fa-box-archive", "Diversos", "Hemodiálises, formação, requisição de equipamentos, cartões frota, contactos, listas nominais e agenda telefónica.", "page-saloc", "Diversos", [["fa-truck-medical", "Listagem Hemodiálises", "Listagem semanal e gestão dos utentes de hemodiálise.", "page-hemodialysis", "Diversos"], ["fa-graduation-cap", "Formulário Formação", "Formulário de formação, pronto a imprimir.", "", "Diversos"], ["fa-toolbox", "Requisição de Equipamentos", "Pedidos de material e equipamentos.", "page-material-request", "Diversos"], ["fa-credit-card", "Cartões Frota", "Cartões de combustível de cada veículo.", "page-fleet-cards", "Diversos"], ["fa-address-book", "Lista de Contactos Internos", "Contactos dos elementos da corporação.", "page-contact-list", "Diversos"], ["fa-list-check", "Lista Nominal", "Comparências dos elementos a eventos.", "page-attendance-list", "Diversos"], ["fa-phone", "Agenda Telefónica", "Contactos externos: entidades, hospitais e serviços.", "page-phonebook", "Diversos"]]],
@@ -718,6 +723,7 @@
           intro: "O <strong>PPI 360</strong> dá acesso rápido aos <strong>Planos Prévios de Intervenção</strong> do Algarve: mapa interativo, tabelas técnicas, meios e acessos de cada plano.", label: "Planos disponíveis",
           items: [
             ["fa-road", "PPI A22", "Via do Infante de Sagres.", "page-ppia22", "PPI A22"],
+            ["fa-road", "PPI A2", "Autoestrada do Sul.", "page-ppia2", "PPI A2"],
             ["fa-plane", "PPI Aeroporto de Faro", "Aeroporto Internacional Gago Coutinho.", "page-ppiaero", "PPI Aeroporto de Faro"],
             ["fa-train", "PPI Linha Férrea", "Linha Ferroviária do Algarve.", "page-ppilinfer", "PPI Linha Férrea"]
           ]}),
@@ -725,9 +731,29 @@
         'page-ppia2': `
   
         <div class="major-card major-last-card">
-          <div class="major-card-header">PLANO PRÉVIO DE INTERVENÇÃO - AUTO ESTRADA DO SUL - A2</div>
+          <div class="major-card-header header-blue">
+            <svg class="sl-13" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v9a2 2 0 0 1-2 2h-2"/>
+              <circle cx="9" cy="17" r="2"/>
+              <circle cx="17" cy="17" r="2"/>
+            </svg>
+            <span>PLANO PRÉVIO DE INTERVENÇÃO - AUTOESTRADA DO SUL - A2</span>
+          </div>
           <div class="major-card-body">
-            <label class="sl-12">⟳ PPI EM ATUALIZAÇÃO PELA ANEPC</label>
+            <div class="major-row sl-85" style="display: flex;">
+              <div class="options-main-card sl-86" id="ppia2-main-options" style="display: flex;">
+                <label class="sl-15">Selecione uma Opção</label>
+                <div class="action-buttons" id="ppia2-options">
+                  <button id="ppi_a2_by_km" class="btn btn-add options-btn sl-18" onclick="consultationGridA2KmType()">Consulta por Km</button>
+                  <button id="ppi_a2_by_section" class="btn btn-add options-btn sl-18" onclick="consultationGridA2SectionType()">Consulta por Troço</button>
+                  <button id="ppi_a2_by_grid" class="btn btn-add options-btn sl-18" onclick="consultationGridA2ButtonType()">Consulta por Grelha</button>
+                </div>
+              </div>
+            </div>
+            <div id="ppia2-grid-controls"></div>
+            <div id="ppia2-grid-references"></div>
+            <div id="ppia2-grid-container"></div>
+            <div id="ppia2-specials-container"></div>
           </div>
           <div class="major-card-footer"></div>
         </div>
@@ -2412,7 +2438,7 @@
       });
       document.querySelectorAll(".sidebar-sub-submenu-button").forEach(btn => {
         btn.addEventListener("click", () => {
-          const map = {"page-ppia22":"ppia22","page-ppilinfer":"ppilinfer"};
+          const map = {"page-ppia22":"ppia22","page-ppia2":"ppia2","page-ppilinfer":"ppilinfer"};
           const prefix = map[btn.getAttribute("data-page")];
           if (prefix) resetModulePage(prefix);
           if (btn.getAttribute("data-page") === "page-ppiaero") resetAeroPage();   /* Aeroporto: fecha as tabelas, como nos outros PPI */
@@ -2458,7 +2484,7 @@
       /* Enter no campo de pesquisa = carregar em Procurar */
       document.addEventListener("keydown", e => {
         if (e.key !== "Enter") return;
-        const card = e.target.closest?.("#ppia22-grid-controls > .options-main-card, #ppilinfer-grid-controls > .options-main-card");
+        const card = e.target.closest?.("#ppia22-grid-controls > .options-main-card, #ppia2-grid-controls > .options-main-card, #ppilinfer-grid-controls > .options-main-card");
         if (!card || !/^(INPUT|SELECT)$/.test(e.target.tagName)) return;
         const btn = card.querySelector(".options-black-btn");
         if (btn) { e.preventDefault(); btn.click(); }
@@ -3056,6 +3082,252 @@
         tr.appendChild(td);
         table.appendChild(tr);
         container.appendChild(table);
+      }
+      /* =============== PPI A2 (Autoestrada do Sul) ===============
+         Tabelas próprias (ppia2_*), como a A22. Diferenças: 3 alarmes (1º, 2º e 3º, todos com veículo + corpo),
+         grelhas e troços lidos da base de dados (não há botões fixos) e sem toques de alarme (ainda não há mp3 da A2). */
+      const A2_DIRS = [{id: "N-S", sence: "NORTE-SUL", line1: "NORTE - SUL", line2: "Lisboa → Algarve", label: "SENTIDO NORTE - SUL", sub: "(Lisboa - Algarve)"},
+                       {id: "S-N", sence: "SUL-NORTE", line1: "SUL - NORTE", line2: "Algarve → Lisboa", label: "SENTIDO SUL - NORTE", sub: "(Algarve - Lisboa)"}];
+      const A2_LEVELS = ["1º Alarme", "2º Alarme", "3º Alarme"];
+      const A2_OCC = {"Acidente": "#a5d6a7", "Substâncias Perigosas": "#ffcc80", "Incêndio em Transportes": "#90caf9"};
+      const A2_CARD_STYLE = `display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px;width:400px;margin:0 auto;margin-bottom:5px;`;
+      const a2Km = s => parseFloat((String(s || "").match(/km\s*([\d.,]+)/i)?.[1] || "NaN").replace(",", "."));
+      let a2DataP = null;
+      function a2Data() {   /* troços da A2 (uma leitura por consulta escolhida) */
+        if (!a2DataP) a2DataP = fetchJSON(`${SUPABASE_URL}/rest/v1/ppia2_data?select=*&order=ppi_grid`).catch(e => { a2DataP = null; throw e; });
+        return a2DataP;
+      }
+      const a2BySence = (rows, sence) => rows.filter(p => p.ppi_sence === sence)
+        .sort((a, b) => sence === "NORTE-SUL" ? a2Km(a.ppi_first_node) - a2Km(b.ppi_first_node) : a2Km(b.ppi_first_node) - a2Km(a.ppi_first_node));
+      function consultationGridA2KmType() { ppiPickOption("ppia2", "ppi_a2_by_km"); a2DataP = null; ShowA2KmControls(); }
+      function consultationGridA2SectionType() { ppiPickOption("ppia2", "ppi_a2_by_section"); a2DataP = null; ShowA2SectionControls(); }
+      function consultationGridA2ButtonType() {
+        ppiPickOption("ppia2", "ppi_a2_by_grid"); a2DataP = null;
+        document.getElementById("ppia2-grid-controls").style.display = "block";
+        ShowA2GridButtons();
+      }
+      function a2DirRow(onPick) {
+        const row = document.createElement("div"); row.style.display = "flex"; row.style.gap = "10px";
+        createDirectionButtons(row, A2_DIRS, "a2-dir-", `width:160px;height:50px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:bold;`,
+          "font-size:14px;", "font-size:11px;font-weight:normal;", "#ppia2-grid-controls");
+        if (onPick) row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => onPick(a2ActiveSence())));
+        return row;
+      }
+      function a2ActiveSence() {
+        const b = document.querySelector("#ppia2-grid-controls .btn.active[id^='a2-dir-']");
+        return b ? (A2_DIRS.find(d => "a2-dir-" + d.id === b.id) || {}).sence || null : null;
+      }
+      function ShowA2KmControls() {
+        const input = createKmInputField({id: "ppia2-km-input", placeholder: "Introduza o Quilómetro", maxLen: 6, decimalPlaces: 2});
+        buildKmSearchCard({
+          containerId: "ppia2-grid-controls", titleText: "Selecione o Sentido", directionButtons: a2DirRow(), inputEl: input,
+          cardStyle: A2_CARD_STYLE, titleStyle: `font-size:16px;font-weight:bold;`,
+          searchHandler: async () => {
+            const sence = a2ActiveSence();
+            if (!sence) return showPopup('popup-info', "Selecione o sentido primeiro!");
+            const km = parseFloat(input.value.trim());
+            if (isNaN(km)) return showPopup('popup-info', "Introduza um quilómetro válido!");
+            try {
+              const hit = a2BySence(await a2Data(), sence).filter(p => {
+                const f = a2Km(p.ppi_first_node), s = a2Km(p.ppi_secound_node);
+                return km >= Math.min(f, s) && km <= Math.max(f, s);
+              });
+              if (!hit.length) return showPopup('popup-danger', "Nenhuma grelha da A2 encontrada para este quilómetro.");
+              const edge = hit.filter(p => km === a2Km(p.ppi_first_node) || km === a2Km(p.ppi_secound_node));
+              if (edge.length > 1) {
+                const g = edge.map(p => p.ppi_grid).sort();
+                return showPopup('popup-danger', `O quilómetro <b style="color:red">${km.toFixed(2)}</b> corresponde ao limite entre duas grelhas,
+                  <b style="color:red">${g.join(" e ")}</b>.<br>Para garantir maior precisão na atribuição de meios, recomenda-se a consulta direta por grelha. Obrigado.`);
+              }
+              await loadPPIA2Grid(hit[0].ppi_grid);
+            } catch (err) { console.error("PPI A2:", err); showPopup('popup-danger', "Erro ao carregar a A2."); }
+          }
+        });
+      }
+      function ShowA2SectionControls() {
+        const select = document.createElement("select");
+        select.id = "ppia2-local-select"; select.style = "padding:10px;font-size:14px;width:100%;border-radius:6px;";
+        select.innerHTML = `<option value="">Selecione o sentido primeiro</option>`;
+        const fill = async sence => {
+          if (!sence) { select.innerHTML = `<option value="">Selecione o sentido primeiro</option>`; return; }
+          select.innerHTML = `<option value="">A carregar...</option>`;
+          try {
+            const rows = a2BySence(await a2Data(), sence);
+            select.innerHTML = `<option value="">Selecione o troço</option>` +
+              rows.map(t => `<option value="${t.ppi_grid}">${t.ppi_first_node} - ${t.ppi_secound_node}</option>`).join("");
+          } catch (err) { console.error("PPI A2:", err); select.innerHTML = `<option value="">Erro ao carregar</option>`; }
+        };
+        buildSectionSearchCard({
+          containerId: "ppia2-grid-controls", titleText: "Selecione o Sentido e o Troço", directionButtons: a2DirRow(fill), inputEl: select,
+          cardStyle: A2_CARD_STYLE, titleStyle: `font-size:16px;font-weight:bold;`,
+          searchHandler: async () => {
+            if (!a2ActiveSence()) return showPopup('popup-info', "Selecione o sentido primeiro!");
+            if (!select.value) return showPopup('popup-info', "Selecione o troço primeiro!");
+            await loadPPIA2Grid(select.value);
+          }
+        });
+      }
+      /* grelhas com meios do próprio corpo (amarelo), calculado pelos meios gravados */
+      async function a2OwnGrids() {
+        const corp = getCorpNr();
+        if (!corp) return new Set();
+        try {
+          const m = await fetchJSON(`${SUPABASE_URL}/rest/v1/ppia2_means?select=reference_id&means=ilike.*${encodeURIComponent(corp)}*`);
+          if (!m.length) return new Set();
+          const r = await fetchJSON(`${SUPABASE_URL}/rest/v1/ppia2_references?select=grid_code&id=in.(${[...new Set(m.map(x => x.reference_id))].join(",")})`);
+          return new Set(r.map(x => x.grid_code));
+        } catch (e) { return new Set(); }
+      }
+      async function ShowA2GridButtons() {
+        const container = document.getElementById("ppia2-grid-controls");
+        if (!container) return;
+        container.style.cssText = A22_GRID_CONTAINER_STYLE;
+        container.innerHTML = `<div style="padding:10px;color:#8a949e;">A carregar grelhas...</div>`;
+        let rows = [], own = new Set();
+        try { [rows, own] = await Promise.all([a2Data(), a2OwnGrids()]); }
+        catch (err) { console.error("PPI A2:", err); container.innerHTML = `<div style="padding:10px;color:#a11a1a;">Erro ao carregar as grelhas da A2.</div>`; return; }
+        container.innerHTML = "";
+        A2_DIRS.forEach(dir => {
+          const list = a2BySence(rows, dir.sence);
+          if (!list.length) return;
+          const sec = document.createElement("div"); sec.className = "ppi-dir";
+          sec.append(createA22SenceTitle(dir.label, true), createA22SenceTitle(dir.sub, false));
+          const rowButtons = document.createElement("div"); rowButtons.className = "major-row";
+          rowButtons.style.cssText = A22_ROW_STYLE; rowButtons.style.justifyContent = "center"; rowButtons.style.flexWrap = "wrap";
+          list.forEach(p => {
+            const btn = document.createElement("button");
+            btn.id = `a2-grid-${p.ppi_grid}`; btn.dataset.grid = p.ppi_grid; btn.textContent = p.ppi_grid;
+            btn.className = "btn btn-add options-btn"; btn.style.cssText = A22_GRID_BUTTON_STYLE;
+            btn.title = `${p.ppi_first_node} → ${p.ppi_secound_node}`;
+            if (own.has(p.ppi_grid)) btn.classList.add("options-yellow-btn");
+            btn.onclick = e => {
+              e.preventDefault();
+              const isActive = btn.classList.contains("active");
+              document.querySelectorAll("#ppia2-grid-controls button").forEach(b => b.classList.remove("active"));
+              if (isActive) clearPPIContainers("ppia2"); else { btn.classList.add("active"); loadPPIA2Grid(p.ppi_grid); }
+            };
+            rowButtons.appendChild(btn);
+          });
+          sec.appendChild(rowButtons);
+          container.appendChild(sec);
+        });
+        if (!container.children.length) container.innerHTML = `<div style="padding:10px;color:#8a949e;">Ainda não há grelhas da A2.</div>`;
+      }
+      /* ─── A2: mostrar uma grelha (troço + meios + situações especiais), tudo de uma vez ─── */
+      async function loadPPIA2Grid(gridId) {
+        return ppiHoldRun("ppia2", async () => {
+          const g = encodeURIComponent(gridId);
+          try {
+            const [data, refs, specials] = await Promise.all([
+              fetchJSON(`${SUPABASE_URL}/rest/v1/ppia2_data?select=*&ppi_grid=eq.${g}`),
+              fetchJSON(`${SUPABASE_URL}/rest/v1/ppia2_references?select=*&grid_code=eq.${g}&order=id`),
+              fetchJSON(`${SUPABASE_URL}/rest/v1/ppia2_specials?select=*&grid_code=eq.${g}&order=part,row_order,col`)]);
+            const means = refs.length ? await fetchJSON(`${SUPABASE_URL}/rest/v1/ppia2_means?select=*&reference_id=in.(${refs.map(r => r.id).join(",")})`) : [];
+            renderA2Info(data[0], means);
+            renderA2Means(refs, means);
+            renderA2Specials(specials);
+          } catch (err) {
+            console.error("PPI A2:", err);
+            showPopup('popup-danger', "Erro ao carregar a grelha da A2.");
+          }
+        });
+      }
+      function renderA2Info(ppi, means) {
+        const container = document.getElementById("ppia2-grid-references");
+        if (!container) return;
+        container.innerHTML = "";
+        const corpNr = getCorpNr();
+        createOrUpdateInterventionNotice(container, !!corpNr && means.some(m => String(m.means || "").includes(corpNr)));
+        if (!ppi) return renderNoData(container);
+        const table = document.createElement("table"); table.className = "table-elements"; table.style.cssText = A22_TABLE_STYLE;
+        table.appendChild(createColGroup(["260px", "262px", "calc(33% - 40px)", "calc(33% - 40px)"]));
+        const tr1 = document.createElement("tr");
+        tr1.append(createCell(`GRELHA ${ppi.ppi_grid} - CB`, {rowSpan: 2, bold: true, center: true}), createDirectionCell(ppi), createCell("TROÇO", {colSpan: 2, bold: true, center: true}));
+        const tr2 = document.createElement("tr"); tr2.append(createNodeCell(ppi.ppi_first_node), createNodeCell(ppi.ppi_secound_node));
+        table.append(tr1, tr2);
+        const lines = [["COORDENADAS LAT/LONG", ppi.ppi_first_coordinate, ppi.ppi_secound_coordinate], ["ALTITUDE (m)", ppi.ppi_first_height, ppi.ppi_secound_height]];
+        if (ppi.ppi_ptlrt_coordinates) lines.push(["Ponto de Trânsito (PT) / Local de Reforço Tático (LRT)", ppi.ppi_ptlrt_coordinates, null]);
+        lines.forEach(([label, left, right]) => {
+          const tr = document.createElement("tr");
+          const tdL = document.createElement("td"); tdL.colSpan = 2; tdL.style.cssText = A22_LABEL_CELL_STYLE; tdL.textContent = label;
+          const td1 = document.createElement("td"); td1.style.cssText = A22_CELL_STYLE; td1.textContent = left || "";
+          if (right === null) { td1.colSpan = 2; tr.append(tdL, td1); }
+          else { const td2 = document.createElement("td"); td2.style.cssText = A22_CELL_STYLE; td2.textContent = right || ""; tr.append(tdL, td1, td2); }
+          table.appendChild(tr);
+        });
+        container.appendChild(table);
+      }
+      /* "ABSC 0813 - CB Messines" -> ["ABSC", "0813 - CB Messines"] · "VCI / VTT 1516 - CB Grândola" -> ["VCI / VTT", "1516 - CB Grândola"] · "VMER - Beja" -> ["VMER", "Beja"] */
+      function a2SplitMean(s) {
+        s = String(s || "").trim();
+        const m = s.match(/^(.*?)\s*((?:\d{4}\s*\/\s*)*\d{4})?\s+-\s+(.*)$/);
+        if (m) return [m[1].trim(), m[2] ? `${m[2]} - ${m[3]}` : m[3]];
+        const p = s.split(/\s+(.+)/); return [p[0] || "", p[1] || ""];
+      }
+      function renderA2Means(refs, means) {
+        const container = document.getElementById("ppia2-grid-container");
+        if (!container) return;
+        container.innerHTML = "";
+        const corpNr = getCorpNr();
+        const wrap = document.createElement("div");
+        const types = [...Object.keys(A2_OCC), ...[...new Set(refs.map(r => r.occurrence_type))].filter(t => !(t in A2_OCC))];
+        types.forEach(type => {
+          const list = refs.filter(r => r.occurrence_type === type);
+          if (!list.length) return;
+          const h3 = document.createElement("h3"); h3.textContent = `TIPO DE OCORRÊNCIA: ${type}`;
+          Object.assign(h3.style, {fontSize: "15px", fontWeight: "bold", margin: "10px 0 0 0", padding: "3px 5px", backgroundColor: A2_OCC[type] || "#e0e0e0", color: "black", borderRadius: "2px"});
+          const table = document.createElement("table"); table.classList.add("table-elements");
+          Object.assign(table.style, {tableLayout: "fixed", width: "100%", marginBottom: "10px"});
+          table.appendChild(createColGroup(["80px", "calc(33.3% - 80px)", "80px", "calc(33.3% - 80px)", "80px", "calc(33.3% - 80px)"]));
+          const head = document.createElement("tr");
+          A2_LEVELS.forEach((level, i) => {
+            const th = document.createElement("th"); th.colSpan = 2; th.textContent = level;
+            Object.assign(th.style, {textAlign: "center", padding: "4px", backgroundColor: ["yellow", "orange", "red"][i], color: i === 2 ? "white" : "black"});
+            head.appendChild(th);
+          });
+          table.createTHead().appendChild(head);
+          const tbody = table.createTBody();
+          list.forEach(ref => {
+            const cols = A2_LEVELS.map(level => means.filter(m => m.reference_id === ref.id && m.alarm_level === level).sort((a, b) => (a.display_order ?? 1) - (b.display_order ?? 1)));
+            const max = Math.max(...cols.map(c => c.length), 1);
+            for (let i = 0; i < max; i++) {
+              const tr = tbody.insertRow();
+              cols.forEach(col => {
+                const [veh, corp] = col[i] ? a2SplitMean(col[i].means) : ["", ""];
+                const td1 = document.createElement("td"), td2 = document.createElement("td");
+                td1.textContent = veh; td2.textContent = corp; td1.style.textAlign = td2.style.textAlign = "left";
+                if (corpNr && corp.includes(corpNr)) [td1, td2].forEach(td => { td.style.backgroundColor = "#839ec9"; td.style.color = "white"; td.style.fontWeight = "bold"; });
+                tr.append(td1, td2);
+              });
+            }
+          });
+          wrap.append(h3, table);
+        });
+        container.appendChild(wrap);
+        createOrUpdateCumulativeAlert(wrap);
+      }
+      function renderA2Specials(specials) {
+        const container = document.getElementById("ppia2-specials-container");
+        if (!container) return;
+        container.innerHTML = "";
+        const title = document.createElement("div"); title.textContent = "SITUAÇÕES ESPECIAIS"; title.classList.add("ppia2-title");
+        Object.assign(title.style, {backgroundColor: "#fff3b0", fontWeight: "bold", textAlign: "center", padding: "4px", margin: "-5px 0 -1px 0", border: "1px solid #bbb"});
+        const data = document.createElement("div"); data.classList.add("ppia2-data");
+        container.append(title, data);
+        if (!specials.length) { data.textContent = "Sem informações especiais para esta grelha."; return; }
+        const p1 = document.createElement("div"); p1.classList.add("ppia2-part1");
+        Object.assign(p1.style, {border: "1px solid #bbb", padding: "0 0 0 8px", marginBottom: "-5px", textAlign: "left"});
+        p1.innerHTML = specials.filter(s => s.part === 1).map(s => formatSpecialsContentWithHighlights(s.content)).join("<br>");
+        data.appendChild(p1);
+        const rows = groupByRow(specials.filter(s => s.part === 2));
+        if (Object.keys(rows).length) {
+          const table = document.createElement("table"); table.classList.add("table-elements");
+          Object.assign(table.style, {width: "100%", borderCollapse: "collapse", margin: "4px 0 5px 0"});
+          const tbody = table.createTBody();
+          syncRowCount(tbody, Object.keys(rows).length);
+          Object.values(rows).forEach((cols, i) => renderSpecialRow(tbody.rows[i], cols));
+          data.appendChild(table);
+        }
       }
       /* ============ PPI AEROPORTO ============ */
       function renderAeroCustomButtons() {

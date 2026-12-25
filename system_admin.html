@@ -451,6 +451,7 @@
         <p class="muted">Os PPIs são nacionais: o que gravar aqui aparece logo na consulta da SALOC de todas as corporações. Grava-se uma grelha de cada vez, tudo de uma vez (troço, ocorrências, meios e situações especiais).</p>
         <div class="ppi-tabs" id="ppi-tabs">
           <button type="button" class="ppi-tab" data-family="a22">A22 · Via do Infante</button>
+          <button type="button" class="ppi-tab" data-family="a2">A2 · Autoestrada do Sul</button>
           <button type="button" class="ppi-tab" data-family="aero">Aeroporto de Faro</button>
           <button type="button" class="ppi-tab" data-family="linfer">Linha Férrea</button>
         </div>
@@ -1381,7 +1382,7 @@
       await mmLoad(null);
     }));
     /* =====================================================================
-       PPIs (A22, Aeroporto, Linha Férrea): editor das grelhas; grava pela admin-ppi
+       PPIs (A22, A2, Aeroporto, Linha Férrea): editor das grelhas; grava pela admin-ppi
        Cada grelha grava-se inteira e de uma vez (troço + ocorrências + meios + situações especiais).
        ===================================================================== */
     const PPI_API = `${SUPABASE_URL}/functions/v1/admin-ppi`;
@@ -1390,6 +1391,15 @@
         name: 'A22', hasData: true, hasCat: true, specCol: true,
         occ: ['Acidente', 'Substâncias Perigosas', 'Incêndio em Transportes'],
         alarms: () => ['1º Alarme', '2º Alarme', 'Alarme Especial'],
+        fields: [['ppi_sence', 'Sentido', ''], ['ppi_direction', 'Direção', 'w2'], ['ppi_first_node', 'Nó inicial', 'w2'], ['ppi_secound_node', 'Nó final', 'w2'],
+                 ['ppi_first_coordinate', 'Coordenadas do nó inicial', 'w2'], ['ppi_secound_coordinate', 'Coordenadas do nó final', 'w2'],
+                 ['ppi_first_height', 'Altitude inicial (m)', ''], ['ppi_secound_height', 'Altitude final (m)', ''],
+                 ['ppi_ptlrt_coordinates', 'Coordenadas PT / LRT', 'w2'], ['ppi_first_node_eurl', 'Link do nó inicial', 'w2'], ['ppi_secound_node_eurl', 'Link do nó final', 'w2']]
+      },
+      a2: {
+        name: 'A2', hasData: true, hasCat: true, specCol: true,
+        occ: ['Acidente', 'Substâncias Perigosas', 'Incêndio em Transportes'],
+        alarms: () => ['1º Alarme', '2º Alarme', '3º Alarme'],
         fields: [['ppi_sence', 'Sentido', ''], ['ppi_direction', 'Direção', 'w2'], ['ppi_first_node', 'Nó inicial', 'w2'], ['ppi_secound_node', 'Nó final', 'w2'],
                  ['ppi_first_coordinate', 'Coordenadas do nó inicial', 'w2'], ['ppi_secound_coordinate', 'Coordenadas do nó final', 'w2'],
                  ['ppi_first_height', 'Altitude inicial (m)', ''], ['ppi_secound_height', 'Altitude final (m)', ''],
@@ -1579,11 +1589,12 @@
             const ta = /\bta\b/.test(cls);
             const inp = ta ? el('textarea', { rows: 2, value: nlIn(d.data[k]) }) : el('input', { value: d.data[k] || '', maxLength: 500 });
             inp.addEventListener('input', () => { d.data[k] = inp.value; ppiTouch(); });
-            if (k === 'ppi_sence' && ppiFam === 'a22') inp.setAttribute('list', 'ppi-sence-list');
+            if (k === 'ppi_sence' && (ppiFam === 'a22' || ppiFam === 'a2')) inp.setAttribute('list', 'ppi-sence-list');
             return el('label', { className: cls.replace(/\bta\b/, '').trim() }, label, inp);
           })),
-        ppiFam === 'a22' ? el('datalist', { id: 'ppi-sence-list' }, el('option', { value: 'OESTE-ESTE' }), el('option', { value: 'ESTE-OESTE' })) : '',
-        (ppiFam === 'aero' || !ppiOld) ? el('div', { className: 'ppi-warn', style: 'margin-top:10px;' },
+        ppiFam === 'a22' ? el('datalist', { id: 'ppi-sence-list' }, el('option', { value: 'OESTE-ESTE' }), el('option', { value: 'ESTE-OESTE' }))
+          : ppiFam === 'a2' ? el('datalist', { id: 'ppi-sence-list' }, el('option', { value: 'NORTE-SUL' }), el('option', { value: 'SUL-NORTE' })) : '',
+        (ppiFam === 'aero' || (!ppiOld && ppiFam !== 'a2')) ? el('div', { className: 'ppi-warn', style: 'margin-top:10px;' },
           ppiFam === 'aero' ? 'Na SALOC, os botões das grelhas do Aeroporto (A1 a A4 e B1) são fixos: uma grelha com outro código fica gravada mas ainda não aparece.'
                             : 'Uma grelha nova fica gravada, mas na SALOC só aparece se tiver botão (A22: 1A a 1S e 2A a 2S) e o toque de alarme (mp3) só existe para as grelhas que já tinham.') : '');
 

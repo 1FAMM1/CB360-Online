@@ -3224,8 +3224,8 @@
               fetchJSON(`${SUPABASE_URL}/rest/v1/ppia2_specials?select=*&grid_code=eq.${g}&order=part,row_order,col`)]);
             const means = refs.length ? await fetchJSON(`${SUPABASE_URL}/rest/v1/ppia2_means?select=*&reference_id=in.(${refs.map(r => r.id).join(",")})`) : [];
             renderA2Info(data[0], means);
-            renderA2Means(refs, means);
-            renderA2Specials(specials);
+            const hText = renderA2Specials(specials);   /* situações especiais logo a seguir ao troço, como na A22 */
+            renderA2Means(refs, means, hText);
           } catch (err) {
             console.error("PPI A2:", err);
             showPopup('popup-danger', "Erro ao carregar a grelha da A2.");
@@ -3264,7 +3264,7 @@
         if (m) return [m[1].trim(), m[2] ? `${m[2]} - ${m[3]}` : m[3]];
         const p = s.split(/\s+(.+)/); return [p[0] || "", p[1] || ""];
       }
-      function renderA2Means(refs, means) {
+      function renderA2Means(refs, means, hText) {
         const container = document.getElementById("ppia2-grid-container");
         if (!container) return;
         container.innerHTML = "";
@@ -3303,18 +3303,31 @@
           });
           wrap.append(h3, table);
         });
+        /* linha "H" no fim dos meios, com o mesmo visual da A22 (texto da própria grelha) */
+        if (hText) {
+          const t = document.createElement("table"); t.classList.add("table-elements", "ppi-final-table"); t.style.cssText = FINAL_H_TABLE_STYLE;
+          const tr = document.createElement("tr");
+          const tdH = document.createElement("td"); tdH.textContent = "H"; tdH.style.cssText = FINAL_H_CELL_STYLE;
+          const tdT = document.createElement("td"); tdT.textContent = hText; tdT.style.cssText = FINAL_H_TEXT_STYLE;
+          tr.append(tdH, tdT); t.appendChild(tr); wrap.appendChild(t);
+        }
         container.appendChild(wrap);
         createOrUpdateCumulativeAlert(wrap);
       }
+      /* devolve o texto da linha "H" (vai para o fim dos meios, como na A22) */
       function renderA2Specials(specials) {
-        const container = document.getElementById("ppia2-specials-container");
-        if (!container) return;
+        const container = ensureSpecialsContainer("ppia2-specials-container", "ppia2-grid-references");
+        if (!container) return "";
         container.innerHTML = "";
+        const isH = s => s.part === 2 && specials.some(x => x.part === 2 && x.row_order === s.row_order && x.col === 1 && String(x.content).trim().toUpperCase() === "H");
+        const hRow = specials.find(s => isH(s) && s.col === 2);
+        const hText = hRow ? String(hRow.content).trim() : "";
+        specials = specials.filter(s => !isH(s));
         const title = document.createElement("div"); title.textContent = "SITUAÇÕES ESPECIAIS"; title.classList.add("ppia2-title");
         Object.assign(title.style, {backgroundColor: "#fff3b0", fontWeight: "bold", textAlign: "center", padding: "4px", margin: "-5px 0 -1px 0", border: "1px solid #bbb"});
         const data = document.createElement("div"); data.classList.add("ppia2-data");
         container.append(title, data);
-        if (!specials.length) { data.textContent = "Sem informações especiais para esta grelha."; return; }
+        if (!specials.length) { data.textContent = "Sem informações especiais para esta grelha."; return hText; }
         const p1 = document.createElement("div"); p1.classList.add("ppia2-part1");
         Object.assign(p1.style, {border: "1px solid #bbb", padding: "0 0 0 8px", marginBottom: "-5px", textAlign: "left"});
         p1.innerHTML = specials.filter(s => s.part === 1).map(s => formatSpecialsContentWithHighlights(s.content)).join("<br>");
@@ -3328,6 +3341,7 @@
           Object.values(rows).forEach((cols, i) => renderSpecialRow(tbody.rows[i], cols));
           data.appendChild(table);
         }
+        return hText;
       }
       /* ============ PPI AEROPORTO ============ */
       function renderAeroCustomButtons() {

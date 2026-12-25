@@ -454,6 +454,7 @@
           <button type="button" class="ppi-tab" data-family="a2">A2 · Autoestrada do Sul</button>
           <button type="button" class="ppi-tab" data-family="aero">Aeroporto de Faro</button>
           <button type="button" class="ppi-tab" data-family="linfer">Linha Férrea</button>
+          <button type="button" class="ppi-tab" data-family="aerodromo">Aeródromo de Portimão</button>
         </div>
         <div class="ppi-wrap">
           <div class="pm-box ppi-side">
@@ -1382,7 +1383,7 @@
       await mmLoad(null);
     }));
     /* =====================================================================
-       PPIs (A22, A2, Aeroporto, Linha Férrea): editor das grelhas; grava pela admin-ppi
+       PPIs (A22, A2, Aeroporto, Linha Férrea, Aeródromo): editor das grelhas; grava pela admin-ppi
        Cada grelha grava-se inteira e de uma vez (troço + ocorrências + meios + situações especiais).
        ===================================================================== */
     const PPI_API = `${SUPABASE_URL}/functions/v1/admin-ppi`;
@@ -1412,6 +1413,12 @@
         fields: [['ppi_sence', 'Troço', 'w4'], ['ppi_first_pkm', 'PK inicial (1.ª linha PK, 2.ª linha local)', 'w2 ta'], ['ppi_secound_pkm', 'PK final (1.ª linha PK, 2.ª linha local)', 'w2 ta'],
                  ['ppi_first_coordinate', 'Coordenadas iniciais', 'w2'], ['ppi_secound_coordinate', 'Coordenadas finais', 'w2'],
                  ['ppi_first_height', 'Altitude inicial (m)', ''], ['ppi_secound_height', 'Altitude final (m)', ''], ['ppi_municipalities', 'Concelhos', 'w2']]
+      },
+      aerodromo: {
+        name: 'Aeródromo de Portimão', hasData: false, hasSpecials: true, hasCat: false, specCol: false,
+        occ: ['Grelha de Alarme dos Corpos de Bombeiros'],
+        alarms: () => ['1º Alarme - Nível I', '2º Alarme - Nível II'],
+        fields: []
       },
       aero: {
         name: 'Aeroporto', hasData: false, hasCat: false, specCol: false,
@@ -1465,7 +1472,7 @@
       const out = [];
       let sec = null;
       for (const g of list) {
-        const s = ppiFam === 'aero' ? (/^B/.test(g.grid) ? 'Queda declarada' : 'Aeronave com pessoas a bordo') : (g.sence || 'Sem sentido');
+        const s = ppiFam === 'aero' ? (/^B/.test(g.grid) ? 'Queda declarada' : 'Aeronave com pessoas a bordo') : ppiFam === 'aerodromo' ? 'Anexo F' : (g.sence || 'Sem sentido');
         if (s !== sec) { sec = s; out.push(el('div', { className: 'ppi-sec' }, s)); }
         const label = g.from || g.to ? `${short(g.from)} → ${short(g.to)}` : `${g.refs} ocorrência(s)`;
         out.push(el('div', { className: 'ppi-g' + (ppiDraft && ppiOld === g.grid ? ' sel' : ''), title: `${g.refs} ocorrências · ${g.means} meios`,
@@ -1594,7 +1601,7 @@
           })),
         ppiFam === 'a22' ? el('datalist', { id: 'ppi-sence-list' }, el('option', { value: 'OESTE-ESTE' }), el('option', { value: 'ESTE-OESTE' }))
           : ppiFam === 'a2' ? el('datalist', { id: 'ppi-sence-list' }, el('option', { value: 'NORTE-SUL' }), el('option', { value: 'SUL-NORTE' })) : '',
-        (ppiFam === 'aero' || (!ppiOld && ppiFam !== 'a2')) ? el('div', { className: 'ppi-warn', style: 'margin-top:10px;' },
+        (ppiFam === 'aero' || (!ppiOld && (ppiFam === 'a22' || ppiFam === 'linfer'))) ? el('div', { className: 'ppi-warn', style: 'margin-top:10px;' },
           ppiFam === 'aero' ? 'Na SALOC, os botões das grelhas do Aeroporto (A1 a A4 e B1) são fixos: uma grelha com outro código fica gravada mas ainda não aparece.'
                             : 'Uma grelha nova fica gravada, mas na SALOC só aparece se tiver botão (A22: 1A a 1S e 2A a 2S) e o toque de alarme (mp3) só existe para as grelhas que já tinham.') : '');
 
@@ -1607,7 +1614,7 @@
         el('div', { className: 'muted', style: 'margin-top:4px;' }, 'Arraste pelo ⋮⋮ para mudar a ordem ou passar o meio para outro alarme. Uma caixa vazia fica como posição livre (RESERVA).'));
 
       /* situações especiais */
-      const spBox = F.hasData ? el('div', { className: 'ppi-box' },
+      const spBox = (F.hasData || F.hasSpecials) ? el('div', { className: 'ppi-box' },
         el('h4', {}, el('span', {}, 'Situações especiais'),
           el('button', { type: 'button', className: 'ppi-sbtn', onclick: () => { d.notes.push(''); ppiRenderEditor(); ppiTouch(); } }, '+ Texto')),
         ...d.notes.map((t, i) => ppiNote(d.notes, i)),

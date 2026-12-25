@@ -706,6 +706,11 @@
         a2css.id = 'saloc-css-ppia2';
         a2css.textContent = css.textContent.split('}').filter(r => r.includes('ppia22') && !r.includes('@')).map(r => r.replace(/ppia22/g, 'ppia2') + '}').join('\n');
         document.head.appendChild(a2css);
+        /* PPI Aeródromo de Portimão: o mesmo visual do Aeroporto (copia as regras de #page-ppiaero) */
+        const aerodcss = document.createElement('style');
+        aerodcss.id = 'saloc-css-ppiaerodromo';
+        aerodcss.textContent = css.textContent.split('}').filter(r => /#page-ppiaero(?![\w-])/.test(r) && !r.includes('@')).map(r => r.replace(/#page-ppiaero(?![\w-])/g, '#page-ppiaerodromo') + '}').join('\n');
+        document.head.appendChild(aerodcss);
       }
       const PAGES = {
         'page-saloc': cb360Welcome({title: "BEM-VINDO AO SALOC 360",
@@ -725,6 +730,7 @@
             ["fa-road", "A2 - Auto Estrada do Sul", "PPI da Autoestrada do Sul.", "page-ppia2", "PPI A2"],
             ["fa-road", "A22 - Via Infante de Sagres", "PPI da Via do Infante de Sagres.", "page-ppia22", "PPI A22"],
             ["fa-plane", "PPI Aeroporto de Faro", "Aeroporto Internacional Gago Coutinho.", "page-ppiaero", "PPI Aeroporto de Faro"],
+            ["fa-plane-departure", "PPI Aeródromo de Portimão", "Aeródromo Municipal de Portimão.", "page-ppiaerodromo", "PPI Aeródromo de Portimão"],
             ["fa-train", "PPI Linha Férrea", "Linha Ferroviária do Algarve.", "page-ppilinfer", "PPI Linha Férrea"]
           ]}),
   
@@ -804,6 +810,23 @@
             <div id="ppiaero-grid-controls"></div>
             <div id="ppiaero-grid-info-container"></div>
             <div id="ppiaero-grid-container"></div>
+          </div>
+          <div class="major-card-footer"></div>
+        </div>
+  
+  `,
+        'page-ppiaerodromo': `
+  
+        <div class="major-card major-last-card">
+          <div class="major-card-header header-blue">
+            <svg class="sl-13" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M17.8 19.2L16 11l3.5-3.5C21 6 21 4 19 4c-2 0-4 2-4 2L7 7.2l-3.5-.5-1.5 1.5 4 2-1 3 2 1 3-1 2 4 1.8-1z"/>
+            </svg>
+            <span>PLANO PRÉVIO DE INTERVENÇÃO - AERÓDROMO MUNICIPAL DE PORTIMÃO</span>
+          </div>
+          <div class="major-card-body">
+            <div id="ppiaerodromo-grid-info"></div>
+            <div id="ppiaerodromo-grid-container"></div>
           </div>
           <div class="major-card-footer"></div>
         </div>
@@ -2442,6 +2465,7 @@
           const prefix = map[btn.getAttribute("data-page")];
           if (prefix) resetModulePage(prefix);
           if (btn.getAttribute("data-page") === "page-ppiaero") resetAeroPage();   /* Aeroporto: fecha as tabelas, como nos outros PPI */
+          if (btn.getAttribute("data-page") === "page-ppiaerodromo") loadPPIAerodromo();   /* Aeródromo: só uma grelha, abre logo */
         });
       });
       /* ─── ENSURE ABS CONTAINER ───────────────────────────────── */
@@ -3352,6 +3376,90 @@
           data.appendChild(table);
         }
         return hText;
+      }
+      /* =============== PPI AERÓDROMO MUNICIPAL DE PORTIMÃO ===============
+         Uma só grelha (Anexo F): 1º Alarme - Nível I e 2º Alarme - Nível II, cada um com veículo + corpo.
+         Posição vazia na ordem = linha "RESERVA" (como no Aeroporto). Tabelas ppiaerodromo_*. */
+      const AERODROMO_LEVELS = ["1º Alarme - Nível I", "2º Alarme - Nível II"];
+      async function loadPPIAerodromo() {
+        return ppiHoldRun("ppiaerodromo", async () => {
+          const info = document.getElementById("ppiaerodromo-grid-info"), box = document.getElementById("ppiaerodromo-grid-container");
+          if (!info || !box) return;
+          try {
+            const [refs, specials] = await Promise.all([
+              fetchJSON(`${SUPABASE_URL}/rest/v1/ppiaerodromo_references?select=*&order=id`),
+              fetchJSON(`${SUPABASE_URL}/rest/v1/ppiaerodromo_specials?select=*&order=part,row_order`)]);
+            const means = refs.length ? await fetchJSON(`${SUPABASE_URL}/rest/v1/ppiaerodromo_means?select=*&reference_id=in.(${refs.map(r => r.id).join(",")})`) : [];
+            const corpNr = getCorpNr();
+            info.innerHTML = "";
+            createOrUpdateInterventionNotice(info, !!corpNr && means.some(m => String(m.means || "").includes(corpNr)));
+            /* notas: as de aplicação em cima; as de rodapé (* e **) em baixo */
+            const notes = specials.map(s => String(s.content || "").trim()).filter(Boolean);
+            const top = notes.filter(n => !n.startsWith("*")), foot = notes.filter(n => n.startsWith("*"));
+            if (top.length) {
+              const t = document.createElement("table"); t.classList.add("table-elements");
+              Object.assign(t.style, {width: "100%", borderCollapse: "collapse", margin: "0 0 5px 0"});
+              const td = t.insertRow().insertCell();
+              td.innerHTML = top.map(n => formatSpecialsContentWithHighlights(n)).join("<br>");
+              Object.assign(td.style, {padding: "6px 10px", textAlign: "left", fontWeight: "bold"});
+              info.appendChild(t);
+            }
+            box.innerHTML = "";
+            const wrap = document.createElement("div");
+            refs.forEach(ref => {
+              const h3 = document.createElement("h3"); h3.textContent = `ANEXO F - ${String(ref.occurrence_type || "").toUpperCase()}`;
+              Object.assign(h3.style, {fontSize: "15px", fontWeight: "bold", margin: "10px 0 0 0", padding: "3px 5px", backgroundColor: "#b4c7e7", color: "black", borderRadius: "2px"});
+              const table = document.createElement("table"); table.classList.add("table-elements");
+              Object.assign(table.style, {tableLayout: "fixed", width: "100%", marginBottom: "10px"});
+              table.appendChild(createColGroup(["125px", "calc(50% - 125px)", "125px", "calc(50% - 125px)"]));
+              const head = document.createElement("tr");
+              AERODROMO_LEVELS.forEach((level, i) => {
+                const th = document.createElement("th"); th.colSpan = 2; th.textContent = level;
+                Object.assign(th.style, {textAlign: "center", padding: "4px", backgroundColor: i ? "red" : "yellow", color: i ? "white" : "black"});
+                head.appendChild(th);
+              });
+              table.createTHead().appendChild(head);
+              /* cada alarme por posição (display_order): o que falta na ordem é RESERVA */
+              const cols = AERODROMO_LEVELS.map(level => {
+                const list = means.filter(m => m.reference_id === ref.id && m.alarm_level === level);
+                const max = Math.max(0, ...list.map(m => m.display_order || 0));
+                return Array.from({length: max}, (_, i) => list.find(m => (m.display_order || 0) === i + 1) || null);
+              });
+              const rows = Math.max(...cols.map(c => c.length), 1);
+              const tbody = table.createTBody();
+              for (let i = 0; i < rows; i++) {
+                const tr = tbody.insertRow();
+                cols.forEach(col => {
+                  if (i < col.length && !col[i]) {   /* buraco na ordem: linha RESERVA */
+                    const td = tr.insertCell(); td.colSpan = 2; td.textContent = "RESERVA";
+                    Object.assign(td.style, {textAlign: "center", fontWeight: "bold", backgroundColor: "#d9d9d9"});
+                    return;
+                  }
+                  const [veh, corp] = col[i] ? a2SplitMean(col[i].means) : ["", ""];
+                  const td1 = tr.insertCell(), td2 = tr.insertCell();
+                  td1.textContent = veh; td2.textContent = corp; td1.style.textAlign = td2.style.textAlign = "left";
+                  if (corpNr && corp.includes(corpNr)) [td1, td2].forEach(td => { td.style.backgroundColor = "#839ec9"; td.style.color = "white"; td.style.fontWeight = "bold"; });
+                });
+              }
+              wrap.append(h3, table);
+            });
+            if (foot.length) {
+              const t = document.createElement("table"); t.classList.add("table-elements");
+              Object.assign(t.style, {width: "100%", borderCollapse: "collapse", lineHeight: "15px"});
+              foot.forEach(n => {
+                const td = t.insertRow().insertCell();
+                td.innerHTML = String(n).replace(/^(\*+)\s*/, "<b>$1</b> ");
+                Object.assign(td.style, {padding: "5px", textAlign: "left"});
+              });
+              wrap.appendChild(t);
+            }
+            box.appendChild(wrap);
+            createOrUpdateCumulativeAlert(wrap);
+          } catch (err) {
+            console.error("PPI Aeródromo:", err);
+            box.innerHTML = `<div style="padding:10px;color:#a11a1a;">Erro ao carregar o PPI do Aeródromo.</div>`;
+          }
+        });
       }
       /* ============ PPI AEROPORTO ============ */
       function renderAeroCustomButtons() {

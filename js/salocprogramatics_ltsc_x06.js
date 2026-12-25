@@ -3187,27 +3187,37 @@
         try { [rows, own] = await Promise.all([a2Data(), a2OwnGrids()]); }
         catch (err) { console.error("PPI A2:", err); container.innerHTML = `<div style="padding:10px;color:#a11a1a;">Erro ao carregar as grelhas da A2.</div>`; return; }
         container.innerHTML = "";
-        A2_DIRS.forEach(dir => {
-          const list = a2BySence(rows, dir.sence);
-          if (!list.length) return;
+        /* botões fixos de A a L em cada sentido (1A–1L e 2A–2L), por ordem crescente; vão até mais longe se houver grelhas além da L.
+           As que ainda não têm dados ficam esbatidas. */
+        const byGrid = new Map(rows.map(p => [String(p.ppi_grid).toUpperCase(), p]));
+        const lastCode = Math.max(76, ...[...byGrid.keys()].map(g => g.charCodeAt(1) || 0));   /* 76 = "L" */
+        A2_DIRS.forEach((dir, di) => {
+          const prefix = String(di + 1);
           const sec = document.createElement("div"); sec.className = "ppi-dir";
           sec.append(createA22SenceTitle(dir.label, true), createA22SenceTitle(dir.sub, false));
           const rowButtons = document.createElement("div"); rowButtons.className = "major-row";
           rowButtons.style.cssText = A22_ROW_STYLE; rowButtons.style.justifyContent = "center"; rowButtons.style.flexWrap = "wrap";
-          list.forEach(p => {
+          for (let c = 65; c <= lastCode; c++) {
+            const grid = prefix + String.fromCharCode(c), p = byGrid.get(grid);
             const btn = document.createElement("button");
-            btn.id = `a2-grid-${p.ppi_grid}`; btn.dataset.grid = p.ppi_grid; btn.textContent = p.ppi_grid;
+            btn.id = `a2-grid-${grid}`; btn.dataset.grid = grid; btn.textContent = grid;
             btn.className = "btn btn-add options-btn"; btn.style.cssText = A22_GRID_BUTTON_STYLE;
+            if (!p) {
+              btn.style.opacity = ".4"; btn.title = `Grelha ${grid}: ainda sem dados`;
+              btn.onclick = e => { e.preventDefault(); showPopup('popup-info', `A grelha ${grid} da A2 ainda não tem dados.`); };
+              rowButtons.appendChild(btn);
+              continue;
+            }
             btn.title = `${p.ppi_first_node} → ${p.ppi_secound_node}`;
-            if (own.has(p.ppi_grid)) btn.classList.add("options-yellow-btn");
+            if (own.has(grid)) btn.classList.add("options-yellow-btn");
             btn.onclick = e => {
               e.preventDefault();
               const isActive = btn.classList.contains("active");
               document.querySelectorAll("#ppia2-grid-controls button").forEach(b => b.classList.remove("active"));
-              if (isActive) clearPPIContainers("ppia2"); else { btn.classList.add("active"); loadPPIA2Grid(p.ppi_grid); }
+              if (isActive) clearPPIContainers("ppia2"); else { btn.classList.add("active"); loadPPIA2Grid(grid); }
             };
             rowButtons.appendChild(btn);
-          });
+          }
           sec.appendChild(rowButtons);
           container.appendChild(sec);
         });

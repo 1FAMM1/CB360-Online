@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão de Acessos</title>
+  <link rel="icon" type="image/png" href="favicon-96x96.png" sizes="96x96">
+  <link rel="stylesheet" href="css/Adm/adm_11x.css">
+  <style>
+    /* complementos desta página (o resto vem do adm_11x.css) */
+    .adm-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    .adm-table th, .adm-table td { padding: 6px 8px; border-bottom: 1px solid #ddd; text-align: left; vertical-align: middle; }
+    .adm-table th { background: #2c3e50; color: #fff !important; font-weight: 600; }
+    .adm-table input[type="text"] { width: 100%; box-sizing: border-box; }
+    .adm-table img { height: 32px; max-width: 60px; object-fit: contain; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; margin: 0 2px; cursor: pointer; }
+    .btn-danger { background: #b71c1c; color: #fff; border: 0; border-radius: 4px; }
+    .btn-plain { background: #eee; border: 1px solid #ccc; border-radius: 4px; }
+    .muted { color: #777; font-size: 12px; }
+    .sub-title { margin: 22px 0 6px; font-size: 15px; font-weight: 600; }
+    /* ---------- scrollbars finas ---------- */
+    * { scrollbar-width: thin; scrollbar-color: #a7b1bc transparent; }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: #a7b1bc; border-radius: 6px; }
+    *::-webkit-scrollbar-thumb:hover { background: #7d8a97; }
+
+    /* ---------- mensagens ---------- */
+    #adm-toasts { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 10000; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+    .adm-toast { margin-top: 8px; padding: 10px 18px; border-radius: 8px; color: #fff; font-size: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.3); max-width: 600px; }
+
+    /* ---------- janelas (diálogos) ---------- */
+    #admDialog { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: 88vh; max-width: 92vw; min-width: 380px;
+                 padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #fff; color: #2c3e50;
+                 box-shadow: 0 24px 60px rgba(0,0,0,.35), 0 4px 12px rgba(0,0,0,.15); font-family: inherit; }
+    #admDialog[open] { animation: admPop .18s ease-out; }
+    @keyframes admPop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+    #admDialog::backdrop { background: rgba(20, 28, 38, .55); backdrop-filter: blur(2px); }
+    #admDialog form { display: flex; flex-direction: column; max-height: 88vh; margin: 0; }
+    #admDialog h3 { margin: 0; padding: 14px 20px; background: #2c3e50; color: #fff; font-size: 16px; font-weight: 600; letter-spacing: .2px; }
+    #admDialogBody { padding: 16px 20px 6px; overflow-y: auto; }
+    #admDialogBody p { margin: 0 0 10px; line-height: 1.45; }
+    #admDialog .form-row { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
+    #admDialog .form-row label { font-size: 13px; color: #55606b; margin: 0; }
+    #admDialog .form-row input, #admDialog .form-row select { width: 100%; box-sizing: border-box; padding: 8px 10px; font-size: 14px;
+                 border: 1px solid #cfd6dd; border-radius: 6px; background: #fff; color: #2c3e50; outline: none; }
+    #admDialog .form-row input:focus, #admDialog .form-row select:focus { border-color: #2c3e50; box-shadow: 0 0 0 3px rgba(44,62,80,.12); }
+    #admDialog .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; margin: 0; border-top: 1px solid #e6eaee; background: #f7f9fa; }
+    #admDialog .dlg-actions button { margin: 0; padding: 8px 16px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer; }
+    #admDialog .dlg-actions button[value="cancel"] { background: #fff; color: #55606b; border: 1px solid #cfd6dd; }
+    #admDialog .dlg-actions button[value="cancel"]:hover { background: #eef1f4; }
+    #admDialog .dlg-actions #admDialogOk { background: #28a745; color: #fff; border: 1px solid #28a745; }
+    #admDialog .dlg-actions #admDialogOk:hover { background: #218838; }
+    #admDialog.danger .dlg-actions #admDialogOk { background: #b71c1c; border-color: #b71c1c; }
+
+    /* ---------- árvore dos módulos ---------- */
+    .mod-tree { max-height: 55vh; overflow-y: auto; min-width: 440px; padding: 6px 10px; border: 1px solid #e1e6ea; border-radius: 8px; background: #fbfcfd; }
+    .mod-tree label { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; cursor: pointer; }
+    .mod-tree .mod-children { margin-left: 22px; border-left: 1px dashed #d5dce2; padding-left: 8px; }
+    .mod-tree > .mod-node { padding: 2px 0; }
+    .mod-tree > .mod-node + .mod-node { border-top: 1px solid #eef1f4; }
+    .mod-tree > .mod-node > label { font-weight: 600; }
+    .mod-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+
+    /* ---------- formulário da corporação ---------- */
+    .corp-form .form-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .corp-form .form-row label { white-space: nowrap; margin: 0; }
+    .corp-form .form-row .grow { flex: 1 1 160px; min-width: 120px; }
+    .corp-form select { padding: 3px 4px; }
+    /* ---------- Gestão de Utilizadores: o scroll é só na tabela ---------- */
+    #user-management .card-layout { height: auto !important; max-height: none !important; }
+    #user-management .info-card { width: 100%; box-sizing: border-box; height: calc(100vh - 210px) !important; max-height: none !important;
+                 overflow: hidden !important; display: flex; flex-direction: column; }
+    #user-management .info-card > * { flex-shrink: 0; }
+    #user-management .info-card > .users-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; border: 1px solid #e1e6ea; border-radius: 6px; }
+    .users-scroll .adm-table { margin-top: 0; }
+    .users-scroll thead th { position: sticky; top: 0; z-index: 1; }
+    /* ---------- Freguesias ---------- */
+    .pm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin-top: 12px; }
+    .pm-box { background: #fff; border: 1px solid #e1e6ea; border-radius: 8px; padding: 12px 14px; }
+    .pm-box h4 { margin: 0 0 10px; font-size: 14px; color: #2c3e50; }
+    .pm-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .pm-row label { min-width: 70px; font-size: 13px; color: #55606b; }
+    .pm-row select, .pm-row input[type="text"] { flex: 1 1 200px; padding: 7px 9px; border: 1px solid #cfd6dd; border-radius: 6px; font-size: 14px; }
+    #pm-list { height: calc(100vh - 410px); min-height: 200px; overflow-y: auto; border: 1px solid #e1e6ea; border-radius: 6px; }
+    .pm-item { padding: 7px 10px; font-size: 14px; cursor: pointer; border-bottom: 1px solid #f0f2f4; display: flex; justify-content: space-between; gap: 8px; }
+    .pm-item:hover { background: #f3f6f9; }
+    .pm-item.sel { background: #2c3e50; color: #fff; }
+    .pm-item.off { color: #9aa3ab; font-style: italic; }
+    .pm-item.sel.off { color: #d7dde2; }
+    .pm-tag { font-size: 11px; font-style: normal; opacity: .8; white-space: nowrap; }
+    #mm-list { height: calc(100vh - 330px); min-height: 200px; overflow-y: auto; border: 1px solid #e1e6ea; border-radius: 6px; }
+    #mm-list .pm-item.top { font-weight: 700; }
+    .mm-warn { background: #fff8e1; border: 1px solid #f3d27a; border-radius: 6px; padding: 8px 10px; font-size: 12.5px; color: #6b5300; margin-top: 10px; }
+    .pm-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .pm-actions button { padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer; }
+
+    /* ---------- PPIs ---------- */
+    .ppi-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+    .ppi-tab { padding: 6px 14px; border: 1px solid #cfd6dd; border-radius: 16px; font-size: 12.5px; font-weight: 600; background: #fff; color: #2c3e50; cursor: pointer; }
+    .ppi-tab.on { background: #c0392b; border-color: #c0392b; color: #fff; }
+    .ppi-wrap { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .ppi-side { position: sticky; top: 90px; }
+    #ppi-search { flex: 1 1 auto; }
+    #ppi-grids { height: calc(100vh - 360px); min-height: 220px; overflow-y: auto; border: 1px solid #e1e6ea; border-radius: 6px; background: #fff; }
+    .ppi-sec { font-size: 11px; font-weight: 700; color: #8a96a3; padding: 6px 10px; background: #f3f5f7; letter-spacing: .4px; text-transform: uppercase; position: sticky; top: 0; }
+    .ppi-g { padding: 7px 10px; font-size: 13px; border-bottom: 1px solid #f0f2f4; display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+    .ppi-g:hover { background: #f3f6f9; }
+    .ppi-g b { min-width: 28px; }
+    .ppi-g span { color: #6b7782; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .ppi-g small { color: #9aa3ab; font-size: 11px; white-space: nowrap; }
+    .ppi-g.sel { background: #c0392b; color: #fff; } .ppi-g.sel span, .ppi-g.sel small { color: #fde3e0; }
+    #ppi-editor { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .ppi-box { background: #fbfcfd; border: 1px solid #e1e6ea; border-radius: 8px; padding: 12px 14px; }
+    .ppi-box > h4 { margin: 0 0 10px; color: #c0392b; text-transform: uppercase; font-size: 12.5px; letter-spacing: .4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ppi-f { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; }
+    .ppi-f label { display: flex; flex-direction: column; font-size: 11.5px; color: #55606b; gap: 3px; min-width: 0; }
+    .ppi-f input, .ppi-f textarea { padding: 6px 8px; border: 1px solid #cfd6dd; border-radius: 6px; font-size: 13px; font-family: inherit; background: #fff; min-width: 0; }
+    .ppi-f textarea { resize: vertical; min-height: 34px; }
+    .ppi-f .w2 { grid-column: span 2; } .ppi-f .w4 { grid-column: span 4; }
+    .ppi-occ { border: 1px solid #e1e6ea; border-radius: 8px; background: #fff; margin-bottom: 10px; }
+    .ppi-occ-h { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: linear-gradient(135deg, #343A40, #2d3237); border-radius: 8px 8px 0 0; flex-wrap: wrap; }
+    .ppi-occ-h input { padding: 5px 8px; border: 1px solid #4b545c; border-radius: 5px; font-size: 13px; font-weight: 600; background: #3d444b; color: #fff; }
+    .ppi-occ-h input.t { flex: 1 1 220px; min-width: 0; }
+    .ppi-occ-h input.c { width: 34px; text-align: center; }
+    .ppi-occ-h label { color: #c9d0d6; font-size: 11.5px; display: flex; align-items: center; gap: 4px; }
+    .ppi-occ-h .ppi-x { color: #ff8a80; }
+    .ppi-al { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .ppi-col { border-right: 1px solid #eef1f4; padding: 8px; min-height: 60px; }
+    .ppi-col:last-child { border-right: 0; }
+    .ppi-col.over { background: #fdf1ef; }
+    .ppi-col h5 { margin: 0 0 6px; font-size: 11.5px; color: #c0392b; display: flex; justify-content: space-between; }
+    .ppi-m { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+    .ppi-m .h { color: #a7b1bc; cursor: grab; user-select: none; padding: 0 2px; font-size: 13px; }
+    .ppi-m input { flex: 1; min-width: 0; padding: 4px 6px; border: 1px solid #e0e5ea; border-radius: 5px; font-size: 12px; background: #fafbfc; }
+    .ppi-m input:placeholder-shown { background: repeating-linear-gradient(45deg, #fafbfc, #fafbfc 6px, #f0f2f4 6px, #f0f2f4 12px); }
+    .ppi-m.drag { opacity: .4; }
+    .ppi-x { border: 0; background: none; color: #b71c1c; font-weight: 700; cursor: pointer; font-size: 14px; padding: 0 3px; }
+    .ppi-add { width: 100%; font-size: 12px; color: #2e7d32; font-weight: 600; border: 1px dashed #9cc89f; border-radius: 5px; padding: 4px 6px; background: none; cursor: pointer; }
+    .ppi-note { display: flex; gap: 6px; margin-bottom: 6px; align-items: flex-start; }
+    .ppi-note textarea { flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid #cfd6dd; border-radius: 6px; font-size: 12.5px; font-family: inherit; min-height: 40px; resize: vertical; }
+    .ppi-note .ppi-ord { display: flex; flex-direction: column; }
+    .ppi-ord button { border: 1px solid #d5dce2; background: #fff; border-radius: 4px; font-size: 10px; line-height: 1; padding: 2px 4px; cursor: pointer; color: #55606b; }
+    .ppi-sub { font-size: 11.5px; font-weight: 700; color: #55606b; margin: 10px 0 6px; text-transform: uppercase; letter-spacing: .3px; }
+    .ppi-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-radius: 8px; padding: 8px 12px; font-size: 12.5px;
+               background: #eef6ee; border: 1px solid #b9dbb9; color: #2e5e2e; position: sticky; top: 80px; z-index: 5; }
+    .ppi-bar.dirty { background: #fff8e1; border-color: #f3d27a; color: #6b5300; }
+    .ppi-bar .pm-actions { margin: 0; }
+    .ppi-bar button:disabled { opacity: .45; cursor: default; transform: none; }
+    .ppi-sbtn { padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 6px; border: 0; cursor: pointer; background: #28a745; color: #fff; }
+    .ppi-warn { background: #fff8e1; border: 1px solid #f3d27a; border-radius: 6px; padding: 7px 10px; font-size: 12px; color: #6b5300; }
+
+    /* =====================================================================
+       VISUAL CB360 (igual ao Online): cabeçalho vermelho com brilho, menu escuro,
+       secções em cartão com barra de título, rodapé escuro com linha vermelha.
+       Só aparência: ids, classes usadas pelo código e comportamento não mudam.
+       ===================================================================== */
+    body {background: #F8F9FA; color: #2c3e50;}
+    /* cabeçalho */
+    header {height: 72px; background: #c0392b; border-bottom: 3px solid #96281b; box-shadow: 0 2px 10px rgba(0,0,0,.35); padding: 0 24px 0 16px; overflow: hidden;}
+    header::before {content: ""; position: absolute; top: 0; left: 0; right: 0; height: 55%; background: linear-gradient(to bottom, rgba(255,255,255,.22), rgba(255,255,255,.06));
+                    border-radius: 0 0 50% 50% / 0 0 50px 50px; pointer-events: none;}
+    header::after {content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 30%; background: linear-gradient(to top, rgba(0,0,0,.12), transparent); pointer-events: none;}
+    header > * {position: relative; z-index: 2;}
+    .adm-brand {display: flex; align-items: center; gap: 14px;}
+    .adm-logo {height: 52px; width: 52px; object-fit: contain; border-radius: 50%; background: rgba(255,255,255,.92); padding: 4px; box-shadow: 0 2px 8px rgba(0,0,0,.45);}
+    .adm-title {display: flex; flex-direction: column; gap: 1px; text-shadow: 0 1px 2px rgba(0,0,0,.4);}
+    .adm-title h1 {font-size: 17px; font-weight: 600; letter-spacing: .3px; color: #fff; margin: 0;}
+    .adm-title p {font-size: 12.5px; font-weight: 600; color: rgba(255,235,235,.75); margin: 0;}
+    .header-right {gap: 10px;}
+    .header-badge-360 {background: rgba(0,0,0,.18); color: #fff; padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,.2); font-weight: 500; font-size: 12px; letter-spacing: .3px;
+                       box-shadow: 0 2px 8px rgba(0,0,0,.35);}
+    .header-logout-btn {background: transparent; border: 1px solid rgba(255,255,255,.25); color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                        font-size: 15px; box-shadow: 0 2px 6px rgba(0,0,0,.4); transition: all .2s ease;}
+    .header-logout-btn:hover {background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.5); transform: translateY(-1px) scale(1.05);}
+    /* menu lateral */
+    .main-layout {margin-top: 72px; min-height: calc(100vh - 72px - 30px);}
+    .sidebar {top: 72px; bottom: 30px; width: 240px; background: linear-gradient(180deg, #2a2f36, #1e232a); padding: 24px 10px 30px; box-shadow: 4px 0 10px rgba(0,0,0,.5); border-right: 1px solid rgba(255,255,255,.06);}
+    .sidebar-group {font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: rgba(255,255,255,.45); text-transform: uppercase; margin: 4px 0 10px 12px; padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,.1);}
+    .sidebar-item {display: flex; align-items: center; gap: 10px; height: 45px; padding: 0 14px; margin-bottom: 5px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #d6dbe3;
+                   background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.08); border-left: 1px solid rgba(255,255,255,.08);
+                   transition: all .2s ease; position: relative; overflow: hidden; user-select: none;}
+    .sidebar-item i {width: 18px; text-align: center; font-size: 14px; opacity: .8;}
+    .sidebar-item:hover {background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05)); color: #fff; transform: translateX(4px);}
+    .sidebar-item.active {background: linear-gradient(180deg, rgba(220,53,69,.5), rgba(220,53,69,.25)); color: #fff; border-left: 3px solid rgba(220,53,69,.65); padding-left: 12px;
+                          box-shadow: inset 0 0 0 1px rgba(220,53,69,.1), 0 6px 14px rgba(0,0,0,.25);}
+    .sidebar-item.active i {opacity: 1;}
+    /* conteúdo: cada secção é um cartão com barra de título */
+    .content {margin-left: 240px; width: calc(100% - 240px); padding: 28px 30px 60px;}
+    .content-section.active {display: block; background: #fff; border: .5px solid #d0d0d0; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.06); padding-bottom: 18px;}
+    .content-section > h2 {position: relative; overflow: hidden; margin: 0 0 14px; padding: 9px 20px; font-size: 13px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: #fff;
+                           background: linear-gradient(to bottom, #6e90aa 0%, #3b5d7a 100%); border-bottom: 1px solid #2e4a61; text-shadow: 0 1px 2px rgba(0,0,0,.35);}
+    .content-section > h2::before {content: ""; position: absolute; top: 0; left: -5%; width: 110%; height: 75%; border-radius: 0 0 50% 50% / 0 0 40px 40px;
+                                   background: linear-gradient(to bottom, rgba(255,255,255,.25), rgba(255,255,255,.04)); pointer-events: none;}
+    .content-section > *:not(h2) {margin-left: 20px !important; margin-right: 20px !important;}
+    .content-section > p.muted {margin-top: 0; margin-bottom: 10px;}
+    /* cartões internos sem "cartão dentro de cartão" */
+    .corporation-card {box-shadow: none; padding: 0; margin: 0 20px; background: transparent;}
+    .corporation-card h3 {font-size: 14px; letter-spacing: .4px; color: #c0392b;}
+    .logo-card {border: 1px solid #e1e6ea; border-radius: 8px; background: #fbfcfd;}
+    .info-card {border: 1px solid #e1e6ea; border-radius: 8px; background: #fbfcfd;}
+    .form-row label {font-size: 13px; color: #55606b;}
+    .form-row input, .form-row select {padding: 6px 9px; border: 1px solid #cfd6dd; border-radius: 6px; font-size: 13px; background: #fff;}
+    .form-row input:focus, .form-row select:focus {border-color: #c0392b; border-radius: 6px; box-shadow: 0 0 0 3px rgba(192,57,43,.12);}
+    .sub-title {color: #c0392b; font-size: 13px; letter-spacing: .4px; text-transform: uppercase;}
+    /* tabelas */
+    .adm-table {border: 1px solid #e1e6ea; border-radius: 8px; overflow: hidden; border-collapse: separate; border-spacing: 0;}
+    .content-section > .adm-table {width: calc(100% - 40px);}
+    .adm-table th {background: linear-gradient(135deg, #343A40, #2d3237); color: #fff !important; font-size: 12.5px; font-weight: 600; letter-spacing: .3px; padding: 9px 10px;}
+    .adm-table td {padding: 8px 10px; border-bottom: 1px solid #eef1f4;}
+    .adm-table tbody tr:nth-child(even) {background: #f8f9fa;}
+    .adm-table tbody tr:hover {background: #fdf1ef;}
+    .adm-table input[type="checkbox"] {width: 16px; height: 16px; accent-color: #c0392b; cursor: pointer;}
+    /* botões */
+    .btn {border-radius: 6px; font-size: 13px; letter-spacing: .3px; box-shadow: 0 2px 6px rgba(0,0,0,.15);}
+    .btn:hover {transform: translateY(-1px);}
+    .btn-sm {border-radius: 6px; padding: 5px 10px; font-weight: 600;}
+    .btn-plain {background: #fff; border: 1px solid #cfd6dd; color: #2c3e50;}
+    .btn-plain:hover {background: #eef1f4;}
+    .btn-danger:hover {background: #9a1515;}
+    /* caixas das Freguesias / Árvore */
+    .pm-box {background: #fbfcfd; border-radius: 8px;}
+    .pm-box h4 {color: #c0392b; text-transform: uppercase; font-size: 12.5px; letter-spacing: .4px;}
+    .pm-item.sel {background: #c0392b;}
+    /* janelas */
+    #admDialog h3 {background: linear-gradient(135deg, #e74c3c, #c0392b); text-shadow: 0 1px 2px rgba(0,0,0,.3);}
+    /* rodapé */
+    footer {height: 30px; padding: 0 20px; background: linear-gradient(135deg, #343A40, #2d3237); border-top: 3px solid #DC3545; color: #aaa; font-size: 12px;
+            display: flex; align-items: center; justify-content: space-between; text-align: left;}
+    footer .ft-right {font-style: italic;}
+    /* foco dos campos: 1px vermelho (em vez do contorno preto e grosso do browser) */
+    input:focus, select:focus, textarea:focus {outline: none !important; border-color: #c0392b !important; box-shadow: 0 0 0 0 transparent !important;}
+    input:focus:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select:focus, textarea:focus {border-width: 1px !important; border-style: solid !important;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="adm-brand">
+      <img class="adm-logo" src="https://rjkbodfqsvckvnhjwmhg.supabase.co/storage/v1/object/public/cb_logos/logo_cb_360.png" alt="CB360">
+      <div class="adm-title">
+        <h1>CB360 Online · Administração</h1>
+        <p>Gestão de corporações, utilizadores e acessos</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-badge-360">Grupo CB360</div>
+      <button id="logoutBtn" class="header-logout-btn fa fa-power-off" title="Terminar sessão"></button>
+    </div>
+  </header>
+  <div class="main-layout">
+    <aside class="sidebar">
+      <div class="sidebar-group">Administração</div>
+      <div class="sidebar-item active" data-section="add-corporation"><i class="fa-solid fa-building-circle-check"></i>Adicionar Corporação</div>
+      <div class="sidebar-item" data-section="user-management"><i class="fa-solid fa-users-gear"></i>Gestão de Utilizadores</div>
+      <div class="sidebar-item" data-section="access-management"><i class="fa-solid fa-key"></i>Gestão de Acessos</div>
+      <div class="sidebar-item" data-section="parish-management"><i class="fa-solid fa-map-location-dot"></i>Freguesias</div>
+      <div class="sidebar-item" data-section="modules-management"><i class="fa-solid fa-sitemap"></i>Árvore de Acessos</div>
+      <div class="sidebar-item" data-section="ppi-management"><i class="fa-solid fa-road"></i>PPIs</div>
+    </aside>
+    <main class="content">
+
+      <!-- ===================== ADICIONAR CORPORAÇÃO ===================== -->
+      <section id="add-corporation" class="content-section active">
+        <h2 id="corpFormTitle">Adicionar Corporação</h2>
+        <div class="corporation-card">
+          <h3>DADOS DA CORPORAÇÃO</h3>
+          <p>Dados Gerais do Corpo de Bombeiros.</p>
+          <div class="card-layout" style="margin: 15px 0 0 0;">
+            <div class="logo-card">
+              <div class="card-header">LOGO</div>
+              <div class="card-content">
+                <div class="logo-preview">
+                  <img src="https://rjkbodfqsvckvnhjwmhg.supabase.co/storage/v1/object/public/cb_logos/logo_cb_360.png" id="corp-logo" alt="Logo">
+                </div>
+                <div class="logo-buttons">
+                  <button class="btn btn-success" id="add-logo-btn" type="button" style="margin:25px 0 0 0;">ADICIONAR LOGO</button>
+                  <input type="file" id="logo-input" accept="image/png,image/jpeg,image/webp" style="display: none;">
+                </div>
+              </div>
+            </div>
+            <div class="info-card corp-form">
+              <div class="form-row">
+                <label>Nome da Associação:</label>
+                <input type="text" id="assoc-name" class="grow" maxlength="200">
+              </div>
+              <div class="form-row">
+                <label>Nome do CB:</label>
+                <input type="text" id="assoc-cbname" class="grow" maxlength="200" placeholder="Nome curto (se vazio, usa o nome da associação)">
+              </div>
+              <div class="form-row">
+                <label>Morada:</label>
+                <input type="text" id="assoc-address" class="grow" maxlength="200">
+              </div>
+              <div class="form-row">
+                <label>Localidade:</label>
+                <input type="text" id="assoc-locality" class="grow" maxlength="200">
+                <label>Código-Postal:</label>
+                <input type="text" id="assoc-cp1" style="width: 70px; text-align: center;" maxlength="4" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4)">
+                <span>-</span>
+                <input type="text" id="assoc-cp2" style="width: 55px; text-align: center;" maxlength="3" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3)">
+              </div>
+              <div class="form-row">
+                <label>Distrito:</label>
+                <select id="district_select_corp" class="grow"></select>
+                <label>Concelho:</label>
+                <select id="council_select_corp" class="grow"></select>
+              </div>
+              <div class="form-row">
+                <label>Freguesia:</label>
+                <select id="parish_select_corp" class="grow"></select>
+                <label>Zona IPMA:</label>
+                <select id="assoc-ipma" style="width: 230px;"></select>
+              </div>
+              <div class="form-row">
+                <label>Telemóvel:</label>
+                <input type="text" id="assoc-mobile" style="width: 140px;" maxlength="20" inputmode="tel">
+                <label>Telefone:</label>
+                <input type="text" id="assoc-landline" style="width: 140px;" maxlength="20" inputmode="tel">
+                <label>Email:</label>
+                <input type="email" id="assoc-email" class="grow" maxlength="120">
+              </div>
+              <div class="form-row">
+                <label>NIF:</label>
+                <input type="text" id="assoc-nif" style="width: 120px; text-align: center;" maxlength="9" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 9)">
+                <label>Núm. Operacional:</label>
+                <input type="text" id="assoc-operacional" style="width: 80px; text-align: center;" maxlength="4" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4)">
+              </div>
+              <div class="form-row">
+                <label>Feriado Municipal:</label>
+                <select id="assoc-hol-day" style="width: 70px;"></select>
+                <select id="assoc-hol-month" style="width: 120px;"></select>
+                <input type="text" id="assoc-hol-name" class="grow" maxlength="100" placeholder="Nome do feriado (ex.: Dia da Cidade)">
+              </div>
+              <div class="form-row">
+                <label>Latitude:</label>
+                <input type="text" id="assoc-lat" style="width: 130px;" maxlength="20" inputmode="decimal" placeholder="37.0194">
+                <label>Longitude:</label>
+                <input type="text" id="assoc-lng" style="width: 130px;" maxlength="20" inputmode="decimal" placeholder="-7.9304">
+                <span class="muted">Coordenadas do quartel (para os mapas).</span>
+              </div>
+              <div class="form-actions" style="display:flex; justify-content:flex-end; gap:8px;">
+                <button class="btn-sm btn-plain" id="btnCancelEdit" type="button" style="margin:15px 0 0 0; padding:8px 14px; display:none;">CANCELAR</button>
+                <button class="btn btn-success" id="btnAddCorp" type="button" style="margin:15px 0 0 0;">ADICIONAR</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== GESTÃO DE ACESSOS ===================== -->
+      <section id="access-management" class="content-section">
+        <h2>Gestão de Acessos por Corporação</h2>
+        <p class="muted">Módulos de cada corporação. Altere os módulos em "Módulos" (Online), "Mobile" (botões da app) e "Painel" (painéis do Painel Digital) e depois carregue em "Guardar".</p>
+        <table id="corpTable" class="adm-table">
+          <thead>
+            <tr>
+              <th>Logo</th>
+              <th>Nr. Oper.</th>
+              <th>Corporação</th>
+              <th>DECIR</th>
+              <th>SBA</th>
+              <th>OPAT</th>
+              <th>Módulos permitidos</th>
+              <th>Mobile</th>
+              <th>Painel</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <input type="file" id="logo-change-input" accept="image/png,image/jpeg,image/webp" style="display:none;">
+      </section>
+
+      <!-- ===================== GESTÃO DE UTILIZADORES ===================== -->
+      <section id="user-management" class="content-section">
+        <h2>Gestão de Utilizadores</h2>
+        <div class="card-layout" style="margin: 15px 0 0 0;">
+          <div class="info-card">
+            <div class="form-row">
+              <label>Selecione o Corpo de Bombeiros:</label>
+              <select id="cb_select"></select>
+            </div>
+
+            <div class="sub-title">Novo administrador da corporação</div>
+            <p class="muted" style="margin:0 0 8px;">Cria a ficha do elemento como <b>admin</b>, com os acessos da corporação, e o login do CB360 Online. Os restantes elementos e acessos são geridos depois pelo admin, no Online.</p>
+            <div class="form-row">
+              <label>Nome Completo:</label>
+              <input type="text" id="new-user-name" style="width: 400px;" maxlength="200">
+            </div>
+            <div class="form-row">
+              <label>Nº Interno:</label>
+              <input type="text" id="new-user-nint" style="width: 90px; text-align:center;" maxlength="10" inputmode="numeric" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+              <label>Posto:</label>
+              <input type="text" id="new-user-patent" style="width: 180px;" maxlength="60">
+            </div>
+            <div class="form-row">
+              <label>Username App Online:</label>
+              <input type="text" id="user-online" style="width: 200px;" maxlength="60" autocomplete="off">
+              <label>Password App Online:</label>
+              <input type="password" id="pass-online" style="width: 200px;" maxlength="128" autocomplete="new-password">
+            </div>
+            <div class="form-row">
+              <label>Validade do acesso:</label>
+              <input type="date" id="new-user-validate">
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-success" id="btnAddUser" type="button" style="margin:15px 0 0 0;">CRIAR ADMINISTRADOR</button>
+            </div>
+
+            <div class="sub-title">Utilizadores da corporação</div>
+            <div class="users-scroll">
+            <table id="usersTable" class="adm-table">
+              <thead>
+                <tr><th>Nº</th><th>Nome</th><th>Username</th><th>Posto</th><th>Perfil</th><th>Validade</th><th>Ações</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== FREGUESIAS ===================== -->
+      <section id="parish-management" class="content-section">
+        <h2>Freguesias</h2>
+        <p class="muted">Lista comum a todas as corporações. Desativar retira a freguesia das listas de escolha, mas os registos antigos mantêm o nome.</p>
+        <div class="pm-grid">
+          <div class="pm-box">
+            <h4>Escolher</h4>
+            <div class="pm-row"><label>Distrito:</label><select id="pm-district"></select></div>
+            <div class="pm-row"><label>Concelho:</label><select id="pm-council"></select></div>
+            <div class="pm-row"><label>Procurar:</label><input type="text" id="pm-search" placeholder="Filtrar freguesias…" autocomplete="off"></div>
+            <div id="pm-list"></div>
+            <p class="muted" id="pm-count" style="margin:6px 0 0;"></p>
+          </div>
+          <div class="pm-box">
+            <h4 id="pm-edit-title">Freguesia</h4>
+            <div class="pm-row"><label>Nome:</label><input type="text" id="pm-name" maxlength="150" autocomplete="off" placeholder="Escolha uma freguesia na lista ou carregue em Nova"></div>
+            <p class="muted" id="pm-state" style="margin:0 0 8px;"></p>
+            <div class="pm-actions">
+              <button type="button" id="pm-save" class="btn btn-success">Gravar</button>
+              <button type="button" id="pm-new" class="btn-plain">Nova freguesia</button>
+              <button type="button" id="pm-toggle" class="btn-danger" style="display:none;">Desativar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ===================== PPIs ===================== -->
+      <section id="ppi-management" class="content-section">
+        <h2>PPIs · Planos Prévios de Intervenção</h2>
+        <p class="muted">Os PPIs são nacionais: o que gravar aqui aparece logo na consulta da SALOC de todas as corporações. Grava-se uma grelha de cada vez, tudo de uma vez (troço, ocorrências, meios e situações especiais).</p>
+        <div class="ppi-tabs" id="ppi-tabs">
+          <button type="button" class="ppi-tab" data-family="a22">A22 · Via do Infante</button>
+          <button type="button" class="ppi-tab" data-family="a2">A2 · Autoestrada do Sul</button>
+          <button type="button" class="ppi-tab" data-family="aero">Aeroporto de Faro</button>
+          <button type="button" class="ppi-tab" data-family="linfer">Linha Férrea</button>
+        </div>
+        <div class="ppi-wrap">
+          <div class="pm-box ppi-side">
+            <div class="pm-actions" style="margin:0 0 8px;"><button type="button" id="ppi-new" class="btn btn-success">+ Nova grelha</button></div>
+            <div class="pm-row"><input type="text" id="ppi-search" placeholder="Procurar grelha ou nó…" autocomplete="off"></div>
+            <div id="ppi-grids"></div>
+            <p class="muted" id="ppi-count" style="margin:6px 0 0;"></p>
+          </div>
+          <div id="ppi-editor"><div class="pm-box muted" style="padding:30px;text-align:center;">Escolha uma grelha na lista ou carregue em <b>+ Nova grelha</b>.</div></div>
+        </div>
+        <datalist id="ppi-catalog"></datalist>
+        <datalist id="ppi-occ-list"></datalist>
+      </section>
+      <!-- ===================== ÁRVORE DE ACESSOS ===================== -->
+      <section id="modules-management" class="content-section">
+        <h2>Árvore de Acessos</h2>
+        <p class="muted" style="margin:0;">Os módulos que aparecem nas caixas de acessos: "Módulos" das corporações (só Online) e "Acessos App's" de cada elemento no Data Center.</p>
+        <div class="pm-actions" style="margin:10px 0 0;">
+          <button type="button" id="mm-app-online" class="btn btn-success">💻 Online</button>
+          <button type="button" id="mm-app-mobile" class="btn-plain">📱 Mobile</button>
+        </div>
+        <div class="pm-grid">
+          <div class="pm-box">
+            <div class="pm-row"><label>Procurar:</label><input type="text" id="mm-search" placeholder="Filtrar módulos…" autocomplete="off"></div>
+            <div id="mm-list"></div>
+            <p class="muted" id="mm-count" style="margin:6px 0 0;"></p>
+          </div>
+          <div class="pm-box">
+            <h4 id="mm-edit-title">Módulo</h4>
+            <div class="pm-row"><label>Código:</label><input type="text" id="mm-code" maxlength="80" autocomplete="off" placeholder="data-access do botão no main.html"></div>
+            <div class="pm-row"><label>Nome:</label><input type="text" id="mm-name" maxlength="80" autocomplete="off" placeholder="Nome que aparece (vazio = o código)"></div>
+            <div class="pm-row" id="mm-parent-row"><label>Dentro de:</label><select id="mm-parent"></select></div>
+            <div class="pm-row"><label>Ordem:</label><input type="text" id="mm-order" inputmode="numeric" style="flex:0 0 90px;"></div>
+            <p class="muted" id="mm-state" style="margin:0 0 8px;"></p>
+            <div class="pm-actions">
+              <button type="button" id="mm-save" class="btn btn-success">Gravar</button>
+              <button type="button" id="mm-new-child" class="btn-plain">Novo sub-item</button>
+              <button type="button" id="mm-new-top" class="btn-plain">Novo no topo</button>
+              <button type="button" id="mm-toggle" class="btn-danger" style="display:none;">Desativar</button>
+              <button type="button" id="mm-delete" class="btn-danger" style="display:none;">Apagar</button>
+            </div>
+            <div class="mm-warn" id="mm-warn"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="logoWarningModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">⚠️ Aviso de Upload do Logo ⚠️</div>
+      <div class="modal-body">
+        <p>Para a melhor qualidade e transparência na visualização do seu logotipo, recomendamos o formato <strong>PNG</strong> (máx. 1 MB).</p>
+        <p>Por favor, certifique-se de que o ficheiro escolhido tem um fundo transparente se necessário.</p>
+        <button id="modalConfirmBtn" class="confirm-btn" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="admDialog">
+    <form method="dialog" id="admDialogForm">
+      <h3 id="admDialogTitle"></h3>
+      <div id="admDialogBody"></div>
+      <div class="dlg-actions">
+        <button value="cancel" class="btn-sm btn-plain" type="submit">Cancelar</button>
+        <button value="ok" id="admDialogOk" class="btn btn-success btn-sm" type="submit">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>
+    <span>© 2023 - 2026 | Fábio Martins | Sistemas de Informação</span>
+    <span class="ft-right">CB360 Online · Administração</span>
+  </footer>
+  <div id="toast-container" class="toast-container"></div>
+  <div id="adm-toasts"></div>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="js/initconfig_ltsc_x06.js"></script>
+  <script>   
+  (function () {
+    'use strict';
+    /* =====================================================================
+       SYSTEM ADMIN — tudo passa pela Edge Function admin-api.
+       A página não escreve nada diretamente no Supabase; a função confirma
+       que o token é do utilizador mestre (0000) antes de fazer seja o que for.
+       ===================================================================== */
+    const ADMIN_API = `${SUPABASE_URL}/functions/v1/admin-api`;
+    const $ = (id) => document.getElementById(id);
+
+    /* ---------- sessão: só o mestre ---------- */
+    function tokenPayload() {
+      try {
+        const tk = sessionStorage.getItem('authToken');
+        const p = JSON.parse(atob(tk.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        return { tk, p };
+      } catch (e) { return null; }
+    }
+    function goLogin() { sessionStorage.clear(); location.replace('index.html'); }
+    const sess = tokenPayload();
+    if (!sess || String(sess.p.corp_oper_nr) !== '0000' || !sess.p.exp || sess.p.exp * 1000 <= Date.now()) {
+      goLogin();
+      return;
+    }
+    $('logoutBtn').addEventListener('click', goLogin);
+
+    /* ---------- chamada à função ---------- */
+    async function api(action, body = {}, url = ADMIN_API) {   /* url: admin-api (por omissão) ou admin-ppi */
+      const tk = sessionStorage.getItem('authToken');
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${tk}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ...body })
+      });
+      let j = {};
+      try { j = await r.json(); } catch (e) {}
+      if (r.status === 401) { toast('Sessão expirada. Entre novamente.', 'error'); setTimeout(goLogin, 1500); throw new Error('401'); }
+      if (!r.ok || j.error) throw new Error(j.error || `Erro ${r.status}`);
+      return j.data;
+    }
+
+    /* ---------- toast ---------- */
+    function toast(msg, type = 'success') {
+      const c = $('adm-toasts');
+      const t = document.createElement('div');
+      t.className = 'adm-toast';
+      t.textContent = (type === 'error' ? '✕ ' : type === 'warn' ? '⚠ ' : '✓ ') + msg;
+      t.style.background = type === 'error' ? '#b71c1c' : type === 'warn' ? '#e65100' : '#2e7d32';
+      c.appendChild(t);
+      setTimeout(() => t.remove(), type === 'error' || type === 'warn' ? 6000 : 3500);
+    }
+    async function run(btn, fn) {
+      if (btn) btn.disabled = true;
+      try { return await fn(); }
+      catch (e) { if (e.message !== '401') toast(e.message, 'error'); }
+      finally { if (btn) btn.disabled = false; }
+    }
+
+    /* ---------- elementos ---------- */
+    function el(tag, props = {}, ...children) {
+      const e = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) {
+        if (k === 'style') e.style.cssText = v;
+        else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+        else if (k in e) e[k] = v;
+        else e.setAttribute(k, v);
+      }
+      for (const ch of children) e.append(ch instanceof Node ? ch : document.createTextNode(ch ?? ''));
+      return e;
+    }
+
+    /* ---------- diálogo simples ---------- */
+    function dialog(title, fields, okText = 'Confirmar') {
+      return new Promise((resolve) => {
+        const d = $('admDialog');
+        $('admDialogTitle').textContent = title;
+        $('admDialogOk').textContent = okText;
+        const body = $('admDialogBody');
+        body.replaceChildren();
+        const inputs = {};
+        for (const f of fields) {
+          if (f.text) { body.append(el('p', {}, f.text)); continue; }
+          let inp;
+          if (f.type === 'select') {
+            inp = el('select', {}, ...f.options.map(o => el('option', { value: o[0], selected: o[0] === (f.value ?? '') }, o[1])));
+          } else {
+            inp = el('input', { type: f.type || 'text', value: f.value ?? '', maxLength: f.max || 200, autocomplete: 'off' });
+          }
+          inputs[f.name] = inp;
+          body.append(el('div', { className: 'form-row' }, el('label', {}, f.label), inp));
+        }
+        d.onclose = () => {
+          if (d.returnValue !== 'ok') return resolve(null);
+          const out = {};
+          for (const k in inputs) out[k] = inputs[k].value;
+          resolve(out);
+        };
+        d.returnValue = '';
+        d.showModal();
+      });
+    }
+
+    /* ---------- logo: ficheiro -> dataURL ---------- */
+    function readLogo(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return reject(new Error('Logo: só PNG, JPG ou WEBP.'));
+        if (file.size > 1024 * 1024) return reject(new Error('Logo demasiado grande (máx. 1 MB).'));
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = () => reject(new Error('Não foi possível ler o logo.'));
+        fr.readAsDataURL(file);
+      });
+    }
+
+    /* ---------- navegação lateral ---------- */
+    function showSection(id, keepForm) {
+      document.querySelectorAll('.sidebar-item').forEach(i => i.classList.toggle('active', i.dataset.section === id));
+      document.querySelectorAll('.content-section').forEach(s => s.classList.toggle('active', s.id === id));
+      if (id === 'access-management') loadCorps();
+      if (id === 'user-management') loadCorpSelect();
+      if (id === 'parish-management') pmInit();
+      if (id === 'modules-management') mmInit();
+      if (id === 'ppi-management') ppiInit();
+      if (id === 'add-corporation' && !keepForm && editingCorp) resetCorpForm();
+    }
+    document.querySelectorAll('.sidebar-item').forEach(item => {
+      item.addEventListener('click', () => showSection(item.dataset.section));
+    });
+
+    /* =====================================================================
+       ADICIONAR CORPORAÇÃO
+       ===================================================================== */
+    let newLogo = null;
+    let editingCorp = null;          // null = adicionar; '0805' = a editar essa corporação
+    const DEFAULT_LOGO = $('corp-logo').src;
+    $('add-logo-btn').addEventListener('click', () => $('logoWarningModal').style.display = 'block');
+    $('modalConfirmBtn').addEventListener('click', () => { $('logoWarningModal').style.display = 'none'; $('logo-input').click(); });
+    $('logo-input').addEventListener('change', async (e) => {
+      try {
+        newLogo = await readLogo(e.target.files[0]);
+        if (newLogo) $('corp-logo').src = newLogo;
+      } catch (err) { toast(err.message, 'error'); }
+      e.target.value = '';
+    });
+
+    /* ---------- listas fixas: IPMA e feriado ---------- */
+    const IPMA_AREAS = [
+      ["AVR", "Aveiro"], ["BJA", "Beja"], ["BRG", "Braga"], ["BGC", "Bragança"], ["CBO", "Castelo Branco"], ["CBR", "Coimbra"],
+      ["EVR", "Évora"], ["FAR", "Faro"], ["GDA", "Guarda"], ["LRA", "Leiria"], ["LSB", "Lisboa"], ["PTG", "Portalegre"],
+      ["PTO", "Porto"], ["STM", "Santarém"], ["STB", "Setúbal"], ["VCT", "Viana do Castelo"], ["VRL", "Vila Real"], ["VIS", "Viseu"],
+      ["MCN", "Madeira - Costa Norte"], ["MCS", "Madeira - Costa Sul"], ["MRM", "Madeira - Regiões Montanhosas"], ["MPS", "Madeira - Porto Santo"],
+      ["AOC", "Açores - Grupo Ocidental"], ["ACE", "Açores - Grupo Central"], ["AOR", "Açores - Grupo Oriental"]
+    ];
+    const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    $('assoc-ipma').replaceChildren(el('option', { value: '' }, '—'), ...IPMA_AREAS.map(([c, n]) => el('option', { value: c }, `${n} (${c})`)));
+    const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    $('assoc-hol-day').replaceChildren(el('option', { value: '' }, 'Dia'),
+      ...Array.from({ length: 31 }, (_, i) => { const d = String(i + 1).padStart(2, '0'); return el('option', { value: d }, d); }));
+    $('assoc-hol-month').replaceChildren(el('option', { value: '' }, 'Mês'),
+      ...MONTHS.map((m, i) => el('option', { value: String(i + 1).padStart(2, '0') }, m)));
+
+    /* ---------- distrito -> concelho -> freguesia ---------- */
+    let districts = [];
+    const selOpt = (value, text) => el('option', { value }, text);
+    async function loadDistricts() {
+      if (!districts.length) districts = await api('geo_districts');
+      $('district_select_corp').replaceChildren(selOpt('', ''), ...districts.map(d => selOpt(String(d.id), d.district)));
+    }
+    async function loadCouncils(districtId) {
+      $('council_select_corp').replaceChildren(selOpt('', ''));
+      $('parish_select_corp').replaceChildren(selOpt('', ''));
+      if (!districtId) return [];
+      const list = await api('geo_councils', { district_id: Number(districtId) });
+      $('council_select_corp').append(...list.map(c => selOpt(String(c.id), c.council)));
+      return list;
+    }
+    async function loadParishes(councilId) {
+      $('parish_select_corp').replaceChildren(selOpt('', ''));
+      if (!councilId) return;
+      const list = await api('geo_parishes', { council_id: Number(councilId) });
+      $('parish_select_corp').append(...list.map(p => selOpt(p, p)));
+    }
+    const selText = (id) => { const o = $(id).selectedOptions[0]; return o && o.value ? o.textContent : ''; };
+    $('district_select_corp').addEventListener('change', () => run(null, async () => {
+      await loadCouncils($('district_select_corp').value);
+      // zona IPMA sugerida pelo distrito (só se ainda estiver vazia)
+      if (!$('assoc-ipma').value) {
+        const code = (IPMA_AREAS.find(([, n]) => norm(n) === norm(selText('district_select_corp'))) || [])[0];
+        if (code) $('assoc-ipma').value = code;
+      }
+    }));
+    $('council_select_corp').addEventListener('change', () => run(null, () => loadParishes($('council_select_corp').value)));
+    async function setGeo(district, council, parish) {
+      await loadDistricts();
+      const d = districts.find(x => norm(x.district) === norm(district));
+      $('district_select_corp').value = d ? String(d.id) : '';
+      const councils = d ? await loadCouncils(d.id) : (await loadCouncils(''), []);
+      const c = councils.find(x => norm(x.council) === norm(council));
+      $('council_select_corp').value = c ? String(c.id) : '';
+      if (c) await loadParishes(c.id); else await loadParishes('');
+      if (parish) {
+        const o = [...$('parish_select_corp').options].find(o => o.value && norm(o.value) === norm(parish));
+        if (o) $('parish_select_corp').value = o.value;
+      }
+    }
+
+    /* ---------- formulário: limpar / preencher / ler ---------- */
+    const TEXT_IDS = ['assoc-name', 'assoc-cbname', 'assoc-address', 'assoc-locality', 'assoc-cp1', 'assoc-cp2', 'assoc-mobile',
+                      'assoc-landline', 'assoc-email', 'assoc-nif', 'assoc-operacional', 'assoc-hol-name', 'assoc-lat', 'assoc-lng'];
+    function setFormMode(corp) {
+      editingCorp = corp;
+      $('corpFormTitle').textContent = corp ? `Editar Corporação ${corp}` : 'Adicionar Corporação';
+      $('btnAddCorp').textContent = corp ? 'GUARDAR ALTERAÇÕES' : 'ADICIONAR';
+      $('btnCancelEdit').style.display = corp ? '' : 'none';
+      $('assoc-operacional').readOnly = !!corp;
+      $('assoc-operacional').style.background = corp ? '#eee' : '';
+    }
+    async function resetCorpForm() {
+      TEXT_IDS.forEach(id => $(id).value = '');
+      ['assoc-ipma', 'assoc-hol-day', 'assoc-hol-month'].forEach(id => $(id).value = '');
+      newLogo = null;
+      $('corp-logo').src = DEFAULT_LOGO;
+      setFormMode(null);
+      await setGeo('', '', '');
+    }
+    async function fillCorpForm(c) {
+      $('assoc-name').value = c.corporation || '';
+      $('assoc-cbname').value = c.cb_name && c.cb_name !== c.corporation ? c.cb_name : '';
+      $('assoc-address').value = c.corp_address || '';
+      $('assoc-locality').value = c.corp_localitie || '';
+      const [cp1 = '', cp2 = ''] = String(c.corp_cp || '').split('-');
+      $('assoc-cp1').value = cp1; $('assoc-cp2').value = cp2;
+      $('assoc-mobile').value = c.corp_phone_mobile || '';
+      $('assoc-landline').value = c.corp_phone_landline || '';
+      $('assoc-email').value = c.corp_email || '';
+      $('assoc-nif').value = c.corp_fiscal_nr || '';
+      $('assoc-operacional').value = c.corp_oper_nr || '';
+      const [hm = '', hd = ''] = String(c.municipal_holiday || '').split('-');
+      $('assoc-hol-month').value = hm; $('assoc-hol-day').value = hd;
+      $('assoc-hol-name').value = c.municipal_holiday ? (c.municipal_holiday_name || '') : '';
+      $('assoc-lat').value = c.default_lat ?? '';
+      $('assoc-lng').value = c.default_lng ?? '';
+      $('assoc-ipma').value = c.ipma_area || '';
+      newLogo = null;
+      $('corp-logo').src = c.logo_url || DEFAULT_LOGO;
+      await setGeo(c.corp_district, c.corp_council, c.corp_parish);
+    }
+    function readCorpForm() {
+      const cp1 = $('assoc-cp1').value, cp2 = $('assoc-cp2').value;
+      if ((cp1 || cp2) && !(cp1.length === 4 && cp2.length === 3)) throw new Error('Código-postal incompleto.');
+      const hd = $('assoc-hol-day').value, hm = $('assoc-hol-month').value;
+      if (!!hd !== !!hm) throw new Error('Feriado municipal: escolha o dia e o mês.');
+      const body = {
+        corporation: $('assoc-name').value,
+        cb_name: $('assoc-cbname').value,
+        corp_address: $('assoc-address').value,
+        corp_localitie: $('assoc-locality').value,
+        corp_cp: cp1 ? `${cp1}-${cp2}` : '',
+        corp_district: selText('district_select_corp'),
+        corp_council: selText('council_select_corp'),
+        corp_parish: $('parish_select_corp').value,
+        corp_phone_mobile: $('assoc-mobile').value.trim(),
+        corp_phone_landline: $('assoc-landline').value.trim(),
+        corp_email: $('assoc-email').value.trim(),
+        corp_fiscal_nr: $('assoc-nif').value,
+        corp_oper_nr: $('assoc-operacional').value,
+        municipal_holiday: hd ? `${hm}-${hd}` : '',
+        municipal_holiday_name: $('assoc-hol-name').value,
+        default_lat: $('assoc-lat').value.trim(),
+        default_lng: $('assoc-lng').value.trim(),
+        ipma_area: $('assoc-ipma').value,
+        logo: newLogo
+      };
+      if (!body.corporation.trim()) throw new Error('Indique o nome da associação.');
+      if (!/^\d{4}$/.test(body.corp_oper_nr)) throw new Error('O número operacional tem 4 dígitos.');
+      return body;
+    }
+
+    $('btnAddCorp').addEventListener('click', (e) => run(e.currentTarget, async () => {
+      const body = readCorpForm();
+      if (editingCorp) {
+        await api('update_corp', body);
+        toast(`Corporação ${editingCorp} atualizada.`);
+        corpsCache = null;
+        await resetCorpForm();
+        showSection('access-management');
+      } else {
+        await api('create_corp', body);
+        toast(`Corporação ${body.corp_oper_nr} criada.`);
+        corpsCache = null;
+        await resetCorpForm();
+      }
+    }));
+    $('btnCancelEdit').addEventListener('click', () => run(null, async () => { await resetCorpForm(); showSection('access-management'); }));
+
+    async function openCorpEdit(corp) {
+      await run(null, async () => {
+        const c = await api('get_corp', { corp_oper_nr: corp });
+        showSection('add-corporation', true);
+        setFormMode(corp);
+        await fillCorpForm(c);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    // arranque: listas de distritos
+    run(null, loadDistricts);
+
+    /* =====================================================================
+       GESTÃO DE ACESSOS (por corporação)
+       ===================================================================== */
+    let corpsCache = null;
+    async function getCorps(force) {
+      if (!corpsCache || force) corpsCache = await api('list_corps');
+      return corpsCache;
+    }
+    let logoTargetCorp = null;
+    $('logo-change-input').addEventListener('change', (e) => run(null, async () => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file || !logoTargetCorp) return;
+      const logo = await readLogo(file);
+      await api('set_logo', { corp_oper_nr: logoTargetCorp, logo });
+      toast(`Logo da corporação ${logoTargetCorp} atualizado.`);
+      loadCorps(true);
+    }));
+
+    /* ---------- módulos (mesma lista do Online; gravados como texto separado por vírgulas) ---------- */
+    /* árvore de módulos: vem da tabela cb360_modules (a mesma do Data Center do Online) */
+    let ACCESS_OPTIONS = [];
+    let ALL_LABELS = [];
+    async function loadAccessOptions() {
+      if (ACCESS_OPTIONS.length) return;
+      const tk = sessionStorage.getItem('authToken');
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/cb360_modules?select=label,display_name,parent,sort_order&active=is.true&order=sort_order.asc,label.asc`, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${tk}` }
+      });
+      if (!r.ok) throw new Error('Não foi possível carregar a lista de módulos.');
+      ACCESS_OPTIONS = await (async () => {
+        const rows = await r.json();
+        const byParent = {};
+        rows.forEach(x => { const k = x.parent || ''; (byParent[k] = byParent[k] || []).push(x); });
+        const build = (p) => (byParent[p] || []).map(x => {
+          const kids = build(x.label);
+          const o = {label: x.label, text: x.display_name || x.label};
+          if (kids.length) o.children = kids;
+          return o;
+        });
+        return build('');
+      })();
+      ALL_LABELS = [];
+      (function walk(list) { list.forEach(o => { ALL_LABELS.push(o.label); if (o.children) walk(o.children); }); })(ACCESS_OPTIONS);
+    }
+    const parseMods = (txt) => String(txt || '').split(',').map(x => x.trim()).filter(Boolean);
+    const joinMods = (arr) => arr.join(',');
+
+    /* abre a árvore de checkboxes; devolve a nova lista (array) ou null se cancelar */
+    function modulesDialog(corpLabel, current) {
+      return new Promise((resolve) => {
+        const d = $('admDialog');
+        $('admDialogTitle').textContent = `Módulos — ${corpLabel}`;
+        $('admDialogOk').textContent = 'Aplicar';
+        const body = $('admDialogBody');
+        body.replaceChildren();
+        const cur = new Set(current);
+        const boxes = [];
+        function node(opt, parentBox) {
+          const cb = el('input', { type: 'checkbox', checked: cur.has(opt.label) });
+          cb._parent = parentBox; cb._kids = []; cb._label = opt.label;
+          if (parentBox) parentBox._kids.push(cb);
+          boxes.push(cb);
+          const wrap = el('div', { className: 'mod-node' }, el('label', { title: opt.label }, cb, opt.text || opt.label));
+          if (opt.children) wrap.append(el('div', { className: 'mod-children' }, ...opt.children.map(ch => node(ch, cb))));
+          cb.addEventListener('change', () => {
+            // marcar/desmarcar um grupo aplica-se a tudo o que está dentro
+            (function down(b) { b._kids.forEach(k => { k.checked = cb.checked; down(k); }); })(cb);
+            // marcar um item marca também os grupos acima dele
+            if (cb.checked) for (let p = cb._parent; p; p = p._parent) p.checked = true;
+          });
+          return wrap;
+        }
+        const tree = el('div', { className: 'mod-tree' }, ...ACCESS_OPTIONS.map(o => node(o, null)));
+        const tools = el('div', { className: 'mod-tools' },
+          el('button', { type: 'button', className: 'btn-sm btn-plain', onclick: () => boxes.forEach(b => b.checked = true) }, 'Marcar todos'),
+          el('button', { type: 'button', className: 'btn-sm btn-plain', onclick: () => boxes.forEach(b => b.checked = false) }, 'Desmarcar todos'));
+        body.append(tools, tree);
+        // valores antigos que já não existem na lista: mantêm-se, para não se perderem
+        const extra = current.filter(x => !ALL_LABELS.includes(x));
+        if (extra.length) body.append(el('p', { className: 'muted', style: 'margin-top:8px;' }, `Mantidos (fora da lista): ${extra.join(', ')}`));
+        d.onclose = () => {
+          if (d.returnValue !== 'ok') return resolve(null);
+          resolve([...boxes.filter(b => b.checked).map(b => b._label), ...extra]);
+        };
+        d.returnValue = '';
+        d.showModal();
+      });
+    }
+
+    /* ---------- módulos da Mobile por corporação ----------
+       lista = cb360_mobile_modules (botões da grelha da Mobile); grava-se a lista dos DESLIGADOS em corporation_data.mobile_modules_off */
+    let MOBILE_OPTIONS = [];
+    async function loadMobileOptions() {
+      if (MOBILE_OPTIONS.length) return;
+      const tk = sessionStorage.getItem('authToken');
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/cb360_mobile_modules?select=label,display_name&active=is.true&order=sort_order.asc,label.asc`, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${tk}` }
+      });
+      if (!r.ok) throw new Error('Não foi possível carregar a lista de módulos da Mobile.');
+      MOBILE_OPTIONS = await r.json();
+    }
+    /* checkbox marcada = módulo ligado; devolve a nova lista de desligados (array) ou null se cancelar */
+    function mobileDialog(corpLabel, off) {
+      return new Promise((resolve) => {
+        const d = $('admDialog');
+        $('admDialogTitle').textContent = `Mobile — ${corpLabel}`;
+        $('admDialogOk').textContent = 'Aplicar';
+        const body = $('admDialogBody');
+        body.replaceChildren();
+        const offSet = new Set(off);
+        const boxes = MOBILE_OPTIONS.map(m => {
+          const cb = el('input', { type: 'checkbox', checked: !offSet.has(m.label) });
+          cb._label = m.label;
+          return cb;
+        });
+        const tree = el('div', { className: 'mod-tree' },
+          ...MOBILE_OPTIONS.map((m, i) => el('div', { className: 'mod-node' }, el('label', { title: m.label }, boxes[i], m.display_name || m.label))));
+        const tools = el('div', { className: 'mod-tools' },
+          el('button', { type: 'button', className: 'btn-sm btn-plain', onclick: () => boxes.forEach(b => b.checked = true) }, 'Marcar todos'),
+          el('button', { type: 'button', className: 'btn-sm btn-plain', onclick: () => boxes.forEach(b => b.checked = false) }, 'Desmarcar todos'));
+        body.append(el('p', { className: 'muted', style: 'margin-bottom:8px;' }, 'Desmarcado = botão com cadeado na Mobile para todos os elementos desta corporação.'), tools, tree);
+        // desligados que já não estão na lista: mantêm-se
+        const labels = MOBILE_OPTIONS.map(m => m.label);
+        const extra = off.filter(x => !labels.includes(x));
+        if (extra.length) body.append(el('p', { className: 'muted', style: 'margin-top:8px;' }, `Mantidos desligados (fora da lista): ${extra.join(', ')}`));
+        d.onclose = () => {
+          if (d.returnValue !== 'ok') return resolve(null);
+          resolve([...boxes.filter(b => !b.checked).map(b => b._label), ...extra]);
+        };
+        d.returnValue = '';
+        d.showModal();
+      });
+    }
+
+    /* ---------- painéis do Painel Digital por corporação ----------
+       os números são os do painel.html (não mudam); grava-se a lista dos DESLIGADOS em corporation_data.painel_off */
+    const PAINEL_PANELS = ['Força Mínima de Intervenção', 'Disponibilidade de Elementos', 'Grupos de Reforço Especializado', 'Situação Operacional de Veículos',
+                           'Informações Relevantes', 'Interrompimento de Arruamentos/Vias', 'Constrangimentos Hospitalares', 'Centros de Meios Aéreos',
+                           'Análise de Risco Nacional', 'Análise de Risco Concelho', 'Ocorrências Ativas', 'Informações de Utilidade Pública', 'Tarefas do Dia'];
+    /* checkbox marcada = painel ligado; devolve a nova lista de desligados (array de números) ou null se cancelar */
+    function painelDialog(corpLabel, off) {
+      return new Promise((resolve) => {
+        const d = $('admDialog');
+        $('admDialogTitle').textContent = `Painel Digital — ${corpLabel}`;
+        $('admDialogOk').textContent = 'Aplicar';
+        const body = $('admDialogBody');
+        body.replaceChildren();
+        const offSet = new Set(off);
+        const boxes = PAINEL_PANELS.map((name, i) => { const cb = el('input', { type: 'checkbox', checked: !offSet.has(i + 1) }); cb._nr = i + 1; return cb; });
+        const tree = el('div', { className: 'mod-tree' },
+          ...PAINEL_PANELS.map((name, i) => el('div', { className: 'mod-node' }, el('label', {}, boxes[i], `${String(i + 1).padStart(2, '0')} · ${name}`))));
+        const tools = el('div', { className: 'mod-tools' },
+          el('button', { type: 'button', className: 'btn-sm btn-plain', onclick: () => boxes.forEach(b => b.checked = true) }, 'Marcar todos'));
+        body.append(el('p', { className: 'muted', style: 'margin-bottom:8px;' }, 'Desmarcado = o painel não aparece no Painel Digital desta corporação (nem na consola). Os números dos painéis não mudam.'), tools, tree);
+        d.onclose = () => {
+          if (d.returnValue !== 'ok') return resolve(null);
+          const offNow = boxes.filter(b => !b.checked).map(b => b._nr);
+          if (offNow.length >= PAINEL_PANELS.length) { toast('O Painel Digital tem de mostrar pelo menos um painel.', 'error'); return resolve(null); }
+          resolve(offNow);
+        };
+        d.returnValue = '';
+        d.showModal();
+      });
+    }
+    const parseNrs = (txt) => String(txt || '').split(',').map(x => Number(x.trim())).filter(n => Number.isInteger(n) && n >= 1 && n <= PAINEL_PANELS.length);
+
+    async function loadCorps(force) {
+      const tb = $('corpTable').querySelector('tbody');
+      tb.replaceChildren(el('tr', {}, el('td', { colSpan: 10, className: 'muted' }, 'A carregar…')));
+      await run(null, async () => {
+        const corps = await getCorps(force);
+        tb.replaceChildren();
+        for (const c of corps) {
+          if (c.corp_oper_nr === '0000') continue;
+          const chk = (v) => el('input', { type: 'checkbox', checked: !!v });
+          const decir = chk(c.has_decir), sba = chk(c.has_sba), opat = chk(c.has_opat);
+          let mods = parseMods(c.allowed_modules);
+          const modsBtn = el('button', { className: 'btn-sm btn-plain', type: 'button' });
+          const modsInfo = () => { modsBtn.textContent = `Módulos (${mods.length})`; modsBtn.title = mods.join(', '); };
+          modsInfo();
+          modsBtn.addEventListener('click', async () => {
+            try { await loadAccessOptions(); } catch (e) { toast(e.message, 'error'); return; }
+            const r = await modulesDialog(`${c.corp_oper_nr} ${c.corporation || ''}`, mods);
+            if (r) { mods = r; modsInfo(); toast('Módulos alterados — carregue em "Guardar".', 'warn'); }
+          });
+          let mobOff = parseMods(c.mobile_modules_off);
+          const mobBtn = el('button', { className: 'btn-sm btn-plain', type: 'button' });
+          const mobInfo = () => { mobBtn.textContent = mobOff.length ? `Mobile (${mobOff.length} desl.)` : 'Mobile (todos)'; mobBtn.title = mobOff.length ? `Desligados: ${mobOff.join(', ')}` : 'Todos os módulos ligados'; };
+          mobInfo();
+          mobBtn.addEventListener('click', async () => {
+            try { await loadMobileOptions(); } catch (e) { toast(e.message, 'error'); return; }
+            const r = await mobileDialog(`${c.corp_oper_nr} ${c.corporation || ''}`, mobOff);
+            if (r) { mobOff = r; mobInfo(); toast('Módulos da Mobile alterados — carregue em "Guardar".', 'warn'); }
+          });
+          let pnOff = parseNrs(c.painel_off);
+          const pnBtn = el('button', { className: 'btn-sm btn-plain', type: 'button' });
+          const pnInfo = () => { pnBtn.textContent = pnOff.length ? `Painel (${pnOff.length} desl.)` : 'Painel (todos)'; pnBtn.title = pnOff.length ? `Desligados: ${pnOff.map(n => String(n).padStart(2, '0') + ' ' + PAINEL_PANELS[n - 1]).join(', ')}` : 'Todos os painéis ligados'; };
+          pnInfo();
+          pnBtn.addEventListener('click', async () => {
+            const r = await painelDialog(`${c.corp_oper_nr} ${c.corporation || ''}`, pnOff);
+            if (r) { pnOff = r; pnInfo(); toast('Painéis alterados — carregue em "Guardar".', 'warn'); }
+          });
+          const save = el('button', { className: 'btn btn-success btn-sm', type: 'button', onclick: (ev) => run(ev.currentTarget, async () => {
+            await api('update_access', { corp_oper_nr: c.corp_oper_nr, has_decir: decir.checked, has_sba: sba.checked, has_opat: opat.checked, allowed_modules: joinMods(mods), mobile_modules_off: joinMods(mobOff), painel_off: pnOff.join(',') });
+            toast(`Acessos da corporação ${c.corp_oper_nr} guardados.`);
+            corpsCache = null;
+          }) }, 'Guardar');
+          const logoBtn = el('button', { className: 'btn-sm btn-plain', type: 'button', onclick: () => { logoTargetCorp = c.corp_oper_nr; $('logo-change-input').click(); } }, 'Logo');
+          const editBtn = el('button', { className: 'btn-sm btn-plain', type: 'button', onclick: () => openCorpEdit(c.corp_oper_nr) }, 'Editar');
+          tb.append(el('tr', {},
+            el('td', {}, c.logo_url ? el('img', { src: c.logo_url, alt: '' }) : ''),
+            el('td', {}, c.corp_oper_nr || ''),
+            el('td', {}, c.corporation || c.cb_name || ''),
+            el('td', {}, decir), el('td', {}, sba), el('td', {}, opat),
+            el('td', {}, modsBtn),
+            el('td', {}, mobBtn),
+            el('td', {}, pnBtn),
+            el('td', { style: 'white-space:nowrap;' }, save, editBtn, logoBtn)
+          ));
+        }
+        if (!tb.children.length) tb.append(el('tr', {}, el('td', { colSpan: 10, className: 'muted' }, 'Sem corporações.')));
+      });
+    }
+
+    /* =====================================================================
+       GESTÃO DE UTILIZADORES
+       ===================================================================== */
+    async function loadCorpSelect() {
+      const sel = $('cb_select');
+      const prev = sel.value;
+      await run(null, async () => {
+        const corps = await getCorps();
+        sel.replaceChildren(el('option', { value: '' }, '— escolher —'),
+          ...corps.filter(c => c.corp_oper_nr && c.corp_oper_nr !== '0000')
+                 .map(c => el('option', { value: c.corp_oper_nr }, `${c.corp_oper_nr} — ${c.corporation || c.cb_name || ''}`)));
+        if (prev) sel.value = prev;
+      });
+      loadUsers();
+    }
+    $('cb_select').addEventListener('change', loadUsers);
+
+    const ROLE_OPTS = [['', '(sem alteração)'], ['user', 'user'], ['subadmin', 'subadmin'], ['admin', 'admin']];
+
+    async function loadUsers() {
+      const corp = $('cb_select').value;
+      const tb = $('usersTable').querySelector('tbody');
+      if (!corp) { tb.replaceChildren(el('tr', {}, el('td', { colSpan: 7, className: 'muted' }, 'Escolha uma corporação.'))); return; }
+      tb.replaceChildren(el('tr', {}, el('td', { colSpan: 7, className: 'muted' }, 'A carregar…')));
+      await run(null, async () => {
+        const users = await api('list_users', { corp_oper_nr: corp });
+        tb.replaceChildren();
+        for (const u of users) {
+          const vd = u.validate ? new Date(u.validate + 'T00:00:00') : null;
+          const expired = vd && vd < new Date(new Date().toDateString());
+          tb.append(el('tr', {},
+            el('td', {}, u.n_int || ''),
+            el('td', {}, u.full_name || ''),
+            el('td', {}, u.username || ''),
+            el('td', {}, u.patent || ''),
+            el('td', {}, u.user_role === null ? el('span', { className: 'muted', title: 'Sem ficha nos elementos' }, '—') : (u.user_role || 'user')),
+            el('td', { style: expired ? 'color:#b71c1c;font-weight:600;' : '' }, vd ? vd.toLocaleDateString('pt-PT') + (expired ? ' (expirada)' : '') : 'sem limite'),
+            el('td', {},
+              el('button', { className: 'btn-sm btn-plain', type: 'button', onclick: () => editUser(u) }, 'Editar'),
+              el('button', { className: 'btn-sm btn-plain', type: 'button', onclick: () => resetPass(u) }, 'Repor password'),
+              el('button', { className: 'btn-sm btn-danger', type: 'button', onclick: () => deleteUser(u) }, 'Apagar'))
+          ));
+        }
+        if (!users.length) tb.append(el('tr', {}, el('td', { colSpan: 7, className: 'muted' }, 'Sem utilizadores.')));
+      });
+    }
+
+    $('btnAddUser').addEventListener('click', (e) => run(e.currentTarget, async () => {
+      const corp = $('cb_select').value;
+      if (!corp) throw new Error('Escolha a corporação.');
+      const body = {
+        corp_oper_nr: corp,
+        full_name: $('new-user-name').value,
+        n_int: $('new-user-nint').value,
+        patent: $('new-user-patent').value,
+        username: $('user-online').value.trim(),
+        password: $('pass-online').value,
+        validate: $('new-user-validate').value
+      };
+      if (!body.full_name.trim()) throw new Error('Indique o nome completo.');
+      if (!body.n_int) throw new Error('Indique o número interno.');
+      if (body.password.length < 8) throw new Error('A password deve ter pelo menos 8 caracteres.');
+      const res = await api('create_user', body);
+      toast(`Administrador ${body.username} criado${res && res.ficha_existente ? ' (ficha existente atualizada para admin)' : ''}.`);
+      ['new-user-name', 'new-user-nint', 'new-user-patent', 'user-online', 'pass-online', 'new-user-validate'].forEach(id => $(id).value = '');
+      loadUsers();
+    }));
+
+    async function editUser(u) {
+      const v = await dialog(`Editar ${u.username}`, [
+        { name: 'full_name', label: 'Nome completo:', value: u.full_name || '' },
+        { name: 'patent', label: 'Posto:', value: u.patent || '', max: 60 },
+        { name: 'validate', label: 'Validade:', type: 'date', value: u.validate || '' },
+        { name: 'user_role', label: 'Perfil:', type: 'select', options: ROLE_OPTS, value: '' }
+      ], 'Guardar');
+      if (!v) return;
+      await run(null, async () => {
+        const body = { id: u.id, full_name: v.full_name, patent: v.patent, validate: v.validate };
+        if (v.user_role) body.user_role = v.user_role;
+        const res = await api('update_user', body);
+        toast('Utilizador atualizado.');
+        if (res && res.warning) toast(res.warning, 'warn');
+        loadUsers();
+      });
+    }
+
+    async function resetPass(u) {
+      const v = await dialog(`Repor password de ${u.username}`, [
+        { name: 'p1', label: 'Nova password:', type: 'password', max: 128 },
+        { name: 'p2', label: 'Repetir:', type: 'password', max: 128 }
+      ], 'Repor');
+      if (!v) return;
+      if (v.p1 !== v.p2) return toast('As passwords não coincidem.', 'error');
+      if (v.p1.length < 8) return toast('A password deve ter pelo menos 8 caracteres.', 'error');
+      await run(null, async () => {
+        await api('reset_password', { id: u.id, password: v.p1 });
+        toast(`Password de ${u.username} reposta.`);
+      });
+    }
+
+    async function deleteUser(u) {
+      $('admDialog').classList.add('danger');
+      const v = await dialog('Apagar utilizador', [
+        { text: `Apagar o acesso ao CB360 Online de ${u.full_name || u.username} (${u.username})? A ficha do elemento não é apagada.` }
+      ], 'Apagar');
+      $('admDialog').classList.remove('danger');
+      if (!v) return;
+      await run(null, async () => {
+        await api('delete_user', { id: u.id });
+        toast(`Utilizador ${u.username} apagado.`);
+        loadUsers();
+      });
+    }
+
+    /* =====================================================================
+       FREGUESIAS (tabela comum a todas as corporações; grava pela admin-api)
+       ===================================================================== */
+    let pmParishes = [], pmSel = null, pmReady = false;
+    async function pmInit() {
+      if (pmReady) return;
+      await run(null, async () => {
+        if (!districts.length) districts = await api('geo_districts');
+        $('pm-district').replaceChildren(selOpt('', '— distrito —'), ...districts.map(d => selOpt(String(d.id), d.district)));
+        $('pm-council').replaceChildren(selOpt('', '— concelho —'));
+        pmReady = true;
+        pmRender();
+      });
+    }
+    function pmCouncil() { return Number($('pm-council').value) || null; }
+    function pmSelect(p) {
+      pmSel = p;
+      $('pm-name').value = p ? p.parish : '';
+      $('pm-edit-title').textContent = p ? 'Editar freguesia' : 'Nova freguesia';
+      $('pm-state').textContent = p ? (p.active ? 'Ativa — aparece nas listas de escolha.' : 'Desativada — não aparece nas listas de escolha.') : (pmCouncil() ? `Será criada no concelho ${selText('pm-council')}.` : 'Escolha primeiro o distrito e o concelho.');
+      $('pm-toggle').style.display = p ? '' : 'none';
+      $('pm-toggle').textContent = p && !p.active ? 'Reativar' : 'Desativar';
+      $('pm-toggle').className = p && !p.active ? 'btn btn-success' : 'btn-danger';
+      pmRender();
+    }
+    function pmRender() {
+      const box = $('pm-list');
+      const q = norm($('pm-search').value);
+      const list = pmParishes.filter(p => !q || norm(p.parish).includes(q));
+      box.replaceChildren(...list.map(p => el('div', {
+        className: 'pm-item' + (p.active ? '' : ' off') + (pmSel && pmSel.id === p.id ? ' sel' : ''),
+        onclick: () => pmSelect(p)
+      }, el('span', {}, p.parish), p.active ? '' : el('span', { className: 'pm-tag' }, 'desativada'))));
+      if (!pmCouncil()) box.replaceChildren(el('div', { className: 'muted', style: 'padding:10px;' }, 'Escolha o distrito e o concelho.'));
+      else if (!list.length) box.append(el('div', { className: 'muted', style: 'padding:10px;' }, q ? 'Nenhuma freguesia com esse nome.' : 'Sem freguesias neste concelho.'));
+      const off = pmParishes.filter(p => !p.active).length;
+      $('pm-count').textContent = pmCouncil() ? `${pmParishes.length} freguesias${off ? ` (${off} desativadas)` : ''}` : '';
+    }
+    async function pmLoadParishes(keepId) {
+      const cid = pmCouncil();
+      pmParishes = cid ? await api('parishes_admin', { council_id: cid }) : [];
+      pmSelect(keepId ? (pmParishes.find(p => p.id === keepId) || null) : null);
+    }
+    $('pm-district').addEventListener('change', () => run(null, async () => {
+      const did = Number($('pm-district').value);
+      $('pm-council').replaceChildren(selOpt('', '— concelho —'));
+      if (did) {
+        const list = await api('geo_councils', { district_id: did });
+        $('pm-council').append(...list.map(c => selOpt(String(c.id), c.council)));
+      }
+      pmParishes = []; $('pm-search').value = ''; pmSelect(null);
+    }));
+    $('pm-council').addEventListener('change', () => run(null, async () => { $('pm-search').value = ''; await pmLoadParishes(); }));
+    $('pm-search').addEventListener('input', pmRender);
+    $('pm-new').addEventListener('click', () => { pmSelect(null); $('pm-name').focus(); });
+    $('pm-save').addEventListener('click', (e) => run(e.currentTarget, async () => {
+      const name = $('pm-name').value.trim().replace(/\s+/g, ' ');
+      if (!pmCouncil()) throw new Error('Escolha o distrito e o concelho.');
+      if (name.length < 2) throw new Error('Indique o nome da freguesia.');
+      if (pmSel && name === pmSel.parish) { toast('Sem alterações.', 'warn'); return; }
+      const res = await api('parish_save', pmSel ? { id: pmSel.id, parish: name } : { council_id: pmCouncil(), parish: name });
+      toast(pmSel ? `Freguesia renomeada para "${name}".` : `Freguesia "${name}" criada.`);
+      await pmLoadParishes(res && res.id);
+    }));
+    $('pm-toggle').addEventListener('click', (e) => run(e.currentTarget, async () => {
+      if (!pmSel) return;
+      const activate = !pmSel.active;
+      if (!activate) {
+        $('admDialog').classList.add('danger');
+        const ok = await dialog('Desativar freguesia', [{ text: `Desativar "${pmSel.parish}"? Deixa de aparecer nas listas de escolha do Online e da Mobile. Os registos antigos mantêm o nome. Pode reativar quando quiser.` }], 'Desativar');
+        $('admDialog').classList.remove('danger');
+        if (!ok) return;
+      }
+      await api('parish_set_active', { id: pmSel.id, active: activate });
+      toast(activate ? `"${pmSel.parish}" reativada.` : `"${pmSel.parish}" desativada.`);
+      await pmLoadParishes(pmSel.id);
+    }));
+
+    /* =====================================================================
+       ÁRVORE DE ACESSOS (tabela cb360_modules; grava pela admin-api)
+       ===================================================================== */
+    let mmList = [], mmSel = null, mmNewParent = null, mmApp = 'online';
+    const MM_WARN = {
+      online: 'O <b>código</b> é o <code>data-access</code> do botão no <code>main.html</code> e é o que fica gravado nos acessos: escolhe-se ao criar e depois <b>não muda</b>. O <b>nome</b> é só o texto que aparece nas caixas de acessos — pode mudar à vontade. Um módulo novo só aparece no menu do Online depois de existir lá o botão e a página.',
+      mobile: 'O <b>código</b> é o <code>data-module</code> do botão na grelha da <code>MainPage</code> da Mobile: escolhe-se ao criar e depois <b>não muda</b>. O <b>nome</b> é só o texto que aparece no Data Center. Na Mobile, quem tiver a caixa desmarcada vê o botão com cadeado 🔒.'
+    };
+    function mmSetApp(app) {
+      mmApp = app;
+      $('mm-app-online').className = app === 'online' ? 'btn btn-success' : 'btn-plain';
+      $('mm-app-mobile').className = app === 'mobile' ? 'btn btn-success' : 'btn-plain';
+      $('mm-parent-row').style.display = app === 'mobile' ? 'none' : '';
+      $('mm-new-top').textContent = app === 'mobile' ? 'Novo módulo' : 'Novo no topo';
+      $('mm-warn').innerHTML = MM_WARN[app];
+      $('mm-search').value = '';
+      mmSel = null;
+      mmInit();
+    }
+    $('mm-app-online').addEventListener('click', () => mmApp !== 'online' && mmSetApp('online'));
+    $('mm-app-mobile').addEventListener('click', () => mmApp !== 'mobile' && mmSetApp('mobile'));
+    $('mm-warn').innerHTML = MM_WARN.online;
+    async function mmInit() { await run(null, () => mmLoad(mmSel && mmSel.label)); }
+    async function mmLoad(keepLabel) {
+      mmList = await api('modules_admin', { app: mmApp });
+      if (mmApp === 'online') ACCESS_OPTIONS = [];   // o botão "Módulos" volta a ler a árvore atualizada
+      mmSelect(keepLabel ? (mmList.find(m => m.label === keepLabel) || null) : null);
+    }
+    const mmKids = (label) => mmList.filter(m => (m.parent || null) === label);
+    function mmFlat() {
+      const out = [];
+      (function walk(parent, depth) {
+        mmKids(parent).forEach(m => { out.push({ m, depth }); walk(m.label, depth + 1); });
+      })(null, 0);
+      return out;
+    }
+    function mmDescendants(label) {
+      const set = new Set([label]);
+      (function walk(l) { mmKids(l).forEach(k => { set.add(k.label); walk(k.label); }); })(label);
+      return set;
+    }
+    function mmNextOrder(parent) {
+      return mmKids(parent).reduce((mx, m) => Math.max(mx, m.sort_order || 0), 0) + 10;
+    }
+    function mmSelect(m, newParent) {
+      mmSel = m;
+      mmNewParent = m ? null : (newParent ?? null);
+      const banned = m ? mmDescendants(m.label) : new Set();
+      $('mm-parent').replaceChildren(selOpt('', '— topo do menu —'),
+        ...mmFlat().filter(x => !banned.has(x.m.label)).map(x => selOpt(x.m.label, '\u00a0\u00a0'.repeat(x.depth) + (x.m.display_name || x.m.label))));
+      $('mm-code').value = m ? m.label : '';
+      $('mm-code').disabled = !!m;
+      $('mm-code').placeholder = mmApp === 'mobile' ? 'data-module do botão na MainPage' : 'data-access do botão no main.html';
+      $('mm-name').value = m ? (m.display_name || '') : '';
+      $('mm-parent').value = m ? (m.parent || '') : (mmNewParent || '');
+      $('mm-order').value = m ? (m.sort_order ?? 0) : mmNextOrder(mmNewParent);
+      const pName = (l) => { const p = mmList.find(x => x.label === l); return p ? (p.display_name || p.label) : l; };
+      $('mm-edit-title').textContent = m ? 'Editar módulo' : (mmNewParent ? `Novo sub-item de "${pName(mmNewParent)}"` : 'Novo módulo no topo');
+      const kids = m ? mmKids(m.label).length : 0;
+      $('mm-state').textContent = m ? (m.active ? 'Ativo — aparece nas caixas de acessos.' : 'Desativado — não aparece nas caixas de acessos.') + (kids ? ` Tem ${kids} sub-itens.` : '') : '';
+      $('mm-toggle').style.display = m ? '' : 'none';
+      $('mm-toggle').textContent = m && !m.active ? 'Reativar' : 'Desativar';
+      $('mm-toggle').className = m && !m.active ? 'btn btn-success' : 'btn-danger';
+      $('mm-delete').style.display = m && !kids ? '' : 'none';
+      $('mm-new-child').style.display = m && mmApp === 'online' ? '' : 'none';
+      mmRender();
+    }
+    function mmRender() {
+      const q = norm($('mm-search').value);
+      const rows = mmFlat().filter(x => !q || norm(x.m.label).includes(q) || norm(x.m.display_name).includes(q));
+      $('mm-list').replaceChildren(...rows.map(({ m, depth }) => el('div', {
+        className: 'pm-item' + (depth === 0 ? ' top' : '') + (m.active ? '' : ' off') + (mmSel && mmSel.label === m.label ? ' sel' : ''),
+        style: `padding-left:${10 + (q ? 0 : depth * 18)}px;`,
+        onclick: () => mmSelect(m)
+      }, el('span', { title: m.label }, (depth && !q ? '└ ' : '') + (m.display_name || m.label)), m.active ? '' : el('span', { className: 'pm-tag' }, 'desativado'))));
+      if (!rows.length) $('mm-list').append(el('div', { className: 'muted', style: 'padding:10px;' }, q ? 'Nenhum módulo com esse nome.' : 'Sem módulos.'));
+      const off = mmList.filter(m => !m.active).length;
+      $('mm-count').textContent = `${mmList.length} módulos${off ? ` (${off} desativados)` : ''}`;
+    }
+    $('mm-search').addEventListener('input', mmRender);
+    $('mm-new-top').addEventListener('click', () => { mmSelect(null, null); $('mm-code').focus(); });
+    $('mm-new-child').addEventListener('click', () => { if (mmSel) { mmSelect(null, mmSel.label); $('mm-code').focus(); } });
+    $('mm-save').addEventListener('click', (e) => run(e.currentTarget, async () => {
+      const code = $('mm-code').value.trim().replace(/\s+/g, ' ');
+      const name = $('mm-name').value.trim().replace(/\s+/g, ' ');
+      const parent = mmApp === 'online' ? ($('mm-parent').value || null) : null;
+      const order = parseInt($('mm-order').value, 10);
+      if (!mmSel && code.length < 2) throw new Error(mmApp === 'mobile' ? 'Indique o código (o data-module do botão na MainPage).' : 'Indique o código (o data-access do botão no main.html).');
+      if (!mmSel && code.includes(',')) throw new Error('O código não pode ter vírgulas.');
+      if (!Number.isInteger(order)) throw new Error('A ordem tem de ser um número.');
+      const display = name && name !== (mmSel ? mmSel.label : code) ? name : null;
+      if (mmSel && display === (mmSel.display_name || null) && parent === (mmSel.parent || null) && order === (mmSel.sort_order ?? 0)) { toast('Sem alterações.', 'warn'); return; }
+      const res = await api('module_save', mmSel
+        ? { app: mmApp, old_label: mmSel.label, display_name: display, parent, sort_order: order }
+        : { app: mmApp, label: code, display_name: display, parent, sort_order: order });
+      toast(mmSel ? `Módulo "${display || mmSel.label}" gravado.` : `Módulo "${display || code}" criado.`);
+      await mmLoad(res && res.label);
+    }));
+    $('mm-toggle').addEventListener('click', (e) => run(e.currentTarget, async () => {
+      if (!mmSel) return;
+      const activate = !mmSel.active;
+      if (!activate) {
+        $('admDialog').classList.add('danger');
+        const ok = await dialog('Desativar módulo', [{ text: `Desativar "${mmSel.display_name || mmSel.label}"? ${mmApp === 'mobile' ? 'Deixa de aparecer no Data Center; os bloqueios já gravados mantêm-se.' : 'Deixa de aparecer nas caixas de acessos (e os sub-itens com ele). Os acessos já gravados mantêm-se, mas um elemento gravado no Data Center enquanto estiver desativado perde-o.'}` }], 'Desativar');
+        $('admDialog').classList.remove('danger');
+        if (!ok) return;
+      }
+      await api('module_set_active', { app: mmApp, label: mmSel.label, active: activate });
+      toast(activate ? `"${mmSel.label}" reativado.` : `"${mmSel.label}" desativado.`);
+      await mmLoad(mmSel.label);
+    }));
+    $('mm-delete').addEventListener('click', (e) => run(e.currentTarget, async () => {
+      if (!mmSel) return;
+      $('admDialog').classList.add('danger');
+      const ok = await dialog('Apagar módulo', [{ text: `Apagar "${mmSel.display_name || mmSel.label}"? É retirado da árvore e dos acessos de todas as corporações e elementos. Não dá para desfazer.` }], 'Apagar');
+      $('admDialog').classList.remove('danger');
+      if (!ok) return;
+      const res = await api('module_delete', { app: mmApp, label: mmSel.label });
+      const c = res && res.corrigidos;
+      toast(`"${mmSel.label}" apagado${c ? ` (retirado de ${c.corporacoes} corporações e ${c.elementos} elementos)` : ''}.`);
+      await mmLoad(null);
+    }));
+    /* =====================================================================
+       PPIs (A22, A2, Aeroporto, Linha Férrea): editor das grelhas; grava pela admin-ppi
+       Cada grelha grava-se inteira e de uma vez (troço + ocorrências + meios + situações especiais).
+       ===================================================================== */
+    const PPI_API = `${SUPABASE_URL}/functions/v1/admin-ppi`;
+    const PPI_FAM = {
+      a22: {
+        name: 'A22', hasData: true, hasCat: true, specCol: true,
+        occ: ['Acidente', 'Substâncias Perigosas', 'Incêndio em Transportes'],
+        alarms: () => ['1º Alarme', '2º Alarme', 'Alarme Especial'],
+        fields: [['ppi_sence', 'Sentido', ''], ['ppi_direction', 'Direção', 'w2'], ['ppi_first_node', 'Nó inicial', 'w2'], ['ppi_secound_node', 'Nó final', 'w2'],
+                 ['ppi_first_coordinate', 'Coordenadas do nó inicial', 'w2'], ['ppi_secound_coordinate', 'Coordenadas do nó final', 'w2'],
+                 ['ppi_first_height', 'Altitude inicial (m)', ''], ['ppi_secound_height', 'Altitude final (m)', ''],
+                 ['ppi_ptlrt_coordinates', 'Coordenadas PT / LRT', 'w2'], ['ppi_first_node_eurl', 'Link do nó inicial', 'w2'], ['ppi_secound_node_eurl', 'Link do nó final', 'w2']]
+      },
+      a2: {
+        name: 'A2', hasData: true, hasCat: true, specCol: true,
+        occ: ['Acidente', 'Substâncias Perigosas', 'Incêndio em Transportes'],
+        alarms: () => ['1º Alarme', '2º Alarme', '3º Alarme'],
+        fields: [['ppi_sence', 'Sentido', ''], ['ppi_direction', 'Direção', 'w2'], ['ppi_first_node', 'Nó inicial', 'w2'], ['ppi_secound_node', 'Nó final', 'w2'],
+                 ['ppi_first_coordinate', 'Coordenadas do nó inicial', 'w2'], ['ppi_secound_coordinate', 'Coordenadas do nó final', 'w2'],
+                 ['ppi_first_height', 'Altitude inicial (m)', ''], ['ppi_secound_height', 'Altitude final (m)', ''],
+                 ['ppi_ptlrt_coordinates', 'Coordenadas PT / LRT', 'w2'], ['ppi_first_node_eurl', 'Link do nó inicial', 'w2'], ['ppi_secound_node_eurl', 'Link do nó final', 'w2']]
+      },
+      linfer: {
+        name: 'Linha Férrea', hasData: true, hasCat: false, specCol: false,
+        occ: ['Acidente - Abalroamento, Choque e Descarrilamento', 'Substâncias Perigosas - Produtos Químicos/Produtos Biológicos', 'Incêndio em Transportes'],
+        alarms: () => ['1º Alarme', '2º Alarme', 'Alarme Especial'],
+        fields: [['ppi_sence', 'Troço', 'w4'], ['ppi_first_pkm', 'PK inicial (1.ª linha PK, 2.ª linha local)', 'w2 ta'], ['ppi_secound_pkm', 'PK final (1.ª linha PK, 2.ª linha local)', 'w2 ta'],
+                 ['ppi_first_coordinate', 'Coordenadas iniciais', 'w2'], ['ppi_secound_coordinate', 'Coordenadas finais', 'w2'],
+                 ['ppi_first_height', 'Altitude inicial (m)', ''], ['ppi_secound_height', 'Altitude final (m)', ''], ['ppi_municipalities', 'Concelhos', 'w2']]
+      },
+      aero: {
+        name: 'Aeroporto', hasData: false, hasCat: false, specCol: false,
+        occ: ['AMARELO', 'VERMELHO'],
+        alarms: (g) => /^B/i.test(g || '') ? ['Frente Aeroporto - Portaria do Aeroporto', 'Frente Cidade - Parque Ribeirinho'] : ['AMARELO', 'VERMELHO'],
+        fields: []
+      }
+    };
+    let ppiFam = 'a22', ppiList = null, ppiDraft = null, ppiOrig = '', ppiOld = null, ppiReady = false, ppiDrag = null;
+    const ppiApi = (action, body = {}) => api(action, { family: ppiFam, ...body }, PPI_API);
+    /* no PPI o "Enter" fica gravado como \n (2 caracteres): nas caixas de texto mostra-se como mudança de linha */
+    const nlIn = (s) => String(s ?? '').replace(/\\n/g, '\n');
+    const nlOut = (s) => String(s ?? '').replace(/\r?\n/g, '\\n');
+
+    async function ppiInit() {
+      if (ppiReady) return;
+      ppiReady = true;
+      $('ppi-tabs').addEventListener('click', (e) => {
+        const b = e.target.closest('.ppi-tab');
+        if (b && b.dataset.family !== ppiFam) ppiLeave(() => ppiSetFamily(b.dataset.family));
+      });
+      $('ppi-search').addEventListener('input', ppiRenderList);
+      $('ppi-new').addEventListener('click', () => ppiLeave(ppiNew));
+      window.addEventListener('beforeunload', (e) => { if (ppiDirty()) { e.preventDefault(); e.returnValue = ''; } });
+      await ppiSetFamily('a22');
+    }
+    async function ppiSetFamily(f) {
+      ppiFam = f;
+      document.querySelectorAll('#ppi-tabs .ppi-tab').forEach(b => b.classList.toggle('on', b.dataset.family === f));
+      ppiDraft = null; ppiOrig = ''; ppiOld = null;
+      ppiRenderEditor();
+      $('ppi-search').value = '';
+      await ppiLoadList();
+    }
+    async function ppiLoadList() {
+      $('ppi-grids').replaceChildren(el('div', { className: 'muted', style: 'padding:10px;' }, 'A carregar…'));
+      await run(null, async () => {
+        ppiList = await ppiApi('ppi_list');
+        const occ = [...new Set([...PPI_FAM[ppiFam].occ, ...(ppiList.occ_types || [])])];
+        $('ppi-occ-list').replaceChildren(...occ.map(o => el('option', { value: o })));
+        $('ppi-catalog').replaceChildren(...(ppiList.catalog || []).map(m => el('option', { value: m })));
+      });
+      ppiRenderList();
+    }
+    function ppiRenderList() {
+      const box = $('ppi-grids');
+      if (!ppiList) { box.replaceChildren(); return; }
+      const q = norm($('ppi-search').value);
+      const short = (s) => String(s || '').replace(/\\n.*$/, '').replace(/^N[ÓO] DE /i, '').replace(/\s*\(km[^)]*\)/i, '').trim();
+      const list = (ppiList.grids || []).filter(g => !q || norm(`${g.grid} ${g.from || ''} ${g.to || ''} ${g.sence || ''}`).includes(q));
+      const out = [];
+      let sec = null;
+      for (const g of list) {
+        const s = ppiFam === 'aero' ? (/^B/.test(g.grid) ? 'Queda declarada' : 'Aeronave com pessoas a bordo') : (g.sence || 'Sem sentido');
+        if (s !== sec) { sec = s; out.push(el('div', { className: 'ppi-sec' }, s)); }
+        const label = g.from || g.to ? `${short(g.from)} → ${short(g.to)}` : `${g.refs} ocorrência(s)`;
+        out.push(el('div', { className: 'ppi-g' + (ppiDraft && ppiOld === g.grid ? ' sel' : ''), title: `${g.refs} ocorrências · ${g.means} meios`,
+                             onclick: () => { if (ppiOld !== g.grid) ppiLeave(() => ppiOpen(g.grid)); } },
+          el('b', {}, g.grid), el('span', {}, label), el('small', {}, `${g.means}`)));
+      }
+      if (!out.length) out.push(el('div', { className: 'muted', style: 'padding:10px;' }, q ? 'Nenhuma grelha encontrada.' : 'Sem grelhas.'));
+      box.replaceChildren(...out);
+      $('ppi-count').textContent = `${(ppiList.grids || []).length} grelhas · ${(ppiList.catalog || []).length} meios diferentes nos PPIs`;
+    }
+
+    /* ---------- abrir / nova ---------- */
+    async function ppiOpen(grid) {
+      await run(null, async () => {
+        const g = await ppiApi('ppi_grid_get', { grid });
+        ppiOld = grid;
+        ppiDraft = ppiFromServer(g);
+        ppiOrig = JSON.stringify(ppiPayload());
+        ppiRenderEditor();
+        ppiRenderList();
+      });
+    }
+    function ppiNew() {
+      const F = PPI_FAM[ppiFam];
+      ppiOld = null;
+      ppiDraft = {
+        grid: '', data: {},
+        refs: F.occ.slice(0, ppiFam === 'aero' ? 1 : 3).map(o => ({ occurrence_type: o, category: '', subcategory: '', alarms: {} })),
+        notes: [], table: [], extra: []
+      };
+      ppiOrig = '';
+      ppiRenderEditor();
+      ppiRenderList();
+      setTimeout(() => $('ppi-grid-code') && $('ppi-grid-code').focus(), 0);
+    }
+    /* servidor -> rascunho: os meios ficam por alarme e na posição (display_order); posição vazia = reserva */
+    function ppiFromServer(g) {
+      const F = PPI_FAM[ppiFam];
+      const data = {};
+      F.fields.forEach(([k]) => { data[k] = g.data ? (g.data[k] ?? '') : ''; });
+      const refs = (g.refs || []).map(r => {
+        const alarms = {};
+        (r.means || []).forEach(m => {
+          const a = (alarms[m.alarm_level] = alarms[m.alarm_level] || []);
+          const pos = Math.max(1, Number(m.display_order) || a.length + 1);
+          while (a.length < pos - 1) a.push('');
+          if (a[pos - 1] === undefined || a[pos - 1] === '') a[pos - 1] = m.means; else a.push(m.means);
+        });
+        return { occurrence_type: r.occurrence_type, category: (r.category || '').trim(), subcategory: (r.subcategory || '').trim(), alarms };
+      });
+      const sp = g.specials || [];
+      const notes = [], table = [], extra = [];
+      if (F.specCol) {
+        sp.filter(s => s.part === 1).forEach(s => notes.push(nlIn(s.content)));
+        const rows = {};
+        sp.filter(s => s.part === 2).forEach(s => { (rows[s.row_order] = rows[s.row_order] || ['', ''])[(s.col || 1) - 1 ? 1 : 0] = nlIn(s.content); });
+        Object.keys(rows).sort((a, b) => a - b).forEach(k => table.push(rows[k]));
+        sp.filter(s => s.part !== 1 && s.part !== 2).forEach(s => extra.push(s));
+      } else {
+        sp.forEach(s => notes.push(nlIn(s.content)));
+      }
+      return { grid: g.grid, data, refs, notes, table, extra };
+    }
+    /* rascunho -> o que se grava */
+    function ppiPayload() {
+      const F = PPI_FAM[ppiFam], d = ppiDraft;
+      const data = {};
+      F.fields.forEach(([k]) => { data[k] = nlOut(d.data[k]).trim(); });
+      const refs = d.refs.map(r => {
+        const means = [];
+        Object.entries(r.alarms).forEach(([level, list]) => {
+          let last = list.length; while (last > 0 && !String(list[last - 1]).trim()) last--;   /* vazios no fim não contam */
+          list.slice(0, last).forEach((m, i) => means.push({ alarm_level: level, means: String(m).trim(), display_order: i + 1 }));
+        });
+        return { occurrence_type: String(r.occurrence_type || '').trim(), category: r.category, subcategory: r.subcategory, means };
+      });
+      const specials = [];
+      if (F.specCol) {
+        d.notes.forEach((t, i) => specials.push({ part: 1, col: 1, row_order: i + 1, content: nlOut(t).trim() }));
+        d.table.forEach((row, i) => row.forEach((t, c) => specials.push({ part: 2, col: c + 1, row_order: i + 1, content: nlOut(t).trim() })));
+        d.extra.forEach(s => specials.push({ part: s.part, col: s.col, row_order: s.row_order, content: s.content }));
+      } else {
+        d.notes.forEach((t, i) => specials.push({ part: 1, col: 1, row_order: i + 1, content: nlOut(t).trim() }));
+      }
+      return { grid: String(d.grid || '').trim().toUpperCase(), data, refs, specials: specials.filter(s => s.content) };
+    }
+    const ppiDirty = () => !!ppiDraft && JSON.stringify(ppiPayload()) !== ppiOrig;
+    async function ppiLeave(next) {
+      if (ppiDirty()) {
+        $('admDialog').classList.add('danger');
+        const ok = await dialog('Alterações por gravar', [{ text: `A grelha ${ppiDraft.grid || 'nova'} tem alterações que ainda não foram gravadas. Sair sem gravar?` }], 'Sair sem gravar');
+        $('admDialog').classList.remove('danger');
+        if (!ok) return;
+      }
+      next();
+    }
+
+    /* ---------- desenhar o editor ---------- */
+    function ppiRenderEditor() {
+      const ed = $('ppi-editor');
+      if (!ppiDraft) {
+        ed.replaceChildren(el('div', { className: 'pm-box muted', style: 'padding:30px;text-align:center;' }, 'Escolha uma grelha na lista ou carregue em + Nova grelha.'));
+        return;
+      }
+      const F = PPI_FAM[ppiFam], d = ppiDraft;
+      const bar = el('div', { className: 'ppi-bar', id: 'ppi-bar' },
+        el('span', { id: 'ppi-bar-txt' }),
+        el('div', { className: 'pm-actions' },
+          el('button', { type: 'button', className: 'btn-plain', id: 'ppi-undo', onclick: () => ppiOld ? ppiOpen(ppiOld) : ppiNew() }, 'Anular'),
+          el('button', { type: 'button', className: 'btn btn-success', id: 'ppi-save', onclick: (e) => ppiSave(e.currentTarget) }, 'Gravar grelha')));
+
+      /* troço */
+      const code = el('input', { id: 'ppi-grid-code', value: d.grid || '', maxLength: 6, placeholder: 'ex.: 1A', style: 'text-transform:uppercase;',
+                                 oninput: (e) => { d.grid = e.target.value.toUpperCase(); ppiTouch(); } });
+      const head = el('div', { className: 'ppi-box' },
+        el('h4', {}, el('span', {}, ppiOld ? `Grelha ${ppiOld}` : 'Nova grelha'),
+          ppiOld ? el('button', { type: 'button', className: 'btn-danger', style: 'padding:5px 10px;font-size:12px;', onclick: (e) => ppiDelete(e.currentTarget) }, 'Apagar grelha') : ''),
+        el('div', { className: 'ppi-f' },
+          el('label', {}, 'Código da grelha', code),
+          ...F.fields.map(([k, label, cls]) => {
+            const ta = /\bta\b/.test(cls);
+            const inp = ta ? el('textarea', { rows: 2, value: nlIn(d.data[k]) }) : el('input', { value: d.data[k] || '', maxLength: 500 });
+            inp.addEventListener('input', () => { d.data[k] = inp.value; ppiTouch(); });
+            if (k === 'ppi_sence' && (ppiFam === 'a22' || ppiFam === 'a2')) inp.setAttribute('list', 'ppi-sence-list');
+            return el('label', { className: cls.replace(/\bta\b/, '').trim() }, label, inp);
+          })),
+        ppiFam === 'a22' ? el('datalist', { id: 'ppi-sence-list' }, el('option', { value: 'OESTE-ESTE' }), el('option', { value: 'ESTE-OESTE' }))
+          : ppiFam === 'a2' ? el('datalist', { id: 'ppi-sence-list' }, el('option', { value: 'NORTE-SUL' }), el('option', { value: 'SUL-NORTE' })) : '',
+        (ppiFam === 'aero' || (!ppiOld && ppiFam !== 'a2')) ? el('div', { className: 'ppi-warn', style: 'margin-top:10px;' },
+          ppiFam === 'aero' ? 'Na SALOC, os botões das grelhas do Aeroporto (A1 a A4 e B1) são fixos: uma grelha com outro código fica gravada mas ainda não aparece.'
+                            : 'Uma grelha nova fica gravada, mas na SALOC só aparece se tiver botão (A22: 1A a 1S e 2A a 2S) e o toque de alarme (mp3) só existe para as grelhas que já tinham.') : '');
+
+      /* ocorrências e meios */
+      const occBox = el('div', { className: 'ppi-box' },
+        el('h4', {}, el('span', {}, 'Ocorrências e meios por alarme'),
+          el('button', { type: 'button', className: 'ppi-sbtn', onclick: () => { d.refs.push({ occurrence_type: '', category: '', subcategory: '', alarms: {} }); ppiRenderEditor(); ppiTouch(); } }, '+ Tipo de ocorrência')),
+        ...d.refs.map((r, ri) => ppiOccCard(r, ri)),
+        d.refs.length ? '' : el('div', { className: 'muted' }, 'Sem ocorrências.'),
+        el('div', { className: 'muted', style: 'margin-top:4px;' }, 'Arraste pelo ⋮⋮ para mudar a ordem ou passar o meio para outro alarme. Uma caixa vazia fica como posição livre (RESERVA).'));
+
+      /* situações especiais */
+      const spBox = F.hasData ? el('div', { className: 'ppi-box' },
+        el('h4', {}, el('span', {}, 'Situações especiais'),
+          el('button', { type: 'button', className: 'ppi-sbtn', onclick: () => { d.notes.push(''); ppiRenderEditor(); ppiTouch(); } }, '+ Texto')),
+        ...d.notes.map((t, i) => ppiNote(d.notes, i)),
+        F.specCol ? el('div', {},
+          el('div', { className: 'ppi-sub' }, 'Tabela (2 colunas)'),
+          ...d.table.map((row, i) => el('div', { className: 'ppi-note' },
+            ...[0, 1].map(c => { const ta = el('textarea', { value: row[c] || '', placeholder: `Coluna ${c + 1}` }); ta.addEventListener('input', () => { row[c] = ta.value; ppiTouch(); }); return ta; }),
+            ppiOrd(d.table, i),
+            el('button', { type: 'button', className: 'ppi-x', title: 'Remover linha', onclick: () => { d.table.splice(i, 1); ppiRenderEditor(); ppiTouch(); } }, '×'))),
+          el('button', { type: 'button', className: 'ppi-add', style: 'width:auto;padding:4px 12px;', onclick: () => { d.table.push(['', '']); ppiRenderEditor(); ppiTouch(); } }, '+ Linha da tabela'),
+          d.extra.length ? el('div', { className: 'muted', style: 'margin-top:6px;' }, `+ ${d.extra.length} registo(s) de outras partes, mantidos como estão.`) : '') : '') : '';
+
+      ed.replaceChildren(bar, head, occBox, spBox || '');
+      ppiTouch();
+    }
+    function ppiOrd(arr, i) {
+      const mv = (to) => { if (to < 0 || to >= arr.length) return; [arr[i], arr[to]] = [arr[to], arr[i]]; ppiRenderEditor(); ppiTouch(); };
+      return el('div', { className: 'ppi-ord' },
+        el('button', { type: 'button', title: 'Subir', onclick: () => mv(i - 1) }, '▲'),
+        el('button', { type: 'button', title: 'Descer', onclick: () => mv(i + 1) }, '▼'));
+    }
+    function ppiNote(arr, i) {
+      const ta = el('textarea', { value: arr[i] || '', placeholder: 'Texto da situação especial…' });
+      ta.addEventListener('input', () => { arr[i] = ta.value; ppiTouch(); });
+      return el('div', { className: 'ppi-note' }, ta, ppiOrd(arr, i),
+        el('button', { type: 'button', className: 'ppi-x', title: 'Remover', onclick: () => { arr.splice(i, 1); ppiRenderEditor(); ppiTouch(); } }, '×'));
+    }
+    function ppiOccCard(r, ri) {
+      const F = PPI_FAM[ppiFam], d = ppiDraft;
+      const levels = [...new Set([...F.alarms(d.grid || ppiOld), ...Object.keys(r.alarms)])];
+      const type = el('input', { className: 't', value: r.occurrence_type || '', placeholder: 'Tipo de ocorrência', maxLength: 200 });
+      type.setAttribute('list', 'ppi-occ-list');
+      type.addEventListener('input', () => { r.occurrence_type = type.value; ppiTouch(); });
+      const cat = (k, t) => { const i = el('input', { className: 'c', value: r[k] || '', maxLength: 1, title: t }); i.addEventListener('input', () => { r[k] = i.value.trim(); ppiTouch(); }); return i; };
+      const head = el('div', { className: 'ppi-occ-h' }, type,
+        F.hasCat ? el('label', {}, 'Cat.', cat('category', 'Categoria (por omissão: 1.º carácter da grelha)')) : '',
+        F.hasCat ? el('label', {}, 'Sub.', cat('subcategory', 'Subcategoria (por omissão: 2.º carácter da grelha)')) : '',
+        el('button', { type: 'button', className: 'ppi-x', title: 'Remover esta ocorrência', onclick: async () => {
+          const n = Object.values(r.alarms).flat().filter(x => String(x).trim()).length;
+          if (n) {
+            $('admDialog').classList.add('danger');
+            const ok = await dialog('Remover ocorrência', [{ text: `Remover "${r.occurrence_type || 'sem tipo'}" e os seus ${n} meios desta grelha? Só fica apagado quando gravar a grelha.` }], 'Remover');
+            $('admDialog').classList.remove('danger');
+            if (!ok) return;
+          }
+          d.refs.splice(ri, 1); ppiRenderEditor(); ppiTouch();
+        } }, '🗑'));
+      const cols = levels.map(level => {
+        const list = (r.alarms[level] = r.alarms[level] || []);
+        const col = el('div', { className: 'ppi-col' },
+          el('h5', {}, el('span', {}, level), el('span', { className: 'muted' }, String(list.filter(x => String(x).trim()).length))),
+          ...list.map((m, mi) => ppiMeanRow(r, level, mi)),
+          el('button', { type: 'button', className: 'ppi-add', onclick: () => {
+            list.push(''); ppiRenderEditor(); ppiTouch();
+            const cols = document.querySelectorAll('#ppi-editor .ppi-occ')[ri]?.querySelectorAll('.ppi-col');
+            const ins = cols && cols[levels.indexOf(level)]?.querySelectorAll('input');
+            if (ins && ins.length) ins[ins.length - 1].focus();
+          } }, '+ meio'));
+        /* largar um meio numa coluna (no fim) */
+        col.addEventListener('dragover', (e) => { if (ppiDrag) { e.preventDefault(); col.classList.add('over'); } });
+        col.addEventListener('dragleave', () => col.classList.remove('over'));
+        col.addEventListener('drop', (e) => { e.preventDefault(); col.classList.remove('over'); ppiDropAt(r, level, list.length); });
+        return col;
+      });
+      return el('div', { className: 'ppi-occ' }, head, el('div', { className: 'ppi-al' }, ...cols));
+    }
+    function ppiMeanRow(r, level, mi) {
+      const list = r.alarms[level];
+      const inp = el('input', { value: list[mi] || '', placeholder: '— vazio (reserva) —', maxLength: 200 });
+      inp.setAttribute('list', 'ppi-catalog');
+      inp.addEventListener('input', () => { list[mi] = inp.value; ppiTouch(); });
+      const handle = el('span', { className: 'h', draggable: true, title: 'Arrastar' }, '⋮⋮');
+      const row = el('div', { className: 'ppi-m' }, handle, inp,
+        el('button', { type: 'button', className: 'ppi-x', title: 'Remover', onclick: () => { list.splice(mi, 1); ppiRenderEditor(); ppiTouch(); } }, '×'));
+      handle.addEventListener('dragstart', (e) => { ppiDrag = { r, level, mi }; row.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', list[mi] || ''); });
+      handle.addEventListener('dragend', () => { row.classList.remove('drag'); ppiDrag = null; });
+      row.addEventListener('dragover', (e) => { if (ppiDrag) { e.preventDefault(); e.stopPropagation(); } });
+      row.addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); row.closest('.ppi-col')?.classList.remove('over'); ppiDropAt(r, level, mi); });
+      return row;
+    }
+    /* mover o meio arrastado para a posição "at" do alarme "level" (pode ser outra ocorrência/alarme) */
+    function ppiDropAt(r, level, at) {
+      if (!ppiDrag) return;
+      const src = ppiDrag.r.alarms[ppiDrag.level];
+      const [val] = src.splice(ppiDrag.mi, 1);
+      const dst = (r.alarms[level] = r.alarms[level] || []);
+      if (src === dst && ppiDrag.mi < at) at--;
+      dst.splice(Math.min(at, dst.length), 0, val);
+      ppiDrag = null;
+      ppiRenderEditor(); ppiTouch();
+    }
+    /* barra de cima: estado das alterações */
+    function ppiTouch() {
+      const bar = $('ppi-bar'); if (!bar) return;
+      const dirty = ppiDirty() || !ppiOld;
+      bar.classList.toggle('dirty', dirty);
+      const p = ppiDraft ? ppiPayload() : null;
+      const n = p ? p.refs.reduce((s, r) => s + r.means.filter(m => m.means).length, 0) : 0;
+      $('ppi-bar-txt').innerHTML = !ppiOld ? `✎ <b>Nova grelha</b> · ${p.refs.length} ocorrência(s), ${n} meios. Ainda não está gravada.`
+        : dirty ? `✎ Grelha <b>${ppiOld}</b> com alterações por gravar · ${p.refs.length} ocorrência(s), ${n} meios.`
+        : `✓ Grelha <b>${ppiOld}</b> gravada · ${p.refs.length} ocorrência(s), ${n} meios.`;
+      $('ppi-save').disabled = !dirty;
+      $('ppi-undo').disabled = !dirty;
+    }
+
+    /* ---------- gravar / apagar ---------- */
+    async function ppiSave(btn) {
+      const p = ppiPayload();
+      if (!/^[A-Z0-9]{1,6}$/.test(p.grid)) { toast('Indique o código da grelha (1 a 6 letras/números).', 'error'); $('ppi-grid-code').focus(); return; }
+      if (p.refs.some(r => !r.occurrence_type)) { toast('Há uma ocorrência sem tipo.', 'error'); return; }
+      if (ppiOld && p.grid !== ppiOld) {
+        const ok = await dialog('Mudar o código da grelha', [{ text: `A grelha ${ppiOld} passa a chamar-se ${p.grid}. Na SALOC, o botão ${ppiOld} deixa de ter dados.` }], 'Mudar e gravar');
+        if (!ok) return;
+      }
+      await run(btn, async () => {
+        const res = await ppiApi('ppi_grid_save', { old_grid: ppiOld, payload: p });
+        toast(`Grelha ${res.grid} gravada: ${res.ocorrencias} ocorrências, ${res.meios} meios, ${res.especiais} situações especiais.`);
+        await ppiLoadList();
+        await ppiOpen(res.grid);
+      });
+    }
+    async function ppiDelete(btn) {
+      if (!ppiOld) return;
+      $('admDialog').classList.add('danger');
+      const ok = await dialog('Apagar grelha', [{ text: `Apagar a grelha ${ppiOld} do PPI ${PPI_FAM[ppiFam].name}? Apaga o troço, as ocorrências, os meios e as situações especiais. Não dá para desfazer.` }], 'Apagar');
+      $('admDialog').classList.remove('danger');
+      if (!ok) return;
+      await run(btn, async () => {
+        const res = await ppiApi('ppi_grid_delete', { grid: ppiOld });
+        toast(`Grelha ${ppiOld} apagada (${res.meios} meios, ${res.ocorrencias} ocorrências).`);
+        ppiDraft = null; ppiOrig = ''; ppiOld = null;
+        ppiRenderEditor();
+        await ppiLoadList();
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
